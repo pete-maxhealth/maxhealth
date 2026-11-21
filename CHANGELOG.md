@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1458 (21 Nov 2026)
+- Monthly Summary, Research Digest and a new Trial Watch are now for EVERY condition, not just GBM (Pete's request). The summary prompt, the research request and the trial-watch request are built from the chosen condition plus the person's own symptom and treatment lists; GBM keeps its own titles, wording and prompt exactly. With more than one condition tracked, a "pick one" row chooses which to run, and saved digests are kept per condition (older ones count as GBM). Searchable, hideable and reorderable as before. Help text, user guide, README and 8 languages updated. Test p524 new; p13 (no longer expects these hidden), p32, p92 re-run.
+
 ## v3.10.1457 (21 Nov 2026)
 - New starter pack "Memory & brain health" (dementia), built for two ways of using it: a carer filling it in for the person (repeated questions, confusion, bad nights, wandering, missed or doubled medication, a memory-medication line) or someone protecting their own brain (mind-active time, social time, walks, Mediterranean-style meals, sleep). Habits and observations only, no claims.
 - Two new demo people: Harold (78, early Alzheimer's, his daughter fills it in) and Carol (54, family history, building habits), each with a treatment/habit history so Reports can compare days. Demo count 31, packs 28.

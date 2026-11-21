@@ -95,7 +95,7 @@ for label, cond, ndays in (('no-data', 'general', 0), ('45-days', 'general', 45)
             if m: f.add('BUG', f'{label}/{k}: someone else\'s personal text shows: {m.group(0)!r}')
         if cond != 'gbm':
             for k, t in screens.items():
-                if re.search(r'GBM Monthly|Research Digest', t): f.add('BUG', f'{label}/{k}: GBM-only section visible to a {cond} user')
+                if re.search(r'GBM Monthly|GBM Research', t): f.add('BUG', f'{label}/{k}: GBM-named section visible to a {cond} user (Monthly Summary / Research Digest now show for every condition, without the GBM name)')
         chk(not errs, f'JS errors: {errs}')
         b.close()
 print('findings', len(f)); sys.exit(1 if f else 0)
