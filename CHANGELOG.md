@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1455 (21 Nov 2026)
+- Section headings stand out on every screen: bold display face (Syne, 800) and slightly larger (17px), one rule for all. Colours still come from each section. Checked rendered in dark and light on Settings; p517/p520/p521 re-run.
+
 ## v3.10.1454 (21 Nov 2026)
 - Treatment Analysis & Sessions: every group is now a folded bar like the metric groups: Treatments, each tag category (Exercise, Other tags) and Blood tests, each with a count and "N chosen"; groups with a chosen item stay open. Tests p521/p107 updated; p106/p112 re-run.
 
