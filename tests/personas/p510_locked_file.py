@@ -32,6 +32,12 @@ with fresh_server() as root, sync_playwright() as pw:
     t2 = sp.inner_text('#mhXferOverlay'); all(w in t2 for w in ('Your locked file is ready', 'maxedhealth_locked_', 'different message', 'Share it', 'Save to this phone')) or f.add('FAIL', 'locked-file result screen missing parts: ' + t2[:160])
     with sp.expect_download(timeout=30000) as dl: sp.click('text=Save to this phone')
     sp.wait_for_timeout(300); 'Downloads folder' in sp.inner_text('#mhXferOverlay') or f.add('FAIL', 'screen does not say where the file went')
+    # v1449: Chrome's share sheet refuses .json files; Share falls back to the same content as .txt, and a .txt can be opened on the other side
+    sp.evaluate("window.__sh=[]; navigator.canShare=d=>!!(d&&d.files&&d.files.every(f=>f.type==='text/plain')); navigator.share=async d=>{if(d&&d.files)window.__sh.push(d.files[0].name+'|'+d.files[0].type)}")
+    sp.click('text=Share it'); sp.wait_for_timeout(500)
+    sh = sp.evaluate("window.__sh"); sh == ['maxedhealth_locked_%s.txt|text/plain' % sp.evaluate("todayStr().replace(/\\//g,'-')")] or f.add('FAIL', 'share did not fall back to .txt: ' + str(sh))
+    'Shared' in sp.inner_text('#mhXferOverlay') or f.add('FAIL', 'screen does not say it was shared')
+    'txt' in (sp.evaluate("document.getElementById('mhxFileIn') ? document.getElementById('mhxFileIn').accept : ''") or sp.evaluate("(mhxBackHome(), document.getElementById('mhxFileIn').accept)")) or f.add('FAIL', 'the file picker does not accept .txt')
     path = os.path.join(tempfile.mkdtemp(), 'locked.json'); dl.value.save_as(path); raw = open(path).read()
     'Invented' in raw and f.add('FAIL', 'plain text in the locked file'); obj = json.loads(raw); obj.get('mhxsealed') == 1 or f.add('FAIL', 'file marker missing')
     # wrong passphrase adds nothing

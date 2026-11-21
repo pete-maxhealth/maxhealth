@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1449 — Locked file: Share works on Chrome for Android
+
+- On Pete's phone Share said it could not open a share sheet: Chrome's share sheet refuses .json files. Share now tries the file as .json and then as the same content named .txt (plain text, which Chrome accepts); the other person opens it with Open a locked file, which now accepts .txt as well as .json. If neither goes through the screen says so and points to Save to this phone.
+- Checked: p510 (a stubbed share sheet that only takes text/plain receives the .txt, the screen says Shared, the picker accepts .txt), p508, p509, p518. Not checked: the real share sheet on the phone, and what WhatsApp or email do to a .txt (Pete's phone is the test).
+
 ## v3.10.1448 — Phone to phone: warnings you cannot miss
 
 - Any message on the share screens that says something went wrong ("That passphrase is too short", "Could not reach the server", "That is not a full code", a transfer that failed, a browser that cannot do it…) is now a red box with a ⚠ mark and bold text, at the top of the screen, instead of a thin accent-coloured line. Ordinary notices (Undone, Valid for 10 minutes, Shared ✓) keep the accent colour.
