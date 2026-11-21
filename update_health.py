@@ -520,7 +520,21 @@ def load_provisional_manual():
     return out
 
 
-def merge_with_precedence(existing_rows, new_rows_by_source, precedence, field_sources=None, provisional=None, today_iso=None):
+def load_plan_manual():
+    """{date: {field, ...}} for typed values the person marked as a PLAN (intention, not a measurement). Missing file means none."""
+    out = {}
+    try:
+        with open(os.path.join(INBOX, 'manual_entry.json'), 'r', encoding='utf-8') as f:
+            for e in json.load(f):
+                pf = e.get('plan') if isinstance(e, dict) else None
+                if pf and e.get('date'):
+                    out[e['date']] = set(pf) if isinstance(pf, list) else set()
+    except Exception:
+        pass
+    return out
+
+
+def merge_with_precedence(existing_rows, new_rows_by_source, precedence, field_sources=None, provisional=None, today_iso=None, plan=None):
     """
     Merge new data into existing rows using source precedence rules.
 
@@ -548,6 +562,7 @@ def merge_with_precedence(existing_rows, new_rows_by_source, precedence, field_s
     Returns (merged rows dict, field_sources dict).
     """
     provisional = provisional or {}
+    plan = plan or {}   # v3.10.1464: provisional values that are plans: the first device figure replaces them, even a lower one, on any date
     merged = dict(existing_rows)
     field_sources = field_sources if field_sources is not None else {}
 
@@ -573,6 +588,7 @@ def merge_with_precedence(existing_rows, new_rows_by_source, precedence, field_s
             for field in fields:
                 existing_val = row.get(field)
                 _prov = field in provisional.get(date, ()) and 'manual' in prio_sources
+                _plan = _prov and field in plan.get(date, ())
                 _prov_manual = None
                 if _prov:
                     _prov_manual = (new_rows_by_source.get('manual', {}).get(date) or {}).get(field)
@@ -583,7 +599,7 @@ def merge_with_precedence(existing_rows, new_rows_by_source, precedence, field_s
                 for source in prio_sources:
                     if _prov and source == 'manual':
                         continue                                  # handled as a floor below, never as the top source
-                    if _prov and _prov_manual and source == 'health_connect' and date != today_iso:
+                    if _prov and not _plan and _prov_manual and source == 'health_connect' and date != today_iso:
                         continue                                  # v3.10.1003: after the day ends, a typed total is only replaced by a real device (ring / watch), never by Health Connect
                     source_rows = new_rows_by_source.get(source, {})
                     if date not in source_rows:
@@ -629,9 +645,13 @@ def merge_with_precedence(existing_rows, new_rows_by_source, precedence, field_s
                         cur = float(row.get(field) or 0); man = float(_prov_manual)
                     except (TypeError, ValueError):
                         cur, man = 0.0, 0.0
-                    if man > 0 and ((date == today_iso and man > cur) or not row.get(field)
+                    if _plan:
+                        take = man > 0 and not row.get(field)        # a plan only fills a gap: it is never a floor over a device figure
+                    else:
+                        take = man > 0 and ((date == today_iso and man > cur) or not row.get(field)
                                     or (date != today_iso and date_field_sources.get(field) == 'health_connect')
-                                    or (field not in date_field_sources and cur == man)):
+                                    or (field not in date_field_sources and cur == man))
+                    if take:
                         row[field] = _prov_manual
                         sources_used.add('manual')
                         date_field_sources[field] = 'manual'
@@ -896,7 +916,7 @@ def main():
     _old_steps = {d: (r or {}).get('steps') for d, r in existing.items()}   # rows are mutated in place by the merge, so snapshot first
     # Merge with precedence
     merged, field_sources = merge_with_precedence(existing, new_rows_by_source, precedence, field_sources,
-                                                  provisional=load_provisional_manual(), today_iso=datetime.now().strftime('%Y-%m-%d'))
+                                                  provisional=load_provisional_manual(), today_iso=datetime.now().strftime('%Y-%m-%d'), plan=load_plan_manual())
 
     # v3.10.1005: say what happened to recent steps, so "my typed total was replaced" can be answered from the log
     try:

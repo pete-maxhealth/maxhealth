@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1464 (21 Nov 2026)
+- Daily Steps: new Settings switch "Typed Steps Are a Plan" (Me & targets; own card with hide/reorder, a "?", searchable; default OFF so nothing changes until switched on). On: a typed total is saved as a plan; the first device figure (watch, ring, Health Connect) replaces it even if LOWER, on any date; the Steps card says "Planned, waiting for your watch" until then; the phone's server rule (update_health.py merge) and the app both follow it. Off: today's floor rule exactly as before. Language packs and user guide updated. No in-app pedometer (a web page cannot count in the background).
+- Tests: p525 new (merge rules for plan: gap only, lower/higher device, Health Connect, next day, re-run stable, floor unchanged; app: switch, server flag, card note, off, reload); p87, p519, p119, p50, p72, p73 re-run.
+
 ## v3.10.1463 (21 Nov 2026)
 - Memory & brain health guide: a plain "How a carer actually does it today" section (use the person's phone, the read-only family/clinic link, moving the log between phones) and an honest note that entering live from a second phone is not built yet (needs sync).
 

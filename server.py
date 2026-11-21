@@ -924,7 +924,7 @@ class MaxHealthHandler(http.server.BaseHTTPRequestHandler):
                 if not fields:
                     self.send_json({'error': 'Nothing saved: ' + '; '.join(problems or ['no usable values'])}, 400)
                     return
-                cleaned = save_manual_entry(date_str, fields, provisional=bool(body.get('provisional')))
+                cleaned = save_manual_entry(date_str, fields, provisional=bool(body.get('provisional')), plan=bool(body.get('plan')))
                 triggered = run_manual_pipeline()
                 self.send_json({'status': 'ok', 'date': date_str, 'saved': cleaned, 'rejected': problems, 'pipeline_triggered': triggered})
             except Exception as e:
@@ -2192,7 +2192,7 @@ def undo_csv_upload():
     return {'status': 'ok', 'undone': undone, 'kept': kept}, 200
 
 
-def save_manual_entry(date_str, fields, provisional=False):
+def save_manual_entry(date_str, fields, provisional=False, plan=False):
     """
     Writes/replaces MANUAL_ENTRY_JSON's entry for date_str with `fields`
     (only keys in FIELD_NAMES with a non-None value are kept — an omitted or
@@ -2216,6 +2216,8 @@ def save_manual_entry(date_str, fields, provisional=False):
     new_entry = {'date': date_str, **cleaned}
     if provisional and 'steps' in cleaned:
         new_entry['provisional'] = ['steps']   # v3.10.966: same-day catch-up (floor), not a correction - see merge_with_precedence
+        if plan:
+            new_entry['plan'] = ['steps']      # v3.10.1464: a PLAN (intention): never a floor, the first device figure replaces it even if lower
     kept.append(new_entry)
     with open(MANUAL_ENTRY_JSON, 'w', encoding='utf-8') as f:
         json.dump(kept, f, indent=2)
