@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1466 (21 Nov 2026)
+- Typed Steps Are a Plan: the "?" now says live replacement needs an Android phone with Health Connect, and that on an iPhone or a PC it happens when you import a device file or an Apple Health export. Text only; 8 languages.
+
 ## v3.10.1465 (21 Nov 2026)
 - Typed Steps Are a Plan, for people with no device (Pete's question): the app looks at your own history for device step figures. With none, the Settings card warns that nothing can replace a plan so a typed total just stays the day's number (leave it off), and the Steps card says "Planned. No device is reporting steps, so this stays as your number" instead of "waiting for your watch". With a device it is as before. Test p525 extended; language packs updated.
 
