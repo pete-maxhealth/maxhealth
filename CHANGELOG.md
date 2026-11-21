@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1452 (21 Nov 2026)
+- Reports → Treatment Analysis & Sessions: the chip list is smarter. Near-duplicate tags count as one in this view (Exercise: Walk = Exercise: Walking; "Resistance Bands" = "Exercise: Resistance Bands"), tags sit under their category with day counts, busiest first, long groups fold behind "+N more", and your selection is kept. Display only: nothing you logged is changed. Test p521; p106/107/109/112/168/392 re-run.
+
 ## v3.10.1451 — Warnings that appear as a message are impossible to miss, app-wide
 
 - Every message that tells you something went wrong or was refused (about 100 of the app's roughly 390 distinct messages: "Copy failed", "Could not read that file", "Sync failed", "Tick at least one thing to share", "Invalid weight", "Nothing to send yet"…) now shows as a red wash with a red border, bold text and a ⚠ mark, stays up longer (4 to 10 seconds, scaled to its length) and a tap dismisses it. Plain confirmations ("Saved ✓", Undo offers, "Error log cleared", "Nothing uncategorized ✓") are unchanged. The mark is drawn by the style sheet, so the wording and its translations are untouched. One place decides it: `mhToastIsBad` in `showToast`.
