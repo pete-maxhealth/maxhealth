@@ -3,7 +3,7 @@ import sys, json, os; sys.path.insert(0, __file__.rsplit('/',1)[0])
 from harness import *
 from playwright.sync_api import sync_playwright
 f = Findings()
-NEW = ['gareth','mick','chloe','eileen','dawn','josh','zara','marion','colin','ellie','dev']
+NEW = ['gareth','mick','chloe','eileen','dawn','josh','zara','marion','colin','ellie','dev','harold','carol']
 with fresh_server() as root, sync_playwright() as pw:
     page = pw.chromium.launch().new_context(viewport={'width': 390, 'height': 800}, service_workers='block').new_page(); errs = []
     page.on('pageerror', lambda e: errs.append(str(e)[:200]))
@@ -12,7 +12,7 @@ with fresh_server() as root, sync_playwright() as pw:
     ev = page.evaluate
     ids = ev("DEMO_PERSONAS.map(p=>p.id)")
     if len(ids) != len(set(ids)): f.add('BUG', 'duplicate persona ids')
-    if len(ids) < 28: f.add('BUG', f'only {len(ids)} demo personas for 27 starter packs')
+    if len(ids) < 28: f.add('BUG', f'only {len(ids)} demo personas for 28 starter packs')
     for i in NEW:
         if i not in ids: f.add('BUG', f'missing persona {i}')
     icons = ev("DEMO_PERSONA_ICONS")

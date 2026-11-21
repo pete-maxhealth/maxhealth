@@ -1,4 +1,4 @@
-"""Persona 142: Settings > Condition / Protocol explains that it only sets the carb target and report framing, and its link opens Change my focus (the 27 starter packs)."""
+"""Persona 142: Settings > Condition / Protocol explains that it only sets the carb target and report framing, and its link opens Change my focus (the 28 starter packs)."""
 import sys; sys.path.insert(0, __file__.rsplit('/',1)[0])
 from harness import *
 from playwright.sync_api import sync_playwright
@@ -10,7 +10,7 @@ with fresh_server() as root, sync_playwright() as pw:
     page.evaluate("state.onboarded=true; saveState()"); page.reload(); page.wait_for_timeout(1500)
     ev = page.evaluate
     row = ev("(()=>{const s=document.getElementById('settingsCondition'); return s ? s.parentElement.textContent : ''})()")
-    if '27 starter packs' not in row or 'carb target' not in row: f.add('BUG', 'protocol dropdown has no explanation of how it differs from the packs')
+    if '28 starter packs' not in row or 'carb target' not in row: f.add('BUG', 'protocol dropdown has no explanation of how it differs from the packs')
     if ev("document.getElementById('settingsCondition').options.length") != 9: f.add('BUG', 'protocol list is no longer the nine dietary protocols')
     ev("window.__fo=0; window.mhFocusOpen=function(){window.__fo=1}")
     ev("document.querySelector('#settingsCondition').parentElement.querySelector('a').click()")

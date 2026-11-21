@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1457 (21 Nov 2026)
+- New starter pack "Memory & brain health" (dementia), built for two ways of using it: a carer filling it in for the person (repeated questions, confusion, bad nights, wandering, missed or doubled medication, a memory-medication line) or someone protecting their own brain (mind-active time, social time, walks, Mediterranean-style meals, sleep). Habits and observations only, no claims.
+- Two new demo people: Harold (78, early Alzheimer's, his daughter fills it in) and Carol (54, family history, building habits), each with a treatment/habit history so Reports can compare days. Demo count 31, packs 28.
+- User guide paragraph added. Tests: p523 new; p124, p361, p142, p110 re-run. Still to do: videos and README story mention.
+
 ## v3.10.1456 (21 Nov 2026)
 - Inline warnings are noticed everywhere: any red or amber warning line in a screen (⚠ text, form/stock/shopping-list errors, expired-stock notice) now shows in the same box as the share-screen alerts and warning toasts, red for problems, amber for "careful". Ordinary red text (numbers, buttons, "g over" figures) is left alone. One rule (mhWarnify), text unchanged so translations still match. Test p522; p206-p210, p509, p520 re-run. Not done: the four-state green "saved" notice (backlog).
 
