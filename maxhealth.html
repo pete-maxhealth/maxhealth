@@ -6671,7 +6671,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1453'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1454'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -49841,8 +49841,8 @@ function mhCompareMetricsHtml() {
   const labVis = labs.filter(show);
   if (labVis.length) {
     const sel = labVis.filter(k => _treatmentMetricsSelected.includes(k)).length;
-    out += lbl('Blood tests') + `<button onclick="toggleTsShowLabs()" style="padding:6px 12px;border-radius:16px;font-size:12px;cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--text3);">🩸 ${labVis.length} marker${labVis.length === 1 ? '' : 's'}${sel ? ' (' + sel + ' selected)' : ''} ${_tsShowLabs ? '▴' : '▾'}</button>`;
-    if (_tsShowLabs) out += `<div style="margin-top:6px;">${row(labVis)}</div>`;
+    out += mhFoldBar('🩸 Blood tests', labVis.length, sel, _tsShowLabs || sel > 0, 'toggleTsShowLabs()');
+    if (_tsShowLabs || sel > 0) out += `<div style="margin:6px 0 8px;">${row(labVis)}</div>`;
     n += labVis.length;
   }
   if (!n) out = '<div style="font-size:12px;color:var(--text3);">Nothing to compare yet. Metrics appear here once they have data.</div>';
@@ -49853,8 +49853,11 @@ function mhCompareMetricsHtml() {
 // Treatment / tag chips for Treatment Sessions: real treatments first, then tags grouped by their
 // "Category:" prefix (the "Any <category>" chip sits at the head of its group), busiest first with day counts,
 // and long groups folded behind "+N more" so the list is not one long wall.
+function mhFoldBar(label, total, sel, open, fn) {
+  return `<button onclick="${fn}" style="display:flex;width:100%;align-items:center;gap:8px;margin:6px 0 2px;padding:9px 12px;border-radius:10px;font-size:13px;cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--text);text-align:left;"><span style="opacity:.6;">${open ? '▾' : '▸'}</span><span style="flex:1;">${label}</span><span style="font-size:11px;color:${sel ? 'var(--accent)' : 'var(--text3)'};">${sel ? sel + ' chosen · ' : ''}${total}</span></button>`;
+}
 let _tsOpenGroups = {};
-function toggleTsGroup(g) { _tsOpenGroups[g] = !_tsOpenGroups[g]; renderTreatmentSessionsPicker(); }
+function toggleTsGroup(g, dflt) { const cur = _tsOpenGroups[g] === undefined ? !!dflt : _tsOpenGroups[g]; _tsOpenGroups[g] = !cur; renderTreatmentSessionsPicker(); }
 function mhTreatmentChipsHtml(defs) {
   const chip = (t, label) => {
     const active = _treatmentSessionsSelected.includes(t.id);
@@ -49863,7 +49866,12 @@ function mhTreatmentChipsHtml(defs) {
   const row = h => `<div style="display:flex;flex-wrap:wrap;gap:6px;">${h}</div>`;
   const lbl = t => `<div style="font-size:10px;color:var(--text3);margin:10px 0 4px;">${t}</div>`;
   const real = defs.filter(t => !t.isTag);
-  let out = real.length ? row(real.map(t => chip(t, t.name)).join('')) : '';
+  let out = '';
+  if (real.length) {
+    const sel = real.filter(t => _treatmentSessionsSelected.includes(t.id)).length, open = _tsOpenGroups['__real'] !== false;
+    out += mhFoldBar('Treatments', real.length, sel, open, "toggleTsGroup('__real',true)");
+    if (open) out += `<div style="margin:6px 0 8px;">${row(real.map(t => chip(t, t.name)).join(''))}</div>`;
+  }
   const tags = defs.filter(t => t.isTag && t.id.indexOf('tag:') === 0);
   const cats = defs.filter(t => t.id.indexOf('tagcat:') === 0);
   const groups = {};
@@ -49872,11 +49880,12 @@ function mhTreatmentChipsHtml(defs) {
   Object.keys(groups).sort((a, b) => (a === '' ? 1 : b === '' ? -1 : groups[b].length - groups[a].length || a.localeCompare(b))).forEach(c => {
     const list = groups[c].slice().sort((a, b) => (b.n || 0) - (a.n || 0) || a.name.localeCompare(b.name));
     const head = c && catDefFor(c) ? chip(catDefFor(c), '🏷 Any ' + (catDefFor(c).name.replace(/^🏷 Any /, ''))) : '';
-    const LIM = 6, open = !!_tsOpenGroups[c] || list.some(t => _treatmentSessionsSelected.includes(t.id));
-    const shown = open ? list : list.slice(0, LIM);
+    const selN = list.filter(t => _treatmentSessionsSelected.includes(t.id)).length + (head && _treatmentSessionsSelected.includes('tagcat:' + c) ? 1 : 0);
+    const open = !!_tsOpenGroups[c] || selN > 0;
     const label = (t) => c ? t.name.replace(new RegExp('^🏷 ' + c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ':\\s*', 'i'), '🏷 ') : t.name;
-    out += lbl(c ? (catDefFor(c) ? catDefFor(c).name.replace(/^🏷 Any /, '') : c) : 'Other tags');
-    out += row(head + shown.map(t => chip(t, label(t))).join('') + (list.length > LIM ? `<button onclick="toggleTsGroup('${c.replace(/'/g, "\\'")}')" style="padding:6px 12px;border-radius:16px;font-size:12px;cursor:pointer;border:1px dashed var(--border);background:none;color:var(--accent);">${open ? 'Show fewer' : '+' + (list.length - LIM) + ' more'}</button>` : ''));
+    const title = c ? (catDefFor(c) ? catDefFor(c).name.replace(/^🏷 Any /, '') : c) : 'Other tags';
+    out += mhFoldBar(title, list.length, selN, open, `toggleTsGroup('${c.replace(/'/g, "\\'")}')`);
+    if (open) out += `<div style="margin:6px 0 8px;">` + row(head + list.map(t => chip(t, label(t))).join('')) + `</div>`;
   });
   return `<div style="margin-bottom:14px;">${out}</div>`;
 }

@@ -24,6 +24,7 @@ with fresh_server() as root, sync_playwright() as pw:
     st2 = ev("computeTreatmentSessionStats('tag:exercise: swim','weight',1,'0')")
     if not st2['insufficientData']: f.add('BUG', 'single day should be insufficient')
     ev("renderTreatmentSessionsPicker()")
+    ev("Object.keys(_tsOpenGroups).length||['treatment','exercise','']. forEach(g=>_tsOpenGroups[g]=true); renderTreatmentSessionsPicker()")
     sec = ev("document.getElementById('treatment-sessions-content').innerText")
     if 'Acupuncture' not in sec: f.add('BUG', 'picker does not list tag')
     if ev("_treatmentSessionsSelected.some(i=>i.indexOf('tag')===0)"): f.add('BUG', 'tags selected by default')
