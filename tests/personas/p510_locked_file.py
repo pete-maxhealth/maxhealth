@@ -21,6 +21,9 @@ with fresh_server() as root, sync_playwright() as pw:
     rp.evaluate("mhxFileSend()"); rp.wait_for_timeout(300); rp.locator('#appPromptInput').count() and f.add('FAIL', 'free user got a passphrase prompt'); 'Premium' in rp.inner_text('.app-modal-msg') or f.add('FAIL', 'no Premium message'); rp.evaluate("document.getElementById('appModalCancel').click()")
     # too-short passphrase
     sp.evaluate("mhxFileSend()"); sp.wait_for_selector('#appPromptInput'); sp.fill('#appPromptInput', 'short'); sp.click('#appModalConfirm'); sp.wait_for_timeout(500)
+    # v1448: an error is red with a warning mark; the red is the app's own --red
+    col = sp.evaluate("(()=>{const d=[...document.querySelectorAll('#mhXferOverlay div[role=alert]')].find(e=>e.textContent.includes('too short')); if(!d) return null; const r=getComputedStyle(document.documentElement).getPropertyValue('--red').trim(); const probe=document.createElement('i'); probe.style.color=r; document.body.appendChild(probe); const want=getComputedStyle(probe).color; probe.remove(); return [getComputedStyle(d).color===want, d.textContent.startsWith('⚠') && getComputedStyle(d).borderTopWidth!=='0px']})()")
+    col and col[0] and col[1] or f.add('FAIL', 'too-short passphrase message is not red with a warning mark: ' + str(col))
     'too short' in sp.inner_text('#mhXferOverlay') or f.add('FAIL', 'short passphrase accepted')
     # real save
     sp.evaluate("mhxFileSend()"); sp.wait_for_selector('#appPromptInput'); sp.fill('#appPromptInput', 'correct horse battery')
