@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1451 — Warnings that appear as a message are impossible to miss, app-wide
+
+- Every message that tells you something went wrong or was refused (about 100 of the app's roughly 390 distinct messages: "Copy failed", "Could not read that file", "Sync failed", "Tick at least one thing to share", "Invalid weight", "Nothing to send yet"…) now shows as a red wash with a red border, bold text and a ⚠ mark, stays up longer (4 to 10 seconds, scaled to its length) and a tap dismisses it. Plain confirmations ("Saved ✓", Undo offers, "Error log cleared", "Nothing uncategorized ✓") are unchanged. The mark is drawn by the style sheet, so the wording and its translations are untouched. One place decides it: `mhToastIsBad` in `showToast`.
+- Checked: new p520 (red token in dark and light, border, mark, text unchanged, tap to dismiss, stays up, an Undo toast never turns red, the classifier against the app's own message list), and p508, p510, p518, p338, p185, p186, p192, p180, p388, p451, p452, p133, p498, p162, p503, p502, p496, p424 pass. p364 reports only its usual note that `eraseEverythingOnThisPhone()` called directly asks nothing (the confirmation lives in the button). Not checked: the phone, and the in-screen warning lines that are not toasts (see BACKLOG).
+
 ## v3.10.1450 — Locked file: when Share is refused, the screen says why
 
 - On Pete's phone Share was refused even as .txt. The result screen now adds a small "Why:" line (secure page yes/no, share yes/no, file share check yes/no, json accepted/refused, txt accepted/refused) so the cause can be read from a screenshot. Save to this phone is the fallback.
