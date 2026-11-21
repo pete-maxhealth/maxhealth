@@ -60,7 +60,7 @@
 - **Meal planner** — "I'm planning on eating 2 eggs at 1pm": a separate plan with eaten + planned totals against your targets (including fat), a "Did you eat this?" prompt at the time, optional auto-log, and a fasting heads-up if you track fasting.
 - **Nine languages** — English, Spanish, German, French, Turkish, Portuguese (Brazil), Italian, Polish and Dutch, with flags, a picker in onboarding and Settings, and a one-tap way back to English. **✨ Translate this screen with AI** fills in anything not yet covered, with your consent, and remembers the answers on your phone. Machine-assisted translations, not clinician-reviewed.
 - **One Filter toolbar everywhere** — Filter, Open all, Close all, Default in the same place on every screen; every card can be hidden, folded and reordered; first-run "what would you like to start with?".
-- **Seventeen demo personas**, six of them new cohorts with tag data, so every feature can be explored without entering anything.
+- **Thirty-one demo personas** (including Harold, whose daughter fills it in for his early dementia, and Carol, building brain-healthy habits), many with tag data, so every feature can be explored without entering anything.
 
 **Earlier:**
 
