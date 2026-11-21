@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1463 (21 Nov 2026)
+- Memory & brain health guide: a plain "How a carer actually does it today" section (use the person's phone, the read-only family/clinic link, moving the log between phones) and an honest note that entering live from a second phone is not built yet (needs sync).
+
 ## v3.10.1462 (21 Nov 2026)
 - Treatment Analysis & Sessions: a short tag that is a CATEGORY of longer ones now nests them (Pete: "Resistance is the category of exercise and Resistance Bands is one example"). "Resistance" sits with "↳ Resistance Bands" under it, "Cardio" with "↳ Mixed Cardio"; picking the category compares the days of the category AND all its members. A bare "Exercise" tag is covered by "Any Exercise" instead of sitting in Other tags. Display only; nothing logged is changed. p521 extended; p106/107/112 re-run.
 
