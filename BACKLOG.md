@@ -65,7 +65,6 @@ Open, this phase:
 - [x] v1083 Drag-reorder on Statistics; light-theme checked for the Statistics tab and the sleep and outcomes reports (high-contrast theme not checked).
 - [x] v1082/1084 Colour and chart type per statistic and per Trends chart.
 - [x] v1085 What-moves-what: bedtime, next-morning weight change, treatment-session windows. (Whole treatment cycles as a unit are not modelled.)
-- [ ] Remaining personas through `alex_deep.py`. (Exported PDFs, reminders, language files offline and device import were already covered by p190, v3.10.1086; this line was stale, corrected 30 Oct 2026.)
 
 Older ideas, found in earlier phase chats and NOT confirmed built (check the code before starting):
 - [x] DROPPED (Pete, 10 Nov: not needed) Watch companion (square and round layouts): quick water / supplement / ketosis status, a daily touchpoint that drives people into the app.
@@ -315,3 +314,5 @@ Every new screen that can create a food must be added here and checked before re
   - Added 21 Nov (Pete loved the idea): make it ONE shared notice component with four states (red = warning, amber = careful, green = saved, accent = neutral), built on the existing theme tokens (--red-dim style wash, border, bold text, ⚠/✓ mark) so it works in light and dark. Phone to phone already uses the red one (v1448). Do the audit in this order: list every warning/error/confirmation line and toast, decide the state for each, then convert screen by screen with a rendered side-by-side check.
   - 21 Nov: DONE for toasts (v1451), inline red/amber warning lines (v1456) and in-screen error text (v1459). Still to do: a green "saved" state (success confirmations as a tick box where a toast is too fleeting), and an audit on a real phone for any error wording the pattern misses.
 
+
+- [ ] Videos (21 Nov 2026): Memory & brain health clip built (tools/video/c_brain_health.py, Harold demo, Alba, ~48 s) and sent to Pete to judge/upload; tour floor for it still to do. Wording follow-up: the Monthly Summary card says "your GBM protocol" and shows carb stats even for non-keto conditions (the clip avoids it); needs neutral text with new language keys.
