@@ -3004,6 +3004,7 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
           <span style="font-size:11px;color:var(--text3);">steps so far today <span title="Details" onclick="mhCardInfo('stepscalc')" class="mh-q">?</span></span>
         </div>
         <div id="stepsPlanNote" style="display:none;font-size:12px;color:var(--accent);margin-top:8px;">🕒 Planned, waiting for your watch</div>
+        <div id="stepsPlanNoDev" style="display:none;font-size:12px;color:var(--text3);margin-top:8px;">Planned. No device is reporting steps, so this stays as your number.</div>
         <div id="stepsHeadline" style="display:none;font-size:12px;color:var(--text2);margin-top:8px;padding-top:8px;border-top:1px solid var(--border);cursor:pointer;" onclick="toggleSection('steps-detail','stepsDetailLine','steps-detail-icon')"></div>
         <div id="stepsDetailLine" style="display:none;font-size:11px;color:var(--text3);margin-top:6px;line-height:1.6;"></div>
         <div id="stepscalcDetail" style="display:none;font-size:11px;color:var(--text3);margin-top:6px;line-height:1.6;">Type your total for today. Your own typed total counts until your watch, ring or phone (through Health Connect) reports the same or more, then the device figure takes over; devices follow the order you set in Settings. A walk you log under Exercise today is already inside this total, so it is never counted twice.</div>
@@ -5565,6 +5566,7 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
         <span style="font-size:13px;color:var(--text);">My typed steps are a plan: my watch replaces them</span>
         <input type="checkbox" id="settingStepsPlan" onchange="setStepsPlanMode(this.checked)" style="margin-top:3px;accent-color:var(--accent);">
       </label>
+      <div id="stepsPlanDevNote" style="display:none;font-size:12px;color:var(--yellow);line-height:1.5;margin-top:6px;">No watch, ring or phone steps found in your history yet. With no device reporting, nothing can replace a plan, so your typed total simply stays as the day's number. Leave this off unless you have a device.</div>
     </div>
     </div>
 
@@ -6691,7 +6693,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1464'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1465'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -26039,7 +26041,7 @@ function renderDailyStepsHeadline() {
   const stepsDetailEl = document.getElementById('stepsDetailLine');
   if (!stepsHeadlineEl || !stepsDetailEl) return;
   const hasRealEntry = !!(localStorage.getItem('mh_steps_today') || '').trim();
-  { const pn = document.getElementById('stepsPlanNote'); if (pn) pn.style.display = (hasRealEntry && mhStepsPlanMode()) ? 'block' : 'none'; }
+  { const pn = document.getElementById('stepsPlanNote'), pd = document.getElementById('stepsPlanNoDev'), on = hasRealEntry && mhStepsPlanMode(), dv = mhHasStepsDevice(); if (pn) pn.style.display = (on && dv) ? 'block' : 'none'; if (pd) pd.style.display = (on && !dv) ? 'block' : 'none'; }
   const baseline = getStepsBaseline();
   if (hasRealEntry) {
     const breakdown = getNonWalkingStepsToday();
@@ -39100,7 +39102,12 @@ function setStepsPlanMode(on) {
   try { updateDashboard(); } catch (_) {}
   showToast(on ? 'Typed steps are now a plan: your watch replaces them' : 'Typed steps are a floor again');
 }
-function mhRenderStepsPlanCard() { const cb = document.getElementById('settingStepsPlan'); if (cb) cb.checked = mhStepsPlanMode(); }
+// Does any device report steps for this person? Seen from their own history (days with a steps figure other than today's typed total).
+function mhHasStepsDevice() { try { const t = todayStr(); return (state.history || []).some(d => d.date !== t && parseInt(d.steps) > 0); } catch (_) { return false; } }
+function mhRenderStepsPlanCard() {
+  const cb = document.getElementById('settingStepsPlan'); if (cb) cb.checked = mhStepsPlanMode();
+  const n = document.getElementById('stepsPlanDevNote'); if (n) n.style.display = mhHasStepsDevice() ? 'none' : 'block';
+}
 function mhStepsRetireTyped(syncedSteps) {
   const typed = parseInt(localStorage.getItem('mh_steps_today')) || 0;
   if (typed > 0 && mhStepsPlanMode() && !(syncedSteps > 0)) return false;   // a plan waits for a real device figure
