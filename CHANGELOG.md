@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1453 (21 Nov 2026)
+- Reports → Treatment Analysis & Sessions, "Compare against": the metric chips now sit in five folded groups (Body, Nutrition, Activity and sleep, Fasting, Meal timing) with counts; a group opens when you tap it or has something chosen ("2 chosen"). Test p521 extended.
+
 ## v3.10.1452 (21 Nov 2026)
 - Reports → Treatment Analysis & Sessions: the chip list is smarter. Near-duplicate tags count as one in this view (Exercise: Walk = Exercise: Walking; "Resistance Bands" = "Exercise: Resistance Bands"), tags sit under their category with day counts, busiest first, long groups fold behind "+N more", and your selection is kept. Display only: nothing you logged is changed. Test p521; p106/107/109/112/168/392 re-run.
 

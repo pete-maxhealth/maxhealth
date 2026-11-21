@@ -30,6 +30,13 @@ with fresh_server() as root, sync_playwright() as pw:
     chk(ev("_treatmentSessionsSelected.includes('tagcat:exercise')"), 'selection lost on redraw')
     chk(ev("mhAnchorSessions('tagcat:exercise').length")>0, 'category sessions empty')
     chk(ev("JSON.stringify(state.history.map(d=>d.notes))") == before, 'history notes changed')
+    t=ev("document.getElementById('treatment-sessions-content').innerText")
+    chk('chosen' in t, 'metric group with a chosen metric not flagged')
+    ev("_treatmentMetricsSelected=[]; renderTreatmentSessionsPicker()")
+    nb=ev("document.querySelectorAll('#treatment-sessions-content button').length")
+    ev("toggleTsMetricGroup('Nutrition')"); nb2=ev("document.querySelectorAll('#treatment-sessions-content button').length")
+    chk(nb2>nb, f'metric group did not expand {nb}->{nb2}')
+    ev("toggleTreatmentMetricPill('calories')"); chk(ev("_treatmentMetricsSelected.includes('calories')"),'metric pick lost')
     for th in ('dark', 'light'):
         ev(f"document.documentElement.setAttribute('data-theme','{th}')")
         ev("document.getElementById('treatment-sessions-content').scrollIntoView()")
