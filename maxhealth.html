@@ -708,6 +708,9 @@
   .mh-topic-bar:empty { display: none; }
   .mh-topic-bar .mh-grp-chip, #mhTrendsGroupBar .mh-grp-chip { font-size: var(--mh-pill-fs) !important; padding: 3px 9px !important; font-family: inherit !important; line-height: 1.35 !important; }
   /* A collapsed card shrinks to one tidy list row: title left, position / hide / move controls right, action buttons tucked away (v3.10.944) */
+  /* Inline warning lines get noticed (Pete 21 Nov): red = problem, amber = careful. Same box as the share-screen alerts and warning toasts. Applied by mhWarnify(). */
+  .mh-warnbox { padding: 10px 12px !important; border: 1px solid var(--red); border-radius: 10px; background: var(--red-dim); color: var(--red) !important; font-size: 14px !important; line-height: 1.5 !important; font-weight: 600; }
+  .mh-warnbox.mh-warn-amber { border-color: var(--yellow); background: var(--yellow-dim); color: var(--yellow) !important; }
   /* Section headings stand out (Pete 21 Nov): bold display face, a touch larger, same on every screen. Colours stay as each section sets them. */
   .section-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: 0.02em; }
   .section-title.mh-collapsed { display: flex; align-items: center; flex-wrap: nowrap; gap: 8px; font-size: 15px !important; line-height: 1.25; padding: 9px 0 !important; margin: 0 !important; border-top: 1px solid var(--border); }
@@ -6673,7 +6676,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1455'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1456'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -40140,6 +40143,25 @@ function updateDataBackupWarningForMode(isLocal) {
 let _toastUndoUntil = 0;
 const MH_TOAST_BAD = /^⚠|\b(failed|failure|error|could not|couldn't|cannot|can't|unable to|not allowed|invalid|too short|too long|too large|too many|did not|didn't|isn't|is not a|not a valid|not supported|not found)\b|^nothing (to|is|set|selected|logged|counted|taken|found)\b|\bat least\b/i, MH_TOAST_OK = /error log cleared|nothing uncategorized|nothing left to translate/i;
 function mhToastIsBad(msg) { const m = String(msg || '').replace(/<[^>]*>/g, ''); return MH_TOAST_BAD.test(m) && !MH_TOAST_OK.test(m); }
+// Inline warnings: any div whose text starts with a warning mark and is red/amber, or a known error slot, becomes a visible box.
+function mhWarnify(root) {
+  try {
+    (root || document).querySelectorAll('div[style*="var(--red)"],div[style*="var(--yellow)"],[data-err],[data-bgterr],#mhStkErr').forEach(e => {
+      if (e.classList.contains('mh-warnbox') || e.closest('button,.toast,#toast')) return;
+      if (e.children.length > 4 || e.querySelector('div,button,input,select')) return;
+      const st = e.getAttribute('style') || '', tx = (e.textContent || '').trim();
+      const known = e.hasAttribute('data-err') || e.hasAttribute('data-bgterr') || e.id === 'mhStkErr' || e.hasAttribute('data-expired');
+      if (!tx || (!known && tx.charAt(0) !== '⚠')) return;
+      if (!known && !/color:\s*var\(--(red|yellow)\)/.test(st)) return;
+      e.classList.add('mh-warnbox'); if (/color:\s*var\(--yellow\)/.test(st)) e.classList.add('mh-warn-amber');
+      if (!e.hasAttribute('role')) e.setAttribute('role', 'alert');
+    });
+  } catch (_) {}
+}
+(function () { let q = 0; const go = () => { q = 0; mhWarnify(); };
+  const start = () => { try { new MutationObserver(() => { if (!q) q = requestAnimationFrame(go); }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style'] }); go(); } catch (_) {} };
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start); })();
+
 function showToast(msg, actionLabel, actionFn, duration = 2000) {
   const t = document.getElementById('toast');
   if (!t) { console.warn('Toast:', msg); return; }
