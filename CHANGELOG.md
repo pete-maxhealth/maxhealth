@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1450 — Locked file: when Share is refused, the screen says why
+
+- On Pete's phone Share was refused even as .txt. The result screen now adds a small "Why:" line (secure page yes/no, share yes/no, file share check yes/no, json accepted/refused, txt accepted/refused) so the cause can be read from a screenshot. Save to this phone is the fallback.
+- Checked: p510 (the Why line appears with the refusal and names both file types). Not checked: the real phone.
+
 ## v3.10.1449 — Locked file: Share works on Chrome for Android
 
 - On Pete's phone Share said it could not open a share sheet: Chrome's share sheet refuses .json files. Share now tries the file as .json and then as the same content named .txt (plain text, which Chrome accepts); the other person opens it with Open a locked file, which now accepts .txt as well as .json. If neither goes through the screen says so and points to Save to this phone.

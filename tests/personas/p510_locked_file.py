@@ -37,6 +37,9 @@ with fresh_server() as root, sync_playwright() as pw:
     sp.click('text=Share it'); sp.wait_for_timeout(500)
     sh = sp.evaluate("window.__sh"); sh == ['maxedhealth_locked_%s.txt|text/plain' % sp.evaluate("todayStr().replace(/\\//g,'-')")] or f.add('FAIL', 'share did not fall back to .txt: ' + str(sh))
     'Shared' in sp.inner_text('#mhXferOverlay') or f.add('FAIL', 'screen does not say it was shared')
+    # v1450: when the share sheet refuses, the screen says why (what the phone supports), so a refusal can be diagnosed from a screenshot
+    sp.evaluate("navigator.canShare=()=>false"); sp.click('text=Share it'); sp.wait_for_timeout(400)
+    tw = sp.inner_text('#mhXferOverlay'); 'Why:' in tw and 'json refused' in tw and 'txt refused' in tw and 'secure page yes' in tw or f.add('FAIL', 'share refusal does not say why: ' + tw[-200:])
     'txt' in (sp.evaluate("document.getElementById('mhxFileIn') ? document.getElementById('mhxFileIn').accept : ''") or sp.evaluate("(mhxBackHome(), document.getElementById('mhxFileIn').accept)")) or f.add('FAIL', 'the file picker does not accept .txt')
     path = os.path.join(tempfile.mkdtemp(), 'locked.json'); dl.value.save_as(path); raw = open(path).read()
     'Invented' in raw and f.add('FAIL', 'plain text in the locked file'); obj = json.loads(raw); obj.get('mhxsealed') == 1 or f.add('FAIL', 'file marker missing')

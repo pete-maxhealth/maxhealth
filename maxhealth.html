@@ -6668,7 +6668,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1449'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1450'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -29797,7 +29797,7 @@ function mhxRender() {
     h = head + '<div class="settings-card" style="padding:14px;margin-bottom:12px;"><div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:6px;">🔒 Your locked file is ready</div>'
       + '<div style="font-size:13px;color:var(--text2);line-height:1.6;">' + esc(F.name) + ' · ' + Math.max(1, Math.round(F.size / 1024)) + ' KB<br>Holding: ' + esc(MHX_SCOPES.filter(sc => _mhx.sel[sc[0]]).map(sc => sc[1]).join(', ')) + '</div>'
       + '<div style="font-size:13px;color:var(--text2);line-height:1.6;margin-top:8px;">Tell the other person the passphrase in a different message, not with the file. They open it on their phone at Settings, Data, Phone to phone, Open a locked file.</div></div>'
-      + (F.did ? '<div style="font-size:14px;color:var(--text);line-height:1.55;padding:12px 14px;border:1px solid var(--accent);border-radius:10px;margin-bottom:12px;">' + esc(F.did) + '</div>' : '')
+      + (F.did ? '<div style="font-size:14px;color:var(--text);line-height:1.55;padding:12px 14px;border:1px solid var(--accent);border-radius:10px;margin-bottom:12px;">' + esc(F.did) + (F.why ? '<div style="font-size:11px;color:var(--text3);margin-top:6px;">Why: ' + esc(F.why) + '</div>' : '') + '</div>' : '')
       + '<div style="display:flex;gap:8px;flex-wrap:wrap;">' + btn('📤 Share it (messages, email, Drive…)', 'mhxFileShare()', acc) + btn('💾 Save to this phone', 'mhxFileSave()') + btn('Done', 'mhxBackHome()') + '</div>';
   } else if (v === 'done') {
     const r = _mhx.res || {}, bits = [];
@@ -29918,12 +29918,13 @@ async function mhxFileSend() {
 async function mhxFileShare() {
   const F = _mhx.file; if (!F) return;
   // Chrome's share sheet only takes certain file types and refuses .json, so it is offered as a plain .txt too (same content: the app reads either).
-  const tries = [[F.name, 'application/json'], [F.name.replace(/\.json$/, '.txt'), 'text/plain']];
+  const tries = [[F.name, 'application/json'], [F.name.replace(/\.json$/, '.txt'), 'text/plain']], why = [];
+  why.push('secure page ' + (window.isSecureContext ? 'yes' : 'no'), 'share ' + (typeof navigator.share === 'function' ? 'yes' : 'no'), 'file share check ' + (typeof navigator.canShare === 'function' ? 'yes' : 'no'));
   for (const [nm, ty] of tries) {
-    try { const file = new File([F.text], nm, { type: ty }); if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'MaxedHealth locked transfer' }); F.did = 'Shared ✓ Your phone opened its share sheet and you picked where to send it. The other person opens it in MaxedHealth with Open a locked file.'; mhxRender(); return; } }
+    try { const file = new File([F.text], nm, { type: ty }); const ok = !!(navigator.canShare && navigator.canShare({ files: [file] })); why.push(nm.split('.').pop() + ' ' + (ok ? 'accepted' : 'refused')); if (ok) { await navigator.share({ files: [file], title: 'MaxedHealth locked transfer' }); F.did = 'Shared ✓ Your phone opened its share sheet and you picked where to send it. The other person opens it in MaxedHealth with Open a locked file.'; mhxRender(); return; } }
     catch (e) { if (e && e.name === 'AbortError') { F.did = 'Sharing was cancelled. Nothing was sent.'; mhxRender(); return; } }
   }
-  F.did = 'This phone would not open its share sheet for this file, so use Save to this phone instead.'; mhxRender();
+  F.did = 'This phone would not open its share sheet for this file, so use Save to this phone instead.'; F.why = why.join(', '); mhxRender();
 }
 function mhxFileSave() {
   const F = _mhx.file; if (!F) return;
