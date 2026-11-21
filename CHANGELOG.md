@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1461 (21 Nov 2026)
+- Memory & brain health pack: two more habit lines, "Blood pressure check" and "Hearing or eye check", because the app has no blood-pressure or hearing metric and both are on the Lancet risk list. Logged as sessions (note the reading) so Reports can compare days around them.
+
 ## v3.10.1460 (21 Nov 2026)
 - New guide page docs/memory-brain-health.html: the two ways in (carer filling it in, or looking after your own brain), what the evidence says labelled Proven / Early Stage / Speculative (Lancet Commission risk factors, FINGER and U.S. POINTER lifestyle trials, supplements and ketone approaches), GP and genetic counselling first, how to start. Habits wording only. Linked from the user guide. p126, p492, p371 re-run (p371's one review note about the story page is old).
 
