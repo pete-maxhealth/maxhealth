@@ -6679,7 +6679,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1458'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1459'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -40161,10 +40161,22 @@ function mhWarnify(root) {
     });
   } catch (_) {}
 }
+// Error text that code puts into a screen ("Couldn't generate summary: ...", "Error reading file", "Could not reach the server"):
+// checked per changed element, so it costs nothing on a quiet screen, and un-boxed again if the same element later shows a real answer.
+const MH_ERR_TEXT = /^(couldn['’]t|could not|can['’]t|cannot|error\b|failed|something went wrong|sorry|unable to)/i;
+function mhWarnifyEl(e) {
+  if (!e || e.nodeType !== 1 || e.closest('button,.toast,#toast,textarea,input,select')) return;
+  const tx = (e.textContent || '').trim();
+  const auto = e.classList.contains('mh-warn-auto');
+  const match = e.children.length === 0 && tx.length > 0 && tx.length < 260 && MH_ERR_TEXT.test(tx);
+  if (match && !e.classList.contains('mh-warnbox')) { e.classList.add('mh-warnbox', 'mh-warn-auto'); if (!e.hasAttribute('role')) e.setAttribute('role', 'alert'); }
+  else if (!match && auto) { e.classList.remove('mh-warnbox', 'mh-warn-auto'); if (e.getAttribute('role') === 'alert') e.removeAttribute('role'); }
+}
 (function () { let q = 0; const go = () => { q = 0; mhWarnify(); };
-  const start = () => { try { new MutationObserver(() => { if (!q) q = requestAnimationFrame(go); }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style'] }); go(); } catch (_) {} };
+  const start = () => { try { new MutationObserver(recs => {
+      try { recs.forEach(r => { let t = r.target; if (t.nodeType === 3) t = t.parentElement; if (t && t.nodeType === 1 && r.type !== 'attributes') mhWarnifyEl(t); (r.addedNodes || []).forEach(n => { if (n.nodeType === 1) { mhWarnifyEl(n); if (n.children && n.children.length < 40) n.querySelectorAll('*').forEach(c => { if (!c.children.length) mhWarnifyEl(c); }); } }); }); } catch (_) {}
+      if (!q) q = requestAnimationFrame(go); }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style'] }); go(); } catch (_) {} };
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start); })();
-
 function showToast(msg, actionLabel, actionFn, duration = 2000) {
   const t = document.getElementById('toast');
   if (!t) { console.warn('Toast:', msg); return; }

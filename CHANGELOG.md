@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1459 (21 Nov 2026)
+- Error messages that appear inside a screen ("Couldn't generate summary: ...", "Error reading file", "Could not reach the server", "Something went wrong...") now show in the same red warning box. Checked per changed element (no cost on a quiet screen); an element that later shows a real answer loses the box; long text is never boxed. Test p522 extended; p13, p509, p206, p92, p520, p524 re-run.
+
 ## v3.10.1458 (21 Nov 2026)
 - Monthly Summary, Research Digest and a new Trial Watch are now for EVERY condition, not just GBM (Pete's request). The summary prompt, the research request and the trial-watch request are built from the chosen condition plus the person's own symptom and treatment lists; GBM keeps its own titles, wording and prompt exactly. With more than one condition tracked, a "pick one" row chooses which to run, and saved digests are kept per condition (older ones count as GBM). Searchable, hideable and reorderable as before. Help text, user guide, README and 8 languages updated. Test p524 new; p13 (no longer expects these hidden), p32, p92 re-run.
 

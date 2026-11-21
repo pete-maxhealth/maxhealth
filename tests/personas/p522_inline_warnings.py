@@ -28,6 +28,14 @@ with fresh_server() as root, sync_playwright() as pw:
         r = ev("""(()=>{const e=document.getElementById('w1'),c=getComputedStyle(e),p=document.createElement('i');p.style.color=getComputedStyle(document.documentElement).getPropertyValue('--red');document.body.appendChild(p);const red=getComputedStyle(p).color;p.remove();
           return {col:c.color===red,bord:c.borderTopColor===red,fs:c.fontSize,txt:e.textContent,role:e.getAttribute('role')}})()""")
         chk(r['col'] and r['bord'], f'{th}: not red: {r}'); chk(r['fs'] == '14px' and r['role'] == 'alert', f'{th}: size/role {r}'); chk(r['txt'] == '⚠ Name needed before saving', f'{th}: text changed')
+        # error text put into a screen by code is boxed, and un-boxed when the same element shows a real answer
+        ev("const o=document.createElement('div');o.id='e1';document.getElementById('t522').appendChild(o)")
+        ev("document.getElementById('e1').textContent=\"Couldn't generate summary: Not allowed\""); pg.wait_for_timeout(300)
+        chk('mh-warnbox' in cl('e1'), f'{th}: error text not boxed')
+        ev("document.getElementById('e1').textContent='Your month looked steady, with protein on target.'"); pg.wait_for_timeout(300)
+        chk('mh-warnbox' not in cl('e1'), f'{th}: real answer left boxed')
+        ev("document.getElementById('e1').textContent='Error handling in the kitchen: a long, real answer that merely starts with a word. '.repeat(8)"); pg.wait_for_timeout(300)
+        chk('mh-warnbox' not in cl('e1'), f'{th}: long answer boxed')
         pg.screenshot(path=f'/tmp/p522_{th}.png')
     for e in errs: f.add('JS-exception', e)
 print('findings', len(f))
