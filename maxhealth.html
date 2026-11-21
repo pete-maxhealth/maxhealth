@@ -6679,7 +6679,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1461'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1462'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -49834,22 +49834,42 @@ function mhTagsManage() {
   };
   document.body.appendChild(m); draw();
 }
+// A short tag can be a CATEGORY of longer ones in the same group: "Resistance" holds "Resistance Bands", "Cardio" holds "Mixed Cardio".
+// Returns { parentKey: [memberKeys] } (display only). Picking the category compares the days of the category and all its members.
+function mhTagSubcats(days) {
+  const strip = k => String((days[k] || {}).name || k).toLowerCase().replace(/^[^:]{1,30}:\s*/, '').trim();
+  const out = {}, keys = Object.keys(days);
+  const cat = k => (/^([^:]{1,30}):\s*\S/.exec((days[k] || {}).name || '') || [0, ''])[1].trim().toLowerCase();
+  keys.forEach(m => {
+    const sm = strip(m); let best = null;
+    keys.forEach(p => {
+      if (p === m || cat(p) !== cat(m)) return;
+      const sp = strip(p);
+      if (!sp || /\s/.test(sp) || sp === sm) return;
+      if (new RegExp('(^|\\s)' + sp.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|\\s)').test(sm) && (!best || sp.length > strip(best).length)) best = p;
+    });
+    if (best) (out[best] = out[best] || []).push(m);
+  });
+  return out;
+}
 function mhAnchorDefs() {
   const defs = loadTreatmentDefs().filter(t => t.active !== false && mhCondMatch(t));
-  const days = mhTagDaysSmart(); const cats = {};
+  const days = mhTagDaysSmart(); const cats = {}; const subs = mhTagSubcats(days); const parentOf = {};
+  Object.keys(subs).forEach(p => subs[p].forEach(m => { parentOf[m] = p; }));
   const tags = Object.keys(days).sort().map(k => {
     const m = /^([^:]{1,30}):\s*\S/.exec(days[k].name); if (m) { const c = m[1].trim().toLowerCase(); (cats[c] = cats[c] || { name: m[1].trim(), n: 0 }).n++; }
-    return { id: 'tag:' + k, name: '🏷 ' + days[k].name, active: true, isTag: true, n: days[k].dates.size, cat: (/^([^:]{1,30}):\s*\S/.exec(days[k].name) || [0, ''])[1].trim() };
+    const _all = new Set(days[k].dates); (subs[k] || []).forEach(m => days[m].dates.forEach(d => _all.add(d)));
+    return { id: 'tag:' + k, name: '🏷 ' + days[k].name, active: true, isTag: true, n: _all.size, members: (subs[k] || []).map(m => 'tag:' + m), parent: parentOf[k] ? 'tag:' + parentOf[k] : '', cat: (/^([^:]{1,30}):\s*\S/.exec(days[k].name) || [0, ''])[1].trim() };
   });
   const catDefs = Object.keys(cats).sort().map(c => ({ id: 'tagcat:' + c, name: '🏷 Any ' + cats[c].name, active: true, isTag: true }));
-  return defs.concat(catDefs, tags);
+  return defs.concat(catDefs, tags.filter(t => !(cats[t.id.slice(4)] && !t.cat)));   // a bare "Exercise" tag is covered by "Any Exercise"
 }
 function mhAnchorSessions(id) {
   id = String(id || '');
-  if (id.indexOf('tag:') === 0) { const d = mhTagDaysSmart()[id.slice(4)]; return d ? [...d.dates].map(date => ({ date, treatmentId: id })) : []; }
+  if (id.indexOf('tag:') === 0) { const all = mhTagDaysSmart(), k = id.slice(4), d = all[k]; if (!d) return []; const set = new Set(d.dates); (mhTagSubcats(all)[k] || []).forEach(m => all[m].dates.forEach(x => set.add(x))); return [...set].map(date => ({ date, treatmentId: id })); }
   if (id.indexOf('tagcat:') === 0) {
     const c = id.slice(7); const set = new Set(); const days = mhTagDaysSmart();
-    Object.keys(days).forEach(k => { if (k.indexOf(c + ':') === 0) days[k].dates.forEach(x => set.add(x)); });
+    Object.keys(days).forEach(k => { if (k.indexOf(c + ':') === 0 || k === c) days[k].dates.forEach(x => set.add(x)); });
     return [...set].map(date => ({ date, treatmentId: id }));
   }
   return loadTreatmentLog().filter(s => s.treatmentId === id);
@@ -49955,13 +49975,18 @@ function mhTreatmentChipsHtml(defs) {
   const catDefFor = c => cats.find(x => x.id === 'tagcat:' + c);
   Object.keys(groups).sort((a, b) => (a === '' ? 1 : b === '' ? -1 : groups[b].length - groups[a].length || a.localeCompare(b))).forEach(c => {
     const list = groups[c].slice().sort((a, b) => (b.n || 0) - (a.n || 0) || a.name.localeCompare(b.name));
+    const byId = {}; list.forEach(t => { byId[t.id] = t; });
     const head = c && catDefFor(c) ? chip(catDefFor(c), '🏷 Any ' + (catDefFor(c).name.replace(/^🏷 Any /, ''))) : '';
     const selN = list.filter(t => _treatmentSessionsSelected.includes(t.id)).length + (head && _treatmentSessionsSelected.includes('tagcat:' + c) ? 1 : 0);
     const open = !!_tsOpenGroups[c] || selN > 0;
     const label = (t) => c ? t.name.replace(new RegExp('^🏷 ' + c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ':\\s*', 'i'), '🏷 ') : t.name;
     const title = c ? (catDefFor(c) ? catDefFor(c).name.replace(/^🏷 Any /, '') : c) : 'Other tags';
     out += mhFoldBar(title, list.length, selN, open, `toggleTsGroup('${c.replace(/'/g, "\\'")}')`);
-    if (open) out += `<div style="margin:6px 0 8px;">` + row(head + list.map(t => chip(t, label(t))).join('')) + `</div>`;
+    const top = list.filter(t => !t.parent || !byId[t.parent]);
+    const one = t => (t.members && t.members.length && t.members.some(id => byId[id]))
+      ? `<div style="flex-basis:100%;padding:6px 8px;border-left:2px solid var(--border);border-radius:4px;background:var(--surface);">${row(chip(t, label(t)) + t.members.map(id => byId[id]).filter(Boolean).sort((a, b) => (b.n || 0) - (a.n || 0)).map(m => chip(m, '↳ ' + label(m).replace('🏷 ', ''))).join(''))}</div>`
+      : chip(t, label(t));
+    if (open) out += `<div style="margin:6px 0 8px;">` + row(head + top.map(one).join('')) + `</div>`;
   });
   return `<div style="margin-bottom:14px;">${out}</div>`;
 }
