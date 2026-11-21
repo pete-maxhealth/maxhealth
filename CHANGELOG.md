@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1460 (21 Nov 2026)
+- New guide page docs/memory-brain-health.html: the two ways in (carer filling it in, or looking after your own brain), what the evidence says labelled Proven / Early Stage / Speculative (Lancet Commission risk factors, FINGER and U.S. POINTER lifestyle trials, supplements and ketone approaches), GP and genetic counselling first, how to start. Habits wording only. Linked from the user guide. p126, p492, p371 re-run (p371's one review note about the story page is old).
+
 ## v3.10.1459 (21 Nov 2026)
 - Error messages that appear inside a screen ("Couldn't generate summary: ...", "Error reading file", "Could not reach the server", "Something went wrong...") now show in the same red warning box. Checked per changed element (no cost on a quiet screen); an element that later shows a real answer loses the box; long text is never boxed. Test p522 extended; p13, p509, p206, p92, p520, p524 re-run.
 
