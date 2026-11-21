@@ -1204,6 +1204,9 @@
   /* A message that says something went wrong or was refused: the app's red wash, a warning mark (drawn by CSS so the text stays exactly as written), bold, and it stays up longer (v3.10.1451). */
   .toast.toast-bad { background: var(--red-dim); border-color: var(--red); color: var(--red); font-weight: 600; border-radius: 14px; }
   .toast.toast-bad > span:first-child::before { content: '⚠ '; }
+  /* Success reads as success (Pete 21 Nov): green edge and tick, same shape as the warning toast. */
+  .toast.toast-good { background: var(--accent-dim); border-color: var(--accent); border-radius: 14px; }
+  .toast.toast-good:not(.toast-has-tick) > span:first-child::before { content: '✓ '; color: var(--accent); font-weight: 700; }
   .toast-undo {
     color: var(--green); font-weight: 700; font-family: 'Space Mono', monospace;
     font-size: 12px; cursor: pointer; padding: 2px 6px;
@@ -6693,7 +6696,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1466'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1467'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -40181,6 +40184,8 @@ function updateDataBackupWarningForMode(isLocal) {
 
 let _toastUndoUntil = 0;
 const MH_TOAST_BAD = /^⚠|\b(failed|failure|error|could not|couldn't|cannot|can't|unable to|not allowed|invalid|too short|too long|too large|too many|did not|didn't|isn't|is not a|not a valid|not supported|not found)\b|^nothing (to|is|set|selected|logged|counted|taken|found)\b|\bat least\b/i, MH_TOAST_OK = /error log cleared|nothing uncategorized|nothing left to translate/i;
+const MH_TOAST_GOOD = /✓|^(saved|added|copied|deleted|restored|imported|updated|done|logged|applied|removed|renamed|moved|exported|shared|sent)\b/i;
+function mhToastIsGood(msg) { const m = String(msg || '').replace(/<[^>]*>/g, ''); return MH_TOAST_GOOD.test(m) && !mhToastIsBad(m); }
 function mhToastIsBad(msg) { const m = String(msg || '').replace(/<[^>]*>/g, ''); return MH_TOAST_BAD.test(m) && !MH_TOAST_OK.test(m); }
 // Inline warnings: any div whose text starts with a warning mark and is red/amber, or a known error slot, becomes a visible box.
 function mhWarnify(root) {
@@ -40221,6 +40226,8 @@ function showToast(msg, actionLabel, actionFn, duration = 2000) {
   if (actionLabel && actionFn) _toastUndoUntil = Date.now() + Math.max(duration, 2000);
   if (_toastTimer) clearTimeout(_toastTimer);
   const bad = !(actionLabel && actionFn) && mhToastIsBad(msg);
+  const good = !bad && !(actionLabel && actionFn) && mhToastIsGood(msg);
+  t.classList.toggle('toast-good', good); t.classList.toggle('toast-has-tick', good && /✓/.test(String(msg)));
   t.classList.toggle('toast-bad', bad); t.setAttribute('role', bad ? 'alert' : 'status'); t.onclick = bad ? () => { t.classList.remove('show'); } : null;
   if (bad) duration = Math.min(10000, Math.max(duration, 4000 + String(msg).length * 45));   // long enough to read, and a tap dismisses it
   t.innerHTML = `<span>${msg}</span>`;

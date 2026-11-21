@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1467 (21 Nov 2026)
+- Success messages read as success: confirmations ("Saved ✓", "Added to shopping list", "Copied", "Deleted", "Updated" and similar) now show with a green edge and tick, the same shape as the red warning toast. Messages that already carry a ✓ get no second one; Undo toasts and warnings are unchanged. p520 extended.
+
 ## v3.10.1466 (21 Nov 2026)
 - Typed Steps Are a Plan: the "?" now says live replacement needs an Android phone with Health Connect, and that on an iPhone or a PC it happens when you import a device file or an Apple Health export. Text only; 8 languages.
 
