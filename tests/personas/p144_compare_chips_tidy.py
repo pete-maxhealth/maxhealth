@@ -14,6 +14,9 @@ with fresh_server() as root, sync_playwright() as pw:
     sel = "#treatment-sessions-content button"
     names = ev(f"[...document.querySelectorAll('{sel}')].map(b=>b.textContent.trim())")
     if len(names) > 22: f.add('BUG', f'still a wall of chips: {len(names)}')
+    # since v3.10.1452/1454 the metric groups are folded bars; open them all before looking for chips
+    ev("['Body','Nutrition','Activity and sleep','Fasting','Meal timing','Other'].forEach(g => { if (!_tsOpenMetricGroups[g] && [...document.querySelectorAll('#treatment-sessions-content button')].some(b => b.textContent.includes(g))) toggleTsMetricGroup(g); })")
+    names = ev(f"[...document.querySelectorAll('{sel}')].map(b=>b.textContent.trim())")
     if 'Weight' not in names: f.add('BUG', 'Weight chip missing although the persona has weight data')
     if 'Total Cholesterol' in names or 'GKI (Glucose Ketone Index)' in names: f.add('BUG', 'no-data metric chips still shown')
     heads = ev("document.getElementById('treatment-sessions-content').textContent")

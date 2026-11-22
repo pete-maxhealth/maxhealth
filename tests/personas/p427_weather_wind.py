@@ -29,7 +29,8 @@ with fresh_server() as root, sync_playwright() as pw:
     page.fill('#onboardWeight', '82'); page.fill('#onboardTarget', '78')
     page.evaluate("onboardNext(4)"); page.evaluate("obSetActivity('light')"); page.evaluate("obSetGoal('lose')")
     page.evaluate("onboardNext(5)"); page.evaluate("obSetCondition('general')")
-    page.evaluate("onboardNext(6)"); page.evaluate("onboardFinish()"); page.wait_for_timeout(1500)
+    with page.expect_navigation(wait_until='load', timeout=20000): page.evaluate("onboardNext(6); onboardFinish()")  # setup reloads the page; the weather code loads with it
+    page.wait_for_timeout(1500)
     page.evaluate("window.__mhWxHour = 5; localStorage.setItem('mh_wx_loc', JSON.stringify({lat:38.42,lon:27.14,name:'Izmir'}))")
     page.evaluate("mhWxRefresh(true)"); page.wait_for_timeout(1500)
     txt = lambda: page.evaluate("document.getElementById('mhWxCard').innerText")

@@ -29,7 +29,8 @@ with fresh_server() as root, sync_playwright() as pw:
     page.fill('#onboardWeight', '82'); page.fill('#onboardTarget', '78')
     page.evaluate("onboardNext(4)"); page.evaluate("obSetActivity('light')"); page.evaluate("obSetGoal('lose')")
     page.evaluate("onboardNext(5)"); page.evaluate("obSetCondition('general')")
-    page.evaluate("onboardNext(6)"); page.evaluate("onboardFinish()"); page.wait_for_timeout(1500)
+    with page.expect_navigation(wait_until='load', timeout=20000): page.evaluate("onboardNext(6); onboardFinish()")  # setup reloads the page; the weather card draws on load
+    page.wait_for_timeout(1500)
     txt = lambda: page.evaluate("document.getElementById('mhWxCard').innerText")
     wt = lambda: page.evaluate("document.getElementById('waterTarget').innerText")
     if 'Add local weather' not in txt(): f.add('BUG', 'no add-weather prompt: ' + txt()[:120])

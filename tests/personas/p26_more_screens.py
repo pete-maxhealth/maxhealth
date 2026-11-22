@@ -20,6 +20,7 @@ with fresh_server() as root, sync_playwright() as pw:
     b = pw.chromium.launch(); errs = []; calls = []
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block')
     ctx.route(BLOCK, lambda r: r.abort())
+    ctx.route(re.compile(r'^https://www\.gstatic\.com/generate_204'), lambda r: r.fulfill(status=204, body=''))  # the app's online probe: the AI is stubbed below, so the phone is "online"
     def stub(route):
         req = json.loads(route.request.post_data or '{}'); calls.append(req)
         out = FOOD if req.get('system') else AI_DAY
