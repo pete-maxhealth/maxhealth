@@ -2,6 +2,13 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1470 (22 Nov 2026)
+Nutrient cover, a new Reports card. [roadmap:nutrient-cover]
+- Fibre, iron, potassium, magnesium, vitamin D, salt and omega-3: the average a day from the foods you logged, against UK reference intakes for your age and sex (adults 19 and over; salt is a limit; there is no UK reference for total omega-3, so it shows the average only).
+- Unknown is never zero: each line says "figure on N of M days", only days whose foods carry the figure count, and the card says every line is a minimum. Missing sex or age says what to add; under 19 shows no reference.
+- Follows the Reports date range; show/hide and reorder like its neighbours; a "?" explains it; findable in search; in the Analysis topic chip; in the AI context as minimums, never a deficiency. Demo people carry sample figures (their snacks carry none, so the gaps show).
+- Test p527. Neighbours: see the run list in BACKLOG.
+
 ## v3.10.1469 (22 Nov 2026)
 - Nightly sweep fixes. The Monthly Summary card no longer says "your GBM protocol" for people tracking another condition (it now says "your protocol"); the Memory & brain health pack description carries the same "nothing here is advice" line as the other packs; four code comments name Pete Spence in full; the reworded Research Digest / Trial Watch / Monthly Summary help line and the Monthly Summary line are translated again (8 languages, tools/lang_add_sweep_p.py). Tests brought up to date: p144 (Compare chips are folded groups), p158 (29 packs), p31 (waits for the reload after setup), p26 (online probe answered), p427 (same reload wait as p31), p513 (tick list behind "Change what to share", Premium code send asks in a dialog). Not fixed, known: p278 (151px bar in the nightly container), p364 and p404 are very slow crawls.
 - Checked: p64, p99, p08, p478, p26, p31, p144, p158, p513 and neighbours.

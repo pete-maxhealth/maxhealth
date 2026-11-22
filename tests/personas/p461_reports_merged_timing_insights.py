@@ -22,6 +22,8 @@ with fresh_server() as root, sync_playwright() as pw:
     # saved layout from before: same sequence, dead key dropped, hidden list cleaned
     order = ev("getGenericOrder('reports')"); hid = ev("getGenericHidden('reports')")
     want = [k for k in old[::-1] if k != 'rpt-wheneat']
+    if 'rpt-nutrients' not in order: f.add('BUG', '7b: a card added later is missing from an old saved order')
+    order = [k for k in order if k != 'rpt-nutrients']   # v3.10.1470: a newer card is slotted in beside its default neighbour
     if order != want: f.add('BUG', f'7: old saved order not carried over in sequence: {order}')
     if hid != ['rpt-weightproto']: f.add('BUG', f'8: old hidden list not cleaned: {hid}')
     # card shows when any part shows, hides when none does

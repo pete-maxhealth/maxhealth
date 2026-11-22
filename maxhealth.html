@@ -4604,6 +4604,16 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
       </div>
     </div>
 
+    <!-- Nutrient cover (v3.10.1470): iron, potassium, magnesium, vitamin D, fibre, salt and omega-3 from the foods you logged, against UK reference intakes for your age and sex. Unknown is shown as unknown, never as zero. -->
+    <div id="rpt-nutrientscard" class="card-unit" style="display:none;margin-bottom:20px;">
+      <div class="section-title" id="title-rpt-nutrients" style="color:var(--accent);cursor:pointer;" onclick="toggleSection('rpt-nutrients','rpt-nutrients-wrap','rpt-nutrients-icon')">Nutrient cover <span id="rpt-nutrients-icon" style="font-size:12px;color:var(--text3);">▾</span></div>
+      <div id="rpt-nutrients-wrap">
+      <div class="settings-card" style="padding:14px 16px;">
+        <div id="nutrients-report-content"></div>
+      </div>
+      </div>
+    </div>
+
     <!-- Treatment Analysis — shows when chemo/treatment tags exist in history -->
     <div id="rpt-treatmentcard" class="card-unit" style="display:none;margin-bottom:20px;">
       <div class="section-title" id="title-rpt-treatment" style="color:#a855f7;cursor:pointer;" onclick="toggleSection('rpt-treatment','rpt-treatment-wrap','rpt-treatment-icon')">Treatment Analysis &amp; Sessions <span id="rpt-treatment-icon" style="font-size:12px;color:var(--text3);">▾ hide</span></div>
@@ -6696,7 +6706,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1469'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1470'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -8635,6 +8645,7 @@ const GENERIC_SECTION_IDS = {
     'rpt-sleepketo': ['title-rpt-sleepketo', 'rpt-sleepketo-wrap'],
     'rpt-fasting': ['title-rpt-fasting', 'rpt-fasting-wrap'],
     'rpt-weightproto': ['title-rpt-weightproto', 'rpt-weightproto-wrap'],
+    'rpt-nutrients': ['title-rpt-nutrients', 'rpt-nutrients-wrap'],
     'rpt-treatment': ['title-rpt-treatment', 'rpt-treatment-wrap'],
     'rpt-gbm': ['rpt-gbm-title', 'rpt-gbm-wrap'],
     'rpt-research': ['rpt-research-title', 'rpt-research-wrap'],
@@ -8695,7 +8706,7 @@ const GENERIC_SECTION_IDS = {
 };
 const GENERIC_DEFAULT_ORDER = {
   trends: ['trends-patterns', 'trends-periodcmp', 'trends-wellness'],
-  reports: ['rpt-summary', 'rpt-insights-box', 'activitycredit', 'rpt-askai', 'rpt-export', 'rpt-sleepketo', 'rpt-fasting', 'rpt-weightproto', 'rpt-treatment', 'rpt-gbm', 'rpt-research'],
+  reports: ['rpt-summary', 'rpt-insights-box', 'activitycredit', 'rpt-askai', 'rpt-export', 'rpt-sleepketo', 'rpt-fasting', 'rpt-weightproto', 'rpt-nutrients', 'rpt-treatment', 'rpt-gbm', 'rpt-research'],
   manage: ['set-aiprovider', 'set-language', 'set-profile', 'set-carbceilings', 'set-exoffset', 'set-deviceprec', 'set-formulas', 'set-carer', 'set-notifications', 'set-idletimeout', 'set-water', 'set-fibre', 'set-fasting', 'set-timingtips', 'set-tableware', 'set-stepsbaseline', 'set-stepsplan', 'set-premium', 'set-about', 'set-setup', 'set-supplements', 'set-symptoms', 'set-treatments', 'set-labresults', 'set-reportprofiles'],
   import: ['imp-sync', 'imp-manual', 'set-databackup', 'imp-restore', 'imp-gaps'],   // Wearable History and Add New Device now live inside the Sync card (v3.10.1227)
   dailyview: ['dv-activity', 'dv-sleep', 'dv-meals', 'dv-weight'],
@@ -19642,6 +19653,7 @@ const SITE_SEARCH_SETTINGS = [
   { label: 'Fasting & when you eat (Reports)', key: 'rpt-fasting', subtab: 'reports', tab: 'insights', keywords: 'fast fasting overnight eating window intermittent meal timing first last meal meal times card trends compare metrics statistics around treatment sessions diabetes oncology adviser when eat meal timing time of day protein carbs fat breakfast lunch dinner evening spread distribution coach' },
   { get label() { return isKetogenicCondition() ? 'Sleep & Ketosis' : 'Sleep & carb adherence'; }, key: 'rpt-sleepketo', subtab: 'reports', tab: 'insights', keywords: 'correlation sleep quality carbs adherence' },
   { label: 'Weight vs Protocol', key: 'rpt-weightproto', subtab: 'reports', tab: 'insights', keywords: 'weight trend target ceiling adherence' },
+  { label: 'Nutrient cover (Reports)', key: 'rpt-nutrients', subtab: 'reports', tab: 'insights', keywords: 'vitamins minerals micronutrients iron potassium magnesium vitamin D fibre salt omega-3 reference intake RNI NRV deficiency enough' },
   { label: 'Treatment Analysis & Sessions (Reports)', key: 'rpt-treatment', subtab: 'reports', tab: 'insights', keywords: 'treatment sessions pemf physio massage before after day window period chemotherapy radiotherapy keyword notes' },
   { label: 'Monthly Summary (Reports)', key: 'rpt-gbm', subtab: 'reports', tab: 'insights', keywords: 'gbm oncology clinical report doctor clinic monthly condition summary ai' },
   { label: 'Research Digest & Trial Watch (Reports)', key: 'rpt-research', subtab: 'reports', tab: 'insights', keywords: 'gbm glioblastoma studies papers research news clinical trials trial watch recruiting condition dementia diabetes epilepsy' },
@@ -49667,6 +49679,86 @@ function renderSleepKetosisCorrelation() {
     </div>`;
 }
 
+// ── NUTRIENT COVER (v3.10.1470) ────────────────────────────────────────────
+// Average a day of each nutrient the logged foods carry, against UK reference values for the person's age and sex.
+// Rules: unknown is never zero (only days whose foods carry the figure count), the average is a floor when some foods have no figure,
+// and a reference is a population guide, not a personal target. UK adult Dietary Reference Values (COMA 1991; SACN 2015 fibre, 2016 vitamin D, 2003 salt).
+const MH_NC_NUTS = [
+  { k: 'fibre',     label: 'Fibre',      unit: 'g',  dir: 'min', ref: () => 30 },
+  { k: 'iron',      label: 'Iron',       unit: 'mg', dir: 'min', ref: (age, sex) => sex === 'male' ? 8.7 : (sex === 'female' && age != null ? (age < 50 ? 14.8 : 8.7) : null), needs: 'sex and age' },
+  { k: 'potassium', label: 'Potassium',  unit: 'mg', dir: 'min', ref: () => 3500 },
+  { k: 'magnesium', label: 'Magnesium',  unit: 'mg', dir: 'min', ref: (age, sex) => sex === 'male' ? 300 : (sex === 'female' ? 270 : null), needs: 'sex' },
+  { k: 'vitd',      label: 'Vitamin D',  unit: 'µg', dir: 'min', ref: () => 10 },
+  { k: 'salt',      label: 'Salt',       unit: 'g',  dir: 'max', ref: () => 6 },
+  { k: 'omega3',    label: 'Omega-3',    unit: 'g',  dir: 'min', ref: () => null, none: 'no UK reference for total omega-3' },
+];
+function mhNcWho() {
+  let age = parseInt(localStorage.getItem('mh_age'), 10); if (!(age >= 1 && age <= 120)) age = null;
+  let sex = localStorage.getItem('mh_sex'); if (sex !== 'male' && sex !== 'female') sex = null;
+  return { age, sex, adult: age == null ? null : age >= 19 };
+}
+function mhNcWhoLabel(w) {
+  if (w.adult === false) return 'Reference values here are for adults aged 19 and over, so none are shown';
+  return 'UK reference intakes' + (w.sex ? ', ' + (w.sex === 'male' ? 'man' : 'woman') : '') + (w.age != null ? ' aged ' + w.age : '') + (w.age == null ? ' (age not set: adult values used)' : '');
+}
+function mhNcStats(history) {
+  const w = mhNcWho();
+  const days = (history || []).filter(d => (d.log || []).some(e => !mhIsDeviceStub(e) && !(e.time === '23:59' && !(e.kcal > 0))));
+  if (!days.length) return null;
+  const rows = MH_NC_NUTS.map(n => {
+    const vals = days.map(d => mhDayMicro(d, n.k)).filter(v => v != null);
+    const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+    let ref = null, why = '';
+    if (w.adult === false) why = 'under 19';
+    else { ref = n.ref(w.age, w.sex); if (ref == null) why = n.none || ('add your ' + n.needs + ' in Settings'); }
+    return { k: n.k, label: n.label, unit: n.unit, dir: n.dir, avg, n: vals.length, of: days.length, ref, why, pct: avg != null && ref ? avg / ref : null };
+  });
+  return { who: w, rows, n: days.length };
+}
+function mhNcFmt(v) { return v >= 100 ? String(Math.round(v)) : (Math.round(v * 10) / 10).toString(); }
+function mhNcSummary(history) {
+  try {
+    const st = mhNcStats(history); if (!st) return '';
+    const parts = st.rows.filter(r => r.avg != null && r.n >= 3).map(r => `${r.label} ${mhNcFmt(r.avg)}${r.unit} a day${r.pct != null ? ' (' + Math.round(r.pct * 100) + '% of the UK reference' + (r.dir === 'max' ? ' limit' : '') + ')' : ''}, figure on ${r.n} of ${st.n} logged days`);
+    return parts.length ? parts.join('; ') + '. Foods with no figure count as unknown, so these are minimums, never proof of a deficiency.' : '';
+  } catch (_) { return ''; }
+}
+function renderNutrientCover() {
+  const card = document.getElementById('rpt-nutrientscard'), el = document.getElementById('nutrients-report-content');
+  if (!card || !el) return;
+  const st = mhNcStats(getReportHistory());
+  const per = mhRptPeriodChip();
+  const any = (state.history || []).some(d => ['fibre', 'iron', 'potassium', 'magnesium', 'vitd', 'salt', 'omega3'].some(k => mhDayMicro(d, k) != null));
+  if (!any) { card.style.display = 'none'; return; }
+  card.style.display = 'block';
+  if (!st) { el.innerHTML = per + '<div id="nc-none" style="font-size:12px;color:var(--text3);">No logged meals in this date range.</div>'; return; }
+  const help = '<span class="help-slot" data-id="nutrientcover" data-text="Each line is the average a day over the days whose logged foods carry that figure. A food with no figure counts as unknown, not zero, so a line can only be a minimum: the real intake may be higher. The reference is a UK population guide for your age and sex (adults 19 and over), not a personal target, and a clinician’s advice always comes first. Salt is a limit, not a goal. There is no UK reference for total omega-3, so it shows the average only. Nothing here is sent anywhere or added to a share."></span>';
+  const tone = r => {
+    if (r.pct == null) return 'var(--text3)';
+    if (r.dir === 'max') return r.pct > 1 ? '#f5a623' : 'var(--accent)';
+    return r.pct >= 1 ? 'var(--accent)' : (r.pct >= 0.7 ? 'var(--text2)' : '#f5a623');
+  };
+  const word = r => {
+    if (r.pct == null) return '';
+    const pc = Math.round(r.pct * 100);
+    if (r.dir === 'max') return r.pct > 1 ? pc + '% of the usual limit' : pc + '% of the limit';
+    return r.pct >= 1 ? pc + '% of the reference' : (r.pct >= 0.7 ? pc + '% of the reference' : pc + '%, low in what you logged');
+  };
+  const row = r => {
+    if (r.n < 3) return `<div class="nc-row" data-k="${r.k}" style="padding:9px 0;border-top:1px solid var(--border);"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--text);"><span>${r.label}</span><span style="color:var(--text3);">not enough data</span></div><div style="font-size:11px;color:var(--text3);">Only ${r.n} of ${r.of} logged days carry this figure.</div></div>`;
+    const w = r.pct != null ? Math.min(100, Math.round(r.pct * 100)) : 0;
+    return `<div class="nc-row" data-k="${r.k}" style="padding:9px 0;border-top:1px solid var(--border);">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;"><span style="font-size:13px;color:var(--text);font-weight:700;">${r.label}</span><span style="font-size:13px;font-family:'Space Mono',monospace;color:${tone(r)};">${mhNcFmt(r.avg)} ${r.unit}</span></div>
+      ${r.pct != null ? `<div style="height:6px;border-radius:3px;background:var(--surface2);margin:6px 0 4px;overflow:hidden;"><div style="height:100%;width:${w}%;background:${tone(r)};"></div></div>` : ''}
+      <div style="display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--text3);"><span>${r.pct != null ? word(r) + ' (' + mhNcFmt(r.ref) + ' ' + r.unit + ')' : r.why}</span><span>figure on ${r.n} of ${r.of} days</span></div>
+    </div>`;
+  };
+  el.innerHTML = `${per}<div id="nc-who" style="font-size:12px;color:var(--text3);margin-bottom:6px;">${mhNcWhoLabel(st.who)}.${help}</div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:4px;">Average a day over days whose foods carry the figure. Unknown is never counted as zero, so each line is a minimum.</div>
+    ${st.rows.filter(r => r.n > 0).map(row).join('')}`;
+  try { initHelpSlots(); } catch (_) {}
+}
+
 function renderWeightProtocol() {
   const section = document.getElementById('weight-protocol-section');
   const el = document.getElementById('weight-protocol-content');
@@ -51713,6 +51805,7 @@ function buildPatientContext(history, conditionFilter = null) {
     gkiReadingsCount: gkiReadings.length, avgGKI, latestGKIReading,
     fasting: (() => { const f = mhFastingStats(30); return f.nFasts >= 3 ? f : null; })(),
     whenEat: (() => { try { return mhWhenEatSummary(mhWhenEatStats(history || [])); } catch (_) { return ''; } })(),
+    nutrientCover: mhNcSummary(history || []),
     exerciseSummary: mhExerciseContext(history),
     sleepSummary: mhSleepContext(history),
     outcomesSummary: mhOutcomesContext(state.history),
@@ -52017,7 +52110,7 @@ ${(ctx.latestVisceralFat != null || ctx.latestVascularAge != null || ctx.latestB
   ctx.latestMetabolicAge != null ? `Metabolic age ${ctx.latestMetabolicAge}` : null,
 ].filter(Boolean).join(' | ')}. These come from the scale's own app, not a clinical/imaging measurement — genuinely useful signals but not a substitute for an actual lipid panel or vascular assessment when discussing cardiovascular risk specifically.` : ''}
 ACTIVITY: avg ${ctx.avgSteps} steps/day | avg ${ctx.avgActiveKcal} active kcal/day
-${ctx.whenEat ? `WHEN THEY EAT (this period, from meal times): ${ctx.whenEat} Treat it as a pattern in their own data, not a target, and do not tell them to change when they eat.\n` : ''}${ctx.exerciseSummary ? `LOGGED EXERCISE (this period): ${ctx.exerciseSummary}\nWhen exercise is relevant, treat any link to sleep, weight, symptoms${isKetogenicCondition() ? ' or ketosis' : ''} as an association seen in these days, never proof of cause, and say when the number of days is small.\n` : ''}${ctx.sleepSummary ? `SLEEP DETAIL (this period): ${ctx.sleepSummary}\n` : ''}${ctx.savedStats ? `PATIENT'S SAVED STATISTICS (questions the patient chose to keep; each states its own period): ${ctx.savedStats}\n` : ''}${ctx.outcomesSummary ? `OWN-DATA ASSOCIATIONS (Early Stage; habits compared with what followed in these days, never proof of cause; say when the number of days is small): ${ctx.outcomesSummary}\n` : ''}${ctx.fasting ? `FASTING (last 30 days, measured from logged meal times: the overnight gap between the last meal one day and the first the next; entries under ${mhFastThresholdKcal()} kcal do not break a fast): avg overnight fast ${mhFastFmt(ctx.fasting.avgFastH)} over ${ctx.fasting.nFasts} fasts, longest ${mhFastFmt(ctx.fasting.longestH)}, ${ctx.fasting.pctGoal}% at the patient's own ${mhFastFmt(ctx.fasting.goal)} goal; avg eating window ${mhFastFmt(ctx.fasting.avgWindowH)}${ctx.fasting.avgFirst ? ` (usually ${ctx.fasting.avgFirst}-${ctx.fasting.avgLast})` : ''}. The goal is the patient's own, not a medical target: do not tell them to fast more or less, and treat any link with ${isKetogenicCondition() ? 'ketones, glucose' : 'blood sugar'}, sleep or symptoms as an association only.
+${ctx.nutrientCover ? `NUTRIENT COVER (this period, logged foods only, against UK reference intakes for their age and sex): ${ctx.nutrientCover} Treat these as patterns in their own data, never as a diagnosis, and do not tell them to take supplements.\n` : ''}${ctx.whenEat ? `WHEN THEY EAT (this period, from meal times): ${ctx.whenEat} Treat it as a pattern in their own data, not a target, and do not tell them to change when they eat.\n` : ''}${ctx.exerciseSummary ? `LOGGED EXERCISE (this period): ${ctx.exerciseSummary}\nWhen exercise is relevant, treat any link to sleep, weight, symptoms${isKetogenicCondition() ? ' or ketosis' : ''} as an association seen in these days, never proof of cause, and say when the number of days is small.\n` : ''}${ctx.sleepSummary ? `SLEEP DETAIL (this period): ${ctx.sleepSummary}\n` : ''}${ctx.savedStats ? `PATIENT'S SAVED STATISTICS (questions the patient chose to keep; each states its own period): ${ctx.savedStats}\n` : ''}${ctx.outcomesSummary ? `OWN-DATA ASSOCIATIONS (Early Stage; habits compared with what followed in these days, never proof of cause; say when the number of days is small): ${ctx.outcomesSummary}\n` : ''}${ctx.fasting ? `FASTING (last 30 days, measured from logged meal times: the overnight gap between the last meal one day and the first the next; entries under ${mhFastThresholdKcal()} kcal do not break a fast): avg overnight fast ${mhFastFmt(ctx.fasting.avgFastH)} over ${ctx.fasting.nFasts} fasts, longest ${mhFastFmt(ctx.fasting.longestH)}, ${ctx.fasting.pctGoal}% at the patient's own ${mhFastFmt(ctx.fasting.goal)} goal; avg eating window ${mhFastFmt(ctx.fasting.avgWindowH)}${ctx.fasting.avgFirst ? ` (usually ${ctx.fasting.avgFirst}-${ctx.fasting.avgLast})` : ''}. The goal is the patient's own, not a medical target: do not tell them to fast more or less, and treat any link with ${isKetogenicCondition() ? 'ketones, glucose' : 'blood sugar'}, sleep or symptoms as an association only.
 ` : ''}SLEEP: ${ctx.avgSleepHrs != null ? `avg ${ctx.avgSleepHrs}h/night over ${ctx.sleepDaysCount} tracked night(s) this period${ctx.sleepBelowRecommended ? ' — BELOW the 7-9h recommended range. If nothing else in this data stands out, this is worth raising as a genuine concern in its own right.' : ' — within/above the 7-9h recommended range.'}` : 'Not available — needs a wearable that tracks sleep (RingConn, Amazfit/Zepp, or Health Connect) syncing.'}
 CALORIE BALANCE: when discussing calorie intake relative to target or TDEE, a sustained deficit or surplus is only worth flagging as a concern if it is either unintentional (contradicts the stated GOAL/phase above) or the weight/body-composition trend above shows it is actually having an unwanted effect. A deficit that matches the patient's stated goal, with weight stable at or near target, is working as intended — do not name it as a concern. Look at what the data above actually shows is off-track (sleep is a common one that gets missed) rather than defaulting to calorie balance as the go-to answer.
 TDEE: ${ctx.tdee ? `${ctx.tdee} kcal/day — ${ctx.tdeeSource === 'confirmed' ? `${ctx.name}'s own confirmed, weight-trend-validated figure (use this as the authoritative number)` : `${getBMRFormulaLabel()} formula estimate (BMR ${ctx.bmr} kcal, activity-adjusted from 30-day avg steps) — no confirmed figure set, so this is a population-formula guess, not validated against ${ctx.name}'s actual data`}${ctx.tdeeSource === 'confirmed' && ctx.formulaTdee && Math.abs(ctx.formulaTdee - ctx.tdee) > 200 ? ` [Note: the ${getBMRFormulaLabel()} formula estimates ${ctx.formulaTdee} kcal/day for comparison — a ${Math.abs(ctx.formulaTdee - ctx.tdee)}kcal gap from the confirmed figure, likely reflecting individual metabolic variation the formula can't capture]` : ''}` : 'Not available — height/age/sex missing from Profile'}
@@ -52344,7 +52437,7 @@ function mhRptRefreshSections() {
   try { renderWhenYouEat(); } catch (e) { console.warn('[when you eat]', e); }
   try { renderSleepReport(); } catch (e) { console.warn('[sleep report]', e); }
   try { renderOutcomesReport(); } catch (e) { console.warn('[outcomes report]', e); }
-  try { renderWeightProtocol(); } catch (e) {} try { renderTreatmentAnalysis(); } catch (e) {}
+  try { renderWeightProtocol(); } catch (e) {} try { renderNutrientCover(); } catch (e) { console.warn('[nutrient cover]', e); } try { renderTreatmentAnalysis(); } catch (e) {}
 }
 function renderReports() {
   renderSleepKetosisCorrelation();
@@ -52353,6 +52446,7 @@ function renderReports() {
   try { renderSleepReport(); } catch (e) { console.warn('[sleep report]', e); }
   try { renderOutcomesReport(); } catch (e) { console.warn('[outcomes report]', e); }
   renderWeightProtocol();
+  try { renderNutrientCover(); } catch (e) { console.warn('[nutrient cover]', e); }
   renderTreatmentAnalysis();
   renderTreatmentSessionsPicker();
   renderReportSummary();
@@ -52388,6 +52482,7 @@ function renderReports() {
     ['rpt-exercise',     'rpt-exercise-wrap',      'rpt-exercise-icon',     true],
     ['rpt-fasting',      'rpt-fasting-wrap',       'rpt-fasting-icon',      true],
     ['rpt-weightproto',  'rpt-weightproto-wrap',   'rpt-weightproto-icon',  true],
+    ['rpt-nutrients',    'rpt-nutrients-wrap',     'rpt-nutrients-icon',    true],
     ['rpt-treatment',    'rpt-treatment-wrap',     'rpt-treatment-icon',    true],
   ].forEach(([k, w, i, d]) => applySectionState(k, w, i, d));
   if (cond === 'gbm') {
@@ -54733,6 +54828,14 @@ function generateDemoHistoryForPersona(persona, days) {
       time: ['08:00','13:00','19:00','16:00'][idx] || '16:00',
       id: `demo_${persona.id}_${i}_${idx}`,
     }));
+    // Sample micronutrient figures (demo only): the snack carries none, so the Nutrient cover shows an honest "figure on N of M days" and a minimum, not a full picture.
+    log.forEach((it, idx) => {
+      if (idx >= 3) return;
+      const k = it.kcal;
+      it.fibre = Math.round(k * 0.022 * 10) / 10; it.iron = Math.round(k * 0.009 * 10) / 10; it.potassium = Math.round(k * 2.6);
+      it.magnesium = Math.round(k * 0.28); it.salt = Math.round(k * 0.0028 * 10) / 10;
+      if (/salmon|egg|mushroom|tuna|sardine|mackerel/i.test(it.name)) { it.vitd = 4; it.omega3 = 0.6; }
+    });
     const totals = log.reduce((t, item) => ({
       kcal: t.kcal + item.kcal, protein: t.protein + item.protein,
       carbs: t.carbs + item.carbs, fat: t.fat + item.fat,
@@ -56420,7 +56523,7 @@ const MH_TOPIC_SCOPES = {
   reports: { view: 'view-reports', groups: {
     ask:      { label: 'Ask & share', keys: ['rpt-askai', 'rpt-export'] },
     summary:  { label: 'Summaries',   keys: ['rpt-summary', 'rpt-insights-box', 'rpt-gbm', 'rpt-research'] },
-    analysis: { label: 'Analysis',    keys: ['activitycredit', 'rpt-sleepketo', 'rpt-fasting', 'rpt-weightproto'] },
+    analysis: { label: 'Analysis',    keys: ['activitycredit', 'rpt-sleepketo', 'rpt-fasting', 'rpt-weightproto', 'rpt-nutrients'] },
     treat:    { label: 'Treatment',   keys: ['rpt-treatment'] },
   } },
   manage: { view: 'view-manage', groups: {
