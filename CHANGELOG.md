@@ -2,6 +2,13 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1478 (22 Nov 2026)
+Tile audit, second and third merges: Daily targets, and Exercise Offset joins Carb Ceilings.
+- "Water Target" and "Fibre Target" are one "Daily targets" tile (each row labelled, the fibre-library check still there)
+- "Exercise Offset for Carb Overage" now sits inside Carb Ceilings, where it belongs (it only concerns going over a carb ceiling), and is no longer under Advanced. Its search entry was wrongly worded ("wearable mismatch"); search now finds it under Carb Ceilings by "exercise offset" and "overage"
+- Saved values, switches and fold state are untouched; a saved order that names the retired tiles is ignored
+- Test p533. Neighbours: p72, p73, p119, p44, p532, p139.
+
 ## v3.10.1477 (22 Nov 2026)
 Tile audit, first merge: Steps.
 - Settings had steps in two tiles in two places ("Incidental Steps Baseline" under Advanced, "Typed Steps Are a Plan" under Me & targets, and search called the first "Steps Baseline"). They are now one "Steps" tile in Me & targets with both controls, each labelled, and one search entry that finds it by either name. Nothing about how steps are counted changed

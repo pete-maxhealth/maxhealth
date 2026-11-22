@@ -1,0 +1,6 @@
+import sys, os; sys.path.insert(0, os.path.dirname(__file__)); from lang_lib import apply
+apply({"Daily targets": ["Objetivos diarios","Tagesziele","Objectifs quotidiens","Günlük hedefler","Metas diárias","Obiettivi giornalieri","Dzienne cele","Dagdoelen"],
+"Water target": ["Objetivo de agua","Wasserziel","Objectif d'eau","Su hedefi","Meta de água","Obiettivo acqua","Cel wody","Waterdoel"],
+"Fibre target": ["Objetivo de fibra","Ballaststoffziel","Objectif de fibres","Lif hedefi","Meta de fibra","Obiettivo fibre","Cel błonnika","Vezeldoel"],
+"Exercise offset for carb overage": ["Compensación con ejercicio del exceso de carbohidratos","Bewegungsausgleich bei Kohlenhydrat-Überschreitung","Compensation par l'exercice des glucides en trop","Karbonhidrat aşımı için egzersiz dengesi","Compensação com exercício do excesso de hidratos","Compensazione con l'esercizio dei carboidrati in eccesso","Wyrównanie ćwiczeniami nadmiaru węglowodanów","Beweging als compensatie voor te veel koolhydraten"],
+"Daily targets (water and fibre)": ["Objetivos diarios (agua y fibra)","Tagesziele (Wasser und Ballaststoffe)","Objectifs quotidiens (eau et fibres)","Günlük hedefler (su ve lif)","Metas diárias (água e fibra)","Obiettivi giornalieri (acqua e fibre)","Dzienne cele (woda i błonnik)","Dagdoelen (water en vezels)"]})
