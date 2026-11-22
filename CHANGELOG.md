@@ -2,6 +2,14 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1481 (22 Nov 2026)
+Polyols now show, and a new food can be made from two photos. [roadmap:photo-new-food]
+- The amount screen never listed polyols for a food picked from the online search (only for a barcode). It does now, and the barcode and search records both keep the ingredients text
+- When a record has no polyols figure but its ingredients name a sweetener or sugar alcohol, a yellow warning says so ("net carbs may be overstated") with a button to add photos, instead of silently counting zero
+- New "📷 Two photos" in the food search: photo 1 front of pack (optional: name, brand, pack size), photo 2 the nutrition label (per 100 g, fibre, polyols, sugars, salt). Both go to the AI in one call; the result opens the normal amount screen (Log, Save, cupboards, pack-size portion). A per-serving-only label is refused rather than converted; nothing is estimated
+- The AI helper accepts several images in one call
+- Test p536, p537. Neighbours: p161, p162, p258, p38, p347.
+
 ## v3.10.1480 (22 Nov 2026)
 Compare Metrics and Compare Two Periods now point to each other; Compare Two Periods dates no longer lose the year on a narrow phone.
 - Under the Compare Metrics button: "Comparing two windows instead? Compare Two Periods ↓" (opens the card if folded and scrolls to it)
