@@ -19,7 +19,8 @@ def shipped_markers(text):
 
 def build(today=None, root=ROOT, write=True):
     today = today or datetime.date.today()
-    items = json.loads((root / 'roadmap.json').read_text())['items']
+    allitems = json.loads((root / 'roadmap.json').read_text())['items']
+    items = [i for i in allitems if i.get('public', True)]
     marks = shipped_markers((root / 'CHANGELOG.md').read_text())
     coming, shipped = [], []
     for it in items:
@@ -33,12 +34,92 @@ def build(today=None, root=ROOT, write=True):
             coming.append(it)
     coming.sort(key=lambda i: (STATUS[i['status']][1], i['added']))
     shipped.sort(key=lambda i: i['shipped'], reverse=True)
+    PUB = ('id', 'title', 'blurb', 'status', 'added', 'premium', 'link', 'link_text', 'version', 'shipped')
+    coming = [{k: v for k, v in i.items() if k in PUB} for i in coming]
+    shipped = [{k: v for k, v in i.items() if k in PUB} for i in shipped]
     data = {'updated': today.isoformat(), 'coming': coming, 'shipped': shipped}
     if write:
         (root / 'docs').mkdir(exist_ok=True)
         (root / 'docs' / 'coming-soon.json').write_text(json.dumps(data, indent=1) + '\n')
         (root / 'docs' / 'coming-soon.html').write_text(render(data))
+        (root / 'ROADMAP_WORK.md').write_text(work_report(allitems, marks, root, today))
     return data
+
+# The development template (CLAUDE.md "Every new feature ships with all of these"): every item that is being built or has shipped carries these steps, so none is forgotten.
+CHECKS = [
+ ('showhide', 'Show/hide control'), ('reorder', 'Reorder controls'), ('filter', 'Filter pill entry'), ('help', '"?" for text longer than a couple of lines'),
+ ('daterange', 'Standard date range (if it has a period)'), ('settings', 'Settings tile or entry'), ('uniform', 'Uniform look checked side by side, light and dark'),
+ ('search', 'Findable in the search list'), ('ai', 'AI context'), ('reports', 'Reports / clinician report'), ('history', 'History'), ('backup', 'Backup / export'),
+ ('share', 'Carer/clinician share (opt-in only)'), ('lang', 'Language strings in all packs'), ('demo', 'Demo personas carry sample data'), ('guide', 'User guide'),
+ ('video', 'Video: clip, tour floor, playlist'), ('test', 'Persona test walks it end to end'), ('changelog', 'CHANGELOG entry marked [roadmap:id]'),
+]
+
+# The design questions we ask of every new function, tile or card (Pete, 22 Nov 2026). Answer each in the item's "design" object: a short answer, or "TODO: ..." for a follow-up. Unanswered or TODO shows in the worklist.
+DESIGN_QS = [
+ ('graph', 'Would it benefit from a graphical output, or a link to one (Trends, Compare Metrics, a chart)?'),
+ ('overlap', 'Does it overlap an existing card or feature (merge, link, or say why it stands alone)?'),
+ ('help', 'Does any text need a "?" (anything longer than a couple of lines)?'),
+ ('range', 'Does it have a period, and does it follow the standard date range?'),
+ ('retro', 'What does it mean for past days and older data?'),
+ ('places', 'Does the same thing appear elsewhere (Today, History, edit forms, calendar, copy/duplicate paths)?'),
+ ('reuse', 'Which existing control does the same job, and is this one identical to it?'),
+ ('share', 'Is it in the carer/clinician share, opt-in only, nothing shared by default?'),
+ ('ai', 'Could AI cover a manual step or make it smarter, faster or safer?'),
+ ('tier', 'Free or Premium (tracking and insight stay free; cost or effort saved can be Premium)?'),
+]
+
+def check_state(it, marks, root, html, guide, langs):
+    """Returns {check: True/False/None}; None = not applicable. Auto-detected where the repo can tell, otherwise ticked by hand in roadmap.json ('done') or waived ('na')."""
+    st = {}
+    done, na = set(it.get('done', [])), set(it.get('na', []))
+    key = it.get('key')
+    for c, _ in CHECKS:
+        st[c] = None if c in na else (c in done)
+    if key:
+        if ('\'%s\': [' % key) in html and 'showhide' not in na: st['showhide'] = st['reorder'] = st['filter'] = True
+        if ("key: '%s'" % key) in html and 'search' not in na: st['search'] = True
+    if 'guide' not in na and it.get('guide'): st['guide'] = it['guide'].lower() in guide
+    if 'video' not in na and it.get('clip'): st['video'] = (root / 'tools' / 'video' / it['clip']).exists()
+    if 'test' not in na and it.get('test'): st['test'] = any((root / 'tests' / 'personas').glob(it['test'] + '*.py'))
+    if 'changelog' not in na: st['changelog'] = it['id'] in marks
+    if 'lang' not in na and it.get('strings'): st['lang'] = all(sx in ks for ks in langs.values() for sx in it['strings']) if langs else False
+    return st
+
+def work_report(items, marks, root, today):
+    """Internal worklist from the same list: what each item still needs (video, guide, translations) and where we stand against rivals. Found automatically."""
+    guide = (root / 'docs' / 'user-guide.html').read_text().lower() if (root / 'docs' / 'user-guide.html').exists() else ''
+    langs = {}
+    for f in sorted((root / 'lang').glob('*.json')) if (root / 'lang').exists() else []:
+        try: langs[f.stem] = set(json.loads(f.read_text()).keys())
+        except Exception: pass
+    html = (root / 'maxhealth.html').read_text() if (root / 'maxhealth.html').exists() else ''
+    vid, doc, tr, gaps, comp, tmpl, dq = [], [], [], [], [], [], []
+    for it in items:
+        live = it['id'] in marks or not it.get('public', True)      # shipped, or an already-released feature we track for clips/docs/lang
+        name = it['title']
+        if live:
+            c = it.get('clip')
+            if not c or not (root / 'tools' / 'video' / c).exists(): vid.append('- %s (playlist: %s; tour floor: %s)' % (name, it.get('playlist', '?'), it.get('tour', '?')))
+            g = it.get('guide')
+            if g and g.lower() not in guide: doc.append('- %s: user guide has no "%s"' % (name, g))
+            if not g: doc.append('- %s: no guide keyword set' % name)
+            for sx in it.get('strings', []):
+                miss = [l for l, ks in langs.items() if sx not in ks]
+                if miss: tr.append('- "%s" (%s) missing in: %s' % (sx[:60], name, ', '.join(miss)))
+        if it.get('status') == 'building' or (live and it.get('public', True)):
+            stt = check_state(it, marks, root, html, guide, langs)
+            lines = ['  - [%s] %s' % ('x' if stt[c] else ('-' if stt[c] is None else ' '), lab) for c, lab in CHECKS]
+            if any(stt[c] is False for c, _ in CHECKS): tmpl.append('- **%s** (%s)\n%s' % (name, 'building' if it.get('status') == 'building' and not live else 'shipped', '\n'.join(lines)))
+        if it.get('status') in ('building', 'planned') or (live and it.get('public', True)):
+            dz = it.get('design', {})
+            openq = ['  - %s%s' % (lab, (' (' + dz[q] + ')') if q in dz else '') for q, lab in DESIGN_QS if q not in dz or str(dz[q]).startswith('TODO')]
+            if openq: dq.append('- **%s**\n%s' % (name, '\n'.join(openq)))
+        if it.get('gap'): gaps.append('- %s: %s' % (name, '; '.join('%s %s' % (c[0], c[2]) for c in it.get('compete', [])) or 'gap flagged'))
+        for c in it.get('compete', []): comp.append('| %s | %s | %s | %s |' % (c[0], name, c[1], c[2]))
+    sec = lambda t, l: '## %s\n%s\n' % (t, '\n'.join(l) if l else 'Nothing open.')
+    return ('# Roadmap worklist\nGenerated by tools/build_roadmap.py from roadmap.json on %s. Do not edit; change roadmap.json. Internal only.\n\n' % today.isoformat()
+        + '## Design questions still open (asked of every new function, tile or card)\n' + ('\n'.join(dq) if dq else 'Nothing open.') + '\n\n' + '## Development template: open steps (x done, - not applicable, blank open)\nEvery item being built or shipped carries the same steps. Items not started yet get them when they start.\n' + ('\n'.join(tmpl) if tmpl else 'Nothing open.') + '\n\n' + sec('Videos still to make (shipped or released features without a clip)', vid) + '\n' + sec('User guide still to update', doc) + '\n' + sec('Translations still to add (lang packs)', tr)
+        + '\n' + sec('Gaps against competitors', gaps) + '\n## Competitor map\n| Rival | Our item | Position | Note |\n|---|---|---|---|\n' + ('\n'.join(comp) or '| | | | |') + '\n')
 
 def card(it, tag, tagcls):
     e = html.escape

@@ -34,6 +34,10 @@
 - Videos: a new "floor" in the tour, a short clip, and a place in the right playlist. Prefer low-typing demos, and set any replaced version to Private, not deleted.
 - Persona test walks it end to end (set up, use, undo, reload, neighbouring screens).
 
+## The roadmap list is the development template (Pete, 22 Nov 2026)
+- `roadmap.json` is the one master list: it drives the public Coming soon page, the video and playlist queue, documentation checks, translation gaps, the competitor map and the gaps list. `python3 tools/build_roadmap.py` writes `ROADMAP_WORK.md` from it (internal worklist): open design questions, the full "ships with all of these" checklist per item (auto-detected where the repo can tell), videos, guide, translations.
+- Every new function, tile or card gets an entry with a "design" answer to each question in `DESIGN_QS` in `tools/build_roadmap.py` (graph link, overlap, "?", date range, retro, other places, reuse, share, AI, free or Premium) BEFORE it is built, and the template ticked as it ships. Read ROADMAP_WORK.md at the start of a feature and again before releasing.
+
 ## How every change is checked (Pete's standard, 24/10/2026)
 - Before building: think the whole process through, including what it means retrospectively (past days, older data, other screens that show the same thing). List every place the same thing appears (Today, History, edit forms, calendar, copy/duplicate paths) and do all of them, not just the one he pointed at.
 - Uniformity: a new button, chip, control or message must look and act like the existing ones that do the same job (same class, size, icon, position, wording, confirm/undo behaviour). Find the existing one first and reuse it; compare them side by side in a rendered screenshot, not from the code alone.
