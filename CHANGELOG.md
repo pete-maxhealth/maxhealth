@@ -2,6 +2,14 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1475 (22 Nov 2026)
+Compare Two Periods gets one-tap windows. [roadmap:week-at-a-glance]
+- Pete spotted that the "Your week at a glance" card from v3.10.1474 duplicated Compare Two Periods, so that card is retired (its Reports slot, search entry and strings go) and the job is done in the existing card
+- New chips above the date pickers: "Last 7 days vs the 7 before", "Last 30 days vs the 30 before" and "Standard"; editing a date by hand clears the highlight. Today is left out, so the recent window ends yesterday
+- Two new rows when there is data: exercise minutes a day and symptom load (a dash, never zero, when a period has none)
+- "Ask AI to read this comparison" sends both periods' figures through the Full Summary helper and shows the answer in Reports
+- Test p530 (period presets, replaces the week-card test). Neighbours: p82, p432, p461, p343, p527, p526.
+
 ## v3.10.1474 (22 Nov 2026)
 Your week at a glance, a new Reports card. [roadmap:week-at-a-glance]
 - The last 7 days against the 7 before: calories, protein, net carbs, steps, sleep, exercise, weight change and symptom load, with an up/down arrow and no verdict (what is good depends on your goal)

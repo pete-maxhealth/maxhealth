@@ -201,7 +201,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
   - [ ] Video: clip, tour floor, playlist
   - [x] Persona test walks it end to end
   - [x] CHANGELOG entry marked [roadmap:id]
-- **Your week at a glance** (shipped)
+- **Compare any two weeks or months** (shipped)
   - [x] Show/hide control
   - [x] Reorder controls
   - [x] Filter pill entry
@@ -217,19 +217,18 @@ Every item being built or shipped carries the same steps. Items not started yet 
   - [ ] Carer/clinician share (opt-in only)
   - [ ] Language strings in all packs
   - [ ] Demo personas carry sample data
-  - [ ] User guide
+  - [x] User guide
   - [ ] Video: clip, tour floor, playlist
   - [ ] Persona test walks it end to end
   - [x] CHANGELOG entry marked [roadmap:id]
 
 ## Videos still to make (shipped or released features without a clip)
 - Nutrient cover (playlist: Insights and reports; tour floor: Reports: Nutrient cover)
-- Your week at a glance (playlist: Insights and reports; tour floor: Reports: week at a glance)
+- Compare any two weeks or months (playlist: Insights and reports; tour floor: Trends: compare two periods)
 - Phone setup backup (playlist: ?; tour floor: ?)
 - More languages (playlist: ?; tour floor: ?)
 
 ## User guide still to update
-- Your week at a glance: user guide has no "week at a glance"
 - Phone setup backup: no guide keyword set
 - More languages: no guide keyword set
 
@@ -248,7 +247,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 | MacroFactor | Nutrient cover | ahead | No micronutrient view of this kind |
 | Fitia | A week of meals from what you already have | behind | AI weekly plans |
 | Carb Manager | A week of meals from what you already have | behind | Premium meal plans |
-| Bearable | Your week at a glance | level | Correlates symptoms but not food, sleep and treatment together |
+| Bearable | Compare any two weeks or months | level | Correlates symptoms but not food, sleep and treatment together |
 | MacroFactor | What you really burn | behind | Adaptive expenditure is their core feature |
 | MacroFactor | New food from two photos | behind | Front-of-pack plus label photo creates a food |
 | Fitia | AI plans your week | behind | AI meal planner |
