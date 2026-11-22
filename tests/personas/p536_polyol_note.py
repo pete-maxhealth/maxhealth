@@ -13,7 +13,7 @@ with fresh_server() as root, sync_playwright() as pw:
           document.body.appendChild(d); selectFoodResult(document.querySelectorAll('.food-result-item').length-1)}""", [poly, ing]); pg.wait_for_timeout(200)
         return ev("document.getElementById('foodAmountPer100').innerText")
     t = pick(19, 'Blueberries, sweetener (erythritol)'); chk('19g polyols' in t and 'No polyols figure' not in t, 'polyols line: ' + t)
-    t = pick(0, 'Blueberries, sweetener (erythritol), pectin'); chk('No polyols figure' in t and 'Read the label' in t, 'warning: ' + t)
+    t = pick(0, 'Blueberries, sweetener (erythritol), pectin'); chk('No polyols figure' in t and 'Add two photos' in t, 'warning: ' + t)
     pg.screenshot(path='/tmp/p536.png')
     t = pick(0, 'Blueberries, sugar, pectin'); chk('polyols' not in t.lower(), 'plain jam should show nothing: ' + t)
     pick(0, 'sweetener'); ev("mhPolyolLabelPhoto()"); pg.wait_for_timeout(300)

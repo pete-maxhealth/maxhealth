@@ -6699,7 +6699,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1490'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1491'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -17136,7 +17136,7 @@ function mh2pShowAmount(v) {
   document.getElementById('foodSearchOverlay').classList.add('open'); document.getElementById('foodSearchView').style.display = 'none'; document.getElementById('foodAmountView').classList.add('open');
   document.getElementById('foodAmountName').textContent = v.brand ? `${_selectedFoodItem.name} (${v.brand})` : _selectedFoodItem.name;
   document.getElementById('foodAmountPer100').innerHTML = `per 100g: ${v.kcal}kcal · ${v.prot}g P · ${v.carb}g C · ${v.fat}g F` + (v.fibre ? ` · ${v.fibre}g fibre` : '') + (v.sugars ? ` · ${v.sugars}g sugar` : '') + (v.satFat ? ` · ${v.satFat}g sat fat` : '') + (v.salt ? ` · ${v.salt}g salt` : '')
-    + (v.polyols ? `<div style="color:var(--accent);margin-top:4px;">🍬 Contains ${v.polyols}g polyols, subtracted automatically in Net Carbs mode</div>` : '') + '<div style="color:var(--text3);margin-top:4px;font-size:11px;">Read from your photos. Check it against the pack before saving.</div>';
+    + (v.polyols ? `<div style="color:var(--accent);margin-top:4px;">🍬 Contains ${v.polyols}g polyols, subtracted automatically in Net Carbs mode</div>` : '') + '<div style="color:var(--text3);margin-top:4px;font-size:11px;">Read from your photos. Check it against the pack before saving.</div>' + mhLibNearNote(v.brand ? `${_selectedFoodItem.name} (${v.brand})` : _selectedFoodItem.name);
   document.getElementById('foodAmountGrams').value = ''; document.getElementById('foodAmountScaled').textContent = 'Enter amount above';
   try { mhProductCupboardRow(true); } catch (_) {} try { renderPortionSuggestions(_selectedFoodItem.name, v.brand, v.qty || ''); } catch (_) {}
   setTimeout(() => document.getElementById('foodAmountGrams')?.focus(), 100);
@@ -17163,6 +17163,16 @@ async function mhSendPhotosAsFood(first, extra) {
     if (r.err) { addBubble('⚠ ' + r.err, 'system'); return; }
     mh2pShowAmount(r.v);
   } catch (_) { addBubble('⚠ The read failed. Check your connection and try again.', 'system'); }
+}
+// v3.10.1491: duplicate check on the food amount screen (every add route): if a food you already hold in the library has a very similar name, say so before a second copy is made.
+function mhLibNearNote(name) {
+  try {
+    const w = x => String(x || '').toLowerCase().replace(/\([^)]*\)/g, ' ').split(/[^a-z0-9\u00c0-\u024f]+/).filter(t => t.length > 2), mine = w(name); if (mine.length < 1) return '';
+    const exact = String(name || '').toLowerCase(); let hit = null;
+    for (const l of loadLibrary()) { const ln = String(l.name || ''); if (ln.toLowerCase() === exact) return ''; const o = w(ln), common = mine.filter(t => o.includes(t)).length;
+      if (!hit && common >= Math.min(2, mine.length, o.length) && common >= Math.ceil(Math.min(mine.length, o.length) * 0.67)) hit = ln; }
+    return hit ? `<div style="color:var(--yellow);margin-top:6px;font-size:12px;">⚠ You may already have <strong>${String(hit).replace(/</g, '&lt;')}</strong> in your library. Saving this makes a separate food.</div>` : '';
+  } catch (_) { return ''; }
 }
 // v3.10.1481: polyols are not on every Open Food Facts record. Show them when present (the amount line never did for a search pick); when the record has none but the
 // ingredients name a sweetener or sugar alcohol, say so plainly and offer the label photo, instead of silently treating polyols as zero (which overstates net carbs).
@@ -17341,7 +17351,7 @@ async function lookupBarcode(barcode, statusBubble) {
       (satFat ? ` · ${satFat}g sat fat`: '') +
       (salt   ? ` · ${salt}g salt`     : '') +
       (iron   ? ` · ${iron}mg iron`    : '') +
-      mhPolyolNote(polyols, p.ingredients_text);
+      mhPolyolNote(polyols, p.ingredients_text) + mhLibNearNote(displayName);
     document.getElementById('foodAmountGrams').value = '';
     document.getElementById('foodAmountScaled').textContent = 'Enter amount above';
     mhProductCupboardRow(true);   // holding the product: offer to keep it in the cupboards, ticked
@@ -18117,7 +18127,7 @@ function selectFoodResult(i) {
     (_p.satFat ? ` · ${_p.satFat}g sat fat`: '') +
     (_p.salt   ? ` · ${_p.salt}g salt`     : '') +
     (_p.iron   ? ` · ${_p.iron}mg iron`    : '') +
-    mhPolyolNote(_p.polyols, _p.ingText);
+    mhPolyolNote(_p.polyols, _p.ingText) + mhLibNearNote(_p.brand ? `${_p.name} (${_p.brand})` : _p.name);
   // If this search was launched from "+ Add [category] item" in the
   // category browse view, carry that category through to the amount panel
   // now that a real result's been picked - one-shot, cleared right after

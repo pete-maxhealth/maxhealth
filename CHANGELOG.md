@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1491 (22 Nov 2026)
+Duplicate check on the food amount screen (every add route, Pete's 4 Nov rule): if a food in your library has a very similar name to the one you picked by barcode, search or two photos, a yellow note says so before a second copy is made ("You may already have X in your library. Saving this makes a separate food."). An exact name or an unrelated one stays quiet. Test p543; p536 expectation updated to the two-photos button text. Neighbours p537, p258, p161.
+
 ## v3.10.1490 (22 Nov 2026)
 What you really burn: an early estimate of your real daily energy use, under TDEE in Settings → Profile. [roadmap:real-burn]
 - Average logged intake minus what your weight trend says you stored or lost (7700 kcal per kg), over 4, 8 or 12 weeks, today left out; shown next to your confirmed TDEE (or the calculator's) with its margin
