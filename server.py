@@ -576,10 +576,69 @@ def ensure_mhstart(prefix=None):
         print('  [setup] could not restore mhstart:', e)
         return False
 
+# ── System-config snapshot (22/11/26) ────────────────────────────────────────
+# The app's JSON backups cover app data only. The phone-side plumbing (crontab, watchdog and
+# update scripts, Termux boot scripts, the mhstart command) lived only on the phone. A daily
+# copy now goes to data/backup/system/ and, if crontab is ever found empty, it is put back.
+SYSTEM_SNAP_DIR = os.path.join(BACKUP_DIR, 'system')
+def _system_snap_sources(home=None, prefix=None):
+    home = home or os.path.expanduser('~'); prefix = prefix if prefix is not None else (os.environ.get('PREFIX') or '')
+    out = [('mh_watchdog.sh', os.path.join(home, 'mh_watchdog.sh')),
+           ('mh_autoupdate.sh', os.path.join(home, 'mh_autoupdate.sh'))]
+    if prefix: out.append(('mhstart', os.path.join(prefix, 'bin', 'mhstart')))
+    bootdir = os.path.join(home, '.termux', 'boot')
+    if os.path.isdir(bootdir):
+        for n in sorted(os.listdir(bootdir)): out.append(('boot_' + n, os.path.join(bootdir, n)))
+    return out
+def snapshot_system_config(dest=None, home=None, prefix=None):
+    """Copy crontab + phone scripts into data/backup/system/. Returns list of names saved."""
+    dest = dest or SYSTEM_SNAP_DIR; saved = []
+    try:
+        os.makedirs(dest, exist_ok=True)
+        ct = shutil.which('crontab')
+        if ct:
+            r = subprocess.run([ct, '-l'], capture_output=True, text=True, timeout=15)
+            # never replace a good snapshot with an empty crontab
+            if r.returncode == 0 and r.stdout.strip():
+                with open(os.path.join(dest, 'crontab.txt'), 'w') as f: f.write(r.stdout)
+                saved.append('crontab.txt')
+        for name, src in _system_snap_sources(home, prefix):
+            if os.path.isfile(src):
+                shutil.copyfile(src, os.path.join(dest, name)); saved.append(name)
+        with open(os.path.join(dest, 'manifest.json'), 'w') as f:
+            json.dump({'saved': saved, 'at': datetime.now().isoformat(timespec='seconds')}, f)
+    except Exception as e:
+        print('  [backup] system snapshot failed:', e)
+    return saved
+def restore_system_config(src=None, home=None, prefix=None):
+    """Put back anything missing from the snapshot (never overwrites existing files). Returns names restored."""
+    src = src or SYSTEM_SNAP_DIR; done = []
+    try:
+        if not os.path.isdir(src): return done
+        home = home or os.path.expanduser('~'); pre = prefix if prefix is not None else (os.environ.get('PREFIX') or '')
+        targets = {'mh_watchdog.sh': os.path.join(home, 'mh_watchdog.sh'), 'mh_autoupdate.sh': os.path.join(home, 'mh_autoupdate.sh')}
+        if pre: targets['mhstart'] = os.path.join(pre, 'bin', 'mhstart')
+        for n in os.listdir(src):
+            if n.startswith('boot_'): targets[n] = os.path.join(home, '.termux', 'boot', n[5:])
+        for name, target in targets.items():
+            f = os.path.join(src, name)
+            if os.path.isfile(f) and not os.path.exists(target):
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                shutil.copyfile(f, target); os.chmod(target, 0o755); done.append(name)
+        ct = shutil.which('crontab'); cf = os.path.join(src, 'crontab.txt')
+        if ct and os.path.isfile(cf):
+            r = subprocess.run([ct, '-l'], capture_output=True, text=True, timeout=15)
+            if r.returncode != 0 or not r.stdout.strip():
+                subprocess.run([ct, '-'], input=open(cf).read(), text=True, timeout=15); done.append('crontab.txt')
+    except Exception as e:
+        print('  [setup] system restore failed:', e)
+    return done
+
 def ensure_scheduled_jobs(force=False):
     home = os.path.expanduser('~')
     if not (force or os.environ.get('MH_FORCE_CRON_SETUP') or '/com.termux/' in home):
         return []
+    restore_system_config()
     if ensure_mhstart(): pass
     ct = shutil.which('crontab')
     if not ct:
@@ -1295,6 +1354,8 @@ class MaxHealthHandler(http.server.BaseHTTPRequestHandler):
                         except Exception:
                             pass
 
+                if not os.path.exists(os.path.join(SYSTEM_SNAP_DIR, 'manifest.json')) or time.time() - os.path.getmtime(os.path.join(SYSTEM_SNAP_DIR, 'manifest.json')) > 20 * 3600:
+                    snapshot_system_config()
                 self.send_json({'status': 'ok', 'file': os.path.basename(backup_path), 'kept': min(len(existing), 7)})
             except Exception as e:
                 self.send_json({'error': str(e)}, 500)

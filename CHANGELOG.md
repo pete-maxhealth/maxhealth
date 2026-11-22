@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1472 (22 Nov 2026)
+- Phone setup is now backed up: once a day the server saves the crontab, watchdog and update scripts, Termux boot scripts and the mhstart command into data/backup/system/, and puts back anything missing (never overwrites what exists; an empty crontab never replaces a good copy)
+- Nutrient cover lines now open the matching chart in Compare Metrics
+- Launcher source, release keystore and Worker data are listed as Pete-only backups in the roadmap worklist. Test p528; neighbours p21, p527.
+
 ## v3.10.1471 (22 Nov 2026)
 - Nutrient cover is translated (heading, search label and intro line in all eight packs) and in the user guide. Both found automatically by the new roadmap worklist (ROADMAP_WORK.md).
 - Roadmap list is now the development template: design questions, the "ships with all of these" checklist, videos, guide and translation gaps and a competitor map are generated from roadmap.json. Tools and docs only; p526 extended.

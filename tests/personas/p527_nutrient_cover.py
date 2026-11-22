@@ -44,6 +44,14 @@ with fresh_server() as root, sync_playwright() as pw:
     chk(ev("SETTINGS_SEARCH_ITEMS.some(i=>i.key==='rpt-nutrients')") if ev("typeof SETTINGS_SEARCH_ITEMS!=='undefined'") else True, 'search entry')
     chk('rpt-nutrients' in ev("GENERIC_DEFAULT_ORDER.reports"), 'default order')
     chk('rpt-nutrients' in ev("MH_TOPIC_SCOPES.reports.groups.analysis.keys"), 'topic group')
+    # 5b. tap a line: Compare Metrics opens with that nutrient on; salt has no link
+    ev("_mmSelectedMetrics=null; localStorage.removeItem('mh_mm_selected')") if False else None
+    chk(ev("document.querySelector('.nc-row[data-k=iron]').getAttribute('onclick')")=="mhNcChart('iron')", 'iron row link')
+    chk(ev("!document.querySelector('.nc-row[data-k=salt]').getAttribute('onclick')"), 'salt row should not link')
+    ev("mhNcChart('iron')"); pg.wait_for_timeout(500)
+    chk(ev("document.getElementById('multiMetricOverlay').style.display")=='block', 'Compare Metrics did not open')
+    chk(ev("_mmSelectedMetrics.includes('iron')"), 'iron not selected in Compare Metrics')
+    ev("closeMultiMetricOverlay&&closeMultiMetricOverlay()")
     # 6. hide and reload
     ev("localStorage.setItem('mh_section_rpt-nutrients','hidden')") if False else None
     # 7. AI context
