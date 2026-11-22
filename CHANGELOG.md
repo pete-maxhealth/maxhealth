@@ -2,6 +2,13 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1474 (22 Nov 2026)
+Your week at a glance, a new Reports card. [roadmap:week-at-a-glance]
+- The last 7 days against the 7 before: calories, protein, net carbs, steps, sleep, exercise, weight change and symptom load, with an up/down arrow and no verdict (what is good depends on your goal)
+- A figure needs 3 days in a week to show; anything less says "not enough data", never zero. Fixed 7-day windows, so it does not follow the Reports date range, and its "?" says so
+- "Ask AI to read my week" sends those figures through the same helper as Full Summary. Show/hide and reorder like its neighbours, in the Analysis chip and in search
+- Test p530. Neighbours: p527, p461, p526.
+
 ## v3.10.1473 (22 Nov 2026)
 - Nutrient cover can go into a carer or clinician link, but only if you switch it on: it is OFF by default and no role preset turns it on. The link holds averages only (no food names) with the same "minimums, not proof of a deficiency" wording, and the page's "not shown" line names it when off. Translated in all eight packs
 - Tests p529 (new), p386, p398, p423 (pinned the old item list, updated), p527.
