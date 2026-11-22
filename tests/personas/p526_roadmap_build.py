@@ -15,7 +15,7 @@ page = (root / 'docs' / 'coming-soon.html').read_text()
 if 'Shipped in v3.10.1500' not in page or 'Building now' in page.split('Just shipped')[0] and 'Nutrient cover' in page.split('Just shipped')[0]: f.add('BUG', 'page sections wrong')
 d2 = br.build(today=datetime.date(2027, 3, 1), root=root)
 if d2['shipped']: f.add('BUG', 'shipped item not dropped after 90 days')
-if len(d2['coming']) != 5: f.add('BUG', 'other items changed unexpectedly')
+if len(d2['coming']) != len(json.loads((root / 'roadmap.json').read_text())['items']) - 1: f.add('BUG', 'other items changed unexpectedly')
 # order: building first
 if d['coming'][0]['status'] != 'planned' and d['coming'][0]['status'] != 'building': f.add('BUG', 'order')
 # lint
@@ -28,4 +28,6 @@ except SystemExit: pass
 # the real one builds, and the committed page is current
 real = br.build(write=False)
 if len(real['coming']) < 1: f.add('BUG', 'real roadmap empty')
+if 'class="tag premium"' not in page: f.add('BUG', 'Premium badge missing')
+if 'premium.html' in open('roadmap.json').read().lower(): f.add('BUG', 'premium link in roadmap')
 print('findings', len(f))

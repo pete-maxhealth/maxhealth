@@ -43,7 +43,8 @@ def build(today=None, root=ROOT, write=True):
 def card(it, tag, tagcls):
     e = html.escape
     link = '<a class="cta" href="%s" rel="noopener">%s</a>' % (e(it['link']), e(it.get('link_text', 'Find out more'))) if it.get('link') else ''
-    return '<div class="item"><div class="tag %s">%s</div><h3>%s</h3><p>%s</p>%s</div>' % (tagcls, e(tag), e(it['title']), e(it['blurb']), link)
+    prem = ' <span class="tag premium">Premium</span>' if it.get('premium') else ''
+    return '<div class="item"><div class="tag %s">%s</div>%s<h3>%s</h3><p>%s</p>%s</div>' % (tagcls, e(tag), prem, e(it['title']), e(it['blurb']), link)
 
 def render(d):
     c = ''.join(card(i, STATUS[i['status']][0], i['status']) for i in d['coming']) or '<p class="none">Nothing announced right now. Check back soon.</p>'
@@ -60,11 +61,11 @@ def render(d):
 .logo{font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:13px;color:var(--acc)}h1{font-size:30px;line-height:1.2;margin:8px 0 6px}.lead{color:var(--mute);margin:0 0 24px}
 h2{font-size:18px;margin:32px 0 12px}.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px}.item h3{margin:6px 0 4px;font-size:17px}.item p{margin:0;color:var(--mute)}
 .tag{display:inline-block;font:700 11px/1 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
-.tag.building{color:var(--acc);border-color:var(--acc)}.tag.shipped{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tag.building{color:var(--acc);border-color:var(--acc)}.tag.premium{background:#f5c542;color:#2a2000;border-color:#f5c542}.tag.shipped{background:var(--acc);color:#fff;border-color:var(--acc)}
 .cta{display:inline-block;margin-top:10px;font-weight:700;color:var(--acc)}.foot{margin-top:32px;color:var(--mute);font-size:13px}
 </style></head><body>
 <div class="logo">MaxedHealth</div><h1>Coming soon</h1>
-<p class="lead">What we are building next. The app itself stays free. This page updates itself as things ship.</p>
+<p class="lead">What we are building next. The app itself stays free; items marked Premium are part of the paid version, coming soon. This page updates itself as things ship.</p>
 %s
 %s
 <p class="foot">Updated %s. Plans can change. Not medical advice.</p>
