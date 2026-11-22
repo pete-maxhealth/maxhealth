@@ -206,6 +206,10 @@ cd /storage/emulated/0/maxhealth
 zip -r "/storage/emulated/0/Download/maxhealth_backup_$(date +%Y%m%d).zip" app/maxhealth/ data/tables/
 ```
 
+### Full offline backup (one file)
+
+Run in Termux: `bash ~/storage/shared/maxhealth/app/maxhealth/tools/offline_backup.sh` (add `--encrypt` to protect it with a passphrase, `--with-archive` to include processed wearable exports). It writes `maxhealth_offline_<date>.tar.gz` to your Downloads: crontab, the watchdog and auto-update scripts, `mhstart`, the Termux boot scripts, the whole `maxhealth` folder (app, extractors, `data/tables`, `data/backup`, `data/inbox`), a git bundle of the app with full history, a manifest, checksums and a `RESTORE.txt`. It says plainly if anything was not found. It does NOT hold the release keystore or passwords, Cloudflare Worker secrets and KV export, GitHub secrets or the launcher project: keep those offline separately. The archive contains your health data, so store it somewhere private (or use `--encrypt`).
+
 ---
 
 ## File structure
