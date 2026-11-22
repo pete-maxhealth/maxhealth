@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1484 (22 Nov 2026)
+Log chat photo box now holds up to three photos. Before, adding a second photo replaced the first. The extras show as thumbnails ("2 photos: read together as one new food"); Send reads them in one AI call (front of pack and label, any order) and opens the normal amount screen. One photo behaves exactly as before. Same reader as the search "Two photos" box. Tests p538, p537; neighbours p161, p38, p258, p354, p370.
+
 ## v3.10.1483 (22 Nov 2026)
 Two photos: camera photos and gallery images both work, and each button has its own picker (no more one shared picker being switched between camera and gallery). "Choose a photo" lets you pick both images at once (first = front, second = label). A picture the browser cannot shrink (for example a HEIC live photo) is sent as it is if it is under about 4.5 MB. Test p537 covers camera pick, gallery pick, and two gallery files at once.
 
