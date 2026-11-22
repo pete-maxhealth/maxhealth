@@ -7,3 +7,4 @@ Shared recorder: `clip_lib.py` (run_clip). Scripts using it: `c_move.py`, `c_sle
 Media is never committed; it goes to YouTube via Pete.
 
 20 Nov 2026: `clip_lib` gained `h.caption(text)` (green on-screen caption, `h.caption('')` clears). New `c_routines.py`; `c_move.py` and `c_code_transfer.py` re-cut.
+22 Nov 2026: `c_plan_my_week.py` (Plan my week preview and Add, highlight steps instead of scrolling because the preview fits one screen). Full tour: `/home/claude/voice/clip/tour3/build.py` joins title cards and clips (re-encodes to 1080x1920/30 fps).
