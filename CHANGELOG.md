@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1486 (22 Nov 2026)
+Keeping a product in the cupboards now keeps its figures. The cupboard form holds only name, pack and serving; calories, macros, fibre and polyols live in the library, so a product that was logged (not saved) with the "keep in my cupboards" tick arrived with no values. If it is not in the library yet it is now saved first, as Save would; an existing entry is never overwritten. Applies to barcode, search and photo-read foods alike. Test p539; neighbours p258, p537, p538, p217.
+
 ## v3.10.1485 (22 Nov 2026)
 Two-photo food reading is now offered at all three places a new food is made from a photo: the Log chat box (v1484), the food search (v1481, also reached from Add Food, recipes and My cupboards), and the order-import / cupboard label panel ("Pack + label (two photos)"). An import line keeps its own name if the pack photo gives none.
 

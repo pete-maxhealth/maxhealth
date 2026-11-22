@@ -6697,7 +6697,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1485'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1486'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -18153,7 +18153,14 @@ function mhStockFromProduct(p) {
   setTimeout(() => mhStockAddFood({ name, origin: 'product', base, pack: q ? q.pack : null, serving: serv, ret: () => { try { switchTab('log', document.getElementById('maintab-log')); switchSubTab('log', 'log', document.getElementById('logtab-log')); } catch (_) {} } }), 500);
   return true;
 }
-function mhProductKeep() { const cb = document.getElementById('foodAmountCupboard'); if (cb && cb.checked && !cb.disabled) { try { mhStockFromProduct(_selectedFoodItem); } catch (e) { console.warn('keep product', e); } cb.checked = false; } }
+// v3.10.1486: keeping a product in the cupboards also keeps its figures. The cupboard form only holds name, pack and serving; calories, macros, fibre and polyols live in the
+// library, so a product that was logged (not saved) arrived there with no values. If the food is not in the library yet it is saved first, exactly as Save would; an existing entry is never overwritten here.
+function mhProductEnsureLibrary(p) {
+  if (!p || !(p.kcal >= 0)) return false; const nm = mhProductName(p), lib = loadLibrary(); if (lib.some(l => String(l.name).toLowerCase() === nm.toLowerCase())) return false;
+  lib.push({ name: nm, kcal: p.kcal, protein: p.prot, carbs: p.carb, fibre: p.fibre || 0, polyols: p.polyols || 0, fat: p.fat || 0, satFat: p.satFat || 0, sugars: p.sugars || 0, salt: p.salt || 0, locked: false, per100g: true, source: 'database' });
+  saveLibrary(lib); return true;
+}
+function mhProductKeep() { const cb = document.getElementById('foodAmountCupboard'); if (cb && cb.checked && !cb.disabled) { try { mhProductEnsureLibrary(_selectedFoodItem); mhStockFromProduct(_selectedFoodItem); } catch (e) { console.warn('keep product', e); } cb.checked = false; } }
 function logFoodFromDatabase() {
   if (!_selectedFoodItem) return;
   const grams = parseFloat(document.getElementById('foodAmountGrams').value);
