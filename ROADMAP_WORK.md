@@ -191,32 +191,32 @@ Every item being built or shipped carries the same steps. Items not started yet 
   - [ ] Reports / clinician report
   - [-] History
   - [-] Backup / export
+  - [x] Carer/clinician share (opt-in only)
+  - [x] Language strings in all packs
+  - [x] Demo personas carry sample data
+  - [x] User guide
+  - [x] Video: clip, tour floor, playlist
+  - [x] Persona test walks it end to end
+  - [x] CHANGELOG entry marked [roadmap:id]
+- **A week of meals from what you already have** (shipped)
+  - [-] Show/hide control
+  - [-] Reorder controls
+  - [-] Filter pill entry
+  - [x] "?" for text longer than a couple of lines
+  - [-] Standard date range (if it has a period)
+  - [-] Settings tile or entry
+  - [ ] Uniform look checked side by side, light and dark
+  - [ ] Findable in the search list
+  - [ ] AI context
+  - [-] Reports / clinician report
+  - [ ] History
+  - [ ] Backup / export
   - [ ] Carer/clinician share (opt-in only)
   - [x] Language strings in all packs
   - [x] Demo personas carry sample data
   - [x] User guide
   - [ ] Video: clip, tour floor, playlist
   - [x] Persona test walks it end to end
-  - [x] CHANGELOG entry marked [roadmap:id]
-- **A week of meals from what you already have** (shipped)
-  - [ ] Show/hide control
-  - [ ] Reorder controls
-  - [ ] Filter pill entry
-  - [ ] "?" for text longer than a couple of lines
-  - [ ] Standard date range (if it has a period)
-  - [ ] Settings tile or entry
-  - [ ] Uniform look checked side by side, light and dark
-  - [ ] Findable in the search list
-  - [ ] AI context
-  - [ ] Reports / clinician report
-  - [ ] History
-  - [ ] Backup / export
-  - [ ] Carer/clinician share (opt-in only)
-  - [ ] Language strings in all packs
-  - [ ] Demo personas carry sample data
-  - [x] User guide
-  - [ ] Video: clip, tour floor, playlist
-  - [ ] Persona test walks it end to end
   - [x] CHANGELOG entry marked [roadmap:id]
 - **Compare any two weeks or months** (shipped)
   - [x] Show/hide control
@@ -239,48 +239,47 @@ Every item being built or shipped carries the same steps. Items not started yet 
   - [ ] Persona test walks it end to end
   - [x] CHANGELOG entry marked [roadmap:id]
 - **What you really burn** (shipped)
-  - [ ] Show/hide control
-  - [ ] Reorder controls
-  - [ ] Filter pill entry
-  - [ ] "?" for text longer than a couple of lines
-  - [ ] Standard date range (if it has a period)
+  - [-] Show/hide control
+  - [-] Reorder controls
+  - [-] Filter pill entry
+  - [x] "?" for text longer than a couple of lines
+  - [x] Standard date range (if it has a period)
   - [ ] Settings tile or entry
   - [ ] Uniform look checked side by side, light and dark
   - [ ] Findable in the search list
-  - [ ] AI context
-  - [ ] Reports / clinician report
-  - [ ] History
-  - [ ] Backup / export
+  - [x] AI context
+  - [-] Reports / clinician report
+  - [-] History
+  - [-] Backup / export
   - [ ] Carer/clinician share (opt-in only)
-  - [ ] Language strings in all packs
-  - [ ] Demo personas carry sample data
+  - [x] Language strings in all packs
+  - [x] Demo personas carry sample data
   - [x] User guide
   - [ ] Video: clip, tour floor, playlist
-  - [ ] Persona test walks it end to end
+  - [x] Persona test walks it end to end
   - [x] CHANGELOG entry marked [roadmap:id]
 - **New food from two photos** (shipped)
-  - [ ] Show/hide control
-  - [ ] Reorder controls
-  - [ ] Filter pill entry
-  - [ ] "?" for text longer than a couple of lines
-  - [ ] Standard date range (if it has a period)
+  - [-] Show/hide control
+  - [-] Reorder controls
+  - [-] Filter pill entry
+  - [x] "?" for text longer than a couple of lines
+  - [-] Standard date range (if it has a period)
   - [ ] Settings tile or entry
   - [ ] Uniform look checked side by side, light and dark
   - [ ] Findable in the search list
   - [ ] AI context
-  - [ ] Reports / clinician report
-  - [ ] History
+  - [-] Reports / clinician report
+  - [-] History
   - [ ] Backup / export
-  - [ ] Carer/clinician share (opt-in only)
-  - [ ] Language strings in all packs
-  - [ ] Demo personas carry sample data
+  - [-] Carer/clinician share (opt-in only)
+  - [x] Language strings in all packs
+  - [-] Demo personas carry sample data
   - [x] User guide
   - [ ] Video: clip, tour floor, playlist
-  - [ ] Persona test walks it end to end
+  - [x] Persona test walks it end to end
   - [x] CHANGELOG entry marked [roadmap:id]
 
 ## Videos still to make (shipped or released features without a clip)
-- Nutrient cover (playlist: Insights and reports; tour floor: Reports: Nutrient cover)
 - A week of meals from what you already have (playlist: Shopping and cupboards; tour floor: Shopping: week plan)
 - Compare any two weeks or months (playlist: Insights and reports; tour floor: Trends: compare two periods)
 - What you really burn (playlist: Insights and reports; tour floor: ?)
