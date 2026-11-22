@@ -2,6 +2,7 @@
 
 **Personal health intelligence PWA** — AI-powered nutrition tracking, wearable data integration, and metabolic analytics. Built for a strict therapeutic ketogenic protocol post-GBM diagnosis.
 
+**Coming soon (public roadmap, builds itself from `roadmap.json`):** [docs/coming-soon.html](https://pete-maxhealth.github.io/maxhealth/docs/coming-soon.html)
 **Live:** [pete-maxhealth.github.io/maxhealth/maxhealth.html](https://pete-maxhealth.github.io/maxhealth/maxhealth.html)
 **Local:** `http://localhost:5757` (via Termux + server.py)
 **Version:** v3.10.1289
