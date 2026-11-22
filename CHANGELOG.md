@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1476 (22 Nov 2026)
+- Monthly Summary now knows what changed since last month: it also sends the AI the last 30 days against the 30 before (the same figures Compare Two Periods shows: food, steps, weight, sleep, exercise, symptoms), "no data" where nothing was recorded, and asks for one or two sentences on what changed, only where the figures show it. Works for the GBM and the other-condition summaries. The on-screen date range and your saved Compare Two Periods choice are untouched
+- Test p531. Neighbours: p524, p530.
+
 ## v3.10.1475 (22 Nov 2026)
 Compare Two Periods gets one-tap windows. [roadmap:week-at-a-glance]
 - Pete spotted that the "Your week at a glance" card from v3.10.1474 duplicated Compare Two Periods, so that card is retired (its Reports slot, search entry and strings go) and the job is done in the existing card
