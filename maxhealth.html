@@ -6696,7 +6696,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1482'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1483'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -17036,7 +17036,7 @@ function mhSnapBarcodeImage(src, w, h) {
 // normal amount screen so the usual Log / Save / cupboards route applies. The front photo is optional; a label that only gives per-serving figures is refused, never converted.
 const _mh2p = { front: null, label: null };
 function mh2pShrink(file) {
-  return new Promise((ok, no) => { const fr = new FileReader(); fr.onerror = no; fr.onload = () => { const im = new Image(); im.onerror = no; im.onload = () => {
+  return new Promise((ok, no) => { const fr = new FileReader(); fr.onerror = no; fr.onload = () => { const im = new Image(); im.onerror = () => { const d = String(fr.result || ''); d.length < 4.5e6 && /^data:image\//.test(d) ? ok(d.split(',')[1]) : no(); }; im.onload = () => {
     const m = 1600; let w = im.width, h = im.height; if (w > m || h > m) { if (w > h) { h = Math.round(h * m / w); w = m; } else { w = Math.round(w * m / h); h = m; } }
     const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h); ok(c.toDataURL('image/jpeg', 0.85).split(',')[1]); }; im.src = fr.result; }; fr.readAsDataURL(file); });
 }
@@ -17053,11 +17053,15 @@ function mh2pStart() {
   o.innerHTML = `<div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;max-width:420px;width:100%;max-height:90vh;overflow:auto;box-sizing:border-box;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><button class="mh-x" onclick="mh2pClose()" aria-label="Back" style="cursor:pointer;">←</button><div style="font-weight:700;font-size:15px;">New food from two photos</div><span class="mh-q" title="Details" onclick="var x=document.getElementById('mh2pHelp');x.style.display=x.style.display==='none'?'block':'none'">?</span></div><div id="mh2pHelp" style="display:none;font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:8px;">Use this when the online database has no match or a wrong or incomplete record (for example no polyols). The AI reads the printed per 100 g figures only; if the label shows per serving only, nothing is guessed and you are asked to try another photo. Always check the result against the pack before saving.</div><div id="mh2pBody"></div></div>`;
   document.body.appendChild(o); mh2pRender();
 }
+function mh2pTake(k, files) {
+  // one or two files: from a slot's "Choose" a second file fills the next slot (front, then label), so both can be picked at once from the gallery
+  const order = k === 'front' ? ['front', 'label'] : ['label'];
+  return Promise.all(Array.from(files).slice(0, order.length).map(async (f, i) => { try { _mh2p[order[i]] = await mh2pShrink(f); } catch (_) { showToast('⚠ Could not open that photo. Try another.'); } })).then(mh2pRender);
+}
 function mh2pPick(k, cam) {
-  let inp = document.getElementById('mh2pInput'); if (!inp) { inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.id = 'mh2pInput'; inp.style.display = 'none'; document.body.appendChild(inp); }
-  if (cam) inp.setAttribute('capture', 'environment'); else inp.removeAttribute('capture');
-  inp.value = ''; inp.onchange = async () => { const f = inp.files && inp.files[0]; if (!f) return; try { _mh2p[k] = await mh2pShrink(f); } catch (_) { showToast('⚠ Could not open that photo'); return; } mh2pRender(); };
-  inp.click();
+  const id = 'mh2pInput-' + k + (cam ? '-cam' : '-gal'); let inp = document.getElementById(id);
+  if (!inp) { inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.id = id; inp.style.display = 'none'; if (cam) inp.setAttribute('capture', 'environment'); else inp.multiple = true; inp.onchange = () => { if (inp.files && inp.files.length) mh2pTake(k, inp.files); }; document.body.appendChild(inp); }
+  inp.value = ''; inp.click();
 }
 function mh2pParse(text) {
   let o = null; try { const m = String(text || '').match(/\{[\s\S]*\}/); o = m ? JSON.parse(m[0]) : null; } catch (_) { o = null; } if (!o) return null;

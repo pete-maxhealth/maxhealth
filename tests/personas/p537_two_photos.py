@@ -16,6 +16,15 @@ with fresh_server() as root, sync_playwright() as pw:
     for k,nm in (('front','a'),('label','b')):
         with pg.expect_file_chooser() as fc: ev("mh2pPick('%s',true)"%k)
         fc.value.set_files('/tmp/p537_%s.jpg'%nm); pg.wait_for_timeout(500)
+    # gallery: pick both at once from the front slot
+    ev("_mh2p.front=null;_mh2p.label=null;mh2pRender()")
+    with pg.expect_file_chooser() as fc: ev("mh2pPick('front',false)")
+    fc.value.set_files(['/tmp/p537_a.jpg','/tmp/p537_b.jpg']); pg.wait_for_timeout(700)
+    chk(ev("[!!_mh2p.front,!!_mh2p.label,_mh2p.front!==_mh2p.label]")==[True,True,True], 'two gallery files fill both slots')
+    ev("_mh2p.front=null;_mh2p.label=null;mh2pRender()")
+    for k,nm in (('front','a'),('label','b')):
+        with pg.expect_file_chooser() as fc: ev("mh2pPick('%s',false)"%k)
+        fc.value.set_files('/tmp/p537_%s.jpg'%nm); pg.wait_for_timeout(500)
     chk(ev("[!!_mh2p.front,!!_mh2p.label,_mh2p.front!==_mh2p.label]")==[True,True,True] and ev("document.querySelectorAll('#mh2pModal img').length")==2, 'second photo must not replace the first'); ev("mh2pClose(); mh2pStart()"); ev("mh2pRead()"); pg.wait_for_timeout(200)
     chk('label photo first' in ev("document.getElementById('mh2pMsg').innerText"), 'label required message')
     pg.screenshot(path='/tmp/p537_modal.png')
