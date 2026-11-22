@@ -215,7 +215,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
   - [x] Language strings in all packs
   - [x] Demo personas carry sample data
   - [x] User guide
-  - [ ] Video: clip, tour floor, playlist
+  - [x] Video: clip, tour floor, playlist
   - [x] Persona test walks it end to end
   - [x] CHANGELOG entry marked [roadmap:id]
 - **Compare any two weeks or months** (shipped)
@@ -280,7 +280,6 @@ Every item being built or shipped carries the same steps. Items not started yet 
   - [x] CHANGELOG entry marked [roadmap:id]
 
 ## Videos still to make (shipped or released features without a clip)
-- A week of meals from what you already have (playlist: Shopping and cupboards; tour floor: Shopping: week plan)
 - Compare any two weeks or months (playlist: Insights and reports; tour floor: Trends: compare two periods)
 - What you really burn (playlist: Insights and reports; tour floor: ?)
 - New food from two photos (playlist: Logging; tour floor: ?)
