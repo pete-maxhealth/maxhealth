@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1487 (22 Nov 2026)
+The carb figure on a log line (Today list and the "LOGGED" reply) now follows the carb method. Before, both methods showed the total followed by "(was 7.5g, 1.8g after polyols)", which read as if polyols had been taken off when they had not. Net mode now shows the figure actually counted ("1.8g C (7.5g total − 5.7g polyols)"); Total mode shows the total counted ("7.5g C (1.8g if polyols were subtracted: 5.7g polyols)"). Test p540; neighbours p11, p153, p366, p359, p26.
+
 ## v3.10.1486 (22 Nov 2026)
 Keeping a product in the cupboards now keeps its figures. The cupboard form holds only name, pack and serving; calories, macros, fibre and polyols live in the library, so a product that was logged (not saved) with the "keep in my cupboards" tick arrived with no values. If it is not in the library yet it is now saved first, as Save would; an existing entry is never overwritten. Applies to barcode, search and photo-read foods alike. Test p539; neighbours p258, p537, p538, p217.
 
