@@ -30,7 +30,7 @@ with fresh_server() as root, sync_playwright() as pw:
     page.evaluate("[...document.querySelectorAll('#view-manage .mh-pills-toolbar button')].find(b => b.innerText === 'Close all').click()"); page.wait_for_timeout(200)
     page.evaluate("mhTopicSet('manage','adv')"); page.wait_for_timeout(200)
     shown = page.evaluate("[...document.querySelectorAll('#view-manage .section-title.mh-collapsed')].filter(t => !t.closest('#advanced-tools-wrap') && getComputedStyle(t).display !== 'none').map(t => t.id)")
-    want = {'title-set-formulas','title-set-deviceprec','title-set-exoffset','title-set-stepsbaseline','title-set-reportprofiles','title-set-idletimeout'}
+    want = {'title-set-formulas','title-set-deviceprec','title-set-exoffset','title-set-reportprofiles','title-set-idletimeout'}
     if set(shown) != want: f.add('BUG', f'collapsed rows ignored the Advanced chip filter: showing {sorted(shown)}')
     page.evaluate("mhTopicSet('manage','all'); saveGenericHidden('manage', ['set-profile']); applyGenericOrder('manage');"); page.wait_for_timeout(200)
     if page.evaluate("getComputedStyle(document.getElementById('title-set-profile')).display") != 'none': f.add('BUG', 'a hidden (eye) card must stay hidden when collapsed')

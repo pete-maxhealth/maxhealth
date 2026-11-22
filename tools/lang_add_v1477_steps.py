@@ -1,0 +1,5 @@
+import sys, os; sys.path.insert(0, os.path.dirname(__file__)); from lang_lib import apply
+apply({"Steps": ["Pasos","Schritte","Pas","Adımlar","Passos","Passi","Kroki","Stappen"],
+"Everyday steps baseline": ["Línea base de pasos diarios","Alltägliche Schritte (Basis)","Base de pas quotidiens","Günlük adım tabanı","Linha de base de passos diários","Base dei passi quotidiani","Podstawa codziennych kroków","Basis voor dagelijkse stappen"],
+"Typed steps": ["Pasos escritos","Eingetippte Schritte","Pas saisis","Elle girilen adımlar","Passos escritos","Passi inseriti","Wpisane kroki","Getypte stappen"],
+"Steps (everyday baseline and typed steps)": ["Pasos (línea base diaria y pasos escritos)","Schritte (Alltagsbasis und eingetippte Schritte)","Pas (base quotidienne et pas saisis)","Adımlar (günlük taban ve elle girilenler)","Passos (linha de base diária e passos escritos)","Passi (base quotidiana e passi inseriti)","Kroki (podstawa dzienna i wpisane kroki)","Stappen (dagelijkse basis en getypte stappen)"]})

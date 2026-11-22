@@ -2,6 +2,12 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1477 (22 Nov 2026)
+Tile audit, first merge: Steps.
+- Settings had steps in two tiles in two places ("Incidental Steps Baseline" under Advanced, "Typed Steps Are a Plan" under Me & targets, and search called the first "Steps Baseline"). They are now one "Steps" tile in Me & targets with both controls, each labelled, and one search entry that finds it by either name. Nothing about how steps are counted changed
+- If you had hidden or folded the old baseline tile, the combined tile shows as the plan tile was (the retired tile's saved order entry is ignored)
+- Test p532. Neighbours: p72, p73, p44, p119, p77, p525, p406, p139, p198, p343, p162.
+
 ## v3.10.1476 (22 Nov 2026)
 - Monthly Summary now knows what changed since last month: it also sends the AI the last 30 days against the 30 before (the same figures Compare Two Periods shows: food, steps, weight, sleep, exercise, symptoms), "no data" where nothing was recorded, and asks for one or two sentences on what changed, only where the figures show it. Works for the GBM and the other-condition summaries. The on-screen date range and your saved Compare Two Periods choice are untouched
 - Test p531. Neighbours: p524, p530.

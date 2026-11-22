@@ -4,7 +4,7 @@ import sys, re; sys.path.insert(0, __file__.rsplit('/',1)[0])
 from harness import *
 from playwright.sync_api import sync_playwright
 f = Findings()
-ADV = ['set-formulas','set-deviceprec','set-exoffset','set-stepsbaseline','set-reportprofiles','set-idletimeout']
+ADV = ['set-formulas','set-deviceprec','set-exoffset','set-reportprofiles','set-idletimeout']
 EVERYDAY = ['set-profile','set-carbceilings','set-water','set-fasting','set-notifications','set-supplements','set-aiprovider','set-about','set-carer','set-tableware']
 with fresh_server() as root, sync_playwright() as pw:
     b = pw.chromium.launch(); errs = []
