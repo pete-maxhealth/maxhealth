@@ -275,13 +275,12 @@ Every item being built or shipped carries the same steps. Items not started yet 
   - [x] Language strings in all packs
   - [-] Demo personas carry sample data
   - [x] User guide
-  - [ ] Video: clip, tour floor, playlist
+  - [x] Video: clip, tour floor, playlist
   - [x] Persona test walks it end to end
   - [x] CHANGELOG entry marked [roadmap:id]
 
 ## Videos still to make (shipped or released features without a clip)
 - What you really burn (playlist: Insights and reports; tour floor: ?)
-- New food from two photos (playlist: Logging; tour floor: ?)
 - Phone setup backup (playlist: ?; tour floor: ?)
 - More languages (playlist: ?; tour floor: ?)
 
