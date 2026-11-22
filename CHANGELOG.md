@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1485 (22 Nov 2026)
+Two-photo food reading is now offered at all three places a new food is made from a photo: the Log chat box (v1484), the food search (v1481, also reached from Add Food, recipes and My cupboards), and the order-import / cupboard label panel ("Pack + label (two photos)"). An import line keeps its own name if the pack photo gives none.
+
 ## v3.10.1484 (22 Nov 2026)
 Log chat photo box now holds up to three photos. Before, adding a second photo replaced the first. The extras show as thumbnails ("2 photos: read together as one new food"); Send reads them in one AI call (front of pack and label, any order) and opens the normal amount screen. One photo behaves exactly as before. Same reader as the search "Two photos" box. Tests p538, p537; neighbours p161, p38, p258, p354, p370.
 

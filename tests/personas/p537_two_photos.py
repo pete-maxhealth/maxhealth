@@ -39,5 +39,6 @@ with fresh_server() as root, sync_playwright() as pw:
     chk('per-serving' in ev("document.getElementById('mh2pMsg').innerText") and ev("!!document.getElementById('mh2pModal')"), 'per-serving refusal')
     ev("mh2pClose()"); chk(ev("_mh2p.label")==None, 'cleared')
     ev("mhPolyolLabelPhoto()"); chk(ev("!!document.getElementById('mh2pModal')"), 'polyol button opens modal')
+    chk('mh2pStart()' in ev("document.getElementById('foodSearchOrdTools').innerHTML"), 'import-line tools offer the two-photo box')
     chk(not errs, 'errors ' + str(errs[:3]))
 print('findings', len(f)); sys.exit(1 if f else 0)
