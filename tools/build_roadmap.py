@@ -161,6 +161,14 @@ if __name__ == '__main__':
         before = {f: (ROOT / f).read_text() if (ROOT / f).exists() else '' for f in files}
         build()
         drift = [f for f in files if (ROOT / f).read_text() != before[f]]
-        print('drift: ' + (', '.join(drift) if drift else 'none')); sys.exit(1 if drift else 0)
+        print('drift: ' + (', '.join(drift) if drift else 'none'))
+        # advisory: new look-alike tiles since the last judged list (tools/tile_audit.py). Needs port 5757 free, so it is skipped if --no-tiles is given.
+        if '--no-tiles' not in sys.argv:
+            try:
+                r = subprocess.run([sys.executable, str(ROOT / 'tools' / 'tile_audit.py'), '--check'], capture_output=True, text=True, timeout=200)
+                print('tiles: ' + (r.stdout.strip().splitlines() or ['no output'])[-1] + ('' if r.returncode == 0 else '  <- judge these (BACKLOG: Tile audit), then run tools/tile_audit.py --accept'))
+                for l in r.stdout.splitlines()[:-1]: print('  ' + l)
+            except Exception as e: print('tiles: could not run (%s)' % str(e)[:80])
+        sys.exit(1 if drift else 0)
     d = build()
     print('coming', len(d['coming']), 'shipped', len(d['shipped']))
