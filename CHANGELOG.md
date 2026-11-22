@@ -2,6 +2,13 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1480 (22 Nov 2026)
+Compare Metrics and Compare Two Periods now point to each other; Compare Two Periods dates no longer lose the year on a narrow phone.
+- Under the Compare Metrics button: "Comparing two windows instead? Compare Two Periods ↓" (opens the card if folded and scrolls to it)
+- In Compare Two Periods: "Chart these over time" opens Compare Metrics
+- The four date boxes are wider and slightly smaller text, so the year shows in full (checked at 360px)
+- Test p535. Neighbours: p530, p531, p119, p202.
+
 ## v3.10.1479 (22 Nov 2026)
 Plan my week: one tap fills the next seven days of the Meal plan. [roadmap:weekly-meal-plan]
 - New "🗓 Plan my week" button beside "+ Plan a meal" on the Meal plan card (no new tile, nothing duplicated)
