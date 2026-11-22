@@ -9,7 +9,14 @@ with fresh_server() as root, sync_playwright() as pw:
     pg.goto('http://localhost:5757/'); pg.wait_for_timeout(1200); ev("state.onboarded=true;saveState()"); pg.reload(); pg.wait_for_timeout(1500)
     ev("openFoodSearch && openFoodSearch()") if ev("typeof openFoodSearch==='function'") else ev("document.getElementById('foodSearchOverlay').classList.add('open')"); pg.wait_for_timeout(300)
     chk(ev("!!document.getElementById('mh2pOpen')"), 'button missing'); pg.screenshot(path='/tmp/p537_search.png')
-    ev("mh2pStart()"); chk(ev("!!document.getElementById('mh2pModal')"), 'modal'); ev("mh2pRead()"); pg.wait_for_timeout(200)
+    ev("mh2pStart()"); chk(ev("!!document.getElementById('mh2pModal')"), 'modal')
+    import base64,io
+    from PIL import Image
+    for nm,col in (('a',(200,50,50)),('b',(50,50,200))): Image.new('RGB',(300,200),col).save('/tmp/p537_%s.jpg'%nm)
+    for k,nm in (('front','a'),('label','b')):
+        with pg.expect_file_chooser() as fc: ev("mh2pPick('%s',true)"%k)
+        fc.value.set_files('/tmp/p537_%s.jpg'%nm); pg.wait_for_timeout(500)
+    chk(ev("[!!_mh2p.front,!!_mh2p.label,_mh2p.front!==_mh2p.label]")==[True,True,True] and ev("document.querySelectorAll('#mh2pModal img').length")==2, 'second photo must not replace the first'); ev("mh2pClose(); mh2pStart()"); ev("mh2pRead()"); pg.wait_for_timeout(200)
     chk('label photo first' in ev("document.getElementById('mh2pMsg').innerText"), 'label required message')
     pg.screenshot(path='/tmp/p537_modal.png')
     ev("window.__calls=[]; window.callHealthAI=async(p,o)=>{window.__calls.push(o.images.length); return {ok:true,text:'{\"name\":\"Sweet Blueberry Jam\",\"brand\":\"Good Good\",\"pack_size\":\"330g\",\"kcal\":32,\"protein\":0,\"carbs\":25,\"fat\":0,\"fibre\":1.8,\"polyols\":19,\"sat_fat\":0,\"sugars\":4.7,\"salt\":0}'}};0")
