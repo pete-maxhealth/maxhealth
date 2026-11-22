@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1489 (22 Nov 2026)
+Language packs for the new labels from v1479 to v1488 (Plan my week, Clear planned week, Two photos box, Chart these over time, Compare Two Periods link) in es, de, fr, tr, pt, it, pl, nl. User guide: new food from two photos, Plan my week. Longer help texts in the new boxes stay English for now.
+
 ## v3.10.1488 (22 Nov 2026)
 Statistics and the Query Builder now link both ways: a line under the Statistics list opens Reports and unfolds the Query Builder; a line in the Query Builder opens Statistics (each saved query already had its 📊 chart button). Tile audit: the Data tab items were decided and left as they are (Restore is deliberately its own card; Wearable History already sits inside Sync). Test p541; neighbours p180, p183, p185, p186, p146.
 
