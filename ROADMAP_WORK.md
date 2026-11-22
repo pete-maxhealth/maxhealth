@@ -187,6 +187,26 @@ Every item being built or shipped carries the same steps. Items not started yet 
   - [ ] Video: clip, tour floor, playlist
   - [x] Persona test walks it end to end
   - [x] CHANGELOG entry marked [roadmap:id]
+- **A week of meals from what you already have** (shipped)
+  - [ ] Show/hide control
+  - [ ] Reorder controls
+  - [ ] Filter pill entry
+  - [ ] "?" for text longer than a couple of lines
+  - [ ] Standard date range (if it has a period)
+  - [ ] Settings tile or entry
+  - [ ] Uniform look checked side by side, light and dark
+  - [ ] Findable in the search list
+  - [ ] AI context
+  - [ ] Reports / clinician report
+  - [ ] History
+  - [ ] Backup / export
+  - [ ] Carer/clinician share (opt-in only)
+  - [ ] Language strings in all packs
+  - [ ] Demo personas carry sample data
+  - [ ] User guide
+  - [ ] Video: clip, tour floor, playlist
+  - [ ] Persona test walks it end to end
+  - [x] CHANGELOG entry marked [roadmap:id]
 - **Compare any two weeks or months** (shipped)
   - [x] Show/hide control
   - [x] Reorder controls
@@ -210,11 +230,13 @@ Every item being built or shipped carries the same steps. Items not started yet 
 
 ## Videos still to make (shipped or released features without a clip)
 - Nutrient cover (playlist: Insights and reports; tour floor: Reports: Nutrient cover)
+- A week of meals from what you already have (playlist: Shopping and cupboards; tour floor: Shopping: week plan)
 - Compare any two weeks or months (playlist: Insights and reports; tour floor: Trends: compare two periods)
 - Phone setup backup (playlist: ?; tour floor: ?)
 - More languages (playlist: ?; tour floor: ?)
 
 ## User guide still to update
+- A week of meals from what you already have: user guide has no "week of meals"
 - Phone setup backup: no guide keyword set
 - More languages: no guide keyword set
 

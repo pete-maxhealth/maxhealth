@@ -2,6 +2,15 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1479 (22 Nov 2026)
+Plan my week: one tap fills the next seven days of the Meal plan. [roadmap:weekly-meal-plan]
+- New "🗓 Plan my week" button beside "+ Plan a meal" on the Meal plan card (no new tile, nothing duplicated)
+- Plain rules, no AI: from your saved meals and recipes you can make from your cupboards (same stock filter as Next meal idea), each slot gets the meal nearest its share of your calorie target, under the day's carb ceiling, leaning on food that needs using up and cooked leftovers, with a gentle repeat penalty
+- A meal or recipe with a missing calorie, protein or carb figure is never planned; days that already have plans are left alone
+- A preview shows every day with its totals; nothing is added until you tap Add; Undo removes exactly what was added; "Clear planned week" (confirm + Undo) removes only the meals Plan my week added
+- The shopping list reads a planned recipe as one set of ingredients minus what the cupboards cover
+- Test p534. Neighbours: p105, p149, p197, p216, p217, p288, p313, p120.
+
 ## v3.10.1478 (22 Nov 2026)
 Tile audit, second and third merges: Daily targets, and Exercise Offset joins Carb Ceilings.
 - "Water Target" and "Fibre Target" are one "Daily targets" tile (each row labelled, the fibre-library check still there)

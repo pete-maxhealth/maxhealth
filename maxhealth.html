@@ -6694,7 +6694,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1478'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1479'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -23876,6 +23876,92 @@ function mhPlanTileNotes() {
     row('carb', getEffectiveCarbs(pl), getEffectiveCarbs(all), getEffectiveCarbs(lat), 'g'); row('fat', pl.fat || 0, all.fat || 0, lat.fat || 0, 'g'); row('fibre', pl.fibre || 0, all.fibre || 0, lat.fibre || 0, 'g');
   } catch (_) {}
 }
+// ── Plan my week (v3.10.1479) ──────────────────────────────────────────────────
+// Fills the NEXT 7 days of the Meal plan from foods and recipes you can actually make (the same stock filter as Next meal idea), using only the figures
+// already on them: a meal with a missing figure is never planned. Plain rules, no AI: each slot picks the meal closest to its share of the day's calories,
+// never past the day's carb ceiling, leaning on foods that need using up and on cooked leftovers, with a gentle penalty for repeats. Days that already
+// have plans are left alone. Nothing is added until you confirm the preview; Undo removes exactly what was added. The shopping list reads these like any plan.
+const MH_WEEK_SLOTS = [['08:30', 0.25], ['13:00', 0.35], ['19:00', 0.40]];
+function mhWeekFoodsOfRecipe(r) {
+  const f = 1 / (r.servings || 1);
+  return (r.ingredients || []).map(ing => ({ name: ing.name, amount: _recipeIngAmountLabel(ing, f), kcal: Math.round(ing.kcal * f), protein: Math.round(ing.protein * f * 10) / 10, fat: Math.round((ing.fat || 0) * f * 10) / 10, carbs: Math.round(ing.carbs * f * 10) / 10, fibre: Math.round((ing.fibre || 0) * f * 10) / 10, ...(ing.polyols ? { polyols: Math.round(ing.polyols * f * 10) / 10 } : {}) }));
+}
+function mhWeekCandidates() {
+  const num = v => v !== '' && v != null && isFinite(+v);
+  let lib = [], recs = [];
+  try { lib = loadLibrary().filter(f => f && f.name && isMealEntry(f) && ['kcal', 'protein', 'carbs'].every(k => num(f[k])) && +f.kcal > 0); } catch (_) {}
+  try { recs = loadRecipes().filter(r => r && r.name && (r.ingredients || []).length && (r.ingredients || []).every(i => i && ['kcal', 'protein', 'carbs'].every(k => num(i[k])))); } catch (_) {}
+  const sf = mhSuggestFilter(lib, recs), soon = (sf.soon || []).map(x => String(x.name || '').toLowerCase()).filter(Boolean), out = [];
+  const mk = (name, kind, foods, note) => { const t = calcTotals(foods); if (!(t.kcal > 0)) return;
+    const usesSoon = foods.some(x => soon.some(s => String(x.name || '').toLowerCase().includes(s) || s.includes(String(x.name || '').toLowerCase())));
+    out.push({ name, kind, foods, kcal: t.kcal, protein: t.protein, carbs: getEffectiveCarbs(t), fat: t.fat || 0, soon: usesSoon, cooked: (note && note.cooked) || 0 }); };
+  sf.lib.forEach(f => { const c = JSON.parse(JSON.stringify(f)); Object.keys(c).forEach(k => { if (k[0] === '_') delete c[k]; }); mk(f.name, 'food', [c], null); });
+  sf.recipes.forEach(r => mk(r.name, 'recipe', mhWeekFoodsOfRecipe(r), (sf.notes || {})[r.name.toLowerCase()]));
+  return { cands: out, stock: !!sf.active };
+}
+function mhWeekBuild(startOffset) {
+  const { cands, stock } = mhWeekCandidates();
+  if (!cands.length) return { days: [], cands: 0, stock, why: stock ? 'Nothing in your cupboards makes a meal with every figure on it right now.' : 'You have no saved meals or recipes with calorie, protein and carb figures yet.' };
+  const t = getTargets().standard, used = {}, existing = mhPlanLoad(), days = [];
+  for (let d = startOffset || 1; d < (startOffset || 1) + 7; d++) {
+    const date = localISODate(new Date(Date.now() + d * 864e5)), day = { date, picks: [], skipped: existing.some(p => p.date === date), kcal: 0, protein: 0, carbs: 0 };
+    if (!day.skipped) MH_WEEK_SLOTS.forEach(([time, share]) => {
+      const target = t.kcal * share, pShare = t.protein * share; let best = null, bs = 1e9;
+      cands.forEach(c => {
+        if (day.picks.some(p => p.name === c.name)) return;
+        if (t.carbs && day.carbs + c.carbs > t.carbs) return;
+        const u = used[c.name] || 0, leftover = c.cooked > u;
+        const s = Math.abs(c.kcal - target) / target + (leftover ? 0 : 0.35 * u) - (c.soon ? 0.25 : 0) - (leftover ? 0.3 : 0) + 0.3 * Math.max(0, (pShare - c.protein) / (pShare || 1));
+        if (s < bs - 1e-9 || (Math.abs(s - bs) < 1e-9 && best && c.name < best.name)) { bs = s; best = c; }
+      });
+      if (!best) { day.picks.push({ time, none: true }); return; }
+      used[best.name] = (used[best.name] || 0) + 1;
+      const why = [best.soon ? 'uses food that needs using up' : '', best.cooked > (used[best.name] - 1) ? 'cooked leftovers' : ''].filter(Boolean).join(', ');
+      day.picks.push({ time, name: best.name, kind: best.kind, foods: best.foods, kcal: Math.round(best.kcal), protein: Math.round(best.protein), carbs: Math.round(best.carbs * 10) / 10, why });
+      day.kcal += best.kcal; day.protein += best.protein; day.carbs += best.carbs;
+    });
+    days.push(day);
+  }
+  return { days, cands: cands.length, stock, t };
+}
+function mhWeekClose() { const o = document.getElementById('mhWeekModal'); if (o) o.remove(); }
+function mhWeekStart() {
+  const w = mhWeekBuild(1); window._mhWeek = w;
+  const old = document.getElementById('mhWeekModal'); if (old) old.remove();
+  const o = document.createElement('div'); o.id = 'mhWeekModal'; o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px;';
+  const e = mhPlanEsc, nPick = (w.days || []).reduce((a, d) => a + d.picks.filter(p => !p.none).length, 0);
+  const help = '<span class="mh-q" title="Details" onclick="var x=document.getElementById(\'mhWeekHelp\');x.style.display=x.style.display===\'none\'?\'block\':\'none\'">?</span><div id="mhWeekHelp" style="display:none;font-size:12px;color:var(--text3);line-height:1.5;margin:6px 0;">Seven days from tomorrow, three meals a day, picked from your saved meals and recipes that you can make from your cupboards (if you use them). Each pick is the meal nearest its share of your calorie target, kept under the day\'s carb ceiling, with a gentle penalty for repeats, a nudge towards food that needs using up, and cooked leftovers counted. A meal with a missing figure is never used. Days that already have plans are left alone. Nothing is added until you tap Add, and Undo removes exactly what was added.</div>';
+  const rows = !nPick ? `<div style="font-size:13px;color:var(--yellow);margin:10px 0;">${e(w.why || 'Nothing fits your targets and carb ceiling right now.')}</div>`
+    : w.days.map(d => `<div style="padding:8px 0;border-top:1px solid var(--border);"><div style="font-size:12px;font-weight:700;color:var(--text);">${e(mhPlanDateLabel(d.date))}${d.skipped ? ' <span style="font-weight:400;color:var(--text3);">already has plans, left alone</span>' : ''}</div>`
+      + d.picks.map(p => p.none ? `<div style="font-size:12px;color:var(--text3);">${e(p.time)} nothing fits</div>` : `<div style="font-size:12px;color:var(--text2);overflow-wrap:anywhere;"><strong>${e(p.time)}</strong> ${e(p.name)} <span style="color:var(--text3);">${p.kcal} kcal · ${p.protein}g P · ${p.carbs}g C${p.why ? ' · ' + e(p.why) : ''}</span></div>`).join('')
+      + (d.skipped || !d.picks.some(p => !p.none) ? '' : `<div style="font-size:11px;color:var(--text3);margin-top:2px;">Day: ${Math.round(d.kcal)} kcal${w.t && w.t.kcal ? ' of ' + w.t.kcal : ''} · ${Math.round(d.protein)}g protein · ${Math.round(d.carbs)}g carbs${w.t && w.t.carbs ? ' (ceiling ' + w.t.carbs + ')' : ''}</div>`) + '</div>').join('');
+  o.innerHTML = `<div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;max-width:420px;width:100%;max-height:88vh;overflow:auto;box-sizing:border-box;">
+    <div style="display:flex;align-items:center;gap:8px;"><button class="mh-x" onclick="mhWeekClose()" aria-label="Back" style="cursor:pointer;">←</button><div style="font-weight:700;font-size:15px;">Plan my week</div>${help}</div>
+    <div style="font-size:12px;color:var(--text3);margin:6px 0;">From ${w.cands} meal${w.cands === 1 ? '' : 's'} you can make${w.stock ? ' from your cupboards' : ''}.</div>${rows}
+    <div style="display:flex;gap:8px;margin-top:12px;">${nPick ? `<button class="run-btn" id="mhWeekAdd" style="flex:1;padding:10px;" onclick="mhWeekAdd()">Add ${nPick} meal${nPick === 1 ? '' : 's'} to my plan</button>` : ''}<button class="modal-btn cancel" style="flex:1;" onclick="mhWeekClose()">${nPick ? 'Cancel' : 'Close'}</button></div></div>`;
+  document.body.appendChild(o);
+}
+function mhWeekAdd() {
+  const w = window._mhWeek; if (!w || !w.days) return;
+  const a = mhPlanLoad(), ids = [], stamp = Date.now();
+  w.days.forEach(d => d.picks.forEach(p => { if (p.none || !p.foods) return;
+    const id = 'p' + stamp + Math.floor(Math.random() * 1e6); ids.push(id);
+    a.push({ id, date: d.date, time: p.time, text: p.name, foods: JSON.parse(JSON.stringify(p.foods)), createdAt: stamp, meal: p.kind === 'recipe' || p.foods.length === 1 ? p.name : '', auto: 'week' }); }));
+  mhPlanSave(a); mhWeekClose(); mhPlanRender();
+  showToast(ids.length + ' meals planned ✓', 'Undo', () => { mhPlanSave(mhPlanLoad().filter(p => !ids.includes(p.id))); mhPlanRender(); showToast('Week plan removed'); }, 8000);
+  try { mhShopCardRender(); } catch (_) {}
+}
+function mhWeekClear() {
+  const n = mhPlanLoad().filter(p => p.auto === 'week').length; if (!n) return;
+  const old = document.getElementById('mhWeekConfirm'); if (old) old.remove();
+  const o = document.createElement('div'); o.id = 'mhWeekConfirm'; o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+  o.innerHTML = `<div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;max-width:320px;width:100%;"><div style="font-weight:700;margin-bottom:8px;">Clear the planned week?</div><div style="font-size:13px;color:var(--text2);margin-bottom:12px;">This removes the ${n} meal${n === 1 ? '' : 's'} added by Plan my week that you have not eaten yet. Meals you planned yourself stay.</div><div style="display:flex;gap:8px;"><button class="run-btn" style="flex:1;padding:10px;" id="mhWeekYes">Clear</button><button class="modal-btn cancel" style="flex:1;" id="mhWeekNo">Cancel</button></div></div>`;
+  document.body.appendChild(o);
+  document.getElementById('mhWeekNo').onclick = () => o.remove();
+  document.getElementById('mhWeekYes').onclick = () => { o.remove(); const all = mhPlanLoad(), gone = all.filter(p => p.auto === 'week'); mhPlanSave(all.filter(p => p.auto !== 'week')); mhPlanRender();
+    showToast(gone.length + ' removed', 'Undo', () => { mhPlanSave(mhPlanLoad().concat(gone)); mhPlanRender(); }, 8000); };
+}
+
 function mhPlanRender() {
   const host = document.getElementById('mhPlanBlock'); if (!host) return;
   let plans = mhPlanLoad();
@@ -23938,7 +24024,8 @@ function mhPlanRender() {
   }
   host.innerHTML = `<div style="box-sizing:border-box;max-width:100%;overflow-wrap:anywhere;">
     <div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;">
-      <button class="copy-btn" style="padding:8px 10px;font-size:12px;white-space:normal;line-height:1.25;width:auto;max-width:100%;min-width:0;" onclick="mhPlanStart()">+ Plan a meal</button></div>
+      <button class="copy-btn" style="padding:8px 10px;font-size:12px;white-space:normal;line-height:1.25;width:auto;max-width:100%;min-width:0;" onclick="mhPlanStart()">+ Plan a meal</button>
+      <button class="copy-btn" style="padding:8px 10px;font-size:12px;white-space:normal;line-height:1.25;width:auto;max-width:100%;min-width:0;" onclick="mhWeekStart()">🗓 Plan my week</button>${plans.some(p => p.auto === 'week') ? '<button class="copy-btn" style="padding:8px 10px;font-size:12px;white-space:normal;line-height:1.25;width:auto;max-width:100%;min-width:0;" onclick="mhWeekClear()">✕ Clear planned week</button>' : ''}</div>
     ${plans.length ? rows : ''}
     ${totalsHtml}
     <div id="mealplanDetail" style="display:none;">
@@ -27915,6 +28002,8 @@ function mhShopRefresh(planOnly) {
   // 1) meal plan: every planned food; a planned library meal brings its included ingredients, anything else is added as it is
   let plan = []; try { plan = mhPlanLoad(); } catch (_) {}
   plan.forEach(p => (p.foods || []).forEach(f => {
+    // v3.10.1479: a meal planned by Plan my week carries the meal's name, so its ingredients (minus what the cupboards cover) are added once, not food by food
+    if (p.meal) { if (f !== p.foods[0]) return; const mi = mhShopRecipeIngs(p.meal, s); if (mi && mi.length) { const pk0 = String(p.id || p.date + p.time) + '|' + p.meal; mi.forEach(g => { if (!g.off && !g.have && !g.inStock && mhShopSetAdd(s, g.name, 'plan', p.meal, null, { planKey: pk0 })) { added++; fromPlan++; } }); return; } }
     const ings = f && f.name ? mhShopRecipeIngs(f.name, s) : null;
     const pk = String(p.id || p.date + p.time) + '|' + f.name;
     if (ings && ings.length) ings.forEach(g => { if (!g.off && !g.have && !g.inStock && mhShopSetAdd(s, g.name, 'plan', f.name, null, { planKey: pk })) { added++; fromPlan++; } });
