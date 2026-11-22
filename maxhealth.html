@@ -4842,6 +4842,7 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
         </div>
       </div>
       <div class="settings-hint" style="margin-top:-2px;">Only used for the Lose goal (TDEE − 500). Maintain and Gain use your own confirmed figures below, not this.</div>
+      <div id="realBurnBlock" class="settings-row" style="flex-direction:column;align-items:flex-start;gap:0;"></div>
       <div class="settings-row" style="flex-direction:column;align-items:flex-start;gap:6px;">
         <div class="settings-label">Goal / Phase</div>
         <div style="display:flex;gap:6px;width:100%;">
@@ -6698,7 +6699,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1489'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1490'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -13170,6 +13171,7 @@ function initSettings() {
   const tdeeInput = document.getElementById('settingTdee');
   if (tdeeInput) tdeeInput.value = localStorage.getItem('mh_tdee') || '3420';
   try { mhRenderCurrentTargets(); } catch(_) {}
+  try { mhRealBurnRender(); } catch(_) {}
   // Highlight current goal
   const currentGoal = localStorage.getItem('mh_goal') || 'gain';
   const activeGoalBtn = document.getElementById('goalBtn' + currentGoal.charAt(0).toUpperCase() + currentGoal.slice(1));
@@ -13998,6 +14000,40 @@ function saveWaterTarget() {
   }
 }
 
+// ── What you really burn (v3.10.1490, early estimate) ─────────────────────────────────────────────────────────────────────────────────────────────
+// Average logged intake minus what the weight trend says was stored or lost (7700 kcal per kg). Same function as Compare Two Periods (mhPcmpStats), so the two cannot disagree.
+// It never changes a target by itself; "Use as my TDEE" is a tap with Undo. If the data is not enough it says exactly what is missing, and shows no number.
+function mhRealBurnWeeks() { const w = parseInt(localStorage.getItem('mh_realburn_w')); return [4, 8, 12].includes(w) ? w : 4; }
+function mhRealBurnSet(w) { try { localStorage.setItem('mh_realburn_w', String(w)); } catch (_) {} mhRealBurnRender(); }
+function mhRealBurn(weeks) {
+  const e = _pcAddDays(_pcIsoToday(), -1), from = _pcAddDays(e, -(weeks * 7 - 1)), st = mhPcmpStats(getTrendsData(true), from, e), missing = [];
+  if (st.days < 14) missing.push(`food logged on 14 days (you have ${st.days})`);
+  if (st.wN < 6 || st.span < 14) missing.push(`6 weigh-ins spread over at least 14 days (you have ${st.wN}${st.wN ? ' over ' + Math.round(st.span) + ' days' : ''})`);
+  const ok = !missing.length && st.implied != null;
+  return { ok, missing, from, to: e, days: st.days, wN: st.wN, implied: ok ? Math.round(st.implied / 10) * 10 : null, noise: ok && st.noise != null ? Math.round(st.noise / 10) * 10 : null, kcal: st.kcal != null ? Math.round(st.kcal) : null, slopeWeek: st.slope != null ? Math.round(st.slope * 7 * 100) / 100 : null };
+}
+function mhRealBurnUse(v) {
+  const prev = localStorage.getItem('mh_tdee'), prevDate = localStorage.getItem('mh_tdee_confirmed_date'), el = document.getElementById('settingTdee'); if (!el) return;
+  el.value = v; saveTdee();
+  showToast('TDEE set to ' + v + ' kcal ✓', 'Undo', () => { try { prev ? localStorage.setItem('mh_tdee', prev) : localStorage.removeItem('mh_tdee'); prevDate ? localStorage.setItem('mh_tdee_confirmed_date', prevDate) : localStorage.removeItem('mh_tdee_confirmed_date'); el.value = prev || ''; saveTdee(); } catch (_) {} mhRealBurnRender(); }, 8000);
+  mhRealBurnRender();
+}
+function mhRealBurnRender() {
+  const el = document.getElementById('realBurnBlock'); if (!el) return;
+  const w = mhRealBurnWeeks(), r = mhRealBurn(w), manual = parseInt(localStorage.getItem('mh_tdee')) || 0;
+  let calc = manual; if (!calc) { try { calc = (getCurrentTDEE() || {}).tdee || 0; } catch (_) {} } calc = Math.round(calc || 0);
+  const chips = [4, 8, 12].map(n => `<span class="mh-chip${n === w ? ' on' : ''}" onclick="mhRealBurnSet(${n})">${n} weeks</span>`).join('');
+  const help = `<span class="mh-q" title="Details" onclick="var x=document.getElementById('rbHelp');x.style.display=x.style.display==='none'?'block':'none'">?</span><div id="rbHelp" style="display:none;font-size:12px;color:var(--text3);line-height:1.5;margin:6px 0;">Your average logged intake over the period, minus what your weight trend says you stored or lost (7700 kcal per kg). It is early: water, a wobbly scale and meals that were not logged all move it, so treat it as a sanity check on the calculator, not a new target. Today is left out. It uses the same sums as Compare Two Periods, and nothing changes unless you tap Use as my TDEE (and Undo is there).</div>`;
+  let body;
+  if (!r.ok) body = `<div style="font-size:12px;color:var(--yellow);font-weight:600;margin-top:6px;">Not enough data yet. Needs: ${r.missing.join('; ')}.</div>`;
+  else {
+    const diff = calc ? r.implied - calc : null;
+    body = `<div style="font-size:15px;font-weight:700;color:var(--text);margin-top:6px;">≈ ${r.implied} kcal/day${r.noise ? ` <span style="font-size:12px;font-weight:400;color:var(--text3);">(± about ${r.noise})</span>` : ''}</div>`
+      + `<div style="font-size:12px;color:var(--text2);margin-top:4px;line-height:1.5;">From ${r.days} logged days averaging ${r.kcal} kcal, with your weight ${r.slopeWeek > 0 ? 'rising' : r.slopeWeek < 0 ? 'falling' : 'flat'} (${r.slopeWeek > 0 ? '+' : ''}${r.slopeWeek} kg a week).${calc ? ` ${manual ? 'Your confirmed TDEE' : 'The calculator'} says ${calc}${Math.abs(diff) >= 100 ? `, ${Math.abs(diff)} ${diff < 0 ? 'higher' : 'lower'} than what you measure` : ', close to what you measure'}.` : ''}</div>`
+      + (calc && Math.abs(diff) >= 100 ? `<button class="copy-btn" style="margin-top:8px;padding:8px 10px;font-size:12px;width:auto;" onclick="mhRealBurnUse(${r.implied})">Use ${r.implied} as my TDEE</button>` : '');
+  }
+  el.innerHTML = `<div style="display:flex;align-items:center;gap:8px;"><div class="settings-label" style="margin:0;">What you really burn <span style="font-weight:400;color:var(--text3);font-size:11px;">(early estimate)</span></div>${help}</div><div style="display:flex;gap:6px;margin-top:6px;">${chips}</div>${body}`;
+}
 function saveTdee() {
   const val = parseInt(document.getElementById('settingTdee')?.value);
   if (!isNaN(val) && val > 0) {
@@ -19688,7 +19724,7 @@ function logSuggestedCombo(comboIndex) {
 // gives one place to find which one you actually wanted.
 const SITE_SEARCH_SETTINGS = [
   { label: 'Language', key: 'set-language', subtab: 'manage', keywords: 'translate spanish german french turkish portuguese italian polish dutch flag' },
-  { label: 'Profile (condition, weight, height, age)', key: 'set-profile', subtab: 'manage', keywords: 'sex activity level goal condition diagnosis' },
+  { label: 'Profile (condition, weight, height, age)', key: 'set-profile', subtab: 'manage', keywords: 'sex activity level goal condition diagnosis tdee calories burn what you really burn maintenance expenditure weight trend' },
   { label: 'Carb Ceilings', key: 'set-carbceilings', subtab: 'manage', keywords: 'exercise offset carb overage over ceiling burn net gross total polyols fibre' },
   { label: 'Target Formulas', key: 'set-formulas', subtab: 'manage', keywords: 'weather heat hot temperature feels like water hydration exercise effort BMR basal metabolic rate mifflin st jeor TDEE total daily energy expenditure MET exercise calorie walking pace activity level auto switch macro ratio percentage protein fat carb fat calculation net carbs how calculated where AI is used artificial intelligence claude gemini chatgpt label reading barcode verify 3 AIs' },
   { label: 'Device Precedence (which wearable wins)', key: 'set-deviceprec', subtab: 'manage', keywords: 'withings ringconn garmin amazfit zepp' },

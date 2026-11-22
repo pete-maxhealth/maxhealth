@@ -2,6 +2,14 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1490 (22 Nov 2026)
+What you really burn: an early estimate of your real daily energy use, under TDEE in Settings → Profile. [roadmap:real-burn]
+- Average logged intake minus what your weight trend says you stored or lost (7700 kcal per kg), over 4, 8 or 12 weeks, today left out; shown next to your confirmed TDEE (or the calculator's) with its margin
+- Needs food on 14 days and 6 weigh-ins over at least 14 days; if not, it says exactly what is missing and shows no number
+- Never changes anything by itself: "Use … as my TDEE" is a tap with Undo
+- Same function as Compare Two Periods, so they cannot disagree. "?" explains the method; search finds it under Profile
+- Test p542. Neighbours: p143, p167, p164, p530, p524, p526.
+
 ## v3.10.1489 (22 Nov 2026)
 Language packs for the new labels from v1479 to v1488 (Plan my week, Clear planned week, Two photos box, Chart these over time, Compare Two Periods link) in es, de, fr, tr, pt, it, pl, nl. User guide: new food from two photos, Plan my week. Longer help texts in the new boxes stay English for now.
 
