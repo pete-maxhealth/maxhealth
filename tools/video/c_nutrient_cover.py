@@ -10,7 +10,10 @@ LINES = [
 ]
 def s0(h): h.page.click('#maintab-insights'); h.wait(0.8); h.page.click('#insightstab-reports'); h.wait(1.2)
 def s1(h): h.page.evaluate("document.getElementById('rpt-nutrientscard').scrollIntoView({behavior:'smooth',block:'start'})"); h.wait(3)
-def s2(h): h.page.evaluate("window.scrollBy({top:260,behavior:'smooth'})"); h.wait(5)
-def s3(h): h.page.evaluate("window.scrollBy({top:-200,behavior:'smooth'})"); h.wait(1); h.tap('#nc-who span[onclick]', 1.5); h.wait(3)
+def s2(h):
+    for dy in (150, 150, -60): h.page.evaluate("window.scrollBy({top:%d,behavior:'smooth'})" % dy); h.wait(1.8)
+def s3(h):
+    h.page.evaluate("window.scrollBy({top:-200,behavior:'smooth'})"); h.wait(1); h.tap('#nc-who span[onclick]', 1.5); h.wait(1.5)
+    for dy in (220, -120, 140): h.page.evaluate("window.scrollBy({top:%d,behavior:'smooth'})" % dy); h.wait(2.2)
 def s4(h): h.tap('.nc-row[data-k=iron]', 1.0); h.wait(5)
 run_clip('nutrient_cover', LINES, [s0, s1, s2, s3, s4], 'http://localhost:5757/?demo=sam')
