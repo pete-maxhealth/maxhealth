@@ -214,7 +214,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
   - [ ] Carer/clinician share (opt-in only)
   - [ ] Language strings in all packs
   - [ ] Demo personas carry sample data
-  - [ ] User guide
+  - [x] User guide
   - [ ] Video: clip, tour floor, playlist
   - [ ] Persona test walks it end to end
   - [x] CHANGELOG entry marked [roadmap:id]
@@ -254,7 +254,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
   - [ ] Carer/clinician share (opt-in only)
   - [ ] Language strings in all packs
   - [ ] Demo personas carry sample data
-  - [ ] User guide
+  - [x] User guide
   - [ ] Video: clip, tour floor, playlist
   - [ ] Persona test walks it end to end
   - [x] CHANGELOG entry marked [roadmap:id]
@@ -268,8 +268,6 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - More languages (playlist: ?; tour floor: ?)
 
 ## User guide still to update
-- A week of meals from what you already have: user guide has no "week of meals"
-- New food from two photos: user guide has no "two photos"
 - Phone setup backup: no guide keyword set
 - More languages: no guide keyword set
 
