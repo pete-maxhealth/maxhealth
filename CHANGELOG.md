@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1494 (23 Nov 2026)
+Validation lines are noticed: "Enter a keyword to search.", "Enter a value to filter.", "Enter both values for between." (Query Builder) and "An AI provider (Claude or OpenAI) is required..." (device file inspector) now show in the same red warning box as the other errors. Hints such as "Enter amount above" stay plain. Part of Pete's 21 Nov "any feedback warning needs to be noticed" audit; test p522.
+
 ## v3.10.1493 (22 Nov 2026)
 Treatment Analysis & Sessions (Reports): the four-line explanation under Logged sessions and the two-line one under Treatment days are now a single short line each, with the detail behind a "?" (Pete's rule: anything longer than a couple of lines goes behind a "?"). The Treatments and Compare against labels in the picker below get a "?" too (what the chosen counts mean, what is compared). Eight languages. Test p544.
 

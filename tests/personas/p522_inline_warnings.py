@@ -36,6 +36,9 @@ with fresh_server() as root, sync_playwright() as pw:
         chk('mh-warnbox' not in cl('e1'), f'{th}: real answer left boxed')
         ev("document.getElementById('e1').textContent='Error handling in the kitchen: a long, real answer that merely starts with a word. '.repeat(8)"); pg.wait_for_timeout(300)
         chk('mh-warnbox' not in cl('e1'), f'{th}: long answer boxed')
+        for txt, want in (('Enter a keyword to search.', True), ('Enter both values for between.', True), ('An AI provider (Claude or OpenAI) is required to inspect device files. Configure one in Settings.', True), ('Enter amount above', False)):
+            ev("document.getElementById('e1').textContent=" + __import__('json').dumps(txt)); pg.wait_for_timeout(300)
+            chk(('mh-warnbox' in cl('e1')) == want, f'{th}: validation text {txt[:24]!r} boxed={not want}')
         pg.screenshot(path=f'/tmp/p522_{th}.png')
     for e in errs: f.add('JS-exception', e)
 print('findings', len(f))
