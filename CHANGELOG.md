@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1496 (23 Nov 2026)
+Settings > About has a new "Keep it running" row with a "?": the steps for keeping Termux, Termux:Boot and the MaxedHealth launcher alive on an Android phone (battery set to Unrestricted, Autostart on, the Battery page suggestion to untick, where Health Connect lives, restart once to check). Same look as its neighbours, phone-only note, found by Settings search (battery, autostart), hidden in the Google Play build (no Termux there). Text only for now: buttons that open those phone screens need a launcher update first. Test p546.
+
 ## v3.10.1495 (23 Nov 2026)
 Monthly Summary for non-GBM profiles: when the profile follows a ketogenic way of eating (a ketogenic condition or the Go Keto! opt-in), the AI is now asked what the carb adherence means for ketosis. Other profiles' prompt is unchanged. Tests p524, p531.
 
