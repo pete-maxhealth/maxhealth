@@ -372,3 +372,9 @@ Before any merge: list every place the tile appears, keep show/hide and saved or
 - [ ] Play tester list (23 Nov 2026, 17:10): solomonamy8@gmail.com added; list "MaxedHealth testers" now 16. Added after the release went for review (no new review needed).
 - [ ] Play tester to add (23 Nov 2026, 20:03): adrian.shotton@yahoo.co.uk (yahoo, so Play may reject it unless it is linked to a Google account). Not added yet: the built-in browser pane was not reachable from this chat at that moment.
 - [ ] Play tester QUEUE (Pete, 23 Nov 2026, 22:31: add when the laptop / desktop app is available, 24 Nov): adrian.shotton@yahoo.co.uk (yahoo, may be rejected), nrashid@gmail.com, danseedy@yahoo.co.uk (yahoo, may be rejected). Also still outstanding: the five rejected earlier (David.thomas335@btinternet.com, Geraldine.thomas4@icloud.com, Andrewjtracey@hotmail.co.uk, sjash16@hotmail.com, sue.gaskell@outlook.com) need a Google-linked address. List "MaxedHealth testers" is at 16. Release is in review.
+
+## Play closed test LIVE (23 Nov 2026)
+- Release approved and Active. Testers list now 18 (nrashid@gmail.com, adrian.shotton@yahoo.co.uk added). danseedy@yahoo.co.uk rejected by Google (not a Google-linked address): needs a Gmail/Google-linked address.
+- Opt-in link: https://play.google.com/apps/testing/uk.co.pspence.maxedhealth (testers must be signed in with the Google account on the list).
+- Still outstanding rejected: David.thomas335@btinternet.com, Geraldine.thomas4@icloud.com, Andrewjtracey@hotmail.co.uk, sjash16@hotmail.com, sue.gaskell@outlook.com, danseedy@yahoo.co.uk.
+- Need 12 opted in for 14 days, then apply for production.
