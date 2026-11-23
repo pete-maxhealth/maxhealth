@@ -7,7 +7,7 @@ import sys, re, json; sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from harness import *
 from playwright.sync_api import sync_playwright
 PERSONA = sys.argv[1] if len(sys.argv) > 1 else 'doris'
-DESTRUCTIVE = re.compile(r'delete|remove all|reset|erase|wipe|clear all|sign out|log ?out|restore|replace|factory|forget|uninstall|revoke|\u21ba default|^default$|\U0001F5D1|^\W*import\b|import from|redo setup|resetOnboarding', re.I)
+DESTRUCTIVE = re.compile(r'delete|remove all|(?<!p)reset|erase|wipe|clear all|sign out|log ?out|restore|replace|factory|forget|uninstall|revoke|\u21ba default|^default$|\U0001F5D1|^\W*import\b|import from|redo setup|resetOnboarding', re.I)
 PROTECTED = re.compile(r'^(maxhealth_v1|mh_condition|mh_goal|mh_age|mh_sex|mh_height|mh_name|mh_target|mh_weight|mh_lib|mh_recipe|mh_planned|mh_stock|mh_combined|mh_supp|mh_fast|mh_ceil)', re.I)
 LAYOUT_ONLY = re.compile(r'default|reset layout|reset dates|reset contextual', re.I)
 VOLATILE = re.compile(r'mig_|reorder|pills|topic|filter|collapse|nudge|visit|last_|_ts$|session|_ui|scroll|seen|tab|mh_dc_|mh_stk_|installed|focus|hint|opened', re.I)
