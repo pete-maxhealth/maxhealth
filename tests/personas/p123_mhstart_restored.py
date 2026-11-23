@@ -1,7 +1,7 @@
 """Persona 123: the server puts the `mhstart` command back when it is missing, and never overwrites an existing one."""
 import sys, os, tempfile
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'server.py')).read()
-i = src.index('MHSTART_SCRIPT = '); j = src.index('def ensure_scheduled_jobs')
+i = src.index('MHSTART_SCRIPT = '); j = src.index('# ── System-config snapshot')
 ns = {'os': os, 'APP_DIR': '/storage/emulated/0/maxhealth/app/maxhealth'}; exec(src[i:j], ns)
 bad = []
 d = tempfile.mkdtemp()

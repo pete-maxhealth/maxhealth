@@ -25,7 +25,7 @@ IDS = {  # help id -> screen that shows it, text expected inside, text that must
  'manualcsvbulk': ('import', 'Download', 'Filling in many days at once?'),
 }
 EXTRA = {  # (text expected inside, short line that stays visible); the screen is found by looking
- 'fibretargethelp': ('UK guideline', 'Daily fibre target.'), 'fastinghelp2': ('Your goal is your own', 'Fasts are measured from the times'),
+ 'fibretargethelp': ('UK guideline', 'Fibre target'), 'fastinghelp2': ('Your goal is your own', 'Fasts are measured from the times'),
  'stepbaselinehelp': ('Easy effort', 'Your daily step baseline'), 'weatherhelp': ('rule-of-thumb', 'Weather comes from the free Open-Meteo'),
  'idlepausehelp': ('Genuinely reduces', "Pauses the app's own background activity"), 'resetlayouthelp': ('Nothing you have logged', 'Lost your way?'),
  'symptomhelp': ('Nothing is tracked by default', "Track whatever's actually relevant"), 'treatmenthelp': ('Reports can actually answer', 'Track sessions of anything'),

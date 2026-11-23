@@ -29,7 +29,7 @@ with fresh_server() as root, sync_playwright() as pw:
     if not ev("document.getElementById('foodSearchOverlay').classList.contains('open')"): f.add('BUG', '4: search opens the shared panel')
     sv = ev("document.getElementById('foodSearchInput').value")
     if 'Oat Biscuits' not in sv or '(' in sv: f.add('BUG', f'5: search prefilled with the line name, without the shop suffix: {sv}')
-    if not vis0("#foodSearchOrdTools") or ev("document.querySelectorAll('#foodSearchOrdTools button').length") != 3: f.add('BUG', '5b: scan and label buttons sit in the search panel while an import line owns it')
+    if not vis0("#foodSearchOrdTools") or ev("document.querySelectorAll('#foodSearchOrdTools button').length") != 4: f.add('BUG', '5b: scan and label buttons sit in the search panel while an import line owns it')
     ev("_selectedFoodItem={name:'Zzqx Oat Biscuits',brand:'Zzqx',kcal:450,prot:7,carb:60,fat:20,fibre:3,polyols:0,satFat:9,sugars:20,salt:1};document.getElementById('foodSearchView').style.display='none';document.getElementById('foodAmountView').classList.add('open')"); page.wait_for_timeout(300)
     vis = lambda sel: ev("s=>{const e=document.querySelector(s);return !!e&&getComputedStyle(e).display!=='none'}", sel)
     if vis('.food-amount-log'): f.add('BUG', '6: no Log button while an import line owns the panel')
