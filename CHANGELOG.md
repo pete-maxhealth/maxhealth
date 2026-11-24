@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1497 (24 Nov 2026)
+The Undo pop-up after a delete could sit hidden underneath the grey "logged" panel that appears after logging a Library food, so it could not be seen or tapped. The pop-up now sits above that panel (and above full-screen panels), below the question boxes. Found by the new "usual week" persona test p547 (plays a week, presses every control, then every destructive control on that week). Not covered: part C of p547 (destructive sweep on the populated week) is run on request, not in the release gate.
+
 ## v3.10.1496 (23 Nov 2026)
 Settings > About has a new "Keep it running" row with a "?": the steps for keeping Termux, Termux:Boot and the MaxedHealth launcher alive on an Android phone (battery set to Unrestricted, Autostart on, the Battery page suggestion to untick, where Health Connect lives, restart once to check). Same look as its neighbours, phone-only note, found by Settings search (battery, autostart), hidden in the Google Play build (no Termux there). Text only for now: buttons that open those phone screens need a launcher update first. Test p546.
 
