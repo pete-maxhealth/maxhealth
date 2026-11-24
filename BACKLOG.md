@@ -399,3 +399,9 @@ Before any merge: list every place the tile appears, keep show/hide and saved or
 
 ## Tester additions queue (24 Nov 2026)
 - To add to Play list "MaxedHealth testers" when the desktop browser is reachable: Nadeem83.rashid@gmail.com (note: nrashid@gmail.com is already on the list; may be the same person).
+
+## TESTER QUEUE: the one list to bulk add (kept current; 24 Nov 2026)
+- On the Play list now (18): see "Play closed test LIVE" above.
+- To add next time the desktop browser is reachable (paste as one comma-separated line): Nadeem83.rashid@gmail.com
+- Rejected by Google, need a Google-linked/Gmail address before adding: David.thomas335@btinternet.com, Geraldine.thomas4@icloud.com, Andrewjtracey@hotmail.co.uk, sjash16@hotmail.com, sue.gaskell@outlook.com, danseedy@yahoo.co.uk
+- Remove each name from this queue as it is added (Pete's rule).
