@@ -3,12 +3,11 @@ import sys, re, time, wave, os, json, subprocess, glob
 sys.path.insert(0, '/home/claude/maxhealth/tests/personas')
 from harness import fresh_server
 from playwright.sync_api import sync_playwright
-from piper import PiperVoice
+import narr
 OUT = '/home/claude/voice/clip/out_wye'; os.makedirs(OUT, exist_ok=True)
-VOICE = PiperVoice.load('/home/claude/voice/en_GB-alba-medium.onnx')
 def say(i, text):
     p = f'{OUT}/n{i}.wav'
-    with wave.open(p, 'wb') as w: VOICE.synthesize_wav(text, w)
+    narr.synth('when_you_eat', 'alba', text, p)
     with wave.open(p) as w: return p, w.getnframes() / w.getframerate()
 LINES = [
  "This is Sam. Do his meal times tell him anything useful? Open Insights, then Reports.",

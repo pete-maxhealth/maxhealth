@@ -1,0 +1,70 @@
+"""Narration voices for the demo clips (24 Nov 2026, Pete's choice).
+
+Persona (the person talking to the app) = Gemini voice Achird. Narrator = one of Kore, Sulafat, Vindemiatrix,
+picked per clip from the clip name, so a clip never changes voice mid-way and a rebuild never changes it either.
+Gemini audio is made on Pete's phone (this sandbox cannot reach Google): tools/video/gemini_narration_make.py
+writes <key>.wav files into a folder; put that folder at CACHE (or set MH_NARR_CACHE). Any line with no cached
+file falls back to Piper (Alba / Alan), so a clip always builds.
+
+    synth(clip, role, text, path)   role 'alba' = narrator, 'alan' = persona (the old Piper names are kept)
+"""
+import hashlib, os, shutil, wave
+
+CACHE = os.environ.get('MH_NARR_CACHE', '/home/claude/voice/gemini')
+NARRATORS = ['Kore', 'Sulafat', 'Vindemiatrix']
+PERSONA = 'Achird'
+PERSONA_GAIN = 0.68          # NOT applied here: the clip mixers already mix the persona at this level (Pete, 5 Nov: 65-70%)
+STYLE = {
+    'narrator': 'Say the following in a warm, friendly, natural British English accent, as a woman from southern England would speak it, at an unhurried pace: ',
+    'persona': 'Say the following in a natural British English accent, as a man from southern England would speak it, clearly and conversationally: ',
+}
+
+
+def narrator_for(clip):
+    return NARRATORS[int(hashlib.sha1(clip.encode()).hexdigest(), 16) % len(NARRATORS)]
+
+
+def voice_for(clip, role):
+    return PERSONA if role == 'alan' else narrator_for(clip)
+
+
+def key(voice, text, role='alba'):
+    style = STYLE['persona' if role == 'alan' else 'narrator']
+    return hashlib.sha1(f'{voice}|{style}|{text}'.encode()).hexdigest()[:16]
+
+
+def cached(clip, role, text):
+    p = os.path.join(CACHE, key(voice_for(clip, role), text, role) + '.wav')
+    return p if os.path.isfile(p) else None
+
+
+_piper = {}
+
+
+def _piper_voice(role):
+    from piper import PiperVoice
+    name = 'alan' if role == 'alan' else 'alba'
+    if name not in _piper:
+        _piper[name] = PiperVoice.load(f'/home/claude/voice/en_GB-{name}-medium.onnx')
+    return _piper[name]
+
+
+def _scale(src, dst, gain):
+    with wave.open(src) as r:
+        params = r.getparams(); frames = r.readframes(r.getnframes())
+    import array
+    a = array.array('h'); a.frombytes(frames)
+    a = array.array('h', (max(-32768, min(32767, int(s * gain))) for s in a))
+    with wave.open(dst, 'wb') as w:
+        w.setparams(params); w.writeframes(a.tobytes())
+
+
+def synth(clip, role, text, path):
+    """Write the WAV for this line to `path`; return which engine made it ('gemini' or 'piper')."""
+    c = cached(clip, role, text)
+    if c:
+        shutil.copyfile(c, path)      # the persona's 68% level is applied by the clip's own mixer, not here
+        return 'gemini'
+    with wave.open(path, 'wb') as w:
+        _piper_voice(role).synthesize_wav(text, w)
+    return 'piper'

@@ -4,8 +4,7 @@ import sys, re, time, wave, os, json
 sys.path.insert(0, '/home/claude/maxhealth/tests/personas')
 from harness import fresh_server
 from playwright.sync_api import sync_playwright
-from piper import PiperVoice
-V = {'alba': PiperVoice.load('/home/claude/voice/en_GB-alba-medium.onnx'), 'alan': PiperVoice.load('/home/claude/voice/en_GB-alan-medium.onnx')}
+import narr
 OUT = '/home/claude/voice/clip/out2'; os.makedirs(OUT, exist_ok=True)
 FAKE_SR = """
 Object.defineProperty(navigator,'onLine',{get:()=>true});
@@ -23,7 +22,7 @@ with fresh_server() as root, sync_playwright() as pw:
     print('ctx ok',flush=True); t0 = time.time(); page = ctx.new_page(); print('page ok',flush=True)
     def speak(voice, text):
         i = len(events); p = f'{OUT}/v{i}.wav'
-        with wave.open(p, 'wb') as w: V[voice].synthesize_wav(text, w)
+        narr.synth('voice_logging', voice, text, p)
         with wave.open(p) as w: d = w.getnframes() / w.getframerate()
         events.append({'file': p, 'start': time.time() - t0, 'voice': voice, 'dur': d}); return d
     def wait(s): page.wait_for_timeout(int(s * 1000))

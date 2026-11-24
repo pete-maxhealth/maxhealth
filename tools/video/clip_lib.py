@@ -5,17 +5,18 @@ import sys, re, time, wave, os, json, subprocess, glob
 sys.path.insert(0, '/home/claude/maxhealth/tests/personas')
 from harness import fresh_server
 from playwright.sync_api import sync_playwright
-from piper import PiperVoice
+import narr
 RING = """(xy)=>{const d=document.createElement('div');d.style.cssText='position:fixed;z-index:99999;pointer-events:none;width:46px;height:46px;border-radius:50%;border:4px solid #0ea875;background:rgba(14,168,117,.25);left:'+(xy[0]-23)+'px;top:'+(xy[1]-23)+'px;transition:all .45s ease-out;opacity:1';document.body.appendChild(d);requestAnimationFrame(()=>{d.style.transform='scale(1.7)';d.style.opacity='0'});setTimeout(()=>d.remove(),600)}"""
 class H: pass
 def run_clip(name, lines, steps, url, setup=None, viewport=(540, 960)):
     assert len(lines) == len(steps)
     OUT = f'/home/claude/voice/clip/out_{name}'; os.makedirs(OUT, exist_ok=True)
-    voice = PiperVoice.load('/home/claude/voice/en_GB-alba-medium.onnx'); segs = []
+    segs = []; engines = []
     for i, t in enumerate(lines):
         p = f'{OUT}/n{i}.wav'
-        with wave.open(p, 'wb') as w: voice.synthesize_wav(t, w)
+        engines.append(narr.synth(name, 'alba', t, p))
         with wave.open(p) as w: segs.append((p, w.getnframes() / w.getframerate()))
+    print('narration:', engines.count('gemini'), 'gemini,', engines.count('piper'), 'piper (Alba) lines', flush=True)
     with fresh_server() as root, sync_playwright() as pw:
         br = pw.chromium.launch()
         ctx = br.new_context(viewport={'width': viewport[0], 'height': viewport[1]}, service_workers='block', record_video_dir=f'{OUT}/vid', record_video_size={'width': viewport[0], 'height': viewport[1]})
