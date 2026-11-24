@@ -13,13 +13,14 @@ or a script edit; only new or changed lines cost anything. Python standard libra
 
 Then zip the folder and send it to Max in chat:  cd <Download> && python3 -m zipfile -c gemini_narration.zip gemini_narration
 """
-import ast, base64, glob, json, os, sys, time, urllib.error, urllib.request, wave
+import ast, base64, glob, json, os, re, sys, time, urllib.error, urllib.request, wave
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import narr
 
 OUT = os.environ.get('MH_NARR_OUT') or ('/storage/emulated/0/Download/gemini_narration' if os.path.isdir('/storage/emulated/0/Download') else 'gemini_narration')
+PAUSE = float(os.environ.get('MH_NARR_PAUSE', '7'))   # seconds between requests (per-minute limits)
 BASE = 'https://generativelanguage.googleapis.com/v1beta'
 STANDALONE = {'c_when_you_eat.py': 'when_you_eat', 'c_carer_view.py': 'carer_view', 'c_pep_logging.py': 'pep_logging'}
 
@@ -68,7 +69,7 @@ def make(voice, role, text, path, key):
     body = {'contents': [{'parts': [{'text': narr.STYLE['persona' if role == 'alan' else 'narrator'] + text}]}],
             'generationConfig': {'responseModalities': ['AUDIO'], 'speechConfig': {'languageCode': 'en-GB',
                                  'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': voice}}}}}
-    for attempt in range(4):
+    for attempt in range(10):
         req = urllib.request.Request('%s/%s:generateContent' % (BASE, MODEL), data=json.dumps(body).encode(),
                                      headers={'Content-Type': 'application/json', 'x-goog-api-key': KEY})
         try:
@@ -76,12 +77,20 @@ def make(voice, role, text, path, key):
             data = base64.b64decode(j['candidates'][0]['content']['parts'][0]['inlineData']['data'])
             break
         except urllib.error.HTTPError as e:
-            msg = e.read().decode()[:300]
-            if e.code in (429, 500, 503) and attempt < 3: time.sleep(5 * (attempt + 1)); continue
-            raise SystemExit('Google said %s: %s' % (e.code, msg))
+            msg = e.read().decode()
+            if e.code == 429:
+                if 'PerDay' in msg or 'per day' in msg.lower():
+                    raise SystemExit('Google says the DAILY limit is used up for this model. Rerun later (it skips lines already made).\n' + msg[:600])
+                m = re.search(r'retry in ([0-9.]+)s|"retryDelay": *"([0-9.]+)s"', msg)
+                wait = float(next(g for g in m.groups() if g)) + 2 if m else 30
+                print('  rate limited, waiting %ds (attempt %d/10)' % (wait, attempt + 1), flush=True); time.sleep(wait); continue
+            if e.code in (500, 503) and attempt < 9: time.sleep(5 * (attempt + 1)); continue
+            raise SystemExit('Google said %s: %s' % (e.code, msg[:600]))
         except (KeyError, IndexError):
-            if attempt < 3: time.sleep(3); continue
+            if attempt < 9: time.sleep(3); continue
             raise SystemExit('No audio returned for: ' + text[:60])
+    else:
+        raise SystemExit('Gave up after 10 tries. Rerun later: it skips lines already made.')
     tmp = path + '.part'
     if data[:4] == b'RIFF': open(tmp, 'wb').write(data)
     else:
@@ -112,4 +121,5 @@ if __name__ == '__main__':
     MODEL = models[0]; print('Using', MODEL)
     for i, (clip, role, text, v, k, path) in enumerate(todo, 1):
         make(v, role, text, path, k); print('%d/%d %s (%s) ok' % (i, len(todo), clip, v), flush=True)
+        time.sleep(PAUSE)
     print('Done. Zip the folder and send it to Max.')
