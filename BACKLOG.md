@@ -376,7 +376,7 @@ Before any merge: list every place the tile appears, keep show/hide and saved or
 ## Play closed test LIVE (23 Nov 2026)
 - Release approved and Active. Testers list now 18 (nrashid@gmail.com, adrian.shotton@yahoo.co.uk added). danseedy@yahoo.co.uk rejected by Google (not a Google-linked address): needs a Gmail/Google-linked address.
 - Opt-in link: https://play.google.com/apps/testing/uk.co.pspence.maxedhealth (testers must be signed in with the Google account on the list).
-- Still outstanding rejected: David.thomas335@btinternet.com, Geraldine.thomas4@icloud.com, Andrewjtracey@hotmail.co.uk, sjash16@hotmail.com, sue.gaskell@outlook.com, danseedy@yahoo.co.uk.
+- Rejected addresses dropped (Pete, 24 Nov: forget them).
 - Need 12 opted in for 14 days, then apply for production.
 
 ## p547 usual-week test (24 Nov 2026)
@@ -403,7 +403,7 @@ Before any merge: list every place the tile appears, keep show/hide and saved or
 ## TESTER QUEUE: the one list to bulk add (kept current; 24 Nov 2026)
 - On the Play list now (18): see "Play closed test LIVE" above.
 - To add next time the desktop browser is reachable: (none; Nadeem83.rashid@gmail.com ADDED 24 Nov 16:15, list now 19, Google accepted it)
-- Rejected by Google, need a Google-linked/Gmail address before adding: David.thomas335@btinternet.com, Geraldine.thomas4@icloud.com, Andrewjtracey@hotmail.co.uk, sjash16@hotmail.com, sue.gaskell@outlook.com, danseedy@yahoo.co.uk
+- Rejected addresses dropped (Pete, 24 Nov: forget them). Invitations emailed 23 Nov; Nadeem's still to send.
 - Remove each name from this queue as it is added (Pete's rule).
 
 ## AI running costs: DECISION DEFERRED (Pete, 24 Nov 2026)
@@ -416,3 +416,6 @@ Before any merge: list every place the tile appears, keep show/hide and saved or
 - Gemini billing ON (Pete, 24 Nov 2026): key MaxHealth_Gemini now on "My Billing Account", Tier 1 (was Free tier), GBP 4 added. Closes the free-tier privacy question (paid tier: confirm Google's current terms on prompt use). Open: is the GBP 4 prepaid credit or a card with no cap? If a card, set a budget alert about GBP 5 in Google Cloud. Check Gemini spend when closed testing ends. Note: Pete had earlier said no Google Cloud billing (23 Oct); he chose this knowingly on 24 Nov.
 - RESOLVED (Pete's screenshot, 24 Nov 2026): Gemini credit is PREPAID: AI Studio > Gemini API Billing shows Credit balance GBP 4.00 (Prepay) on "My Billing Account", Paid tier 1. Pete also created a Google Cloud budget "Gemini" with SPEND CAP enforcement, GBP 5 monthly, project Gemini Project (gen-lang-client-0488867605), service Gemini API. When credit or cap runs out Gemini stops and the Worker's consensus check carries on with Claude and OpenAI. Check the balance when closed testing ends (AI Studio > API Keys > $ icon on MaxHealth_Gemini). OpenAI is likewise prepaid ($9.93 left of $10).
 - CORRECTION (24 Nov 2026, 10:35): the first Gemini spend cap saved as GBP 0.00 (Google email 10:33), which would pause Gemini at once. Pete edited it to GBP 5 monthly (alerts at 50% GBP 2.50 and 80% GBP 4); "Gemini has been saved". Still to see: Google's confirmation email at GBP 5, and that Gemini calls work again (consensus check). Enforcement is not instant (may bill a little over); the GBP 4 prepaid credit is the tighter limit.
+
+## Launcher 1.7.3 (24 Nov 2026)
+- Source in Downloads/MaxedHealth-launcher-1.7.3-source.zip (built from the 1.7.0 folder, which is really 1.7.2). Cuts the 6 s floor and 2.2 s pre-delay, adds splash wording and maxedhealth-launcher://healthconnect. App v3.10.1499 (Settings > About > Health Connect settings) is live. Pete to build, install, time launch and test Open; then publish versionCode 21 to version.json.
