@@ -20,6 +20,7 @@ BASE = 'https://generativelanguage.googleapis.com/v1beta'
 TEXT = ("This is Sam. Do his meal times tell him anything useful? Open Insights, then Reports. "
         "The When you eat card splits his protein, carbs and fat across the day, worked out from the "
         "times he logged his meals. No extra typing.")
+STYLE = 'Say the following in a warm, friendly, natural British English accent, as a woman from southern England would speak it, at an unhurried pace: '
 VOICES = ['Kore', 'Sulafat', 'Achird', 'Vindemiatrix']   # a spread: firm, warm, friendly, mature
 OUTDIR = '/storage/emulated/0/Download' if os.path.isdir('/storage/emulated/0/Download') else '.'
 
@@ -41,7 +42,7 @@ model = models[0]
 print('Using', model, '(others:', ', '.join(models[1:]) or 'none', ')')
 
 for v in VOICES:
-    body = {'contents': [{'parts': [{'text': TEXT}]}],
+    body = {'contents': [{'parts': [{'text': STYLE + TEXT}]}],
             'generationConfig': {'responseModalities': ['AUDIO'],
                                  'speechConfig': {'languageCode': 'en-GB', 'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': v}}}}}
     j = call('%s/%s:generateContent' % (BASE, model), body)
@@ -50,7 +51,7 @@ for v in VOICES:
     except (KeyError, IndexError):
         print(v, 'no audio returned:', str(j)[:200]); continue
     data = base64.b64decode(part['data'])
-    path = os.path.join(OUTDIR, 'gemini_gb_%s.wav' % v)
+    path = os.path.join(OUTDIR, 'gemini_style_%s.wav' % v)
     if data[:4] == b'RIFF':
         open(path, 'wb').write(data)
     else:                                     # raw 16-bit mono PCM, 24 kHz
