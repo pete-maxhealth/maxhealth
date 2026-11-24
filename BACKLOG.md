@@ -396,3 +396,6 @@ Before any merge: list every place the tile appears, keep show/hide and saved or
 - [ ] p547 finding (open, not fixed): on the Import screen, "↺ Default" then Cancel changes mh_custom_devices / mh_device_patterns / mh_device_precedence / mh_retired_devices in the populated usual-week state. A plain visit and Cancel on a fresh profile changes nothing, so this is probably a delayed device-mapping write landing between the test's snapshots (test timing), not Cancel itself. Needs a look before the limit or the test is touched.
 - Flakes (pass alone): p03_charts (240 s under load), p364_destructive_buttons (11+ min crawl, passed alone), p409_import_lists_what_it_reads.
 - p278 "bar stays small" 151px: still the known container font-metrics failure (see 18 Nov).
+
+## Tester additions queue (24 Nov 2026)
+- To add to Play list "MaxedHealth testers" when the desktop browser is reachable: Nadeem83.rashid@gmail.com (note: nrashid@gmail.com is already on the list; may be the same person).
