@@ -1,0 +1,42 @@
+"""Quiet background music under a finished clip (24 Nov 2026, Pete: five Pixabay tracks, with a beat).
+
+    python3 tools/video/music.py <in.mp4> <out.mp4>            # track picked from the clip name, so a rebuild never changes it
+    python3 tools/video/music.py <in.mp4> <out.mp4> --track 2  # force one
+
+Tracks live in MH_MUSIC_DIR (default /home/claude/voice/music), any *.mp3, sorted by name. The clip's own audio (the voices)
+is the side-chain: the music sits at about -22 dB under the voice and dips further while anyone speaks, loops if the clip is
+longer than the track, fades in over 1.5 s and out over 2 s. Voices are untouched. Run it as the LAST step on a built clip.
+"""
+import glob, hashlib, os, subprocess, sys
+
+DIR = os.environ.get('MH_MUSIC_DIR', '/home/claude/voice/music')
+
+
+def tracks():
+    return sorted(glob.glob(os.path.join(DIR, '*.mp3')))
+
+
+def pick(name, n):
+    return int(hashlib.sha1(name.encode()).hexdigest(), 16) % n
+
+
+def add(src, dst, track=None, level_db=-22):
+    t = tracks()
+    if not t: raise SystemExit('No .mp3 files in ' + DIR)
+    path = t[track % len(t)] if track is not None else t[pick(os.path.basename(src), len(t))]
+    dur = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', src]))
+    fc = (f'[1:a]volume={level_db}dB,afade=t=in:d=1.5,afade=t=out:st={max(dur-2,0):.2f}:d=2[m];'
+          f'[0:a]asplit=2[v][sc];'
+          f'[m][sc]sidechaincompress=threshold=0.02:ratio=6:attack=40:release=500[ducked];'
+          f'[v][ducked]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[aout]')
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', src, '-stream_loop', '-1', '-i', path, '-filter_complex', fc,
+                    '-map', '0:v', '-map', '[aout]', '-c:v', 'copy', '-c:a', 'aac', '-t', f'{dur:.2f}', dst], check=True)
+    return os.path.basename(path)
+
+
+if __name__ == '__main__':
+    a = [x for x in sys.argv[1:] if not x.startswith('--')]
+    if len(a) < 2: sys.exit(__doc__)
+    tr = int(sys.argv[sys.argv.index('--track') + 1]) if '--track' in sys.argv else None
+    if tr is not None and str(tr) in a: a.remove(str(tr))
+    print('music:', add(a[0], a[1], tr))
