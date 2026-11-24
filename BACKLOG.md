@@ -384,3 +384,7 @@ Before any merge: list every place the tile appears, keep show/hide and saved or
 - To consider (Pete's call): no Undo after supplements "Clear all", Dashboard water "Reset", retired-device bin, resetOnboarding (all ask first, but cannot be undone).
 - Not reproduced in isolation (test timing, not app): import "Default" Cancel touching device keys; Symptom header touching supplement defs.
 - Rollback: `git push -f origin backup/pre-v3.10.1497:main` only with Pete's OK, or revert the release commit.
+
+## Launcher splash (Pete, 24 Nov 2026)
+- Launcher: branded splash with progress wording ("Starting your server…", "Almost there…") so the wait shows something is happening; do it with the launch-speed job (launcher takes ~10 s every time, 6 s minimum floor + /ping poll). Needs the launcher source (laptop).
+- Play app: check how the Android splash looks once installed; if weak, add a first-load splash screen in maxhealth.html (can be done from the cloud).
