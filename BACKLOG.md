@@ -378,3 +378,9 @@ Before any merge: list every place the tile appears, keep show/hide and saved or
 - Opt-in link: https://play.google.com/apps/testing/uk.co.pspence.maxedhealth (testers must be signed in with the Google account on the list).
 - Still outstanding rejected: David.thomas335@btinternet.com, Geraldine.thomas4@icloud.com, Andrewjtracey@hotmail.co.uk, sjash16@hotmail.com, sue.gaskell@outlook.com, danseedy@yahoo.co.uk.
 - Need 12 opted in for 14 days, then apply for production.
+
+## p547 usual-week test (24 Nov 2026)
+- tests/personas/p547_usual_week.py: A = a week (Library logging, water, supplements, delete+Undo, reload), B = presses every non-destructive control on every screen (358), C = every destructive control on that week (60): Cancel changes nothing, Undo restores, app reloads cleanly. Run on request: `python3 -u tests/personas/p547_usual_week.py ABC` (about 20 min, port 5757 alone). First run found: Undo toast hidden under the Library impact panel (FIXED v3.10.1497).
+- To consider (Pete's call): no Undo after supplements "Clear all", Dashboard water "Reset", retired-device bin, resetOnboarding (all ask first, but cannot be undone).
+- Not reproduced in isolation (test timing, not app): import "Default" Cancel touching device keys; Symptom header touching supplement defs.
+- Rollback: `git push -f origin backup/pre-v3.10.1497:main` only with Pete's OK, or revert the release commit.
