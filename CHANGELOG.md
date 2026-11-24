@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1499 (24 Nov 2026)
+Settings > About has a new "Health Connect settings" row with an Open button and a "?". It opens the launcher's Health Connect screen directly (link maxedhealth-launcher://healthconnect, needs launcher 1.7.2), so the long pause on the launcher's loading screen is no longer needed. Hidden in the Play build like the Keep it running row.
+
 ## v3.10.1498 (24 Nov 2026)
 The version number lost its leading "v" in v3.10.1497 (it read "3.10.1497"), so Settings > About, the bug report and the "something confused me" text showed it without the v and the update check read it wrongly. Restored to the "v3.10.x" form. Found by the nightly sweep (p52, p99, p346, p459). Also fixed the p369b test, which now stubs the online check like p315 and p352.
 

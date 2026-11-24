@@ -23,6 +23,7 @@ with fresh_server() as root, sync_playwright() as pw:
             chk(r['vis'], f'{th}: row not visible'); chk(r['hq'], f'{th}: no ? button'); chk(r['help'] and 'Unrestricted' in r['help'] and 'autostart' in r['help'].lower() and 'Health Connect' in r['help'], f'{th}: help text missing steps')
             chk(any('Version' in l for l in r['labels']) and any('System health' in l for l in r['labels']), f'{th}: neighbours gone {r["labels"]}')
             chk(r['sw'] <= 391, f'{th}: sideways scroll {r["sw"]}')
+        chk(ev("(()=>{const a=document.getElementById('hcOpenBtn');return !!a&&a.offsetParent!==null&&a.getAttribute('href')==='maxedhealth-launcher://healthconnect'&&!!document.getElementById('help-hcopen')})()"), f'{th}: Health Connect Open row missing/wrong')
         chk(ev("!!document.getElementById('set-about-wrap').innerText.match(/Check for updates/i)"), f'{th}: update button gone')
         # search finds About for these words
         for q in ('autostart', 'battery'):
@@ -32,6 +33,6 @@ with fresh_server() as root, sync_playwright() as pw:
         # Play build hides the row
         ev("localStorage.setItem('mh_play','1')"); pg.reload(); pg.wait_for_timeout(1200)
         ev("switchTab && switchTab('manage')"); pg.wait_for_timeout(500)
-        chk(ev("(()=>{const e=document.querySelector('.mh-keeprunning-row');return !e||!e.offsetParent})()"), f'{th}: row shown in Play build')
+        chk(ev("[...document.querySelectorAll('.mh-keeprunning-row')].every(e=>!e.offsetParent)"), f'{th}: row shown in Play build')
     for e in errs: f.add('JS-exception', e)
 print('findings', len(f)); [print(x) for x in f] if f else None; sys.exit(1 if f else 0)
