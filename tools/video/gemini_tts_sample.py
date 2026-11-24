@@ -43,14 +43,14 @@ print('Using', model, '(others:', ', '.join(models[1:]) or 'none', ')')
 for v in VOICES:
     body = {'contents': [{'parts': [{'text': TEXT}]}],
             'generationConfig': {'responseModalities': ['AUDIO'],
-                                 'speechConfig': {'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': v}}}}}
+                                 'speechConfig': {'languageCode': 'en-GB', 'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': v}}}}}
     j = call('%s/%s:generateContent' % (BASE, model), body)
     try:
         part = j['candidates'][0]['content']['parts'][0]['inlineData']
     except (KeyError, IndexError):
         print(v, 'no audio returned:', str(j)[:200]); continue
     data = base64.b64decode(part['data'])
-    path = os.path.join(OUTDIR, 'gemini_voice_%s.wav' % v)
+    path = os.path.join(OUTDIR, 'gemini_gb_%s.wav' % v)
     if data[:4] == b'RIFF':
         open(path, 'wb').write(data)
     else:                                     # raw 16-bit mono PCM, 24 kHz
