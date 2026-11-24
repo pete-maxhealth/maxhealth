@@ -33,7 +33,7 @@ with fresh_server() as root, sync_playwright() as pw:
         page.wait_for_timeout(400); msgs = ev("window.__m")
         if native: f.add('BUG', f'{name}: uses the browser confirm box, not the app dialog')
         if not msgs: f.add('BUG', f'{name}: no confirmation asked'); continue
-        if phrase not in msgs[0] or 'not touched' not in msgs[0] or 'cannot be undone' not in msgs[0]: f.add('BUG', f'{name}: message does not say what goes / what stays / that it is permanent: {msgs[0]}')
+        if phrase not in msgs[0] or 'not touched' not in msgs[0] or ('cannot be undone' not in msgs[0] and not (name == 'supplements' and 'Undo' in msgs[0])): f.add('BUG', f'{name}: message does not say what goes / what stays / that it is permanent: {msgs[0]}')
         if any(ev(f"localStorage.getItem('{k}')") != before[k] for k in keys): f.add('BUG', f'{name}: CANCEL changed data')
         ev("window.__ans = true"); click_clear(word.split()[-1] if name != 'supplements' else 'supplement'); page.wait_for_timeout(500)
         if any(ev(f"localStorage.getItem('{k}')") is not None for k in keys): f.add('BUG', f'{name}: CONFIRM left {[k for k in keys if ev(f"localStorage.getItem(\'{k}\')") is not None]}')

@@ -5684,7 +5684,7 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
   <div class="section-title" id="title-set-supplements" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);cursor:pointer;display:flex;justify-content:space-between;align-items:center;" onclick="toggleSection('set-supplements','supplementSettingsContent','set-supplements-icon')">
     <span>Supplements <span id="set-supplements-icon" style="font-size:12px;color:var(--text3);">▾ hide</span></span>
     <span style="display:flex;gap:6px;">
-      <button class="copy-btn" style="font-size:11px;padding:6px 10px;" onclick="event.stopPropagation();appConfirm('Clear all your supplements and the record of when you took them? Your meals and history are not touched. This cannot be undone.',()=>{localStorage.removeItem('mh_supplement_defs');localStorage.removeItem('mh_supplement_log');renderSupplementSettings();renderSupplements();showToast('Supplements cleared ✓')},null,true)">Clear all</button>
+      <button class="copy-btn" style="font-size:11px;padding:6px 10px;" onclick="event.stopPropagation();appConfirm('Clear all your supplements and the record of when you took them? Your meals and history are not touched. You can Undo straight afterwards.',clearAllSupplements,null,true)">Clear all</button>
       <button class="settings-save-btn" onclick="event.stopPropagation();addSupplement('morning')">+ Add</button>
     </span>
   </div>
@@ -6708,7 +6708,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1499'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1500'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -13932,10 +13932,15 @@ function logWaterCustom() {
 
 function resetWater() {
   appConfirm('Reset today\'s water intake to 0ml?', () => {
+    // Undo (Pete, 24 Nov): are-you-sure AND Undo. Explicit copy of the two values, so it also works in the demo (where nothing is saved).
+    const prevMl = state.waterToday, prevLast = state.waterLast;
     state.waterToday = 0; state.waterLast = null;
     saveState();
     updateDashboard();
-    showToast('Water reset');
+    showToast('Water reset ✓', 'Undo', () => {
+      state.waterToday = prevMl; state.waterLast = prevLast;
+      saveState(); updateDashboard(); showToast('Put back ✓');
+    }, 8000);
   });
 }
 
@@ -34000,6 +34005,18 @@ function _sortedPeriodItems(items, period) {
   }).map(x => x.s);
 }
 
+// Clear all supplements with Undo (Pete, 24 Nov). Keeps the exact stored text of both keys (the log key is one the general Undo skips), puts both back together.
+function clearAllSupplements() {
+  const keys = ['mh_supplement_defs', 'mh_supplement_log'], prev = {};
+  keys.forEach(k => { try { prev[k] = localStorage.getItem(k); } catch (_) { prev[k] = null; } });
+  keys.forEach(k => { try { localStorage.removeItem(k); } catch (_) {} });
+  renderSupplementSettings(); renderSupplements();
+  showToast('Supplements cleared ✓', 'Undo', () => {
+    keys.forEach(k => { try { if (prev[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, prev[k]); } catch (_) {} });
+    renderSupplementSettings(); renderSupplements(); showToast('Put back ✓');
+  }, 8000);
+}
+
 function moveSupplementInPeriod(id, period, direction) {
   const defs = loadSupplementDefs();
   const items = defs.filter(s => (s.periods || [s.period]).includes(period) && s.active !== false);
@@ -34018,6 +34035,8 @@ function moveSupplementInPeriod(id, period, direction) {
   renderSupplements();
 }
 
+let _suppReorder = false;
+function toggleSuppReorder() { _suppReorder = !_suppReorder; renderSupplements(); }
 function renderSupplements() {
   const el = document.getElementById('supplementsContent');
   if (!el) return;
@@ -34048,6 +34067,7 @@ function renderSupplements() {
         <div style="height:4px;background:var(--green);border-radius:2px;width:${totalCount?Math.round(takenCount/totalCount*100):0}%;transition:width 0.3s;"></div>
       </div>
       <div id="supplementVoiceStatus" style="display:none;font-size:11px;color:var(--text3);margin-top:6px;"></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:8px;"><button onclick="toggleSuppReorder()" title="Change the order of your supplements" class="btn-neutral" style="border-radius:8px;padding:5px 10px;font-size:11px;">${_suppReorder ? 'Done' : '⇅ Reorder'}</button></div>
     </div>`;
 
   for (const period of periods) {
@@ -34059,15 +34079,17 @@ function renderSupplements() {
         <div style="font-size:11px;color:var(--text3);font-family:Space Mono,monospace;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">
           ${PERIOD_LABELS[period]} <span style="color:${periodTaken===items.length?'var(--green)':'var(--text3)'};">(${periodTaken}/${items.length})</span>
         </div>
-        ${items.map(s => {
+        ${items.map((s, si) => {
           const key = s.id + '_' + period;
           const taken = !!log[key];
+          const mv = _suppReorder ? `<span style="display:flex;gap:4px;flex:0 0 auto;" onclick="event.stopPropagation()"><button class="mh-mv" onclick="moveSupplementInPeriod('${s.id}','${period}','up')" ${si===0?'disabled':''}>▲</button><button class="mh-mv" onclick="moveSupplementInPeriod('${s.id}','${period}','down')" ${si===items.length-1?'disabled':''}>▼</button></span>` : '';
           return `<div onclick="toggleSupplement('${s.id}','${period}')" style="display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:6px;border-radius:var(--radius-sm);border:1px solid ${taken?'var(--green)':'var(--border)'};background:${taken?'rgba(0,200,100,0.06)':'var(--surface)'};cursor:pointer;transition:all 0.15s;">
             <div style="width:22px;height:22px;border-radius:50%;border:2px solid ${taken?'var(--green)':'var(--border)'};background:${taken?'var(--green)':'transparent'};display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;transition:all 0.15s;">${taken?'✓':''}</div>
             <div style="flex:1;min-width:0;">
               <div style="font-size:13px;color:${taken?'var(--text3)':'var(--text)'};font-weight:500;${taken?'text-decoration:line-through;':''}">${s.name}</div>
               <div style="font-size:11px;color:var(--text3);">${s.dose}${s.tablets ? ` &nbsp;·&nbsp; ${s.tablets}` : ''}</div>
             </div>
+            ${mv}
           </div>`;
         }).join('')}
       </div>`;
