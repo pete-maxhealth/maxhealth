@@ -5734,7 +5734,7 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
   <div class="section-title" id="title-set-symptoms" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);cursor:pointer;display:flex;justify-content:space-between;align-items:center;" onclick="toggleSection('set-symptoms','symptomSettingsContent','set-symptoms-icon')">
     <span>Symptom Tracking <span id="set-symptoms-icon" style="font-size:12px;color:var(--text3);">▾ hide</span></span>
     <span style="display:flex;gap:6px;">
-      <button class="copy-btn" style="font-size:11px;padding:6px 10px;" onclick="event.stopPropagation();appConfirm('Clear all your tracked symptoms and your whole symptom history? Your meals and other history are not touched. This cannot be undone.',()=>{localStorage.removeItem('mh_symptom_defs');localStorage.removeItem('mh_symptom_log');renderSymptomSettings();renderSymptomTracker();showToast('Symptoms cleared ✓')},null,true)">Clear all</button>
+      <button class="copy-btn" style="font-size:11px;padding:6px 10px;" onclick="event.stopPropagation();appConfirm('Clear all your tracked symptoms and your whole symptom history? Your meals and other history are not touched. You can Undo straight afterwards.',clearAllSymptoms,null,true)">Clear all</button>
       <button class="settings-save-btn" onclick="event.stopPropagation();addSymptom()">+ Add</button>
     </span>
   </div>
@@ -5748,7 +5748,7 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
   <div class="section-title" id="title-set-treatments" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);cursor:pointer;display:flex;justify-content:space-between;align-items:center;" onclick="toggleSection('set-treatments','treatmentSettingsContent','set-treatments-icon')">
     <span>Treatment Tracking <span id="set-treatments-icon" style="font-size:12px;color:var(--text3);">▾ hide</span></span>
     <span style="display:flex;gap:6px;">
-      <button class="copy-btn" style="font-size:11px;padding:6px 10px;" onclick="event.stopPropagation();appConfirm('Clear all your tracked treatments and every logged session? Your meals and other history are not touched. This cannot be undone.',()=>{localStorage.removeItem('mh_treatment_defs');localStorage.removeItem('mh_treatment_log');renderTreatmentSettings();showToast('Treatments cleared ✓')},null,true)">Clear all</button>
+      <button class="copy-btn" style="font-size:11px;padding:6px 10px;" onclick="event.stopPropagation();appConfirm('Clear all your tracked treatments and every logged session? Your meals and other history are not touched. You can Undo straight afterwards.',clearAllTreatments,null,true)">Clear all</button>
       <button class="settings-save-btn" onclick="event.stopPropagation();addTreatment()">+ Add</button>
     </span>
   </div>
@@ -6708,7 +6708,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1500'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1501'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -34005,17 +34005,21 @@ function _sortedPeriodItems(items, period) {
   }).map(x => x.s);
 }
 
-// Clear all supplements with Undo (Pete, 24 Nov). Keeps the exact stored text of both keys (the log key is one the general Undo skips), puts both back together.
-function clearAllSupplements() {
-  const keys = ['mh_supplement_defs', 'mh_supplement_log'], prev = {};
+// "Clear all" with Undo (Pete, 24 Nov): keeps the exact stored text of each key (the log keys are ones the general Undo skips) and puts them all back together.
+function mhClearKeysWithUndo(keys, label, refresh) {
+  const prev = {};
   keys.forEach(k => { try { prev[k] = localStorage.getItem(k); } catch (_) { prev[k] = null; } });
   keys.forEach(k => { try { localStorage.removeItem(k); } catch (_) {} });
-  renderSupplementSettings(); renderSupplements();
-  showToast('Supplements cleared ✓', 'Undo', () => {
+  const redraw = () => (refresh || []).forEach(fn => { try { if (typeof window[fn] === 'function') window[fn](); } catch (_) {} });
+  redraw();
+  showToast(label + ' cleared ✓', 'Undo', () => {
     keys.forEach(k => { try { if (prev[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, prev[k]); } catch (_) {} });
-    renderSupplementSettings(); renderSupplements(); showToast('Put back ✓');
+    redraw(); showToast('Put back ✓');
   }, 8000);
 }
+function clearAllSupplements() { mhClearKeysWithUndo(['mh_supplement_defs', 'mh_supplement_log'], 'Supplements', ['renderSupplementSettings', 'renderSupplements']); }
+function clearAllSymptoms() { mhClearKeysWithUndo(['mh_symptom_defs', 'mh_symptom_log'], 'Symptoms', ['renderSymptomSettings', 'renderSymptomTracker']); }
+function clearAllTreatments() { mhClearKeysWithUndo(['mh_treatment_defs', 'mh_treatment_log'], 'Treatments', ['renderTreatmentSettings', 'renderTreatmentCard']); }
 
 function moveSupplementInPeriod(id, period, direction) {
   const defs = loadSupplementDefs();

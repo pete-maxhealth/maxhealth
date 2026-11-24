@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1501 (24 Nov 2026)
+Symptoms "Clear all" and Treatments "Clear all" now get the same 8-second Undo as Supplements: it puts back the whole list AND its log together, and the question says you can Undo instead of "cannot be undone". All three now share one routine (mhClearKeysWithUndo), so they behave identically. Tested: p548 (extended), p365 (updated).
+
 ## v3.10.1500 (24 Nov 2026)
 Pete's go-ahead: both "are you sure" and Undo. **Water "Reset"** now shows an 8-second Undo that puts the day's water back (also works in the demo). **Supplements "Clear all"** now shows the same Undo, which puts back the whole supplement list AND the record of when you took them together (the general Undo skips that record, so this one keeps its own exact copy); the question no longer says it cannot be undone. **Today > Supplements has a "Reorder" button** (under the progress bar; the label changes to "Done"): while it is on, each row has the standard up/down arrows, per time of day, matching Manage supplements; a tap on an arrow never ticks the supplement off; it is off again when the screen reloads. Tested: p548 (new), p365 (updated for the new wording), p425, p489. Symptoms and treatments "Clear all" still say they cannot be undone; same Undo can follow if wanted.
 

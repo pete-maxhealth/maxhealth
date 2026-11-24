@@ -32,6 +32,16 @@ with fresh_server() as root, sync_playwright() as pw:
     page.locator('#toast .toast-undo').count() and page.click('#toast .toast-undo'); page.wait_for_timeout(400)
     ev("localStorage.getItem('mh_supplement_defs')") == d0 or f.add('FAIL', 'Undo did not restore supplement list')
     ev("localStorage.getItem('mh_supplement_log')") == l0 or f.add('FAIL', 'Undo did not restore the taken log')
+    # --- symptoms and treatments Clear all + Undo
+    for nm, keys, word in [('symptoms', ['mh_symptom_defs', 'mh_symptom_log'], 'symptom'), ('treatments', ['mh_treatment_defs', 'mh_treatment_log'], 'treatment')]:
+        ev("([a,b])=>{localStorage.setItem(a, JSON.stringify([{id:'z1',name:'Test'}])); localStorage.setItem(b, JSON.stringify({'30/10/26':{z1:2}}))}" if False else "0"); page.evaluate("([a,b])=>{localStorage.setItem(a, JSON.stringify([{id:'z1',name:'Test'}])); localStorage.setItem(b, JSON.stringify({'30/10/26':{z1:2}}))}", keys)
+        before = [ev("localStorage.getItem('%s')" % k) for k in keys]
+        ev("switchTabById('manage')"); page.wait_for_timeout(400); ev("window.__msgs=[]")
+        ev("(w=>{const b=[...document.querySelectorAll('button')].find(e=>/clear all/i.test(e.innerText)&&(e.getAttribute('onclick')||'').includes(w)); b&&b.click()})('%s')" % word); page.wait_for_timeout(400)
+        any(ev("localStorage.getItem('%s')" % k) is not None for k in keys) and f.add('FAIL', nm + ': Clear all left data')
+        page.locator('#toast .toast-undo').count() or f.add('FAIL', nm + ': no Undo on toast')
+        page.locator('#toast .toast-undo').count() and page.click('#toast .toast-undo'); page.wait_for_timeout(400)
+        [ev("localStorage.getItem('%s')" % k) for k in keys] == before or f.add('FAIL', nm + ': Undo did not restore list and log')
     # --- Reorder on Today's list
     ev("localStorage.setItem('mh_supplement_defs', '[{\"id\":\"sa\",\"name\":\"Vitamin D\",\"dose\":\"1000 IU\",\"periods\":[\"morning\"],\"active\":true},{\"id\":\"sb\",\"name\":\"Magnesium\",\"dose\":\"200mg\",\"periods\":[\"morning\"],\"active\":true}]')")
     ev("switchTabById('today')"); page.wait_for_timeout(300); ev("document.getElementById('view-supplements').classList.add('active'); renderSupplements()")
