@@ -405,3 +405,9 @@ Before any merge: list every place the tile appears, keep show/hide and saved or
 - To add next time the desktop browser is reachable (paste as one comma-separated line): Nadeem83.rashid@gmail.com
 - Rejected by Google, need a Google-linked/Gmail address before adding: David.thomas335@btinternet.com, Geraldine.thomas4@icloud.com, Andrewjtracey@hotmail.co.uk, sjash16@hotmail.com, sue.gaskell@outlook.com, danseedy@yahoo.co.uk
 - Remove each name from this queue as it is added (Pete's rule).
+
+## AI running costs: DECISION DEFERRED (Pete, 24 Nov 2026)
+- Pete's Claude Platform invoices were about $24 / $6 (five visible rows about $84; dates on the page looked odd). Free tier has no income behind it; each new tester adds a 60-call starter.
+- Pete decided to WAIT until closed testing finishes and feedback is in, then decide. Nothing changed. Existing hard ceiling stays: free pool 5,000 calls/month (worst case about GBP 24-30), licensed pool 10,000 (about $60).
+- Options on the table for then (all Termux admin, no release): starter 60 -> 20, top-up 5 -> 2, free monthly 5,000 -> 2,000 (worst case about GBP 10); reword the limit message to put "add your own API key" first, Premium second; tell testers AI is limited during testing.
+- Tripwire: if an invoice goes above about $40 in a month, or the free pool runs out before month end, raise it with Pete straight away rather than waiting.
