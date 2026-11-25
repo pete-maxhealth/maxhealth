@@ -148,10 +148,66 @@ def parse_tcx(path, max_route_points=300):
     if cads: extra['cadence_avg'] = {'value': round(sum(cads) / len(cads)), 'unit': 'steps/min'}
     if alts and any(a != 0 for a in alts): extra['elevation_max'] = {'value': max(alts), 'unit': 'm'}   # all-zero = not recorded
     iso = lambda d: d.strftime('%Y-%m-%dT%H:%M:%SZ')
-    out = {'id': 'tcx:' + iso(start), 'source': 'zepp', 'type': (notes.strip() or sport or 'other_workout').lower().replace(' ', '_'),
+    out = {'id': 'zepp:' + iso(start), 'source': 'zepp', 'type': (notes.strip() or sport or 'other_workout').lower().replace(' ', '_'),
            'start': iso(start), 'end': iso(end), 'active_s': total,
            'distance_m': _num(lap, 'DistanceMeters') if lap is not None else None,
            'kcal': _num(lap, 'Calories') if lap is not None else None,
            'hr_avg': avg_hr or (round(sum(hrs) / len(hrs)) if hrs else None), 'hr_max': max_hr or (max(hrs) if hrs else None),
+           'device': dev, 'route': route, 'extra': extra}
+    return {k: v for k, v in out.items() if v not in (None, '', [], {})}
+
+
+# ── File import: FIT (Zepp/Garmin and most sports watches) ────────────────────────────────────────────────────────────
+# Needs the small `fitdecode` package (pip install fitdecode); without it parse_fit() returns None and TCX/GPX still work.
+# From a real Zepp file: the session message carries what TCX lacks - exact sport and sub-sport, total ascent/descent (so
+# elevation exists even when every per-point altitude is 0.0), training effect, training load, step length, strides and
+# time in each heart-rate zone. `local_timestamp` in this file was an hour off the real local time (watch time-zone
+# setting), so only the UTC timestamps are used.
+def parse_fit(path, max_route_points=300):
+    try: import fitdecode
+    except ImportError: return None
+    sess, recs, dev = None, [], ''
+    try:
+        with fitdecode.FitReader(path) as f:
+            for fr in f:
+                if fr.frame_type != fitdecode.FIT_FRAME_DATA: continue
+                d = {x.name: x.value for x in fr.fields if x.value is not None}
+                if fr.name == 'session' and sess is None: sess = d
+                elif fr.name == 'record': recs.append(d)
+                elif fr.name == 'device_info' and not dev: dev = d.get('product_name') or ''
+    except Exception:
+        return None
+    if not sess or not sess.get('start_time'): return None
+    start = sess['start_time']
+    end = recs[-1]['timestamp'] if recs and recs[-1].get('timestamp') else sess.get('timestamp')
+    if not end or end <= start: return None
+    deg = 180.0 / 2 ** 31
+    step = max(1, len(recs) // max_route_points)
+    route = [[round(r['position_lat'] * deg, 6), round(r['position_long'] * deg, 6)] for r in recs[::step]
+             if r.get('position_lat') is not None and r.get('position_long') is not None]
+    sport = sess.get('sport') or ''
+    sub = sess.get('sub_sport') or ''
+    extra = {}
+    def put(key, src, unit=None, rnd=None):
+        v = sess.get(src)
+        if v is None: return
+        extra[key] = {'value': round(v, rnd) if rnd is not None else v, **({'unit': unit} if unit else {})}
+    if sub and sub != 'generic': extra['sub_sport'] = {'value': sub}
+    paused = (end - start).total_seconds() - (sess.get('total_timer_time') or 0)
+    if sess.get('total_timer_time') and paused > 5: extra['paused_s'] = {'value': round(paused), 'unit': 's'}
+    put('ascent_m', 'total_ascent', 'm'); put('descent_m', 'total_descent', 'm')
+    put('training_effect', 'total_training_effect', None, 1); put('anaerobic_effect', 'total_anaerobic_training_effect', None, 1)
+    put('training_load_peak', 'training_load_peak', None, 0); put('step_length_mm', 'avg_step_length', 'mm', 0)
+    put('strides', 'total_strides'); put('cadence_avg', 'avg_cadence', 'steps/min'); put('cadence_max', 'max_cadence', 'steps/min')
+    put('speed_max', 'max_speed', 'm/s', 2); put('hr_min', 'min_heart_rate', 'bpm')
+    z = sess.get('time_in_hr_zone')
+    if z and any(z): extra['hr_zone_seconds'] = {'value': [round(x) for x in z], 'unit': 's'}   # zones 0..5 as the device reports them
+    alts = [r.get('enhanced_altitude', r.get('altitude')) for r in recs]
+    if any(a for a in alts if a is not None): extra['elevation_max'] = {'value': max(a for a in alts if a is not None), 'unit': 'm'}
+    iso = lambda d: d.strftime('%Y-%m-%dT%H:%M:%SZ')
+    out = {'id': 'zepp:' + iso(start), 'source': 'zepp', 'type': (sub if sub and sub not in ('generic', 'speed_walking') else sport) or 'other_workout',
+           'start': iso(start), 'end': iso(end), 'active_s': sess.get('total_timer_time'),
+           'distance_m': sess.get('total_distance'), 'kcal': sess.get('total_calories'),
+           'hr_avg': sess.get('avg_heart_rate'), 'hr_max': sess.get('max_heart_rate'),
            'device': dev, 'route': route, 'extra': extra}
     return {k: v for k, v in out.items() if v not in (None, '', [], {})}
