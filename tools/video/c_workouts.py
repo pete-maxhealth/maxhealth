@@ -27,14 +27,17 @@ def setup(h):
     json.dump(RAW, open(os.path.join(h.root, 'data', 'exercise_sessions.json'), 'w'))
     h.page.reload(); h.wait(3.5); h.page.evaluate("var o=document.getElementById('onboardingOverlay'); if(o) o.style.display='none'")
     h.tap('#maintab-today', 0.8); h.tap('#todaytab-move', 1.0)
-def s0(h): h.smooth('#moveWorkoutsCard', 'start'); h.wait(1.5)
-def s1(h): h.page.evaluate("window.scrollBy({top:120,behavior:'smooth'})"); h.wait(2.0)
+def scr(h, y, sec=1.6): h.page.evaluate("window.scrollBy({top:%d,behavior:'smooth'})" % y); h.wait(sec)
+def sheet_scroll(h, y, sec=1.8): h.page.evaluate("(()=>{const s=document.getElementById('woSheet'); const c=s.querySelector('div'); (c||s).scrollBy({top:%d,behavior:'smooth'})})()" % y); h.wait(sec)
+def s0(h):
+    h.smooth('#moveWorkoutsCard', 'start'); h.wait(1.2); scr(h, 160, 2.0); scr(h, 160, 2.0); scr(h, -120, 2.0); h.wait(1.0)
+def s1(h):
+    h.tap('.mh-wo-row:has(.mh-wo-differ)', 2.2); h.wait(1.8); h.page.evaluate("mhWoClose()"); h.wait(1.0)
 def s2(h):
-    h.tap('.mh-wo-row:has(.mh-wo-differ)', 1.4)
-    h.page.evaluate("(()=>{const s=document.getElementById('woSheet'); const c=s.querySelector('div'); (c||s).scrollBy({top:420,behavior:'smooth'})})()"); h.wait(2.5)
+    h.tap('.mh-wo-row:has(.mh-wo-differ)', 1.8); sheet_scroll(h, 260, 2.4); sheet_scroll(h, 260, 2.4); sheet_scroll(h, 300, 2.0)
 def s3(h):
-    h.page.evaluate("(()=>{const b=[...document.querySelectorAll('#woSheet button')].find(x=>/6\\.41 km|6\\.07 km/.test(x.textContent)); if(b) b.scrollIntoView({behavior:'smooth',block:'center'})})()"); h.wait(1.5)
-    h.tap('#woSheet button:has-text("6.41 km")', 1.5); h.wait(1.5)
+    h.page.evaluate("(()=>{const b=[...document.querySelectorAll('#woSheet button')].find(x=>/6\\.41 km|6\\.07 km/.test(x.textContent)); if(b) b.scrollIntoView({behavior:'smooth',block:'center'})})()"); h.wait(1.4)
+    h.tap('#woSheet button:has-text("6.07 km")', 1.8); h.tap('.toast-undo', 1.8); h.tap('#woSheet button:has-text("6.41 km")', 2.0); h.wait(1.5)
 def s4(h):
     h.tap('#woSheet button:has-text("Close")', 0.8); h.tap('button:has-text("+ Add a session")', 1.0)
     h.page.fill('#woDate', d1.astimezone().strftime('%Y-%m-%d')); h.page.fill('#woStart', d1.astimezone().strftime('%H:%M')); h.page.fill('#woDur', '70'); h.wait(0.8)
