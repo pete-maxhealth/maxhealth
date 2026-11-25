@@ -17,7 +17,7 @@ man  = {'id': 'm-1', 'source': 'manual', 'type': 'walking', 'start': '2026-11-25
 r = X.clean([hc, file])
 check('HC + file copy of the same watch fold to ONE row', len(r) == 1, r)
 row = r[0]
-check('origin fold keeps both sources named', row.get('also_from') == ['Zepp'] or 'also_from' in row, row)
+check('origin fold names both routes, not "Zepp + Zepp"', row.get('routes') == ['Health Connect', 'file'] and 'also_from' not in row, row)
 check('first copy wins by precedence, no invention', row['distance_m'] in (6411.0, 6065.0))
 check('distance differs by >5%? (6065 vs 6411 = 5.7%) -> Sources differ', 'distance_m' in row.get('differ', {}), row.get('differ'))
 check('heart rate 114 vs 117 (2.6%) is NOT flagged', 'hr_avg' not in row.get('differ', {}), row.get('differ'))

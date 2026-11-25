@@ -3095,6 +3095,15 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
 
       </div>
     </div>
+    <!-- Workouts (25 Nov 2026): sessions from your devices (Health Connect, Zepp/TCX/FIT files) merged with the ones you type in; same card controls as the other Move cards. -->
+    <div class="activity-card" id="moveWorkoutsCard" style="margin-bottom:10px;">
+      <div class="activity-card-title" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:6px;" onclick="toggleSection('move-workouts','move-workouts-wrap','move-workouts-icon')"><span>WORKOUTS</span><span class="mh-cl" style="display:inline-flex;align-items:center;white-space:nowrap;flex:0 0 auto;"><span class="mh-mv" onclick="event.stopPropagation();moveMoveSection('workouts','up')">▲</span><span class="mh-mv" onclick="event.stopPropagation();moveMoveSection('workouts','down')">▼</span><span class="mh-mv" onclick="event.stopPropagation();toggleMoveSectionHidden('workouts')" title="Hide from Move">👁</span><span id="move-workouts-icon" style="font-size:12px;color:var(--text3);padding:2px 4px;">▾ hide</span></span></div>
+      <div id="move-workouts-wrap">
+        <div id="moveRange-workouts" class="trends-filter" style="margin-bottom:10px;"></div>
+        <div id="woList"></div>
+        <button onclick="mhWoEdit()" style="font-size:11px;color:var(--text3);background:none;border:1px dashed var(--border);border-radius:6px;padding:6px 10px;cursor:pointer;width:100%;margin-top:8px;box-sizing:border-box;">+ Add a session</button>
+      </div>
+    </div>
     <div class="activity-card" id="moveBodycompCard" style="margin-bottom:10px;">
       <div class="activity-card-title" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:6px;" onclick="toggleSection('move-bodycomp','move-bodycomp-wrap','move-bodycomp-icon')"><span>BODY COMPOSITION</span><span class="mh-cl" style="display:inline-flex;align-items:center;white-space:nowrap;flex:0 0 auto;"><span class="mh-mv" onclick="event.stopPropagation();moveMoveSection('bodycomp','up')">▲</span><span class="mh-mv" onclick="event.stopPropagation();moveMoveSection('bodycomp','down')">▼</span><span class="mh-mv" onclick="event.stopPropagation();toggleMoveSectionHidden('bodycomp')" title="Hide from Move">👁</span><span id="move-bodycomp-icon" style="font-size:12px;color:var(--text3);padding:2px 4px;">▾ hide</span></span></div>
       <div id="move-bodycomp-wrap">
@@ -26117,8 +26126,8 @@ function renderDashboardRestoreStrip(hidden) {
 // The Dashboard keeps one slim 'Move' summary card. The two Move cards keep their own order and hidden lists, separate from
 // the Dashboard's, so Default on one screen never reshuffles the other.
 const MOVE_ORDER_KEY = 'mh_move_order', MOVE_HIDDEN_KEY = 'mh_move_hidden';
-const MOVE_DEFAULT_ORDER = ['steps', 'activity', 'plan', 'exercise', 'bodycomp', 'journey'];
-const MOVE_SECTION_IDS = { steps: ['dailyStepsCard'], activity: ['activityCard'], plan: ['planCard'], exercise: ['moveExerciseCard'], bodycomp: ['moveBodycompCard'], journey: ['moveJourneyCard'] };
+const MOVE_DEFAULT_ORDER = ['steps', 'activity', 'plan', 'exercise', 'workouts', 'bodycomp', 'journey'];
+const MOVE_SECTION_IDS = { steps: ['dailyStepsCard'], activity: ['activityCard'], plan: ['planCard'], exercise: ['moveExerciseCard'], workouts: ['moveWorkoutsCard'], bodycomp: ['moveBodycompCard'], journey: ['moveJourneyCard'] };
 const MOVE_SECTION_LABELS = { steps: 'Steps', activity: 'Exercise today', plan: 'What if', exercise: 'Exercise over time', bodycomp: 'Body composition', journey: 'Your Journey' };
 // Anyone with a saved Dashboard order or hidden list from before the Move tab keeps it: 'steps' becomes the Move summary
 // card in the same place, 'activity' leaves the list, and a card they had hidden stays hidden on Move.
@@ -26161,7 +26170,7 @@ function mhMoveMigrate() {
   } catch (_) {}
 }
 // ── Move cards with their own date range (v3.10.1216) ───────────────────────────────────────────────
-const MH_MOVE_RANGE_DEFAULT = { exercise: 30, bodycomp: 0, journey: 0 };
+const MH_MOVE_RANGE_DEFAULT = { exercise: 30, workouts: 30, bodycomp: 0, journey: 0 };
 function mhMoveRange(key) { let v = null; try { v = parseInt(localStorage.getItem('mh_move_range_' + key)); } catch (_) {} return [7, 30, 90, 0, -1].includes(v) ? v : (MH_MOVE_RANGE_DEFAULT[key] != null ? MH_MOVE_RANGE_DEFAULT[key] : 0); }
 function mhMoveSetRange(key, days) { try { localStorage.setItem('mh_move_range_' + key, String(days)); } catch (_) {} mhMoveRenderCard(key); }
 // Keep only the rows inside the card's range (0 = everything). Dates are DD/MM/YY.
@@ -26187,14 +26196,154 @@ function mhMoveChips(key) {
 }
 function mhMoveRenderCard(key) {
   mhMoveChips(key);
-  try { if (key === 'exercise') renderExerciseReport(); else if (key === 'bodycomp') renderBodyCompCard(); else if (key === 'journey') renderJourneyCard(); } catch (e) { console.warn('[move ' + key + ']', e); }
+  try { if (key === 'exercise') renderExerciseReport(); else if (key === 'workouts') mhWoRender(); else if (key === 'bodycomp') renderBodyCompCard(); else if (key === 'journey') renderJourneyCard(); } catch (e) { console.warn('[move ' + key + ']', e); }
   // The cards keep their own "no data" hiding for the content; Move shows a note in its place so a card never looks broken or vanishes.
   [['exercise', 'exercise-report-section'], ['bodycomp', 'bodyCompCard'], ['journey', 'journeyCard']].forEach(([k, id]) => {
     if (k !== key) return; const inner = document.getElementById(id), note = document.getElementById('move' + k.charAt(0).toUpperCase() + k.slice(1) + 'Empty');
     if (note) note.style.display = (inner && inner.style.display === 'none') ? 'block' : 'none';
   });
 }
-function mhMoveRenderAll() { ['exercise', 'bodycomp', 'journey'].forEach(mhMoveRenderCard); ['exercise', 'bodycomp', 'journey'].forEach(k => { try { applySectionState('move-' + k, 'move-' + k + '-wrap', 'move-' + k + '-icon', true); } catch (_) {} }); }
+function mhMoveRenderAll() { ['exercise', 'workouts', 'bodycomp', 'journey'].forEach(mhMoveRenderCard); ['exercise', 'workouts', 'bodycomp', 'journey'].forEach(k => { try { applySectionState('move-' + k, 'move-' + k + '-wrap', 'move-' + k + '-icon', true); } catch (_) {} }); }
+// ── Workouts (25 Nov 2026) ─────────────────────────────────────────────────────────────────────────────────────────────
+// Typed-in sessions live in state.workoutSessions (raw rows); which source you trusted for a number lives in
+// state.workoutChoices {sessionKey: {field: 'source/route'}}. The ONE merge (exercise_sessions.clean, server side) folds them
+// with the device sessions (Health Connect, Zepp files) and answers with finished rows; with no server we show the typed-in ones.
+function mhWoState() { state.workoutSessions = state.workoutSessions || []; state.workoutChoices = state.workoutChoices || {}; return state; }
+function mhWoMiles() { try { const u = localStorage.getItem('mh_distance_unit'); return u === 'mi' || u === 'miles'; } catch (_) { return false; } }
+function mhWoDist(m) { if (!(m > 0)) return ''; return mhWoMiles() ? (m / 1609.344).toFixed(2) + ' mi' : (m / 1000).toFixed(2) + ' km'; }
+function mhWoFieldLabel(f) { return { distance_m: 'Distance', hr_avg: 'Average heart rate', kcal: 'Calories' }[f] || f; }
+function mhWoFmtVal(f, v) { return f === 'distance_m' ? mhWoDist(v) : f === 'hr_avg' ? Math.round(v) + ' bpm' : f === 'kcal' ? Math.round(v) + ' kcal' : String(v); }
+function mhWoTime(iso) { try { return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); } catch (_) { return ''; } }
+function mhWoDay(iso) { try { return new Date(iso).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }); } catch (_) { return ''; } }
+function mhWoLocalRows() {
+  return mhWoState().workoutSessions.map(m => {
+    const s = new Date(m.start), e = new Date(m.end), t = String(m.type || 'Workout');
+    return Object.assign({}, m, { key: String(m.start).slice(0, 15) + '0', origin: 'manual', source: 'Manual', type: t.charAt(0).toUpperCase() + t.slice(1).replace(/_/g, ' '), date: localISODate(s), duration_min: Math.max(1, Math.round((e - s) / 60000)), value_from: {} });
+  });
+}
+async function mhWoLoad() {
+  mhWoState();
+  try {
+    const r = await fetch(MH_SERVER + '/exercise-sessions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ manual: state.workoutSessions, choices: state.workoutChoices }), signal: AbortSignal.timeout(4000) });
+    const j = await r.json(); if (j && j.ok && Array.isArray(j.sessions)) return j.sessions;
+  } catch (_) {}
+  return mhWoLocalRows().sort((a, b) => String(b.start).localeCompare(String(a.start)));
+}
+function mhWoInRange(rows) {
+  const n = mhMoveRange('workouts'); if (!n) return rows;
+  if (n === -1) { const c = mhMoveCustom('workouts'); return rows.filter(r => (!c.from || r.date >= c.from) && (!c.to || r.date <= c.to)); }
+  const cut = new Date(); cut.setHours(0, 0, 0, 0); cut.setDate(cut.getDate() - n); const cs = localISODate(cut);
+  return rows.filter(r => r.date >= cs);
+}
+let _woRows = [];
+async function mhWoRender() {
+  const box = document.getElementById('woList'); if (!box) return;
+  _woRows = await mhWoLoad();
+  const rows = mhWoInRange(_woRows);
+  if (!rows.length) { box.innerHTML = '<div class="mh-qline" style="padding:6px 2px 10px;">No sessions in this period. Type one in below, or let a watch or Health Connect send them.</div>'; return; }
+  box.innerHTML = rows.map(r => {
+    const bits = [mhWoDay(r.start), mhWoTime(r.start) + '–' + mhWoTime(r.end), r.duration_min + ' min'];
+    if (r.distance_m) bits.push(mhWoDist(r.distance_m)); if (r.hr_avg) bits.push(Math.round(r.hr_avg) + ' bpm');
+    const src = mhWoFrom(r);
+    const idx = _woRows.indexOf(r);
+    return '<div class="mh-wo-row" data-wo="' + idx + '" onclick="mhWoOpen(' + idx + ')" style="border:1px solid var(--border);background:var(--surface2);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;">'
+      + '<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;"><span style="font-size:13px;font-weight:700;color:var(--text);">' + esc0(r.title || r.type) + '</span><span style="font-size:10px;color:var(--text3);white-space:nowrap;">' + esc0(src) + '</span></div>'
+      + '<div style="font-size:12px;color:var(--text2);margin-top:3px;">' + bits.map(esc0).join(' · ') + '</div>'
+      + (r.differ ? '<div class="mh-wo-differ" style="font-size:11px;color:var(--yellow);margin-top:5px;">⚠ Sources differ: ' + Object.keys(r.differ).map(mhWoFieldLabel).join(', ').toLowerCase() + ' · tap to choose</div>' : '')
+      + '</div>';
+  }).join('');
+}
+function mhWoFrom(r) {
+  if (r.origin === 'manual') return 'Typed in';
+  return r.source + (r.also_from && r.also_from.length ? ' + ' + r.also_from.join(', ') : '') + (r.routes && r.routes.length > 1 ? ' (' + r.routes.join(' + ') + ')' : '');
+}
+function mhWoClose() { const m = document.getElementById('woSheet'); if (m) m.remove(); }
+function mhWoSheet(html) {
+  mhWoClose();
+  const m = document.createElement('div'); m.id = 'woSheet';
+  m.style.cssText = 'position:fixed;inset:0;z-index:600;background:rgba(0,0,0,0.6);display:flex;align-items:flex-end;';
+  m.innerHTML = '<div style="background:var(--surface);border-radius:16px 16px 0 0;width:100%;padding:20px 16px 32px;max-height:85vh;overflow-y:auto;">' + html + '</div>';
+  document.body.appendChild(m);
+}
+const MH_WO_HEAD = 'font-family:\'Syne\',sans-serif;font-size:13px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;';
+function mhWoOpen(i) {
+  const r = _woRows[i]; if (!r) return;
+  const line = (k, v) => v ? '<div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0;"><span style="color:var(--text3);">' + k + '</span><span style="color:var(--text);">' + esc0(v) + '</span></div>' : '';
+  let h = '<div style="' + MH_WO_HEAD + '">' + esc0(r.title || r.type) + ' — ' + esc0(mhWoDay(r.start)) + '</div>'
+    + '<div style="border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:8px 0 12px;">'
+    + line('Time', mhWoTime(r.start) + '–' + mhWoTime(r.end) + ' (' + r.duration_min + ' min)') + line('Distance', mhWoDist(r.distance_m))
+    + line('Average heart rate', r.hr_avg ? Math.round(r.hr_avg) + ' bpm' : '') + line('Highest heart rate', r.hr_max ? Math.round(r.hr_max) + ' bpm' : '')
+    + line('Calories', r.kcal ? Math.round(r.kcal) + ' kcal' : '') + line('Effort', r.effort ? r.effort + ' / 10' : '')
+    + line('From', r.origin === 'manual' ? 'You typed it in' + (r.routes && r.routes.length > 1 ? ', with ' + r.routes.filter(x => x !== 'typed in').join(' + ') : '') : mhWoFrom(r)) + '</div>';
+  if (r.differ) {
+    h += '<div style="font-size:12px;color:var(--yellow);margin-bottom:8px;line-height:1.4;">Sources differ. Tap the one you trust; I remember it for this session.</div>';
+    Object.keys(r.differ).forEach(f => {
+      h += '<div style="font-size:11px;color:var(--text3);margin:8px 0 4px;">' + mhWoFieldLabel(f) + '</div>';
+      r.differ[f].forEach(o => {
+        h += '<button onclick="mhWoChoose(' + i + ',\'' + f + '\',\'' + esc0(o.channel) + '\')" style="width:100%;text-align:left;padding:10px 12px;margin-bottom:6px;background:' + (o.chosen ? 'var(--accent)' : 'var(--surface2)') + ';color:' + (o.chosen ? '#080a0d' : 'var(--text)') + ';border:1px solid ' + (o.chosen ? 'var(--accent)' : 'var(--border)') + ';border-radius:8px;font-size:13px;cursor:pointer;display:flex;justify-content:space-between;"><span>' + esc0(o.source) + '</span><span style="font-weight:700;">' + esc0(mhWoFmtVal(f, o.value)) + (o.chosen ? ' ✓' : '') + '</span></button>';
+      });
+    });
+  }
+  if (r.origin === 'manual') h += '<button onclick="mhWoEdit(\'' + esc0(r.id) + '\')" style="width:100%;padding:10px;background:none;border:1px solid var(--border);color:var(--text2);border-radius:8px;font-size:13px;cursor:pointer;margin-top:6px;">Edit this session</button>';
+  h += '<button onclick="mhWoClose()" style="width:100%;padding:12px;background:transparent;border:1px solid var(--border);border-radius:10px;color:var(--text3);font-size:14px;cursor:pointer;margin-top:8px;">Close</button>';
+  mhWoSheet(h);
+}
+async function mhWoChoose(i, field, channel) {
+  const r = _woRows[i]; if (!r) return; mhWoState();
+  const k = r.key, prev = (state.workoutChoices[k] || {})[field];
+  state.workoutChoices[k] = Object.assign({}, state.workoutChoices[k] || {}, { [field]: channel });
+  saveState(); await mhWoRender(); const j = _woRows.findIndex(x => x.key === k); if (j > -1) mhWoOpen(j);
+  showToast('Using that one for ' + mhWoFieldLabel(field).toLowerCase() + ' ✓', 'Undo', async () => {
+    const c = Object.assign({}, state.workoutChoices[k] || {}); if (prev) c[field] = prev; else delete c[field];
+    if (Object.keys(c).length) state.workoutChoices[k] = c; else delete state.workoutChoices[k];
+    saveState(); await mhWoRender(); showToast('Choice put back ✓');
+  }, 8000);
+}
+const MH_WO_TYPES = ['Walking', 'Running', 'Cycling', 'Swimming', 'Strength training', 'Yoga', 'Other workout'];
+function mhWoEdit(id) {
+  mhWoState(); const cur = id ? state.workoutSessions.find(x => x.id === id) : null;
+  const now = new Date(), s0 = cur ? new Date(cur.start) : new Date(now.getTime() - 3600000), e0 = cur ? new Date(cur.end) : now;
+  const d = localISODate(s0), hm = x => String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0');
+  const inp = 'width:100%;box-sizing:border-box;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px;color:var(--text);font-size:14px;';
+  const lab = t => '<div style="font-size:11px;color:var(--text3);margin:10px 0 4px;">' + t + '</div>';
+  const dist = cur && cur.distance_m ? (mhWoMiles() ? (cur.distance_m / 1609.344).toFixed(2) : (cur.distance_m / 1000).toFixed(2)) : '';
+  mhWoSheet('<div style="' + MH_WO_HEAD + '">' + (cur ? 'Edit session' : 'Add a session') + '</div>'
+    + lab('Type') + '<select id="woType" style="' + inp + '">' + MH_WO_TYPES.map(t => '<option' + (cur && String(cur.type).toLowerCase() === t.toLowerCase() ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>'
+    + lab('Date') + '<input id="woDate" type="date" value="' + d + '" max="' + localISODate(now) + '" style="' + inp + '">'
+    + '<div style="display:flex;gap:8px;"><div style="flex:1;">' + lab('Start') + '<input id="woStart" type="time" value="' + hm(s0) + '" style="' + inp + '"></div><div style="flex:1;">' + lab('End') + '<input id="woEnd" type="time" value="' + hm(e0) + '" oninput="document.getElementById(\'woDur\').value=\'\'" style="' + inp + '"></div><div style="flex:1;">' + lab('Or minutes') + '<input id="woDur" type="number" min="1" placeholder="min" oninput="mhWoDurToEnd()" style="' + inp + '"></div></div>'
+    + lab('Distance (' + (mhWoMiles() ? 'miles' : 'km') + '), optional') + '<input id="woDist" type="number" step="0.01" min="0" value="' + dist + '" style="' + inp + '">'
+    + lab('Average heart rate, optional') + '<input id="woHr" type="number" min="30" max="220" value="' + (cur && cur.hr_avg ? cur.hr_avg : '') + '" style="' + inp + '">'
+    + lab('How hard did it feel? 1 to 10, optional') + '<input id="woEffort" type="number" min="1" max="10" value="' + (cur && cur.effort ? cur.effort : '') + '" style="' + inp + '">'
+    + '<div id="woMsg" style="font-size:12px;color:var(--red);margin-top:8px;min-height:16px;"></div>'
+    + '<button onclick="mhWoSave(' + (id ? '\'' + esc0(id) + '\'' : '') + ')" style="width:100%;padding:12px;background:var(--accent);color:#080a0d;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;margin-top:4px;">Save</button>'
+    + (cur ? '<button onclick="mhWoDelete(\'' + esc0(id) + '\')" style="width:100%;padding:10px;background:none;border:1px solid var(--border);color:var(--text3);border-radius:10px;font-size:13px;cursor:pointer;margin-top:8px;">Delete this session</button>' : '')
+    + '<button onclick="mhWoClose()" style="width:100%;padding:10px;background:none;border:none;color:var(--text3);font-size:13px;cursor:pointer;margin-top:4px;">Cancel</button>');
+}
+function mhWoDurToEnd() {
+  const dur = parseInt(document.getElementById('woDur').value), st = document.getElementById('woStart').value; if (!(dur > 0) || !st) return;
+  const [h, m] = st.split(':').map(Number), t = h * 60 + m + dur; document.getElementById('woEnd').value = String(Math.floor(t / 60) % 24).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+}
+function mhWoSave(id) {
+  mhWoState(); const g = x => document.getElementById(x).value, msg = t => { document.getElementById('woMsg').textContent = t; };
+  const date = g('woDate'), st = g('woStart'), en = g('woEnd'); if (!date || !st || !en) { msg('Add the date, a start time and an end time (or minutes).'); return; }
+  const s = new Date(date + 'T' + st), e = new Date(date + 'T' + en); if (e <= s) e.setDate(e.getDate() + 1);
+  if (e - s > 24 * 3600000) { msg('That is longer than a day. Check the times.'); return; }
+  const dv = parseFloat(g('woDist')), hr = parseFloat(g('woHr')), ef = parseInt(g('woEffort'));
+  const row = { id: id || 'm-' + Date.now().toString(36), type: g('woType'), start: s.toISOString().replace('.000Z', 'Z'), end: e.toISOString().replace('.000Z', 'Z') };
+  if (dv > 0) row.distance_m = Math.round(dv * (mhWoMiles() ? 1609.344 : 1000)); if (hr > 0) row.hr_avg = hr; if (ef >= 1 && ef <= 10) row.effort = ef;
+  const i = state.workoutSessions.findIndex(x => x.id === row.id); if (i > -1) state.workoutSessions[i] = row; else {
+    state.workoutSessions.push(row);
+    // Your own entry wins: a "which source" choice made BEFORE you typed this walk in must not outrank it
+    const a = s.getTime(), b = e.getTime();
+    (_woRows || []).forEach(r => { const rs = new Date(r.start).getTime(), re = new Date(r.end).getTime(); if (r.key && Math.min(b, re) - Math.max(a, rs) > 0.5 * Math.min(b - a, re - rs)) delete state.workoutChoices[r.key]; });
+  }
+  saveState(); mhWoClose(); mhWoRender(); showToast(id ? 'Session updated ✓' : 'Session added ✓');
+}
+function mhWoDelete(id) {
+  mhWoState(); const i = state.workoutSessions.findIndex(x => x.id === id); if (i < 0) return;
+  const gone = state.workoutSessions.splice(i, 1)[0]; saveState(); mhWoClose(); mhWoRender();
+  showToast('Session deleted', 'Undo', () => { state.workoutSessions.push(gone); saveState(); mhWoRender(); showToast('Session put back ✓'); }, 8000);
+}
 function getMoveOrder() {
   try { const s = JSON.parse(localStorage.getItem(MOVE_ORDER_KEY) || 'null'); if (Array.isArray(s) && s.length) { const m = s.filter(k => MOVE_DEFAULT_ORDER.includes(k)); MOVE_DEFAULT_ORDER.forEach(k => { if (!m.includes(k)) m.push(k); }); return m; } } catch (_) {}   // a card added later joins the end of the order you already arranged (v3.10.1216)
   return [...MOVE_DEFAULT_ORDER];

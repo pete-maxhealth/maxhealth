@@ -144,7 +144,10 @@ def clean(raw, order=None, choices=None):
             if isinstance(r.get(f), (int, float)) and r[f] > 0: row[f] = round(r[f], 1)
         for f in ('route', 'extra', 'effort'):
             if r.get(f): row[f] = r[f]
-        if len(members) > 1: row['also_from'] = sorted({source_label(m['source']) for m in members[1:]} - {row['source']}) or sorted({source_label(m['source']) for m in members[1:]})
+        if len(members) > 1:
+            others = sorted({source_label(m['source']) for m in members[1:]} - {row['source']})
+            if others: row['also_from'] = others
+            row['routes'] = sorted({ORIGIN_LABEL.get(m['origin'], m['origin']) for m in members})   # e.g. ['Health Connect', 'file']
         if differ: row['differ'] = differ
         if chosen_src: row['value_from'] = {f: chan_label(sn) for f, sn in chosen_src.items()}
         out.append(row)
