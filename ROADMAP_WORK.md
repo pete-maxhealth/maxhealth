@@ -274,11 +274,32 @@ Every item being built or shipped carries the same steps. Items not started yet 
   - [x] Video: clip, tour floor, playlist
   - [x] Persona test walks it end to end
   - [x] CHANGELOG entry marked [roadmap:id]
+- **Workouts** (shipped)
+  - [ ] Show/hide control
+  - [ ] Reorder controls
+  - [ ] Filter pill entry
+  - [ ] "?" for text longer than a couple of lines
+  - [ ] Standard date range (if it has a period)
+  - [ ] Settings tile or entry
+  - [ ] Uniform look checked side by side, light and dark
+  - [x] Findable in the search list
+  - [ ] AI context
+  - [ ] Reports / clinician report
+  - [ ] History
+  - [ ] Backup / export
+  - [ ] Carer/clinician share (opt-in only)
+  - [ ] Language strings in all packs
+  - [ ] Demo personas carry sample data
+  - [x] User guide
+  - [ ] Video: clip, tour floor, playlist
+  - [ ] Persona test walks it end to end
+  - [x] CHANGELOG entry marked [roadmap:id]
 
 ## Videos still to make (shipped or released features without a clip)
 - What you really burn (playlist: Insights and reports; tour floor: ?)
 - Phone setup backup (playlist: ?; tour floor: ?)
 - More languages (playlist: ?; tour floor: ?)
+- Workouts (playlist: Move and body; tour floor: ?)
 
 ## User guide still to update
 - Phone setup backup: no guide keyword set
