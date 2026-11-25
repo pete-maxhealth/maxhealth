@@ -37,7 +37,16 @@ def _overlap_fraction(a, b):
     return inter / short if short > 0 and inter > 0 else 0.0
 
 
-def clean(raw):
+PIPELINE_KEY = {'zepp': 'amazfit'}   # launcher/Health Connect names -> update_health.py source keys
+
+
+def _rank_from(order):
+    """Rank map from a Device Precedence list (e.g. ['manual','amazfit','withings']); unknown sources go last."""
+    order = [o for o in (order or []) if o != 'manual']
+    return lambda src: (order.index(PIPELINE_KEY.get(src, src)) if PIPELINE_KEY.get(src, src) in order else 99)
+
+
+def clean(raw, order=None):
     """Raw launcher list -> app rows, newest first, duplicates across apps folded together."""
     rows = []
     for r in raw if isinstance(raw, list) else []:
@@ -45,7 +54,8 @@ def clean(raw):
         s, e = _t(r.get('start')), _t(r.get('end'))
         if not s or not e or e <= s: continue
         rows.append({'id': str(r.get('id') or ''), 'source': r.get('source') or '', 'start': s, 'end': e, 'raw': r})
-    rows.sort(key=lambda x: (SOURCE_RANK.get(x['source'], 9), x['start']))
+    rank = _rank_from(order) if order else (lambda src: SOURCE_RANK.get(src, 9))
+    rows.sort(key=lambda x: (rank(x['source']), x['start']))
     kept = []
     for x in rows:
         for k in kept:
@@ -71,8 +81,8 @@ def clean(raw):
     return out
 
 
-def load(path):
+def load(path, order=None):
     try:
-        with open(path, 'r', encoding='utf-8') as f: return clean(json.load(f))
+        with open(path, 'r', encoding='utf-8') as f: return clean(json.load(f), order)
     except (OSError, ValueError):
         return []

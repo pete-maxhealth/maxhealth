@@ -95,6 +95,9 @@ DEFAULT_PRECEDENCE = {
     'steps':    ['manual', 'garmin', 'withings', 'ringconn', 'amazfit', 'health_connect'],
     'spo2':     ['manual', 'ringconn', 'withings', 'amazfit', 'health_connect'],
     'hr':       ['manual', 'ringconn', 'amazfit', 'withings', 'garmin', 'health_connect'],
+    # 25/11/26 — exercise sessions (launcher / Health Connect). Zepp (amazfit) first: it records the
+    # session itself, with route and distance; RingConn auto-detects, so it is the fallback.
+    'workouts': ['manual', 'amazfit', 'withings', 'ringconn', 'garmin', 'health_connect'],
 }
 
 # Fields each source provides (used for precedence resolution)

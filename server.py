@@ -1694,7 +1694,13 @@ class MaxHealthHandler(http.server.BaseHTTPRequestHandler):
         # lingering until next sync.
         elif path == '/exercise-sessions':
             import exercise_sessions
-            self.send_json({'ok': True, 'sessions': exercise_sessions.load(EXERCISE_SESSIONS_JSON)})
+            order = None
+            try:    # the person's Device Precedence for Workouts (Settings), else the built-in default
+                import update_health
+                order = update_health.get_precedence(update_health.load_prefs()).get('workouts')
+            except Exception:
+                order = None
+            self.send_json({'ok': True, 'sessions': exercise_sessions.load(EXERCISE_SESSIONS_JSON, order)})
         elif path == '/sleep-conflicts':
             conflicts = []
             if os.path.exists(SLEEP_CONFLICTS_JSON):
