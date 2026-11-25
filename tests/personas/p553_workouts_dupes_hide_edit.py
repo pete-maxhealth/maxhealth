@@ -80,6 +80,7 @@ with fresh_server() as root, sync_playwright() as pw:
     page.locator('#woSheet button', has_text='Restore the original').click(); page.wait_for_timeout(900)
     check('Restore original brings back 150 bpm', '150 bpm' in txt() and 'Corrected by you' not in txt())
     # --- the exercise itself was recorded wrongly on the watch: change it, Undo, reload, Restore
+    check('device TITLES in capitals read plainly too, readable ones are kept', ev("[mhWoName({title:'STRENGTH_TRAINING'}),mhWoName({title:'OTHER'}),mhWoName({title:'Morning walk'}),mhWoName({type:'strength_training'})]") == ['Strength training', 'Other', 'Morning walk', 'Strength training'])
     check('raw device names read plainly', ev("mhWoTypeName('STRENGTH_TRAINING')") == 'Strength training' and ev("mhWoTypeName('OTHER')") == 'Other')
     ev("mhWoOpen(_woRows.findIndex(r=>/unning/.test(r.type)))"); page.wait_for_timeout(300)
     page.locator('#woSheet button', has_text='Correct this session').click(); page.wait_for_timeout(300)

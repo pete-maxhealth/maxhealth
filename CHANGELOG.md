@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1506 (25 Nov 2026)
+Workouts: names that a device sends in capitals or with an underscore (STRENGTH_TRAINING, OTHER) now show as "Strength training" and "Other", in the list and in the session detail. v3.10.1505 only tidied the type, not the title the device sent, so Pete still saw the raw names. Names that are already readable are left alone. Test p553. [roadmap:r-workouts]
+
 ## v3.10.1505 (25 Nov 2026)
 Workouts: a device session recorded with the wrong exercise on the watch can now be changed. "Correct this session" has an Exercise choice as well as the numbers; the original is kept, marked "Corrected by you", with Undo and "Restore the original". Raw device names now read plainly (STRENGTH_TRAINING shows as "Strength training", OTHER as "Other"). Pete spotted it on his phone with real RingConn and Zepp data. Test p553 extended. [roadmap:r-workouts]
 
