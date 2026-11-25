@@ -20,6 +20,10 @@ with fresh_server() as root, sync_playwright() as pw:
     check('hidden session is left out', 'running 40min' not in t and 'cycling 30min' in t, t[-300:])
     check('Workouts is in the Move card list names', ev("MOVE_SECTION_LABELS.workouts")=='Workouts')
     check('Workouts is in the search list', ev("(typeof SETTINGS_SEARCH!=='undefined'?SETTINGS_SEARCH:[]).some(x=>x.key==='move-workouts-wrap')") or 'move-workouts-wrap' in open('/home/claude/maxhealth/maxhealth.html').read())
+    for pid in ['alex', 'sam']:
+        ev("startDemoMode('%s')" % pid); page.wait_for_timeout(2000); ev("switchTabById('move')"); page.wait_for_timeout(1500)
+        n = ev("document.querySelectorAll('#woList .mh-wo-row').length")
+        check(f'demo persona {pid} shows sample workouts on Move', n >= 3, str(n))
     check('no JS errors', not errs, str(errs))
     br.close()
 print('\nFAILED: ' + ', '.join(bad) if bad else '\nALL PASS')
