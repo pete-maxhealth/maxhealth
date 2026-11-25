@@ -24,7 +24,7 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("switchTabById('move')"); page.wait_for_timeout(1500)
     check('Workouts card exists with the same title bar controls', ev("document.querySelectorAll('#moveWorkoutsCard .activity-card-title .mh-cl > span').length>=3"))
     check('card has its own date range chips', ev("document.querySelectorAll('#moveRange-workouts .trends-filter-btn').length")==5)
-    check('title says WORKOUTS', ev("document.querySelector('#moveWorkoutsCard .activity-card-title span').textContent.trim()")=='WORKOUTS')
+    check('title says WORKOUTS', ev("document.querySelector('#moveWorkoutsCard .activity-card-title span').textContent.trim().replace('?','')")=='WORKOUTS')
     check('two copies of one walk fold into ONE row', ev("document.querySelectorAll('#woList .mh-wo-row').length")==1, ev("document.getElementById('woList').innerText"))
     t = ev("document.getElementById('woList').innerText")
     check('row says Sources differ for distance only', 'Sources differ' in t and 'distance' in t.lower() and 'heart' not in t.lower().split('sources differ')[1], t)

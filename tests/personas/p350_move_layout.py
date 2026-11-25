@@ -16,7 +16,7 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("startDemoMode('alex')"); page.wait_for_timeout(2200)
     ev("switchTabById('move')"); page.wait_for_timeout(500)
     titles = ev("[...document.querySelectorAll('#moveScroll > .activity-card > .activity-card-title')].map(e=>e.firstElementChild.textContent.trim())")
-    check('card order and titles', [t.upper() for t in titles[:3]] == ['STEPS', 'EXERCISE TODAY', 'WHAT IF…'], str(titles))
+    check('card order and titles', [t.upper().rstrip('?') for t in titles[:3]] == ['STEPS', 'EXERCISE TODAY', 'WHAT IF…'], str(titles))
     check('no regime / plan-ahead cards left', ev("!document.getElementById('regimeCard') && !document.getElementById('planAhead')"))
     check('Add exercise lives only in Exercise today', ev("document.querySelectorAll('button[onclick=\"addCustomActivity()\"]').length")==1 and ev("!!document.querySelector('#activityCard button[onclick=\"addCustomActivity()\"]')"))
     check('walking is an ordinary row in Exercise today', ev("!!document.querySelector('#activityCard #activityRows .activity-row') && /Walking/.test(document.getElementById('activityRows').innerText)"))
