@@ -26212,7 +26212,12 @@ function mhMoveRenderAll() { ['exercise', 'workouts', 'bodycomp', 'journey'].for
 // Typed-in sessions live in state.workoutSessions (raw rows); which source you trusted for a number lives in
 // state.workoutChoices {sessionKey: {field: 'source/route'}}. The ONE merge (exercise_sessions.clean, server side) folds them
 // with the device sessions (Health Connect, Zepp files) and answers with finished rows; with no server we show the typed-in ones.
-function mhWoState() { state.workoutSessions = state.workoutSessions || []; state.workoutChoices = state.workoutChoices || {}; return state; }
+function mhWoState() { state.workoutSessions = state.workoutSessions || []; state.workoutChoices = state.workoutChoices || {}; state.workoutHidden = state.workoutHidden || []; state.workoutEdits = state.workoutEdits || {}; return state; }
+// Device sessions you hide or correct are an overlay kept by session key: the original is never touched, so Restore always works.
+function mhWoOverlay(rows) {
+  mhWoState(); const hid = new Set(state.workoutHidden), ed = state.workoutEdits;
+  return rows.filter(r => !hid.has(r.key)).map(r => { const e = ed[r.key]; if (!e || r.origin === 'manual') return r; const o = Object.assign({}, r, e, { edited: Object.keys(e) }); if (r.differ) { Object.keys(e).forEach(f => { if (o.differ && o.differ[f]) { o.differ = Object.assign({}, o.differ); delete o.differ[f]; } }); if (o.differ && !Object.keys(o.differ).length) delete o.differ; } return o; });
+}
 function mhWoMiles() { try { const u = localStorage.getItem('mh_distance_unit'); return u === 'mi' || u === 'miles'; } catch (_) { return false; } }
 function mhWoDist(m) { if (!(m > 0)) return ''; return mhWoMiles() ? (m / 1609.344).toFixed(2) + ' mi' : (m / 1000).toFixed(2) + ' km'; }
 function mhWoFieldLabel(f) { return { distance_m: 'Distance', hr_avg: 'Average heart rate', kcal: 'Calories' }[f] || f; }
@@ -26229,9 +26234,10 @@ async function mhWoLoad() {
   mhWoState();
   try {
     const r = await fetch(MH_SERVER + '/exercise-sessions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ manual: state.workoutSessions, choices: state.workoutChoices }), signal: AbortSignal.timeout(4000) });
-    const j = await r.json(); if (j && j.ok && Array.isArray(j.sessions)) return j.sessions;
+    const j = await r.json(); if (j && j.ok && Array.isArray(j.sessions)) { _woAll = j.sessions; return mhWoOverlay(j.sessions); }
   } catch (_) {}
-  return mhWoLocalRows().sort((a, b) => String(b.start).localeCompare(String(a.start)));
+  _woAll = mhWoLocalRows().sort((a, b) => String(b.start).localeCompare(String(a.start)));
+  return mhWoOverlay(_woAll);
 }
 function mhWoInRange(rows) {
   const n = mhMoveRange('workouts'); if (!n) return rows;
@@ -26239,13 +26245,15 @@ function mhWoInRange(rows) {
   const cut = new Date(); cut.setHours(0, 0, 0, 0); cut.setDate(cut.getDate() - n); const cs = localISODate(cut);
   return rows.filter(r => r.date >= cs);
 }
-let _woRows = [];
+let _woRows = [], _woAll = [];
 async function mhWoRender() {
   const box = document.getElementById('woList'); if (!box) return;
   _woRows = await mhWoLoad();
   const rows = mhWoInRange(_woRows);
-  if (!rows.length) { box.innerHTML = '<div class="mh-qline" style="padding:6px 2px 10px;">No sessions in this period.</div>'; return; }
-  box.innerHTML = rows.map(r => {
+  const nHid = mhWoState().workoutHidden.length;
+  const hidLink = nHid ? '<div onclick="mhWoRestoreHidden()" style="font-size:11px;color:var(--accent);cursor:pointer;text-decoration:underline;margin:2px 0 8px;">' + nHid + ' hidden · Restore</div>' : '';
+  if (!rows.length) { box.innerHTML = '<div class="mh-qline" style="padding:6px 2px 10px;">No sessions in this period.</div>' + hidLink; return; }
+  box.innerHTML = hidLink + rows.map(r => {
     const bits = [mhWoDay(r.start), mhWoTime(r.start) + '–' + mhWoTime(r.end), r.duration_min + ' min'];
     if (r.distance_m) bits.push(mhWoDist(r.distance_m)); if (r.hr_avg) bits.push(Math.round(r.hr_avg) + ' bpm');
     const src = mhWoFrom(r);
@@ -26253,6 +26261,7 @@ async function mhWoRender() {
     return '<div class="mh-wo-row" data-wo="' + idx + '" onclick="mhWoOpen(' + idx + ')" style="border:1px solid var(--border);background:var(--surface2);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;">'
       + '<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;"><span style="font-size:13px;font-weight:700;color:var(--text);">' + esc0(r.title || r.type) + '</span><span style="font-size:10px;color:var(--text3);white-space:nowrap;">' + esc0(src) + '</span></div>'
       + '<div style="font-size:12px;color:var(--text2);margin-top:3px;">' + bits.map(esc0).join(' · ') + '</div>'
+      + (r.edited ? '<div style="font-size:10px;color:var(--text3);margin-top:4px;">Corrected by you</div>' : '')
       + (r.differ ? '<div class="mh-wo-differ" style="font-size:11px;color:var(--yellow);margin-top:5px;">⚠ Sources differ: ' + Object.keys(r.differ).map(mhWoFieldLabel).join(', ').toLowerCase() + ' · tap to choose</div>' : '')
       + '</div>';
   }).join('');
@@ -26305,6 +26314,11 @@ function mhWoOpen(i) {
       });
     });
   }
+  if (r.origin !== 'manual') {
+    h += '<button onclick="mhWoEditDevice(' + i + ')" style="width:100%;padding:10px;background:none;border:1px solid var(--border);color:var(--text2);border-radius:8px;font-size:13px;cursor:pointer;margin-top:6px;">Correct the numbers</button>';
+    if (r.edited) h += '<button onclick="mhWoRestoreEdit(' + i + ')" style="width:100%;padding:10px;background:none;border:1px solid var(--border);color:var(--text2);border-radius:8px;font-size:13px;cursor:pointer;margin-top:6px;">Restore the original numbers</button>';
+    h += '<button onclick="mhWoHide(' + i + ')" style="width:100%;padding:10px;background:none;border:1px solid var(--border);color:var(--text3);border-radius:8px;font-size:13px;cursor:pointer;margin-top:6px;">Hide this session</button>';
+  }
   if (r.origin === 'manual') h += '<button onclick="mhWoEdit(\'' + esc0(r.id) + '\')" style="width:100%;padding:10px;background:none;border:1px solid var(--border);color:var(--text2);border-radius:8px;font-size:13px;cursor:pointer;margin-top:6px;">Edit this session</button>';
   h += '<button onclick="mhWoClose()" style="width:100%;padding:12px;background:transparent;border:1px solid var(--border);border-radius:10px;color:var(--text3);font-size:14px;cursor:pointer;margin-top:8px;">Close</button>';
   mhWoSheet(h);
@@ -26319,6 +26333,44 @@ async function mhWoChoose(i, field, channel) {
     if (Object.keys(c).length) state.workoutChoices[k] = c; else delete state.workoutChoices[k];
     saveState(); await mhWoRender(); showToast('Choice put back ✓');
   }, 8000);
+}
+async function mhWoHide(i) {
+  const r = _woRows[i]; if (!r) return; mhWoState(); const k = r.key; if (!state.workoutHidden.includes(k)) state.workoutHidden.push(k);
+  saveState(); mhWoClose(); await mhWoRender();
+  showToast('Session hidden', 'Undo', async () => { state.workoutHidden = state.workoutHidden.filter(x => x !== k); saveState(); await mhWoRender(); showToast('Session put back ✓'); }, 8000);
+}
+async function mhWoRestoreHidden() {
+  mhWoState(); const was = state.workoutHidden.slice(); if (!was.length) return; state.workoutHidden = []; saveState(); await mhWoRender();
+  showToast('Hidden sessions restored ✓', 'Undo', async () => { state.workoutHidden = was; saveState(); await mhWoRender(); showToast('Hidden again'); }, 8000);
+}
+function mhWoEditDevice(i) {
+  const r = _woRows[i]; if (!r) return;
+  const inp = 'width:100%;box-sizing:border-box;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px;color:var(--text);font-size:14px;';
+  const lab = t => '<div style="font-size:11px;color:var(--text3);margin:10px 0 4px;">' + t + '</div>';
+  const dist = r.distance_m ? (mhWoMiles() ? (r.distance_m / 1609.344).toFixed(2) : (r.distance_m / 1000).toFixed(2)) : '';
+  mhWoSheet('<div style="' + MH_WO_HEAD + '">Correct the numbers</div>'
+    + '<div style="font-size:12px;color:var(--text3);margin:6px 0;">Only what you change is replaced. The original stays and can be restored.</div>'
+    + lab('Distance (' + (mhWoMiles() ? 'miles' : 'km') + ')') + '<input id="woeDist" type="number" step="0.01" min="0" value="' + dist + '" style="' + inp + '">'
+    + lab('Average heart rate') + '<input id="woeHr" type="number" min="30" max="220" value="' + (r.hr_avg ? Math.round(r.hr_avg) : '') + '" style="' + inp + '">'
+    + lab('Calories') + '<input id="woeKcal" type="number" min="0" value="' + (r.kcal ? Math.round(r.kcal) : '') + '" style="' + inp + '">'
+    + '<button onclick="mhWoSaveDevice(' + i + ')" style="width:100%;padding:12px;background:var(--accent);color:#080a0d;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;margin-top:12px;">Save</button>'
+    + '<button onclick="mhWoOpen(' + i + ')" style="width:100%;padding:10px;background:none;border:none;color:var(--text3);font-size:13px;cursor:pointer;margin-top:4px;">Cancel</button>');
+}
+async function mhWoSaveDevice(i) {
+  const r = _woRows[i]; if (!r) return; mhWoState(); const g = x => parseFloat(document.getElementById(x).value);
+  const was = state.workoutEdits[r.key] ? JSON.parse(JSON.stringify(state.workoutEdits[r.key])) : null, e = {};
+  const orig = _woAll.find(x => x.key === r.key) || r, dv = g('woeDist'), hr = g('woeHr'), kc = g('woeKcal');
+  const m = mhWoMiles() ? 1609.344 : 1000;
+  if (dv > 0 && Math.round(dv * m) !== Math.round(orig.distance_m || 0) && Math.abs(Math.round(dv * m) - (orig.distance_m || 0)) > 5) e.distance_m = Math.round(dv * m);
+  if (hr > 0 && Math.round(hr) !== Math.round(orig.hr_avg || 0)) e.hr_avg = Math.round(hr);
+  if (kc > 0 && Math.round(kc) !== Math.round(orig.kcal || 0)) e.kcal = Math.round(kc);
+  if (!Object.keys(e).length) { mhWoOpen(i); return; }
+  state.workoutEdits[r.key] = Object.assign({}, state.workoutEdits[r.key] || {}, e); saveState(); mhWoClose(); await mhWoRender();
+  showToast('Numbers corrected ✓', 'Undo', async () => { if (was) state.workoutEdits[r.key] = was; else delete state.workoutEdits[r.key]; saveState(); await mhWoRender(); showToast('Put back ✓'); }, 8000);
+}
+async function mhWoRestoreEdit(i) {
+  const r = _woRows[i]; if (!r) return; mhWoState(); const k = r.key, was = state.workoutEdits[k]; delete state.workoutEdits[k]; saveState(); mhWoClose(); await mhWoRender();
+  showToast('Original numbers restored ✓', 'Undo', async () => { state.workoutEdits[k] = was; saveState(); await mhWoRender(); showToast('Correction put back ✓'); }, 8000);
 }
 const MH_WO_TYPES = ['Walking', 'Running', 'Cycling', 'Swimming', 'Strength training', 'Yoga', 'Other workout'];
 function mhWoEdit(id) {
@@ -26344,7 +26396,7 @@ function mhWoDurToEnd() {
   const dur = parseInt(document.getElementById('woDur').value), st = document.getElementById('woStart').value; if (!(dur > 0) || !st) return;
   const [h, m] = st.split(':').map(Number), t = h * 60 + m + dur; document.getElementById('woEnd').value = String(Math.floor(t / 60) % 24).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
 }
-function mhWoSave(id) {
+function mhWoSave(id, force) {
   mhWoState(); const g = x => document.getElementById(x).value, msg = t => { document.getElementById('woMsg').textContent = t; };
   const date = g('woDate'), st = g('woStart'), en = g('woEnd'); if (!date || !st || !en) { msg('Add the date, a start time and an end time (or minutes).'); return; }
   const s = new Date(date + 'T' + st), e = new Date(date + 'T' + en); if (e <= s) e.setDate(e.getDate() + 1);
@@ -26352,6 +26404,17 @@ function mhWoSave(id) {
   const dv = parseFloat(g('woDist')), hr = parseFloat(g('woHr')), ef = parseInt(g('woEffort'));
   const row = { id: id || 'm-' + Date.now().toString(36), type: g('woType'), start: s.toISOString().replace('.000Z', 'Z'), end: e.toISOString().replace('.000Z', 'Z') };
   if (dv > 0) row.distance_m = Math.round(dv * (mhWoMiles() ? 1609.344 : 1000)); if (hr > 0) row.hr_avg = hr; if (ef >= 1 && ef <= 10) row.effort = ef;
+  if (!force && !id) {
+    // Same time already on file? Say so loudly before saving a second copy (typed twice) or tell them a device copy will be merged.
+    const a0 = s.getTime(), b0 = e.getTime();
+    const hit = (_woAll || []).filter(r => r.id !== row.id && !(r.origin === 'manual' && !state.workoutSessions.some(x => x.id === r.id)) && Math.min(b0, new Date(r.end).getTime()) - Math.max(a0, new Date(r.start).getTime()) > 0.5 * Math.min(b0 - a0, new Date(r.end).getTime() - new Date(r.start).getTime()));
+    const typed = hit.filter(r => r.origin === 'manual'), dev = hit.filter(r => r.origin !== 'manual');
+    if (typed.length || dev.length) {
+      const w = typed.length ? 'You already typed in ' + esc0(typed[0].type) + ' at ' + mhWoTime(typed[0].start) + '–' + mhWoTime(typed[0].end) + '. Saving adds a second one.' : esc0(dev[0].source) + ' already has a session at ' + mhWoTime(dev[0].start) + '–' + mhWoTime(dev[0].end) + '. Saving merges them into one row, and you choose which numbers to keep.';
+      document.getElementById('woMsg').innerHTML = '<div id="woDup" style="border:2px solid var(--yellow);background:var(--surface2);border-radius:10px;padding:10px 12px;color:var(--text);font-size:13px;line-height:1.4;">⚠ ' + w + '<div style="display:flex;gap:8px;margin-top:8px;"><button onclick="mhWoSave(\'\',true)" style="flex:1;padding:9px;background:var(--accent);color:#080a0d;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">' + (typed.length ? 'Save anyway' : 'Save and merge') + '</button><button onclick="document.getElementById(\'woMsg\').innerHTML=\'\'" style="flex:1;padding:9px;background:none;border:1px solid var(--border);color:var(--text2);border-radius:8px;font-size:13px;cursor:pointer;">Change it</button></div></div>';
+      return;
+    }
+  }
   const i = state.workoutSessions.findIndex(x => x.id === row.id); if (i > -1) state.workoutSessions[i] = row; else {
     state.workoutSessions.push(row);
     // Your own entry wins: a "which source" choice made BEFORE you typed this walk in must not outrank it
