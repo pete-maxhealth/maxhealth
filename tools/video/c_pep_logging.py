@@ -51,4 +51,9 @@ with fresh_server() as root, sync_playwright() as pw:
     page.wait_for_timeout(600)
     ctx.close(); br.close()
 json.dump({'starts': starts, 'durs': [s[1] for s in segs]}, open(f'{OUT}/timing.json', 'w'))
-print(starts)
+vid = sorted(glob.glob(f'{OUT}/vid/*.webm'), key=os.path.getmtime)[-1]
+cmd = ['ffmpeg', '-y', '-i', vid] + sum([['-i', segs[i][0]] for i in range(len(segs))], [])
+fc = ''.join(f'[{i+1}:a]adelay={int(starts[i]*1000)}|{int(starts[i]*1000)}[a{i}];' for i in range(len(segs)))
+fc += ''.join(f'[a{i}]' for i in range(len(segs))) + f'amix=inputs={len(segs)}:normalize=0,loudnorm=I=-16:TP=-1.5[aout];[0:v]scale=1080:1920:flags=lanczos[vout]'
+subprocess.run(cmd + ['-filter_complex', fc, '-map', '[vout]', '-map', '[aout]', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-c:a', 'aac', '-shortest', f'{OUT}/c_pep_logging.mp4'], check=True, capture_output=True)
+print('DONE', starts)

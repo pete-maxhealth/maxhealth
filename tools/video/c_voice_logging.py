@@ -1,6 +1,6 @@
 """Clip: log a meal by voice. Doris demo persona (sample data only). Alba narrates; Alan is the person speaking to the app (mixed at 68% of Alba).
 The browser here has no microphone, so a stand-in speech recogniser hands the app the exact words Alan says, at the moment he says them (see FAKE_SR)."""
-import sys, re, time, wave, os, json
+import sys, re, time, wave, os, json, glob, subprocess
 sys.path.insert(0, '/home/claude/maxhealth/tests/personas')
 from harness import fresh_server
 from playwright.sync_api import sync_playwright
@@ -47,3 +47,10 @@ with fresh_server() as root, sync_playwright() as pw:
     ctx.close(); br.close()
 json.dump(events, open(f'{OUT}/events.json', 'w'))
 for e in events: print(round(e['start'], 1), e['voice'], round(e['dur'], 1))
+# final mix (added 25 Nov so the script makes its own mp4): narrator at full level, the man talking to the app (alan) at 68% (Pete, 5 Nov)
+vid = sorted(glob.glob(f'{OUT}/vid/*.webm'), key=os.path.getmtime)[-1]
+cmd = ['ffmpeg', '-y', '-i', vid] + sum([['-i', e['file']] for e in events], [])
+fc = ''.join(f"[{i+1}:a]adelay={int(e['start']*1000)}|{int(e['start']*1000)},volume={0.68 if e['voice'] == 'alan' else 1.0}[a{i}];" for i, e in enumerate(events))
+fc += ''.join(f'[a{i}]' for i in range(len(events))) + f'amix=inputs={len(events)}:normalize=0,loudnorm=I=-16:TP=-1.5[aout];[0:v]scale=1080:1920:flags=lanczos[vout]'
+subprocess.run(cmd + ['-filter_complex', fc, '-map', '[vout]', '-map', '[aout]', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-c:a', 'aac', '-shortest', f'{OUT}/c_voice_logging.mp4'], check=True, capture_output=True)
+print('DONE')
