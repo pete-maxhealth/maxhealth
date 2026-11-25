@@ -299,7 +299,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - What you really burn (playlist: Insights and reports; tour floor: ?)
 - Phone setup backup (playlist: ?; tour floor: ?)
 - More languages (playlist: ?; tour floor: ?)
-- Workouts (playlist: Move and body; tour floor: ?)
+- Workouts (playlist: Move and body; tour floor: Workouts: every session in one list)
 
 ## User guide still to update
 - Phone setup backup: no guide keyword set
