@@ -86,3 +86,72 @@ def load(path, order=None):
         with open(path, 'r', encoding='utf-8') as f: return clean(json.load(f), order)
     except (OSError, ValueError):
         return []
+
+
+# ── File import: TCX (Zepp/Garmin export), 25 Nov 2026 ────────────────────────────────────────────────────────────────
+# Written against a real Zepp file (Amazfit Active 2, a 73-minute walk). What that file taught:
+#  * <Activity Sport="Other"> - the real type ("Walking") is only in <Notes>;
+#  * <TotalTimeSeconds> is shorter than first-to-last trackpoint (paused time), so start/end come from the trackpoints and the
+#    recorded active time is kept separately;
+#  * <AltitudeMeters> is 0.0 on every point = "no elevation recorded", so it is treated as MISSING, never as 0 m;
+#  * heart rate is missing on a few points; cadence 0 at rest; speed is in m/s.
+import xml.etree.ElementTree as ET
+
+def _local(tag): return tag.rsplit('}', 1)[-1]
+
+def _kids(el, name): return [c for c in el.iter() if _local(c.tag) == name]
+
+def _num(el, name):
+    for c in el.iter():
+        if _local(c.tag) == name and (c.text or '').strip():
+            try: return float((c.text or '').strip())
+            except ValueError: return None
+    return None
+
+def parse_tcx(path, max_route_points=300):
+    """TCX file -> one raw session in the shared shape (core + known fields + `extra`). Returns None if there is no usable activity."""
+    try: root = ET.parse(path).getroot()
+    except (OSError, ET.ParseError): return None
+    act = next(iter(_kids(root, 'Activity')), None)
+    if act is None: return None
+    pts = []
+    for tp in _kids(act, 'Trackpoint'):
+        t = _t(next((c.text for c in tp if _local(c.tag) == 'Time'), None))
+        if not t: continue
+        hr = None
+        for h in tp:
+            if _local(h.tag) == 'HeartRateBpm': hr = _num(h, 'Value')
+        lat, lon = _num(tp, 'LatitudeDegrees'), _num(tp, 'LongitudeDegrees')
+        pts.append({'t': t, 'hr': hr, 'lat': lat, 'lon': lon, 'alt': _num(tp, 'AltitudeMeters'),
+                    'cad': _num(tp, 'Cadence'), 'spd': _num(tp, 'Speed')})
+    if len(pts) < 2: return None
+    lap = next(iter(_kids(act, 'Lap')), None)
+    start, end = pts[0]['t'], pts[-1]['t']
+    hrs = [p['hr'] for p in pts if p['hr']]
+    cads = [p['cad'] for p in pts if p['cad']]
+    spds = [p['spd'] for p in pts if p['spd'] is not None]
+    alts = [p['alt'] for p in pts if p['alt'] is not None]
+    notes = next((c.text for c in act if _local(c.tag) == 'Notes' and c.text), '') or ''
+    sport = act.get('Sport') or ''
+    dev = next((c.text for c in _kids(act, 'Name') if c.text), '')
+    total = _num(lap, 'TotalTimeSeconds') if lap is not None else None
+    avg_hr = _num(lap.find('.//{*}AverageHeartRateBpm'), 'Value') if lap is not None and lap.find('.//{*}AverageHeartRateBpm') is not None else None
+    max_hr = _num(lap.find('.//{*}MaximumHeartRateBpm'), 'Value') if lap is not None and lap.find('.//{*}MaximumHeartRateBpm') is not None else None
+    step = max(1, len(pts) // max_route_points)
+    route = [[round(p['lat'], 6), round(p['lon'], 6)] for p in pts[::step] if p['lat'] is not None and p['lon'] is not None]
+    extra = {}
+    if sport: extra['sport_in_file'] = {'value': sport}
+    if lap is not None and lap.find('{*}Intensity') is not None: extra['intensity'] = {'value': lap.find('{*}Intensity').text}
+    if total and (end - start).total_seconds() - total > 5:
+        extra['paused_s'] = {'value': round((end - start).total_seconds() - total), 'unit': 's'}
+    if spds: extra['speed_max'] = {'value': round(max(spds), 2), 'unit': 'm/s'}
+    if cads: extra['cadence_avg'] = {'value': round(sum(cads) / len(cads)), 'unit': 'steps/min'}
+    if alts and any(a != 0 for a in alts): extra['elevation_max'] = {'value': max(alts), 'unit': 'm'}   # all-zero = not recorded
+    iso = lambda d: d.strftime('%Y-%m-%dT%H:%M:%SZ')
+    out = {'id': 'tcx:' + iso(start), 'source': 'zepp', 'type': (notes.strip() or sport or 'other_workout').lower().replace(' ', '_'),
+           'start': iso(start), 'end': iso(end), 'active_s': total,
+           'distance_m': _num(lap, 'DistanceMeters') if lap is not None else None,
+           'kcal': _num(lap, 'Calories') if lap is not None else None,
+           'hr_avg': avg_hr or (round(sum(hrs) / len(hrs)) if hrs else None), 'hr_max': max_hr or (max(hrs) if hrs else None),
+           'device': dev, 'route': route, 'extra': extra}
+    return {k: v for k, v in out.items() if v not in (None, '', [], {})}
