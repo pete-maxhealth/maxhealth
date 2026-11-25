@@ -108,6 +108,7 @@ USER_EXT_DIR    = os.path.join(DATA_DIR, 'extractors')
 # share, so no new path convention is being introduced here.
 SLEEP_CONFLICTS_JSON = os.path.join(DATA_DIR, 'sleep_conflicts_pending.json')
 EXERCISE_SESSIONS_JSON = os.path.join(DATA_DIR, 'exercise_sessions.json')
+EXERCISE_FILES_JSON    = os.path.join(DATA_DIR, 'exercise_files.json')   # sessions imported from TCX / FIT / GPX files
 # v3.10.913: nights the person has already settled (a real choice, not "Decide later"), keyed by date and a fingerprint of the
 # sessions they were shown. The launcher re-queues the same overlap on EVERY sync because it cannot see what was decided, so
 # without this the card kept coming back for a night that was already answered.
@@ -815,6 +816,28 @@ class MaxHealthHandler(http.server.BaseHTTPRequestHandler):
             self.send_json({'error': 'Could not read body'}, 400)
             return
 
+        # Workout file import (TCX / FIT / GPX, raw bytes in the body). The file name is never used on disk; the type is sniffed from the content.
+        if path == '/exercise-file':
+            try:
+                import exercise_sessions, tempfile
+                if not raw or len(raw) > 25 * 1024 * 1024:
+                    self.send_json({'ok': False, 'error': 'That file is empty or too big (25 MB limit).'}, 400); return
+                fd, tmp = tempfile.mkstemp(prefix='mh_wo_'); os.close(fd)
+                try:
+                    with open(tmp, 'wb') as f: f.write(raw)
+                    row = exercise_sessions.parse_file(tmp)
+                finally:
+                    try: os.remove(tmp)
+                    except OSError: pass
+                if not row:
+                    self.send_json({'ok': False, 'error': 'I could not read a workout from that file. TCX, FIT and GPX files from a watch work.'}, 200); return
+                os.makedirs(DATA_DIR, exist_ok=True)
+                was_new = not any(r.get('id') == row.get('id') for r in exercise_sessions.load_files(EXERCISE_FILES_JSON))
+                saved = exercise_sessions.add_file_row(EXERCISE_FILES_JSON, row)
+                self.send_json({'ok': True, 'was_new': was_new, 'id': saved.get('id'), 'type': saved.get('type'), 'start': saved.get('start'), 'distance_m': saved.get('distance_m')})
+            except Exception as e:
+                self.send_json({'ok': False, 'error': 'Import failed: ' + str(e)[:120]}, 500)
+            return
         # CSV endpoints — handle raw text directly
         if path in ('/save-library-csv', '/save-supplements-csv', '/save-recipes-csv', '/save-routines-csv', '/save-strength-csv'):
             try:
@@ -895,6 +918,10 @@ class MaxHealthHandler(http.server.BaseHTTPRequestHandler):
         # Body: {sig, kind, msg, src, line, v}. Stored de-duplicated by `sig` with a count and
         # first/last seen, capped at 200 entries. Messages are already truncated and have long
         # digit runs removed client-side, so no health values are kept.
+        if path == '/exercise-file-delete':
+            import exercise_sessions
+            n = exercise_sessions.remove_file_row(EXERCISE_FILES_JSON, str(body.get('id') or ''))
+            self.send_json({'ok': True, 'removed': n}); return
         if path == '/exercise-sessions':
             # The app sends the sessions typed in on this device + its remembered 'which source' choices; ONE merge
             # (exercise_sessions.clean) folds them with the device sessions, so phone, PC and tests all see the same result.
@@ -907,7 +934,7 @@ class MaxHealthHandler(http.server.BaseHTTPRequestHandler):
                 order = None
             manual = [dict(m, source='manual', origin='manual') for m in (body.get('manual') or []) if isinstance(m, dict)]
             choices = body.get('choices') if isinstance(body.get('choices'), dict) else {}
-            self.send_json({'ok': True, 'sessions': exercise_sessions.load(EXERCISE_SESSIONS_JSON, order, choices, manual)})
+            self.send_json({'ok': True, 'sessions': exercise_sessions.load(EXERCISE_SESSIONS_JSON, order, choices, manual, EXERCISE_FILES_JSON)})
             return
         if path == '/log-client-error':
             try:
@@ -1714,7 +1741,7 @@ class MaxHealthHandler(http.server.BaseHTTPRequestHandler):
                 order = update_health.get_precedence(update_health.load_prefs()).get('workouts')
             except Exception:
                 order = None
-            self.send_json({'ok': True, 'sessions': exercise_sessions.load(EXERCISE_SESSIONS_JSON, order)})
+            self.send_json({'ok': True, 'sessions': exercise_sessions.load(EXERCISE_SESSIONS_JSON, order, None, None, EXERCISE_FILES_JSON)})
         elif path == '/sleep-conflicts':
             conflicts = []
             if os.path.exists(SLEEP_CONFLICTS_JSON):

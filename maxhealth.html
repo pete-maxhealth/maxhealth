@@ -3101,7 +3101,11 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
       <div id="move-workouts-wrap">
         <div id="moveRange-workouts" class="trends-filter" style="margin-bottom:10px;"></div>
         <div id="woList"></div>
-        <button onclick="mhWoEdit()" style="font-size:11px;color:var(--text3);background:none;border:1px dashed var(--border);border-radius:6px;padding:6px 10px;cursor:pointer;width:100%;margin-top:8px;box-sizing:border-box;">+ Add a session</button>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button onclick="mhWoEdit()" style="flex:1;font-size:11px;color:var(--text3);background:none;border:1px dashed var(--border);border-radius:6px;padding:6px 10px;cursor:pointer;box-sizing:border-box;">+ Add a session</button>
+          <button onclick="document.getElementById('woFile').click()" style="flex:1;font-size:11px;color:var(--text3);background:none;border:1px dashed var(--border);border-radius:6px;padding:6px 10px;cursor:pointer;box-sizing:border-box;">+ Import a workout file</button>
+        </div>
+        <input id="woFile" type="file" multiple accept=".tcx,.fit,.gpx,.xml,.txt,application/octet-stream" style="display:none" onchange="mhWoImportFiles(this)">
       </div>
     </div>
     <div class="activity-card" id="moveBodycompCard" style="margin-bottom:10px;">
@@ -26256,6 +26260,23 @@ async function mhWoRender() {
 function mhWoFrom(r) {
   if (r.origin === 'manual') return 'Typed in';
   return r.source + (r.also_from && r.also_from.length ? ' + ' + r.also_from.join(', ') : '') + (r.routes && r.routes.length > 1 ? ' (' + r.routes.join(' + ') + ')' : '');
+}
+async function mhWoImportFiles(inp) {
+  const files = Array.from(inp.files || []); inp.value = ''; if (!files.length) return;
+  let ok = 0, again = 0, fail = 0, err = '', lastNew = null;
+  for (const f of files) {
+    try {
+      const buf = await f.arrayBuffer();
+      const r = await fetch(MH_SERVER + '/exercise-file', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: buf, signal: AbortSignal.timeout(30000) });
+      const j = await r.json();
+      if (j && j.ok) { ok++; if (j.was_new) lastNew = j; else again++; } else { fail++; err = (j && j.error) || 'That file could not be read.'; }
+    } catch (_) { fail++; err = 'Could not reach MaxedHealth\'s helper on this device, so the file could not be read. It runs on your phone or PC.'; }
+  }
+  await mhWoRender();
+  if (!ok) { showToast('⚠ ' + err); return; }
+  const msg = (ok === 1 ? 'Workout imported ✓' : ok + ' workouts imported ✓') + (again ? ' (' + again + ' already there: updated with the richer file)' : '') + (fail ? ' · ' + fail + ' could not be read' : '');
+  if (ok === 1 && lastNew) showToast(msg, 'Undo', async () => { try { await fetch(MH_SERVER + '/exercise-file-delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: lastNew.id }) }); } catch (_) {} await mhWoRender(); showToast('Import taken back ✓'); }, 8000);
+  else showToast(msg, null, null, 4000);
 }
 function mhWoClose() { const m = document.getElementById('woSheet'); if (m) m.remove(); }
 function mhWoSheet(html) {

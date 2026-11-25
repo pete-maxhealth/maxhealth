@@ -155,14 +155,15 @@ def clean(raw, order=None, choices=None):
     return out
 
 
-def load(path, order=None, choices=None, extra_rows=None):
-    """Device sessions from the launcher's file (none yet = empty) plus any typed-in rows, merged by clean()."""
+def load(path, order=None, choices=None, extra_rows=None, files_path=None):
+    """Device sessions from the launcher's file (none yet = empty) + imported files + typed-in rows, merged by clean()."""
     try:
         with open(path, 'r', encoding='utf-8') as f: raw = json.load(f)
     except (OSError, ValueError):
         raw = []
     if not isinstance(raw, list): raw = []
-    return clean(list(raw) + list(extra_rows or []), order, choices)
+    imported = [dict(r, origin='file') for r in load_files(files_path)] if files_path else []
+    return clean(list(raw) + imported + list(extra_rows or []), order, choices)
 
 
 # ── File import: TCX (Zepp/Garmin export), 25 Nov 2026 ────────────────────────────────────────────────────────────────
@@ -288,3 +289,111 @@ def parse_fit(path, max_route_points=300):
            'hr_avg': sess.get('avg_heart_rate'), 'hr_max': sess.get('max_heart_rate'),
            'device': dev, 'route': route, 'extra': extra}
     return {k: v for k, v in out.items() if v not in (None, '', [], {})}
+
+
+# ── File import: GPX (route only) and the one entry point ─────────────────────────────────────────────────────────────
+# GPX carries a track, not a summary: start/end come from the first and last point, heart rate from the Garmin extension when
+# present, and the distance is CALCULATED from the points (straight lines between them), so it is labelled as calculated in
+# `extra` and never passed off as the watch's own figure. Altitude 0.0 on every point = not recorded = missing.
+import math
+
+def _haversine(a, b):
+    r = 6371000.0
+    p1, p2 = math.radians(a[0]), math.radians(b[0])
+    dp, dl = p2 - p1, math.radians(b[1] - a[1])
+    x = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.asin(math.sqrt(x))
+
+
+def parse_gpx(path, max_route_points=300):
+    try: root = ET.parse(path).getroot()
+    except (OSError, ET.ParseError): return None
+    pts = []
+    for tp in _kids(root, 'trkpt'):
+        t = _t(next((c.text for c in tp if _local(c.tag) == 'time'), None))
+        try: lat, lon = float(tp.get('lat')), float(tp.get('lon'))
+        except (TypeError, ValueError): continue
+        if not t: continue
+        hr = None
+        for c in tp.iter():
+            if _local(c.tag) == 'hr':
+                try: hr = float(c.text)
+                except (TypeError, ValueError): pass
+        ele = _num(tp, 'ele')
+        pts.append({'t': t, 'lat': lat, 'lon': lon, 'hr': hr, 'ele': ele})
+    if len(pts) < 2: return None
+    start, end = pts[0]['t'], pts[-1]['t']
+    if end <= start: return None
+    dist = sum(_haversine((a['lat'], a['lon']), (b['lat'], b['lon'])) for a, b in zip(pts, pts[1:]))
+    hrs = [p['hr'] for p in pts if p['hr']]
+    name = next((c.text for c in _kids(root, 'name') if c.text), '') or ''
+    creator = root.get('creator') or ''
+    typ = 'other_workout'
+    for w in ('walking', 'running', 'cycling', 'swimming', 'hiking'):
+        if w in name.lower(): typ = w
+    step = max(1, len(pts) // max_route_points)
+    route = [[round(p['lat'], 6), round(p['lon'], 6)] for p in pts[::step]]
+    extra = {'distance_calculated': {'value': True}}
+    eles = [p['ele'] for p in pts if p['ele'] is not None]
+    if eles and any(e != 0 for e in eles): extra['elevation_max'] = {'value': max(eles), 'unit': 'm'}
+    iso = lambda d: d.strftime('%Y-%m-%dT%H:%M:%SZ')
+    out = {'id': 'zepp:' + iso(start), 'source': 'zepp', 'type': typ, 'start': iso(start), 'end': iso(end),
+           'distance_m': round(dist), 'hr_avg': round(sum(hrs) / len(hrs)) if hrs else None, 'hr_max': max(hrs) if hrs else None,
+           'device': creator, 'route': route, 'extra': extra}
+    return {k: v for k, v in out.items() if v not in (None, '', [], {})}
+
+
+def parse_file(path):
+    """Any workout file (.tcx / .fit / .gpx, whatever it is named) -> one raw session, or None. Sniffs the content, not the name."""
+    try:
+        with open(path, 'rb') as f: head = f.read(600)
+    except OSError:
+        return None
+    if head[8:12] == b'.FIT': return parse_fit(path)
+    low = head.lower()
+    if b'<trainingcenterdatabase' in low or b'<activity' in low: return parse_tcx(path)
+    if b'<gpx' in low: return parse_gpx(path)
+    return None
+
+
+# Imported files live in their own list (data/exercise_files.json), kept apart from what the launcher writes, so neither overwrites the other.
+def load_files(path):
+    try:
+        with open(path, 'r', encoding='utf-8') as f: v = json.load(f)
+        return v if isinstance(v, list) else []
+    except (OSError, ValueError):
+        return []
+
+
+def _richness(r):
+    """FIT (summary + zones + ascent) > TCX (summary) > GPX (route only, distance calculated)."""
+    ex = r.get('extra') or {}
+    if any(k in ex for k in ('ascent_m', 'training_effect', 'sub_sport', 'hr_zone_seconds')): return 2
+    if 'sport_in_file' in ex: return 1
+    return 0 if 'distance_calculated' in ex else 1
+
+
+def add_file_row(path, row):
+    """Add one imported session. The same walk imported twice (say the TCX and the FIT) keeps the richer file's values and only
+    fills its gaps from the poorer one. Returns the stored row."""
+    rows = load_files(path)
+    same = next((r for r in rows if r.get('id') == row.get('id')), None)
+    if same:
+        hi, lo = (row, same) if _richness(row) >= _richness(same) else (same, row)
+        merged = dict(hi)
+        for k, v in lo.items():
+            if k == 'extra':
+                merged['extra'] = {**v, **(hi.get('extra') or {})}
+                if _richness(hi) > 0: merged['extra'].pop('distance_calculated', None)   # the richer file has the watch's own distance
+            elif k not in merged or merged[k] in (None, '', [], {}): merged[k] = v
+        row = merged
+    rows = [r for r in rows if r.get('id') != row.get('id')] + [row]
+    with open(path, 'w', encoding='utf-8') as f: json.dump(rows, f)
+    return row
+
+
+def remove_file_row(path, sid):
+    rows = load_files(path); keep = [r for r in rows if r.get('id') != sid]
+    if len(keep) != len(rows):
+        with open(path, 'w', encoding='utf-8') as f: json.dump(keep, f)
+    return len(rows) - len(keep)

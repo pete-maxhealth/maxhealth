@@ -42,5 +42,14 @@ other = {'id': 'hc-9', 'source': 'zepp', 'type': 'running', 'start': '2026-11-24
 r4 = X.clean([hc, file, other])
 check('a different day stays separate, newest first', len(r4) == 2 and r4[0]['date'] >= r4[1]['date'], r4)
 check('missing numbers stay missing (no zeros)', 'kcal' not in r4[0] and 'hr_avg' not in r4[1] if False else 'kcal' not in r4[1], r4[1])
+# file import: same walk from GPX, TCX and FIT in any order -> one row, watch's own distance, ascent kept, no calculated flag
+import itertools, tempfile, glob
+if all(os.path.exists(p) for p in ('/tmp/tcx/z.gpx', '/tmp/tcx/z.tcx', '/tmp/tcx/z.fit.txt')):
+    files = {k: X.parse_file(p) for k, p in (('gpx', '/tmp/tcx/z.gpx'), ('tcx', '/tmp/tcx/z.tcx'), ('fit', '/tmp/tcx/z.fit.txt'))}
+    check('parse_file sniffs TCX, GPX and a FIT named .txt', all(files.values()))
+    for order in itertools.permutations(files):
+        pth = os.path.join(tempfile.mkdtemp(), 'f.json')
+        for k in order: row = X.add_file_row(pth, files[k])
+        check('import order %s -> one row, 6065 m, ascent kept' % '>'.join(order), len(X.load_files(pth)) == 1 and row['distance_m'] == 6065 and 'ascent_m' in row['extra'] and 'distance_calculated' not in row['extra'], row.get('distance_m'))
 print('\nFAILED: %d' % len(F) if F else '\nALL PASS')
 sys.exit(1 if F else 0)
