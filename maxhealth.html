@@ -26243,6 +26243,15 @@ async function mhWoLoad() {
   _woAll = mhWoLocalRows().sort((a, b) => String(b.start).localeCompare(String(a.start)));
   return mhWoOverlay(_woAll);
 }
+// One line of workouts for a History day (needs the list loaded once at startup or on Move; shows nothing until then, never guesses).
+function mhWoDayLine(d) {
+  try {
+    const iso = isoDate(d.date), rows = mhWoOverlay(Array.isArray(_woAll) ? _woAll : []).filter(r => r.date === iso || localISODate(new Date(r.start)) === iso);
+    if (!rows.length) return '';
+    return '<div class="mh-wo-day" style="font-size:10px;color:#f59e0b;margin-bottom:4px;">🏃 ' + rows.map(r => esc0(mhWoName(r)) + ' ' + r.duration_min + ' min' + (r.distance_m ? ' ' + mhWoDist(r.distance_m) : '')).join(' · ') + '</div>';
+  } catch (_) { return ''; }
+}
+setTimeout(() => { try { mhWoLoad(); } catch (_) {} }, 2500);
 function mhWoInRange(rows) {
   const n = mhMoveRange('workouts'); if (!n) return rows;
   if (n === -1) { const c = mhMoveCustom('workouts'); return rows.filter(r => (!c.from || r.date >= c.from) && (!c.to || r.date <= c.to)); }
@@ -34905,6 +34914,7 @@ function renderHistory() {
         ${day.water_ml ? `<div class="hist-notes" style="color:#38bdf8;cursor:pointer;" onclick="histEditField('${day.date}','water')" title="Edit water for this day">💧 Water: ${day.water_ml}ml <span style="font-size:11px;opacity:.7;">✏</span></div>` : ''}
         ${mhSleepDayHtml(day)}
         ${mhExerciseDayHtml(day)}
+        ${mhWoDayLine(day)}
         <div style="padding-top:6px;border-top:1px solid var(--border);margin-top:4px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 10px;">
           <span style="font-size:11px;color:var(--accent);cursor:pointer;text-decoration:underline;" onclick="startPastDayLog('${day.date}')">🍽 + Add food to this day</span>
           ${day.water_ml ? '' : `<span style="font-size:11px;color:#38bdf8;cursor:pointer;text-decoration:underline;" onclick="histEditField('${day.date}','water')">💧 + Water</span>`}
@@ -49873,6 +49883,14 @@ function renderExerciseReport() {
       return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;"><span style="width:116px;font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + meta.emoji + ' ' + meta.label + '</span><div style="flex:1;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;"><div style="width:' + Math.round(st.byCat[c] / tot * 100) + '%;height:100%;background:' + meta.hue + ';"></div></div><span style="width:54px;text-align:right;font-size:11px;color:var(--text3);font-family:Space Mono,monospace;">' + hrs(st.byCat[c]) + '</span></div>';
     }).join('') + '<div style="height:10px"></div>';
   }
+  // workouts from devices and typed-in sessions: shown on their own, never added to the totals above (the same walk may also be logged as exercise, so adding would count it twice)
+  try {
+    const dset = new Set(days.map(d => isoDate(d.date))), wr = mhWoOverlay(Array.isArray(_woAll) ? _woAll : []).filter(r => dset.has(r.date) || dset.has(localISODate(new Date(r.start))));
+    if (wr.length) {
+      const wm = wr.reduce((n, r) => n + (r.duration_min || 0), 0), wd = wr.reduce((n, r) => n + (r.distance_m || 0), 0);
+      h += '<div style="font-size:10px;letter-spacing:0.08em;font-family:Space Mono,monospace;color:var(--text3);margin-bottom:6px;">WORKOUTS</div><div class="mh-wo-rpt" style="font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:10px;">' + wr.length + ' session' + (wr.length === 1 ? '' : 's') + ' · ' + hrs(wm) + (wd > 0 ? ' · ' + mhWoDist(wd) : '') + ' <span style="color:var(--text3);">(counted separately from the above)</span></div>';
+    }
+  } catch (_) {}
   // resistance
   if (st.sets) {
     const from = days.length ? isoDate(days[0].date) : '';
@@ -54078,7 +54096,7 @@ function startDemoMode(personaId) {
   state.weight   = persona.weight;
   state.todayLog = [];
   state.strengthLog = generateDemoStrengthLogForPersona(persona);
-  state.workoutSessions = generateDemoWorkoutsForPersona(persona); state.workoutChoices = {}; state.workoutHidden = []; state.workoutEdits = {};
+  state.workoutSessions = generateDemoWorkoutsForPersona(persona); state.workoutChoices = {}; state.workoutHidden = []; state.workoutEdits = {}; try { mhWoLoad(); } catch (_) {}
   state.onboarded= true;
   state.lastDate = todayStr();
   // Set demo targets in localStorage temporarily
