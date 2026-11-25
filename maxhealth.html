@@ -26296,15 +26296,42 @@ function mhWoSheet(html) {
   document.body.appendChild(m);
 }
 const MH_WO_HEAD = 'font-family:\'Syne\',sans-serif;font-size:13px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;';
+const MH_WO_EXTRA = { ascent_m: ['Climbed', 'm'], descent_m: ['Descended', 'm'], elevation_max: ['Highest point', 'm'], cadence_avg: ['Cadence (average)', 'steps/min'], cadence_max: ['Cadence (highest)', 'steps/min'], step_length_mm: ['Step length', 'mm'], strides: ['Strides', ''], hr_min: ['Lowest heart rate', 'bpm'], training_effect: ['Training effect', ''], anaerobic_effect: ['Anaerobic effect', ''], training_load_peak: ['Training load peak', ''], sub_sport: ['Activity', ''], intensity: ['Intensity', ''] };
+const MH_WO_ZONE_COL = ['#64748b', '#38bdf8', '#2deb8f', '#f59e0b', '#fb7185', '#a855f7'];
+function mhWoRouteSvg(route) {
+  if (!Array.isArray(route) || route.length < 2) return '';
+  const la = route.map(p => p[0]), lo = route.map(p => p[1]), mnA = Math.min(...la), mxA = Math.max(...la), mnO = Math.min(...lo), mxO = Math.max(...lo);
+  const k = Math.cos(((mnA + mxA) / 2) * Math.PI / 180), w = Math.max((mxO - mnO) * k, 1e-9), h = Math.max(mxA - mnA, 1e-9), sc = Math.min(280 / w, 120 / h);
+  const ox = (300 - w * sc) / 2, oy = (140 - h * sc) / 2;
+  const pt = p => ((p[1] - mnO) * k * sc + ox).toFixed(1) + ',' + (140 - ((p[0] - mnA) * sc + oy)).toFixed(1);
+  const a = pt(route[0]).split(','), b = pt(route[route.length - 1]).split(',');
+  return '<svg viewBox="0 0 300 140" style="width:100%;height:140px;display:block;background:var(--surface2);border-radius:8px;"><polyline points="' + route.map(pt).join(' ') + '" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="' + a[0] + '" cy="' + a[1] + '" r="4" fill="#2deb8f"/><circle cx="' + b[0] + '" cy="' + b[1] + '" r="4" fill="#fb7185"/></svg><div style="font-size:10px;color:var(--text3);margin-top:3px;">Green start, red finish. Drawn from the file\'s GPS points.</div>';
+}
+function mhWoOther(r) {
+  const ex = r.extra || {}, rows = [], one = (k, v) => '<div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0;"><span style="color:var(--text3);">' + k + '</span><span style="color:var(--text);">' + esc0(v) + '</span></div>';
+  Object.keys(MH_WO_EXTRA).forEach(k => { const e = ex[k]; if (e && e.value != null && e.value !== '') rows.push(one(MH_WO_EXTRA[k][0], (typeof e.value === 'number' ? Math.round(e.value * 10) / 10 : e.value) + (MH_WO_EXTRA[k][1] ? ' ' + MH_WO_EXTRA[k][1] : ''))); });
+  if (ex.speed_max && ex.speed_max.value > 0) rows.push(one('Top speed', (ex.speed_max.value * 3.6).toFixed(1) + ' km/h'));
+  if (ex.paused_s && ex.paused_s.value > 0) rows.push(one('Paused', Math.round(ex.paused_s.value / 60) + ' min'));
+  if (ex.distance_calculated) rows.push('<div style="font-size:11px;color:var(--text3);padding:3px 0;line-height:1.4;">Distance was worked out from the GPS points, not the watch\'s own figure.</div>');
+  let zones = '';
+  const z = ex.hr_zone_seconds && ex.hr_zone_seconds.value; if (Array.isArray(z) && z.reduce((a, b) => a + b, 0) > 0) {
+    const tot = z.reduce((a, b) => a + b, 0);
+    zones = '<div style="font-size:11px;color:var(--text3);margin:10px 0 4px;">Time in heart-rate zones (as the device reports them)</div><div style="display:flex;height:14px;border-radius:7px;overflow:hidden;">' + z.map((v, i) => v > 0 ? '<div style="flex:' + v + ';background:' + MH_WO_ZONE_COL[i % 6] + ';"></div>' : '').join('') + '</div><div style="display:flex;flex-wrap:wrap;gap:4px 10px;font-size:10px;color:var(--text3);margin-top:4px;">' + z.map((v, i) => v > 0 ? '<span><span style="color:' + MH_WO_ZONE_COL[i % 6] + ';">●</span> Zone ' + i + ' ' + Math.round(v / 60) + ' min</span>' : '').join('') + '</div>';
+  }
+  const map = mhWoRouteSvg(r.route);
+  if (!rows.length && !zones && !map) return '';
+  return '<div style="font-size:11px;letter-spacing:.08em;color:var(--text3);margin:4px 0 6px;font-family:Space Mono,monospace;">OTHER DEVICE DATA</div><div style="border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:0 0 12px;">' + rows.join('') + zones + (map ? '<div style="margin-top:10px;">' + map + '</div>' : '') + '</div>';
+}
 function mhWoOpen(i) {
   const r = _woRows[i]; if (!r) return;
   const line = (k, v) => v ? '<div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0;"><span style="color:var(--text3);">' + k + '</span><span style="color:var(--text);">' + esc0(v) + '</span></div>' : '';
   let h = '<div style="' + MH_WO_HEAD + '">' + esc0(r.title || r.type) + ' — ' + esc0(mhWoDay(r.start)) + '</div>'
-    + '<div style="border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:8px 0 12px;">'
+    + '<div style="font-size:11px;letter-spacing:.08em;color:var(--text3);margin:4px 0 6px;font-family:Space Mono,monospace;">THE NUMBERS</div><div style="border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:0 0 12px;">'
     + line('Time', mhWoTime(r.start) + '–' + mhWoTime(r.end) + ' (' + r.duration_min + ' min)') + line('Distance', mhWoDist(r.distance_m))
     + line('Average heart rate', r.hr_avg ? Math.round(r.hr_avg) + ' bpm' : '') + line('Highest heart rate', r.hr_max ? Math.round(r.hr_max) + ' bpm' : '')
     + line('Calories', r.kcal ? Math.round(r.kcal) + ' kcal' : '') + line('Effort', r.effort ? r.effort + ' / 10' : '')
     + line('From', r.origin === 'manual' ? 'You typed it in' + (r.routes && r.routes.length > 1 ? ', with ' + r.routes.filter(x => x !== 'typed in').join(' + ') : '') : mhWoFrom(r)) + '</div>';
+  h += mhWoOther(r);
   if (r.differ) {
     h += '<div style="font-size:12px;color:var(--yellow);margin-bottom:8px;line-height:1.4;">Sources differ. Tap the one you trust; I remember it for this session.</div>';
     Object.keys(r.differ).forEach(f => {
