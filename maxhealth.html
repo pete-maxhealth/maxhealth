@@ -6708,7 +6708,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1502'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1503'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -13903,7 +13903,9 @@ function saveWeightTarget() {
 // Last-added stamp (v3.10.1407): the card shows when water was last added and how much, so a second tap or a second device is easy to spot.
 function mhWaterStamp(ml) { const n = new Date(); state.waterLast = { date: todayStr(), time: String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0'), ml: ml }; }
 function _addWaterAndCelebrate(ml, toastPrefix) {
-  state.waterToday = (state.waterToday || 0) + ml;
+  // Undo (Pete Spence, 25 Nov): an accidental +500ml must be reversible, as Reset already is. Explicit copy of the previous values so it also works in the demo.
+  const prevMl = state.waterToday || 0, prevLast = state.waterLast;
+  state.waterToday = prevMl + ml;
   mhWaterStamp(ml);
   saveState();
   updateDashboard();
@@ -13911,15 +13913,19 @@ function _addWaterAndCelebrate(ml, toastPrefix) {
   const actHrs = getActivities().filter(a=>a.enabled&&a.duration).reduce((s,a)=>s+(parseFloat(a.duration)||0)/60,0);
   const target = baseTarget + Math.round(actHrs * 500) + ((typeof mhWeatherWaterExtra === 'function') ? mhWeatherWaterExtra().ml : 0);
   const total = state.waterToday;
-  showToast(toastPrefix);
+  let msg = toastPrefix, celebKey = null;
   if (total >= target) {
-    const today = todayStr();
-    const key = 'mh_water_celebrated_' + today;
+    const key = 'mh_water_celebrated_' + todayStr();
     if (localStorage.getItem(key) !== '1') {
-      localStorage.setItem(key, '1');
-      setTimeout(() => showToast('💧 Water target reached! ' + total + 'ml / ' + target + 'ml'), 500);
+      localStorage.setItem(key, '1'); celebKey = key;
+      msg += ' · 💧 Water target reached! ' + total + 'ml / ' + target + 'ml';   // one message, so the Undo is never replaced by the celebration
     }
   }
+  showToast(msg, 'Undo', () => {
+    state.waterToday = prevMl; state.waterLast = prevLast;
+    if (celebKey) localStorage.removeItem(celebKey);   // the target is no longer reached, so it can be celebrated again
+    saveState(); updateDashboard(); showToast('Water put back ✓');
+  }, 8000);
 }
 
 function logWater(ml) {
