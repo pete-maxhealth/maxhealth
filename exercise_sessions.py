@@ -10,7 +10,7 @@ Pure functions, no I/O except load(): easy to test. Read-only: the app never edi
 import json, os
 from datetime import datetime, timezone
 
-SOURCE_RANK = {'zepp': 0, 'withings': 1, 'ringconn': 2}   # Pete: Zepp for sessions (route, distance), as for activity
+SOURCE_RANK = {'zepp': 0, 'ringconn': 1, 'withings': 2}   # Pete: Zepp for sessions (route, distance), as for activity
 SOURCE_LABEL = {'zepp': 'Zepp', 'ringconn': 'RingConn', 'withings': 'Withings'}
 
 
