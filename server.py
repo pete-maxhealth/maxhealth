@@ -23,6 +23,7 @@ Endpoints:
   GET  /manual-entry-log  — audit trail of manual entry saves (capped, self-trimming)
   GET  /sleep-conflicts   — pending sleep-source overlaps awaiting a decision (comparison card)
   POST /resolve-sleep-conflict — apply/skip a sleep-overlap decision for one date
+  GET  /exercise-sessions — workouts the launcher read from Health Connect (RingConn, Zepp, Withings), duplicates folded; read-only
 
 Usage:
   cd /storage/emulated/0/maxhealth/app/maxhealth
@@ -106,6 +107,7 @@ USER_EXT_DIR    = os.path.join(DATA_DIR, 'extractors')
 # resolveSleepHours() doc comment for why. Same DATA_DIR both sides already
 # share, so no new path convention is being introduced here.
 SLEEP_CONFLICTS_JSON = os.path.join(DATA_DIR, 'sleep_conflicts_pending.json')
+EXERCISE_SESSIONS_JSON = os.path.join(DATA_DIR, 'exercise_sessions.json')
 # v3.10.913: nights the person has already settled (a real choice, not "Decide later"), keyed by date and a fingerprint of the
 # sessions they were shown. The launcher re-queues the same overlap on EVERY sync because it cannot see what was decided, so
 # without this the card kept coming back for a night that was already answered.
@@ -1690,6 +1692,9 @@ class MaxHealthHandler(http.server.BaseHTTPRequestHandler):
         # fresh on every app open (not cached), so a resolution made from
         # another device shows up immediately rather than the stale list
         # lingering until next sync.
+        elif path == '/exercise-sessions':
+            import exercise_sessions
+            self.send_json({'ok': True, 'sessions': exercise_sessions.load(EXERCISE_SESSIONS_JSON)})
         elif path == '/sleep-conflicts':
             conflicts = []
             if os.path.exists(SLEEP_CONFLICTS_JSON):
