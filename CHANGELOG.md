@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1502 (25 Nov 2026)
+A warning such as "Invalid weight" was hidden while an Undo pop-up was still showing (for example in the 8 seconds after a water Reset), so a silly weight was rejected with no message. Warnings now always replace an Undo pop-up. Also two code comments now say Pete Spence in full (p64). Found by the nightly sweep (p162, p64); p545 failed once in the sweep but passes alone (flake, nothing changed); p278 is the known font-metrics failure.
+
 ## v3.10.1501 (24 Nov 2026)
 Symptoms "Clear all" and Treatments "Clear all" now get the same 8-second Undo as Supplements: it puts back the whole list AND its log together, and the question says you can Undo instead of "cannot be undone". All three now share one routine (mhClearKeysWithUndo), so they behave identically. Tested: p548 (extended), p365 (updated).
 
