@@ -393,7 +393,7 @@ Before any merge: list every place the tile appears, keep show/hide and saved or
 - [x] p52, p99, p346, p459 (and p545): real app bug, v3.10.1497 dropped the leading "v" from APP_VERSION. Fixed in v3.10.1498.
 - [x] p369b: stale test (the test blocks outside hosts so the connectivity probe said offline and the 3-AI guard paused the check); now stubs mhCheckOnline like p315/p352.
 - [x] p547 was timing out at the sweep's 240 s (it takes about 20 min alone): added to SLOW in tools/run_sweep_par.py (2400 s).
-- [ ] p547 finding (open, not fixed): on the Import screen, "↺ Default" then Cancel changes mh_custom_devices / mh_device_patterns / mh_device_precedence / mh_retired_devices in the populated usual-week state. A plain visit and Cancel on a fresh profile changes nothing, so this is probably a delayed device-mapping write landing between the test's snapshots (test timing), not Cancel itself. Needs a look before the limit or the test is touched.
+- [x] p547 Import "↺ Default" Cancel finding (25 Nov): re-run alone on the Import screens (`python3 tests/personas/p547_usual_week.py C import`, new optional filter) gives 0 findings, Cancel changes nothing. So it was a delayed device-mapping write landing between snapshots in the long run (timing), not an app bug. No app change.
 - Flakes (pass alone): p03_charts (240 s under load), p364_destructive_buttons (11+ min crawl, passed alone), p409_import_lists_what_it_reads.
 - p278 "bar stays small" 151px: still the known container font-metrics failure (see 18 Nov).
 
