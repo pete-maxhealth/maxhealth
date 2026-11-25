@@ -46,46 +46,120 @@ def _rank_from(order):
     return lambda src: (order.index(PIPELINE_KEY.get(src, src)) if PIPELINE_KEY.get(src, src) in order else 99)
 
 
-def clean(raw, order=None):
-    """Raw launcher list -> app rows, newest first, duplicates across apps folded together."""
+DIFFER_FIELDS = ('distance_m', 'hr_avg', 'kcal')   # numbers the sources can disagree on
+DIFFER_PCT = 0.05                                   # more than 5% apart = "Sources differ"
+
+
+def origin_of(r):
+    """Where a raw row came from: manual (typed in the app), file (TCX/FIT/GPX import) or hc (Health Connect)."""
+    if r.get('origin') in ('manual', 'file', 'hc'): return r['origin']
+    if r.get('source') == 'manual': return 'manual'
+    return 'file' if str(r.get('id') or '').startswith(('zepp:', 'file:')) else 'hc'
+
+
+def session_key(start):
+    """Stable key for remembered choices: the earliest start among the copies, to the 10 minute (survives a change of precedence)."""
+    return start.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:') + '%02d' % (start.minute // 10 * 10)
+
+
+ORIGIN_LABEL = {'hc': 'Health Connect', 'file': 'file', 'manual': 'typed in'}
+
+
+def chan(m):
+    """One copy of a session = its source plus the route it arrived by, e.g. 'zepp/hc' and 'zepp/file'."""
+    return m['source'] + '/' + m['origin']
+
+
+def chan_label(c):
+    src, _, org = c.partition('/')
+    return 'You (typed in)' if org == 'manual' else '%s (%s)' % (source_label(src), ORIGIN_LABEL.get(org, org))
+
+
+def _val(r, f):
+    v = r.get(f)
+    return float(v) if isinstance(v, (int, float)) and v > 0 else None
+
+
+def clean(raw, order=None, choices=None):
+    """Raw rows (Health Connect, imported files, manual) -> app rows, newest first.
+
+    Rules (Pete, 25 Nov 2026):
+      * manual always comes first; then the person's Device Precedence for Workouts;
+      * the same session seen twice (time overlap >= half the shorter one) folds into ONE row when it came from a
+        different source OR a different route (a Health Connect copy and a file copy of the same watch fold together);
+      * per number the first source that has it wins (fill the gaps), but if two sources are more than 5% apart the row
+        carries `differ` = {field: [{source, value, chosen}]} so the app can show "Sources differ" and let the person
+        choose; `choices` = {session_id: {field: source}} are the remembered choices;
+      * nothing is invented: a number nobody recorded stays missing.
+    """
+    choices = choices or {}
     rows = []
     for r in raw if isinstance(raw, list) else []:
         if not isinstance(r, dict): continue
         s, e = _t(r.get('start')), _t(r.get('end'))
         if not s or not e or e <= s: continue
-        rows.append({'id': str(r.get('id') or ''), 'source': r.get('source') or '', 'start': s, 'end': e, 'raw': r})
-    rank = _rank_from(order) if order else (lambda src: SOURCE_RANK.get(src, 9))
-    rows.sort(key=lambda x: (rank(x['source']), x['start']))
+        rows.append({'id': str(r.get('id') or ''), 'source': r.get('source') or '', 'origin': origin_of(r), 'start': s, 'end': e, 'raw': r})
+    if order:
+        base = _rank_from(order)
+    else:
+        base = lambda src: SOURCE_RANK.get(src, 9)
+    rank = lambda x: (-1 if x['origin'] == 'manual' else base(x['source']))
+    rows.sort(key=lambda x: (rank(x), x['start']))
     kept = []
     for x in rows:
         for k in kept:
-            if _overlap_fraction((x['start'], x['end']), (k['start'], k['end'])) >= 0.5 and x['source'] != k['source']:
-                k['also'].append(x['source'])
-                for f in ('hr_avg', 'distance_m', 'kcal', 'title'):      # fill what the kept row lacks from the folded one
-                    if not k['raw'].get(f) and x['raw'].get(f): k['raw'] = dict(k['raw'], **{f: x['raw'][f]})
+            if _overlap_fraction((x['start'], x['end']), (k['start'], k['end'])) >= 0.5 and (x['source'] != k['source'] or x['origin'] != k['origin']):
+                k['members'].append(x)
                 break
         else:
-            x['also'] = []; kept.append(x)
+            x['members'] = [x]; kept.append(x)
     out = []
     for k in kept:
-        r = k['raw']
-        row = {'id': k['id'], 'date': r.get('date') or k['start'].astimezone().date().isoformat(), 'start': r.get('start'), 'end': r.get('end'),
+        members = k['members']                       # best-ranked first
+        r = dict(k['raw'])
+        for f in ('title', 'hr_max', 'route', 'extra'):
+            if not r.get(f):
+                for m in members[1:]:
+                    if m['raw'].get(f): r[f] = m['raw'][f]; break
+        differ, chosen_src = {}, {}
+        sid = k['id']
+        skey = session_key(min(m['start'] for m in members))
+        for f in DIFFER_FIELDS:
+            have = [(chan(m), _val(m['raw'], f)) for m in members if _val(m['raw'], f) is not None]
+            if not have: continue
+            pick = have[0]
+            want = (choices.get(skey) or choices.get(sid) or {}).get(f)
+            if want:
+                for h in have:
+                    if h[0] == want: pick = h; break
+            r[f] = pick[1]; chosen_src[f] = pick[0]
+            lo, hi = min(v for _, v in have), max(v for _, v in have)
+            if len(have) > 1 and lo > 0 and (hi - lo) / lo > DIFFER_PCT:
+                differ[f] = [{'source': chan_label(sn), 'channel': sn, 'value': round(v, 1), 'chosen': sn == pick[0]} for sn, v in have]
+        row = {'id': sid, 'key': skey, 'origin': k['origin'], 'date': r.get('date') or k['start'].astimezone().date().isoformat(), 'start': r.get('start'), 'end': r.get('end'),
                'type': label(r.get('type')), 'source': source_label(k['source']),
                'duration_min': int(r.get('duration_min') or round((k['end'] - k['start']).total_seconds() / 60))}
         if r.get('title') and str(r['title']).strip().lower() != row['type'].lower(): row['title'] = str(r['title']).strip()
-        for f in ('hr_avg', 'distance_m', 'kcal'):
+        for f in DIFFER_FIELDS + ('hr_max',):
             if isinstance(r.get(f), (int, float)) and r[f] > 0: row[f] = round(r[f], 1)
-        if k['also']: row['also_from'] = sorted({source_label(a) for a in k['also']})
+        for f in ('route', 'extra', 'effort'):
+            if r.get(f): row[f] = r[f]
+        if len(members) > 1: row['also_from'] = sorted({source_label(m['source']) for m in members[1:]} - {row['source']}) or sorted({source_label(m['source']) for m in members[1:]})
+        if differ: row['differ'] = differ
+        if chosen_src: row['value_from'] = {f: chan_label(sn) for f, sn in chosen_src.items()}
         out.append(row)
     out.sort(key=lambda x: x['start'], reverse=True)
     return out
 
 
-def load(path, order=None):
+def load(path, order=None, choices=None, extra_rows=None):
+    """Device sessions from the launcher's file (none yet = empty) plus any typed-in rows, merged by clean()."""
     try:
-        with open(path, 'r', encoding='utf-8') as f: return clean(json.load(f), order)
+        with open(path, 'r', encoding='utf-8') as f: raw = json.load(f)
     except (OSError, ValueError):
-        return []
+        raw = []
+    if not isinstance(raw, list): raw = []
+    return clean(list(raw) + list(extra_rows or []), order, choices)
 
 
 # ── File import: TCX (Zepp/Garmin export), 25 Nov 2026 ────────────────────────────────────────────────────────────────

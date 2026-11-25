@@ -895,6 +895,20 @@ class MaxHealthHandler(http.server.BaseHTTPRequestHandler):
         # Body: {sig, kind, msg, src, line, v}. Stored de-duplicated by `sig` with a count and
         # first/last seen, capped at 200 entries. Messages are already truncated and have long
         # digit runs removed client-side, so no health values are kept.
+        if path == '/exercise-sessions':
+            # The app sends the sessions typed in on this device + its remembered 'which source' choices; ONE merge
+            # (exercise_sessions.clean) folds them with the device sessions, so phone, PC and tests all see the same result.
+            import exercise_sessions
+            order = None
+            try:
+                import update_health
+                order = update_health.get_precedence(update_health.load_prefs()).get('workouts')
+            except Exception:
+                order = None
+            manual = [dict(m, source='manual', origin='manual') for m in (body.get('manual') or []) if isinstance(m, dict)]
+            choices = body.get('choices') if isinstance(body.get('choices'), dict) else {}
+            self.send_json({'ok': True, 'sessions': exercise_sessions.load(EXERCISE_SESSIONS_JSON, order, choices, manual)})
+            return
         if path == '/log-client-error':
             try:
                 sig = str(body.get('sig', ''))[:300]
