@@ -23,7 +23,7 @@ def run_clip(name, lines, steps, url, setup=None, viewport=(540, 960)):
         ctx.add_init_script("Object.defineProperty(navigator,'onLine',{get:()=>true})")
         t0 = time.time(); page = ctx.new_page()
         ctx.route(re.compile(r'^https?://(?!localhost)'), lambda r: r.fulfill(status=200, content_type='application/json', body='{"products":[],"count":0}'))
-        h = H(); h.page = page; starts = []
+        h = H(); h.page = page; h.root = root; starts = []
         def tap(sel, pause=0.5):
             el = page.locator(sel).first; el.scroll_into_view_if_needed(); b = el.bounding_box()
             page.evaluate(RING, [b['x'] + b['width'] / 2, b['y'] + b['height'] / 2]); page.wait_for_timeout(350); el.click(); page.wait_for_timeout(int(pause * 1000))
