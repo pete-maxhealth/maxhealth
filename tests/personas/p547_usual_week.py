@@ -155,6 +155,7 @@ with fresh_server() as root, sync_playwright() as pw:
         for it in ev(SCAN):
             if DESTRUCTIVE.search(it['t'] + ' ' + it['oc']): targets.append((tab, it['t'], it['oc']))
     seen = set(); targets = [t for t in targets if not (t[:3] in seen or seen.add(t[:3]))]
+    if len(sys.argv) > 2: targets = [t for t in targets if re.search(sys.argv[2], t[0] + ' ' + t[1], re.I)]   # optional: only screens/buttons matching this, e.g.  python3 p547_usual_week.py C import
     print(f'C: {len(targets)} destructive controls found')
     rows = []
     for tab, label, oc in targets:
