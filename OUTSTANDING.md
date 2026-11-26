@@ -1,10 +1,11 @@
 # Outstanding work (kept by Max; tick and delete as cleared). Last updated 26 Nov 2026.
 
 ## Videos to upload (need the laptop or Pete dragging files in)
-- Tour v8 (new chapter list) replaces v5/v7; old one Private.
+- [x] Tour v8 titled, described and in quick tours; old v6 duplicate set Private (26 Nov, Max via Studio).
 - Logging by voice short (Doris = female voice speaking to the app, narrator male).
 - Workouts clip v2 (looped HR route), Two photos clip v2 (new button), Compare Foods clip v2 (bar/point styles).
-- Each: same playlists as the one replaced, old version Private, re-check playlists so nothing shows twice.
+- Files for the three clips are already in Pete's laptop Videos folder (workouts_v2, two_photos_v2, compare_foods_v2). The browser file picker cannot be driven from here: Pete drags them into Studio, then Max sets titles, descriptions, playlists.
+- Each: right playlist, re-check playlists so nothing shows twice.
 
 ## Videos to adjust
 - Compare Metrics narration should mention line / bar / point styles (new voice files, made on Pete's phone).
