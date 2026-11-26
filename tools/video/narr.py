@@ -20,21 +20,35 @@ STYLE = {
 }
 
 
+# Clips where the person talking to the app is a woman (Doris, "Logging by voice"): she gets the clip's female voice and the narrator is the man (Pete, 26 Nov 2026).
+SWAP = {'voice_logging'}
+
+
+def swapped(clip):
+    return clip in SWAP
+
+
+def style_for(clip, role):
+    """Which STYLE line a role uses in this clip: 'persona' = the man's, 'narrator' = the woman's."""
+    return STYLE['persona' if ((role == 'alan') != swapped(clip)) else 'narrator']
+
+
 def narrator_for(clip):
     return NARRATORS[int(hashlib.sha1(clip.encode()).hexdigest(), 16) % len(NARRATORS)]
 
 
 def voice_for(clip, role):
+    if swapped(clip): return narrator_for(clip) if role == 'alan' else PERSONA
     return PERSONA if role == 'alan' else narrator_for(clip)
 
 
-def key(voice, text, role='alba'):
-    style = STYLE['persona' if role == 'alan' else 'narrator']
+def key(voice, text, role='alba', clip=None):
+    style = style_for(clip, role) if clip else STYLE['persona' if role == 'alan' else 'narrator']
     return hashlib.sha1(f'{voice}|{style}|{text}'.encode()).hexdigest()[:16]
 
 
 def cached(clip, role, text):
-    p = os.path.join(CACHE, key(voice_for(clip, role), text, role) + '.wav')
+    p = os.path.join(CACHE, key(voice_for(clip, role), text, role, clip) + '.wav')
     return p if os.path.isfile(p) else None
 
 
@@ -66,5 +80,5 @@ def synth(clip, role, text, path):
         shutil.copyfile(c, path)      # the persona's 68% level is applied by the clip's own mixer, not here
         return 'gemini'
     with wave.open(path, 'wb') as w:
-        _piper_voice(role).synthesize_wav(text, w)
+        _piper_voice(('alba' if role == 'alan' else 'alan') if swapped(clip) else role).synthesize_wav(text, w)
     return 'piper'

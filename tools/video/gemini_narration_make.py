@@ -65,8 +65,8 @@ def all_lines(only):
     return res
 
 
-def make(voice, role, text, path, key):
-    body = {'contents': [{'parts': [{'text': narr.STYLE['persona' if role == 'alan' else 'narrator'] + text}]}],
+def make(voice, role, text, path, key, clip=None):
+    body = {'contents': [{'parts': [{'text': (narr.style_for(clip, role) if clip else narr.STYLE['persona' if role == 'alan' else 'narrator']) + text}]}],
             'generationConfig': {'responseModalities': ['AUDIO'], 'speechConfig': {'languageCode': 'en-GB',
                                  'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': voice}}}}}
     for attempt in range(10):
@@ -103,7 +103,7 @@ if __name__ == '__main__':
     items = all_lines(set(args))
     todo = []
     for clip, role, text in items:
-        v = narr.voice_for(clip, role); k = narr.key(v, text, role)
+        v = narr.voice_for(clip, role); k = narr.key(v, text, role, clip)
         path = os.path.join(OUT, k + '.wav')
         if not os.path.isfile(path): todo.append((clip, role, text, v, k, path))
     print('%d lines in %d clips; %d already made; %d to make into %s' % (
@@ -120,6 +120,6 @@ if __name__ == '__main__':
     if not models: sys.exit('No text-to-speech model listed for this key.')
     MODEL = models[0]; print('Using', MODEL)
     for i, (clip, role, text, v, k, path) in enumerate(todo, 1):
-        make(v, role, text, path, k); print('%d/%d %s (%s) ok' % (i, len(todo), clip, v), flush=True)
+        make(v, role, text, path, k, clip); print('%d/%d %s (%s) ok' % (i, len(todo), clip, v), flush=True)
         time.sleep(PAUSE)
     print('Done. Zip the folder and send it to Max.')
