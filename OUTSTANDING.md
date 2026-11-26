@@ -39,3 +39,13 @@
 
 ## Older carry-overs
 - Play closed test. AI cost decision. iPhone check.
+
+## Video polish standard (Pete, 26 Nov 2026: "varied, professional, polished and spectacular, down to the final details")
+Every clip passes this before Pete sees it; tick per clip, not in bulk.
+- Variety: different persona, logging route, chart style (line / bar / point), screen and opening from the clips next to it; no two clips in a playlist open the same way.
+- Voices: new videos use the male narrator; a few existing ones re-voiced male; Doris (female) only where she speaks to the app; no Alba anywhere; speaking-to-the-app voice sits at 65-70% of the narrator.
+- Picture: current app version only (no old menus), light and dark theme chosen on purpose, nothing cropped or under the status bar, no frozen screen while the voice implies action, no typing nutrition values, little typing overall.
+- Sound: narration never repeats a line, music under it at a steady quiet level, no clipping, gentle fade in and out, no abrupt ending.
+- Content: features that cannot be filmed (barcode, label, photo, AI) are still mentioned; says when a subject has a deeper second demo; evidence labels and "sample data, not medical advice" where relevant.
+- Finish: title card and end card in the same style, chapter list, accurate title and description, thumbnail, right playlist, old version Private; played through start to finish once after upload.
+- Check method: Max extracts frames at the start, middle and end and every scene change, and measure loudness, before delivery; Pete does the final taste check on a few clips.
