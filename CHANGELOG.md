@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1513 (26 Nov 2026)
+Compare Metrics on a phone: the header (title and the five range buttons) wrapped over four rows and took half the screen, leaving a small window to scroll in. It is now two short rows (back and title, then the range buttons in one line). The ↑ / ↓ scroll arrows were hidden behind this full-screen page; they now show on top. Tests p563 (new), p327, p439, p107.
+
 ## v3.10.1512 (26 Nov 2026)
 Food search sheet: the search line and the "📷 Two photos" button now always sit at the top. The Recently used list (which could be long and pushed the search line off the bottom of the screen) now comes underneath and scrolls inside its own area. Tests p537, p79.
 

@@ -15,10 +15,17 @@ LINES = [
 d1 = (datetime.now(timezone.utc) - timedelta(days=1)).replace(hour=9, minute=0, second=0, microsecond=0)
 d2 = d1 - timedelta(days=1, hours=-3)
 iso = lambda d: d.strftime('%Y-%m-%dT%H:%M:%SZ')
-route = [[round(51.50 + 0.0011 * i + 0.0006 * ((i // 6) % 2), 5), round(-0.12 + 0.0014 * i - 0.0007 * ((i // 9) % 2), 5)] for i in range(60)]   # invented
+import math
+_N, _DUR, _DIST = 80, 73 * 60, 6065
+route, track = [], []   # invented looped walk (a park circuit) with a made-up heart-rate curve
+_rad = _DIST / (2 * math.pi) / 111320
+for _i in range(_N):
+    _a = _i / (_N - 1) * 2 * math.pi; _w = 1 + 0.18 * math.sin(_a * 3)
+    route.append([round(51.50 + _rad * _w * math.sin(_a), 6), round(-0.12 + _rad * _w * (math.cos(_a) - 1) / math.cos(math.radians(51.5)), 6)])
+    track.append([round(_i / (_N - 1) * _DUR), round(108 + 18 * math.sin(math.pi * _i / (_N - 1)) + 3 * math.sin(_a * 5)), round(_i / (_N - 1) * _DIST * (1 + 0.02 * math.sin(_a * 2)))])
 RAW = [
  {'id': 'hc-1', 'source': 'zepp', 'type': 'walking', 'start': iso(d1), 'end': iso(d1 + timedelta(minutes=73)), 'distance_m': 6411, 'hr_avg': 114},
- {'id': 'zepp:1', 'source': 'zepp', 'type': 'walking', 'start': iso(d1 + timedelta(seconds=10)), 'end': iso(d1 + timedelta(minutes=73)), 'distance_m': 6065, 'hr_avg': 117, 'hr_max': 150, 'kcal': 380, 'route': route,
+ {'id': 'zepp:1', 'source': 'zepp', 'type': 'walking', 'start': iso(d1 + timedelta(seconds=10)), 'end': iso(d1 + timedelta(minutes=73)), 'distance_m': 6065, 'hr_avg': 117, 'hr_max': 150, 'kcal': 380, 'route': route, 'track': track,
   'extra': {'ascent_m': {'value': 62, 'unit': 'm'}, 'cadence_avg': {'value': 112, 'unit': 'steps/min'}, 'hr_zone_seconds': {'value': [0, 420, 2400, 1200, 360, 0], 'unit': 's'}}},
  {'id': 'ring-1', 'source': 'ringconn', 'type': 'STRENGTH_TRAINING', 'start': iso(d2), 'end': iso(d2 + timedelta(minutes=25)), 'hr_avg': 100},
 ]
