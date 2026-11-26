@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1520 (26 Nov 2026)
+Guided start tile tour also reads the card "?" buttons (the second kind used on Today and My cupboards), so Today now offers Meal plan, Fibre and Fasting; tiles are named from their card title and run-together sentences get their spacing back [roadmap:guided-start]. Test p568. Still without a "?": Weight, Day mode, Ketosis/Carbs, Calories & macros, Macro ratio, Goal check, Water, Symptoms, Treatment, Weather (BACKLOG).
+
 ## v3.10.1519 (26 Nov 2026)
 Guided start now explains the tiles on each screen [roadmap:guided-start]. On any path hint, "Tiles on this screen →" walks the tiles one by one, using each tile's own "?" text as the explanation (so every tile with a "?" is covered, and new ones join automatically). Collapsed tiles are skipped, nothing is opened or closed, Back / Next step through, and "Back to the guide" returns to the path. Screens with no "?" tiles show no link. Four new strings in the eight languages (tools/lang_add_guided_tiles.py). Test p568.
 
