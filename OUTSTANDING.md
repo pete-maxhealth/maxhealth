@@ -53,3 +53,8 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - App / AI reply (read-aloud): the standard computerised device voice, because that is what users get. Made locally with Piper (flat, no expression) for now; ideal later: record the real Android read-aloud on Pete's phone.
 - Typical clip with all three: someone adds a recipe item or asks the AI by voice, the app answers in the device voice, the narrator explains.
 - Needs the phone for the Gemini voices (narrator and speakers); the device voice does not.
+
+## Phone batch for the voices (ready, 26 Nov 2026)
+- 39 lines to make with `python3 tools/video/gemini_narration_make.py sleep statistics workouts nutrient_cover plan_my_week flagship` (male narrator Achird: sleep 5, statistics 5, workouts 7, nutrient_cover 5, plan_my_week 6, flagship 11). Then Max rebuilds those clips and the tour.
+- Flagship draft exists: tools/video/c_flagship.py (about 1:35 after the lead trim, Alex demo, sample data). Still to polish after voices: show the egg actually logged, a clearer saved-prompts moment, trim to the polish standard, and add the device voice scene if Pete wants it.
+- Not decided: whether the flagship should include a canned AI answer (would be sample data, must say so) or only show the saved prompts list.

@@ -21,7 +21,7 @@ STYLE = {
 
 
 # Clips where the person talking to the app is a woman (Doris, "Logging by voice"): she gets the clip's female voice and the narrator is the man (Pete, 26 Nov 2026).
-SWAP = {'voice_logging'}
+SWAP = {'voice_logging', 'workouts', 'sleep', 'statistics', 'nutrient_cover', 'plan_my_week', 'flagship'}   # 26 Nov 2026 (Pete): the male voice narrates these; any woman speaking to the app gets the clip's female voice
 
 
 def swapped(clip):
@@ -75,6 +75,10 @@ def _scale(src, dst, gain):
 
 def synth(clip, role, text, path):
     """Write the WAV for this line to `path`; return which engine made it ('gemini' or 'piper')."""
+    if role == 'device':     # the app's own spoken reply: the plain, flat device voice, made here (no Gemini), as users hear it on their phone
+        with wave.open(path, 'wb') as w:
+            _piper_voice('alan').synthesize_wav(text, w)
+        return 'piper-device'
     c = cached(clip, role, text)
     if c:
         shutil.copyfile(c, path)      # the persona's 68% level is applied by the clip's own mixer, not here
