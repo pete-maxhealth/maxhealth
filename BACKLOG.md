@@ -394,6 +394,7 @@ Before any merge: list every place the tile appears, keep show/hide and saved or
 - [x] p369b: stale test (the test blocks outside hosts so the connectivity probe said offline and the 3-AI guard paused the check); now stubs mhCheckOnline like p315/p352.
 - [x] p547 was timing out at the sweep's 240 s (it takes about 20 min alone): added to SLOW in tools/run_sweep_par.py (2400 s).
 - [x] p547 Import "↺ Default" Cancel finding (25 Nov): re-run alone on the Import screens (`python3 tests/personas/p547_usual_week.py C import`, new optional filter) gives 0 findings, Cancel changes nothing. So it was a delayed device-mapping write landing between snapshots in the long run (timing), not an app bug. No app change.
+- Repeat on the 26 Nov nightly (v3.10.1509): same finding in the full crawl only. Re-run alone on the Import screens at v3.10.1513: findings 0 bugs 0. Treated as the same known timing artefact, not an app bug; the nightly need not escalate it unless it also fails when run on the import screens alone (`C import`).
 - Flakes (pass alone): p03_charts (240 s under load), p364_destructive_buttons (11+ min crawl, passed alone), p409_import_lists_what_it_reads.
 - p278 "bar stays small" 151px: still the known container font-metrics failure (see 18 Nov).
 

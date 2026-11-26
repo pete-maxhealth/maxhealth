@@ -15,6 +15,12 @@ def s1(h):
     h.tap("[onclick*=\"toggleMMGroup('Foods')\"]", 1.0); h.tap('#mmFoodChips button', 1.5); h.tap('#mmFoodChips button >> nth=1', 1.5)
 def s2(h):
     h.page.evaluate("document.getElementById('mmChart').scrollIntoView({behavior:'smooth',block:'center'})"); h.wait(3)
-def s3(h): h.wait(3)
-def s4(h): h.wait(3)
+def style(h, kind, n):
+    h.tap('.mh-chart-style-btn[data-style="%s"] >> nth=%d' % (kind, n), 1.2)
+def s3(h):
+    h.page.evaluate("document.querySelector('.mh-chart-style-btn[data-style=bar]').scrollIntoView({behavior:'smooth',block:'center'})"); h.wait(1.2)
+    style(h, 'bar', 0); h.wait(1.0)   # first food as bars
+def s4(h):
+    style(h, 'point', 1); h.wait(1.0)  # second as points
+    h.page.evaluate("document.getElementById('mmChart').scrollIntoView({behavior:'smooth',block:'center'})"); h.wait(2.5)
 run_clip('compare_foods', LINES, [s0, s1, s2, s3, s4], 'http://localhost:5757/?demo=sam')
