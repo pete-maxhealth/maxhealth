@@ -65,5 +65,6 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - [x] Set Private (26 Nov, Pete said yes): Sleep on the Trends screen TafLF-Xf8FM, 3:07 Stats overview VvIkk4NCCk8, 0:50 PC QU70TQQLviY, old 1:10 full tour Wx-rT0z2pMU. The four stray Shorts drafts were deleted.
 - [x] Voice replace batch, tour v11 and 12 new Shorts published, old versions Private (26 Nov).
 - [x] YouTube clean-up done 26 Nov (Pete OK): 4 private long tours, 1 draft and 21 private Shorts deleted. Kept private: 70-min full tour, PC clip (0:50), 3:07 Stats, and the Short "Sleep on the Trends screen" (no clear public twin).
+- [ ] PHONE VOICE BATCH (7 lines, one run): `GEMINI_API_KEY='…' python3 tools/video/gemini_narration_make.py guided_start compare_foods` -> zip -> Max. Then Max builds Guided start clip (picture already checked) + Compare foods re-cut, adds a Guided start floor to the tour (v12).
 - [ ] Brother: after update run Settings > About > SCREEN CHECK, send screenshot.
 - [ ] PC video v2 (0:58, male voice, music) built and in laptop Videos as MaxedHealth_on_your_pc_v2.mp4: Pete to drag into Studio, then Max titles it, replaces the old private PC clip, playlists. Still to make: a Guided start clip + tour floor.
