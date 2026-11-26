@@ -53,6 +53,12 @@ with fresh_server() as root, sync_playwright() as pw:
     # carb ceiling respected
     over = ev("window._w.days.some(d=>d.carbs > (window._w.t.carbs||1e9) + 0.01)")
     check('carb ceiling respected', not over)
+    # stock is used up as the week is built: 2 omelettes in stock means at most 2 omelettes in the whole week (and each counts once per pick)
+    ev("localStorage.setItem('mh_week_opts', JSON.stringify({source:'stock',swaps:false}))")
+    ev("""(()=>{const o=mhStockLoad(); const it=o.items[mhShopKey('Omelette')]; it.level=2; o.enabled=true; localStorage.setItem(MH_STOCK_KEY, JSON.stringify(o));})()""")
+    ev("window._w=mhWeekBuild(1)")
+    n = ev("window._w.days.flatMap(d=>d.picks.filter(p=>p.name&&p.name.toLowerCase()==='omelette')).length")
+    check('stock used up inside the week: no more omelettes than counted (2)', n <= 2, n)
     # UI chips + remembered
     ev("mhWeekStart()"); page.wait_for_timeout(500)
     check('three option chips shown', ev("document.getElementById('mhWeekModal').innerText").count('Shopping list') >= 1 and '↔ Swap when out' in ev("document.getElementById('mhWeekModal').innerText"))

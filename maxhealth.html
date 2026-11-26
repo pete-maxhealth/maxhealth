@@ -6725,7 +6725,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1515'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1516'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -24118,25 +24118,39 @@ function mhWeekSwapFood(sw, orig) {
   const k = a.n / b.n, r1 = v => Math.round(v * 10) / 10, f = sw.item, n = v => (v === '' || v == null || !isFinite(+v)) ? 0 : +v;
   return Object.assign({}, orig, { name: f.name, amount: sw.amtText, kcal: Math.round(n(f.kcal) * k), protein: r1(n(f.protein) * k), fat: r1(n(f.fat) * k), carbs: r1(n(f.carbs) * k), fibre: r1(n(f.fibre) * k) });
 }
+// Planned meals take their foods off the cupboard count (as plans already do once added), so inside the week being built each pick uses up what it needs and a later meal cannot count the same food twice.
+function mhWeekNeeds(foods, so) {
+  const out = []; (foods || []).forEach(f => { const k = mhShopKey(f && f.name || ''), it = so && so.items[k]; if (!it || it.level == null) return; try { if (mhIsNever(f.name, null, it)) return; } catch (_) {}
+    const b = mhPlanFoodBase(f, it); if (b > 0) out.push({ k, b }); }); return out;
+}
+// Amount of a plan food in the stock item's own unit. A serving of a food that is itself counted in 'each' under its own name (an omelette, a ready meal) is that many each; nothing else is guessed (v3.10.1516).
+function mhPlanFoodBase(f, it) {
+  const txt = f.amount || f.portion; let b = mhStockAmountBase(txt, it);
+  if (!(b > 0) && it && it.base === 'each' && !(it.serving > 0)) { const m = String(txt == null ? '' : txt).trim().toLowerCase().match(/^(\d+(?:\.\d+)?|\.\d+)\s*(portions?|servings?)$/); if (m && mhShopKey(f.name || '') === mhShopKey(it.name || '')) b = parseFloat(m[1]); }
+  return b;
+}
+function mhWeekLeft0(so) { const m = {}; Object.keys(so.items).forEach(k => { const it = so.items[k]; if (it && it.level != null) m[k] = it.level; }); return m; }
+function mhWeekAfford(needs, left, buyKeys) { return (needs || []).every(n => (buyKeys && buyKeys.has(n.k)) || left[n.k] == null || left[n.k] + 1e-9 >= n.b); }
+function mhWeekTake(needs, left) { (needs || []).forEach(n => { if (left[n.k] != null) left[n.k] = Math.max(0, left[n.k] - n.b); }); }
 function mhWeekCandidates() {
   const num = v => v !== '' && v != null && isFinite(+v);
   let lib = [], recs = [];
   try { lib = loadLibrary().filter(f => f && f.name && isMealEntry(f) && ['kcal', 'protein', 'carbs'].every(k => num(f[k])) && +f.kcal > 0); } catch (_) {}
   try { recs = loadRecipes().filter(r => r && r.name && (r.ingredients || []).length && (r.ingredients || []).every(i => i && ['kcal', 'protein', 'carbs'].every(k => num(i[k])))); } catch (_) {}
-  const wo = mhWeekOpts(), sf = mhSuggestFilter(lib, recs, mhWeekStockView(wo.source), !wo.swaps), soon = (sf.soon || []).map(x => String(x.name || '').toLowerCase()).filter(Boolean), out = [];
+  const wo = mhWeekOpts(), sv = mhWeekStockView(wo.source), sf = mhSuggestFilter(lib, recs, sv, !wo.swaps), soon = (sf.soon || []).map(x => String(x.name || '').toLowerCase()).filter(Boolean), out = [];
   const mk = (name, kind, foods, note, buy, swapped) => { const t = calcTotals(foods); if (!(t.kcal > 0)) return;
     const usesSoon = foods.some(x => soon.some(s => String(x.name || '').toLowerCase().includes(s) || s.includes(String(x.name || '').toLowerCase())));
-    out.push({ name, kind, foods, kcal: t.kcal, protein: t.protein, carbs: getEffectiveCarbs(t), fat: t.fat || 0, soon: usesSoon, cooked: (note && note.cooked) || 0, buy: buy || [], swapped: swapped || [] }); };
+    out.push({ name, kind, foods, kcal: t.kcal, protein: t.protein, carbs: getEffectiveCarbs(t), fat: t.fat || 0, soon: usesSoon, cooked: (note && note.cooked) || 0, buy: buy || [], swapped: swapped || [], needs: (note && note.cooked) ? [] : mhWeekNeeds(foods, sv) }); };
   sf.lib.forEach(f => { const c = JSON.parse(JSON.stringify(f)); Object.keys(c).forEach(k => { if (k[0] === '_') delete c[k]; }); mk(f.name, 'food', [c], null, (sf.buyLib || {})[f.name.toLowerCase()]); });
   sf.recipes.forEach(r => { const note = (sf.notes || {})[r.name.toLowerCase()] || {}; const foods = mhWeekFoodsOfRecipe(r), swapped = []; let ok = true;
     (note.swaps || []).forEach(sw => { const i = foods.findIndex(x => x.name === sw.from), nf = i >= 0 ? mhWeekSwapFood(sw, foods[i]) : null; if (!nf) { ok = false; return; } foods[i] = nf; swapped.push(sw.to + ' for ' + sw.from); });
     if (ok) mk(r.name, 'recipe', foods, note, note.buy, swapped); });
-  return { cands: out, stock: !!sf.active };
+  return { cands: out, stock: !!sf.active, so: sv };
 }
 function mhWeekBuild(startOffset) {
-  const { cands, stock } = mhWeekCandidates();
+  const { cands, stock, so } = mhWeekCandidates();
   if (!cands.length) return { days: [], cands: 0, stock, why: stock ? 'Nothing in your cupboards makes a meal with every figure on it right now.' : 'You have no saved meals or recipes with calorie, protein and carb figures yet.' };
-  const t = getTargets().standard, used = {}, existing = mhPlanLoad(), days = [];
+  const t = getTargets().standard, used = {}, existing = mhPlanLoad(), days = [], left0 = so && stock ? mhWeekLeft0(so) : {}, left = Object.assign({}, left0), listedKeys = so && so.listed;
   for (let d = startOffset || 1; d < (startOffset || 1) + 7; d++) {
     const date = localISODate(new Date(Date.now() + d * 864e5)), day = { date, picks: [], skipped: existing.some(p => p.date === date), kcal: 0, protein: 0, carbs: 0 };
     if (!day.skipped) MH_WEEK_SLOTS.forEach(([time, share]) => {
@@ -24145,6 +24159,7 @@ function mhWeekBuild(startOffset) {
         if (day.picks.some(p => p.name === c.name)) return;
         if (c.buy && c.buy.length && d - (startOffset || 1) < 3) return;   // needs something from the shop: not before day 4
         if (t.carbs && day.carbs + c.carbs > t.carbs) return;
+        if (stock && !c.cooked && !mhWeekAfford(c.needs, left, c.buy && c.buy.length ? listedKeys : null)) return;   // not enough left once the meals already picked have taken their share
         const u = used[c.name] || 0, leftover = c.cooked > u;
         const s = Math.abs(c.kcal - target) / target + (leftover ? 0 : 0.35 * u) - (c.soon ? 0.25 : 0) - (leftover ? 0.3 : 0) + 0.3 * Math.max(0, (pShare - c.protein) / (pShare || 1));
         ranked.push({ c, s, u });
@@ -24152,8 +24167,8 @@ function mhWeekBuild(startOffset) {
       ranked.sort((x, y) => (Math.abs(x.s - y.s) < 1e-9 ? (x.c.name < y.c.name ? -1 : 1) : x.s - y.s));
       if (!ranked.length) { day.picks.push({ time, none: true }); return; }
       const best = ranked[0].c;
-      used[best.name] = (used[best.name] || 0) + 1;
-      const mkPick = (c, u0) => ({ time, name: c.name, kind: c.kind, foods: c.foods, kcal: Math.round(c.kcal), protein: Math.round(c.protein), carbs: Math.round(c.carbs * 10) / 10,
+      used[best.name] = (used[best.name] || 0) + 1; if (stock && !best.cooked) mhWeekTake(best.needs, left);
+      const mkPick = (c, u0) => ({ time, name: c.name, kind: c.kind, foods: c.foods, needs: c.needs || [], cooked: c.cooked || 0, buy: c.buy || [], kcal: Math.round(c.kcal), protein: Math.round(c.protein), carbs: Math.round(c.carbs * 10) / 10,
         why: [c.soon ? 'uses food that needs using up' : '', c.cooked > u0 ? 'cooked leftovers' : '', (c.swapped || []).length ? '↔ ' + c.swapped.join(', ') : '', (c.buy || []).length ? '🛒 buy ' + c.buy.join(', ') : ''].filter(Boolean).join(', ') });
       const pick = mkPick(best, used[best.name] - 1);
       pick.alts = ranked.slice(0, 6).map(r => mkPick(r.c, r.u));   // the best few for this slot, in order: "Another idea" steps through them
@@ -24162,7 +24177,7 @@ function mhWeekBuild(startOffset) {
     });
     days.push(day);
   }
-  return { days, cands: cands.length, stock, t };
+  return { days, cands: cands.length, stock, t, left0 };
 }
 // Preview-only changes (nothing is saved until Add): "Another idea" steps one slot through its best few meals; "Day before / Day after" swaps a whole day's meals with the neighbouring day.
 function mhWeekTotals(d) { d.kcal = d.protein = d.carbs = 0; d.picks.forEach(p => { if (p.none) return; d.kcal += p.kcal; d.protein += p.protein; d.carbs += p.carbs; }); }
@@ -24174,9 +24189,15 @@ function mhWeekReroll(di, pi) {
     if (taken.has(c.name)) continue;
     const others = d.picks.reduce((s, q, j) => s + (j !== pi && !q.none ? q.carbs : 0), 0);
     if (t && t.carbs && others + c.carbs > t.carbs) continue;       // never past the day's carb ceiling
+    if (!mhWeekFitsStock(w, di, pi, c)) continue;                  // nor more than the cupboards hold once the other meals have taken theirs
     d.picks[pi] = Object.assign({}, c, { alts: p.alts, alt: i }); break;
   }
   mhWeekTotals(d); mhWeekDraw();
+}
+function mhWeekFitsStock(w, di, pi, c) {
+  if (!w.stock || !w.left0 || c.cooked) return true; const left = Object.assign({}, w.left0);
+  w.days.forEach((d, i) => d.picks.forEach((q, j) => { if (q.none || (i === di && j === pi)) return; mhWeekTake(q.needs, left); }));
+  return mhWeekAfford(c.needs, left, c.buy && c.buy.length ? new Set(c.needs.map(n => n.k)) : null);
 }
 function mhWeekSwapDay(di, dir) {
   const w = window._mhWeek, a = w && w.days[di], b = w && w.days[di + dir]; if (!a || !b || a.skipped || b.skipped) return;
@@ -29447,7 +29468,7 @@ function mhPlanReserved() {
   const res = {}; if (!mhStockOn()) return res; let o = null, plans = []; try { plans = mhPlanLoad(); } catch (_) {}
   if (!plans.length) return res; o = mhStockLoad(); const floor = mhAddDaysISO(-1);
   plans.forEach(p => { if (String(p.date || mhISO()) < floor) return;
-    (p.foods || []).forEach(f => { const k = mhShopKey(f && f.name || ''), it = o.items[k]; if (!it || it.level == null) return; const b = mhStockAmountBase(f.amount, it); if (b > 0) res[k] = (res[k] || 0) + b; }); });
+    (p.foods || []).forEach(f => { const k = mhShopKey(f && f.name || ''), it = o.items[k]; if (!it || it.level == null) return; const b = mhPlanFoodBase(f, it); if (b > 0) res[k] = (res[k] || 0) + b; }); });
   return res;
 }
 function mhStockIsLowRes(it, res) { return !!it && it.level != null && it.reorder != null && (it.level - ((res && res[it.key]) || 0)) <= it.reorder; }
