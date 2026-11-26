@@ -19,4 +19,4 @@ def s4(h):
     h.tap('#maintab-settings', 0.9); h.tap('#settingstab-import', 1.0); h.smooth('#set-databackup-wrap', 'start'); h.wait(2)
 def s5(h): h.wait(2.5)
 run_clip('on_your_pc', LINES, [s0, s1, s2, s3, s4, s5], 'http://localhost:5757/?demo=doris', viewport=(1280, 720), trim_lead=True)
-sheet('on_your_pc', [3, 12, 20, 30, 40, 50, 60])
+sheet('on_your_pc', [3, 14, 22, 30, 38, 48, 56])
