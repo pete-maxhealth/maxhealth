@@ -117,10 +117,14 @@ def clean(raw, order=None, choices=None):
     for k in kept:
         members = k['members']                       # best-ranked first
         r = dict(k['raw'])
+        if not r.get('route'): r.pop('track', None)          # a track belongs to the route it was recorded with
         for f in ('title', 'hr_max', 'route', 'extra'):
             if not r.get(f):
                 for m in members[1:]:
-                    if m['raw'].get(f): r[f] = m['raw'][f]; break
+                    if m['raw'].get(f):
+                        r[f] = m['raw'][f]
+                        if f == 'route' and m['raw'].get('track'): r['track'] = m['raw']['track']
+                        break
         differ, chosen_src = {}, {}
         sid = k['id']
         skey = session_key(min(m['start'] for m in members))
@@ -142,7 +146,7 @@ def clean(raw, order=None, choices=None):
         if r.get('title') and str(r['title']).strip().lower() != row['type'].lower(): row['title'] = str(r['title']).strip()
         for f in DIFFER_FIELDS + ('hr_max',):
             if isinstance(r.get(f), (int, float)) and r[f] > 0: row[f] = round(r[f], 1)
-        for f in ('route', 'extra', 'effort'):
+        for f in ('route', 'track', 'extra', 'effort'):
             if r.get(f): row[f] = r[f]
         if len(members) > 1:
             others = sorted({source_label(m['source']) for m in members[1:]} - {row['source']})
@@ -186,6 +190,26 @@ def _num(el, name):
             except ValueError: return None
     return None
 
+def _route_and_track(pts, start, max_points=300):
+    """Sampled route plus a matching `track` for the analysis view. `pts` = dicts with t (datetime), lat, lon, hr (all optional but t).
+    track[i] = [seconds since start, heart rate or None, metres travelled so far or None], one per route point, so the two always line up.
+    Distance is added up over EVERY point (not just the sampled ones), so the sampling does not shave corners off it."""
+    cum, last, run = [], None, 0.0
+    for p in pts:
+        if p.get('lat') is not None and p.get('lon') is not None:
+            if last is not None: run += _haversine(last, (p['lat'], p['lon']))
+            last = (p['lat'], p['lon']); cum.append(run)
+        else: cum.append(None)
+    step = max(1, len(pts) // max_points)
+    route, track = [], []
+    for i in range(0, len(pts), step):
+        p = pts[i]
+        if p.get('lat') is None or p.get('lon') is None: continue
+        route.append([round(p['lat'], 6), round(p['lon'], 6)])
+        track.append([max(0, round((p['t'] - start).total_seconds())), round(p['hr']) if p.get('hr') else None, round(cum[i]) if cum[i] is not None else None])
+    return route, track
+
+
 def parse_tcx(path, max_route_points=300):
     """TCX file -> one raw session in the shared shape (core + known fields + `extra`). Returns None if there is no usable activity."""
     try: root = ET.parse(path).getroot()
@@ -215,8 +239,7 @@ def parse_tcx(path, max_route_points=300):
     total = _num(lap, 'TotalTimeSeconds') if lap is not None else None
     avg_hr = _num(lap.find('.//{*}AverageHeartRateBpm'), 'Value') if lap is not None and lap.find('.//{*}AverageHeartRateBpm') is not None else None
     max_hr = _num(lap.find('.//{*}MaximumHeartRateBpm'), 'Value') if lap is not None and lap.find('.//{*}MaximumHeartRateBpm') is not None else None
-    step = max(1, len(pts) // max_route_points)
-    route = [[round(p['lat'], 6), round(p['lon'], 6)] for p in pts[::step] if p['lat'] is not None and p['lon'] is not None]
+    route, track = _route_and_track(pts, start, max_route_points)
     extra = {}
     if sport: extra['sport_in_file'] = {'value': sport}
     if lap is not None and lap.find('{*}Intensity') is not None: extra['intensity'] = {'value': lap.find('{*}Intensity').text}
@@ -231,7 +254,7 @@ def parse_tcx(path, max_route_points=300):
            'distance_m': _num(lap, 'DistanceMeters') if lap is not None else None,
            'kcal': _num(lap, 'Calories') if lap is not None else None,
            'hr_avg': avg_hr or (round(sum(hrs) / len(hrs)) if hrs else None), 'hr_max': max_hr or (max(hrs) if hrs else None),
-           'device': dev, 'route': route, 'extra': extra}
+           'device': dev, 'route': route, 'track': track if route else [], 'extra': extra}
     return {k: v for k, v in out.items() if v not in (None, '', [], {})}
 
 
@@ -260,9 +283,10 @@ def parse_fit(path, max_route_points=300):
     end = recs[-1]['timestamp'] if recs and recs[-1].get('timestamp') else sess.get('timestamp')
     if not end or end <= start: return None
     deg = 180.0 / 2 ** 31
-    step = max(1, len(recs) // max_route_points)
-    route = [[round(r['position_lat'] * deg, 6), round(r['position_long'] * deg, 6)] for r in recs[::step]
-             if r.get('position_lat') is not None and r.get('position_long') is not None]
+    fpts = [{'t': r['timestamp'], 'hr': r.get('heart_rate'),
+             'lat': r['position_lat'] * deg if r.get('position_lat') is not None else None,
+             'lon': r['position_long'] * deg if r.get('position_long') is not None else None} for r in recs if r.get('timestamp')]
+    route, track = _route_and_track(fpts, start, max_route_points)
     sport = sess.get('sport') or ''
     sub = sess.get('sub_sport') or ''
     extra = {}
@@ -287,7 +311,7 @@ def parse_fit(path, max_route_points=300):
            'start': iso(start), 'end': iso(end), 'active_s': sess.get('total_timer_time'),
            'distance_m': sess.get('total_distance'), 'kcal': sess.get('total_calories'),
            'hr_avg': sess.get('avg_heart_rate'), 'hr_max': sess.get('max_heart_rate'),
-           'device': dev, 'route': route, 'extra': extra}
+           'device': dev, 'route': route, 'track': track if route else [], 'extra': extra}
     return {k: v for k, v in out.items() if v not in (None, '', [], {})}
 
 
@@ -331,15 +355,14 @@ def parse_gpx(path, max_route_points=300):
     typ = 'other_workout'
     for w in ('walking', 'running', 'cycling', 'swimming', 'hiking'):
         if w in name.lower(): typ = w
-    step = max(1, len(pts) // max_route_points)
-    route = [[round(p['lat'], 6), round(p['lon'], 6)] for p in pts[::step]]
+    route, track = _route_and_track(pts, start, max_route_points)
     extra = {'distance_calculated': {'value': True}}
     eles = [p['ele'] for p in pts if p['ele'] is not None]
     if eles and any(e != 0 for e in eles): extra['elevation_max'] = {'value': max(eles), 'unit': 'm'}
     iso = lambda d: d.strftime('%Y-%m-%dT%H:%M:%SZ')
     out = {'id': 'zepp:' + iso(start), 'source': 'zepp', 'type': typ, 'start': iso(start), 'end': iso(end),
            'distance_m': round(dist), 'hr_avg': round(sum(hrs) / len(hrs)) if hrs else None, 'hr_max': max(hrs) if hrs else None,
-           'device': creator, 'route': route, 'extra': extra}
+           'device': creator, 'route': route, 'track': track if route else [], 'extra': extra}
     return {k: v for k, v in out.items() if v not in (None, '', [], {})}
 
 

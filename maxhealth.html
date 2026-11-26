@@ -20070,6 +20070,7 @@ function loadSavedPrompts() {
       { id: 12, name: 'Compliant + well-rested days', text: 'How many days this month was I both under my carb ceiling and got at least 7 hours of sleep?', scope: 'history' },
     ];
     MH_TIMING_PROMPTS.forEach(([name, text], i) => seed.push({ id: 13 + i, name, text, pinned: false, scope: 'history' })); localStorage.setItem('mh_prompts_timing_v1', '1');
+    MH_WORKOUT_PROMPTS.forEach(([name, text], i) => seed.push({ id: 13 + MH_TIMING_PROMPTS.length + i, name, text, pinned: false, scope: 'history' })); localStorage.setItem('mh_prompts_workouts_v1', '1');
     localStorage.setItem('mh_saved_prompts', JSON.stringify(seed));
     return _spAdapt(seed);
   }
@@ -20081,9 +20082,18 @@ function loadSavedPrompts() {
       MH_TIMING_PROMPTS.forEach(([name, text]) => { if (!list.some(p => p && p.name === name)) list.push({ id: ++id, name, text, pinned: false, scope: 'history' }); });
       localStorage.setItem('mh_saved_prompts', JSON.stringify(list)); localStorage.setItem('mh_prompts_timing_v1', '1');
     }
+    // v3.10.1509: workout example questions, added once to people who already have a saved list (new installs get them from the seed above). Ordinary prompts: editable and deletable.
+    if (Array.isArray(list) && !localStorage.getItem('mh_prompts_workouts_v1')) {
+      let id = list.reduce((m, p) => Math.max(m, +p.id || 0), 0);
+      MH_WORKOUT_PROMPTS.forEach(([name, text]) => { if (!list.some(p => p && p.name === name)) list.push({ id: ++id, name, text, pinned: false, scope: 'history' }); });
+      localStorage.setItem('mh_saved_prompts', JSON.stringify(list)); localStorage.setItem('mh_prompts_workouts_v1', '1');
+    }
     return _spAdapt(list);
   } catch { return []; }
 }
+const MH_WORKOUT_PROMPTS = [
+  ['How hard were my workouts?', "How did this week's workouts compare with my usual, and what does my heart rate zone time say about the effort? Use the device values as the evidence and my own effort ratings as context."],
+  ['Workouts and my food', 'On days I did a long workout, how did I eat that day and the next, and how did I sleep that night? Say how strong any link really is.']];
 const MH_TIMING_PROMPTS = [
   ['When do I eat my protein?', 'When in the day do I eat most of my protein, carbs and fat, and is that a good fit for my goal? Use my meal times.'],
   ['Protein spread', 'Is my protein spread evenly across my meals or mostly in one sitting? What would suit my goal?'],
@@ -26311,14 +26321,41 @@ function mhWoSheet(html) {
 const MH_WO_HEAD = 'font-family:\'Syne\',sans-serif;font-size:13px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;';
 const MH_WO_EXTRA = { ascent_m: ['Climbed', 'm'], descent_m: ['Descended', 'm'], elevation_max: ['Highest point', 'm'], cadence_avg: ['Cadence (average)', 'steps/min'], cadence_max: ['Cadence (highest)', 'steps/min'], step_length_mm: ['Step length', 'mm'], strides: ['Strides', ''], hr_min: ['Lowest heart rate', 'bpm'], training_effect: ['Training effect', ''], anaerobic_effect: ['Anaerobic effect', ''], training_load_peak: ['Training load peak', ''], sub_sport: ['Activity', ''], intensity: ['Intensity', ''] };
 const MH_WO_ZONE_COL = ['#64748b', '#38bdf8', '#2deb8f', '#f59e0b', '#fb7185', '#a855f7'];
-function mhWoRouteSvg(route) {
+function mhWoHrCol(hr, lo, hi) { const f = hi > lo ? Math.min(1, Math.max(0, (hr - lo) / (hi - lo))) : 0.5; return 'hsl(' + Math.round(140 - 140 * f) + ',80%,55%)'; }
+function mhWoRouteSvg(route, track) {
   if (!Array.isArray(route) || route.length < 2) return '';
-  const la = route.map(p => p[0]), lo = route.map(p => p[1]), mnA = Math.min(...la), mxA = Math.max(...la), mnO = Math.min(...lo), mxO = Math.max(...lo);
-  const k = Math.cos(((mnA + mxA) / 2) * Math.PI / 180), w = Math.max((mxO - mnO) * k, 1e-9), h = Math.max(mxA - mnA, 1e-9), sc = Math.min(280 / w, 120 / h);
-  const ox = (300 - w * sc) / 2, oy = (140 - h * sc) / 2;
-  const pt = p => ((p[1] - mnO) * k * sc + ox).toFixed(1) + ',' + (140 - ((p[0] - mnA) * sc + oy)).toFixed(1);
+  const hrs = Array.isArray(track) && track.length === route.length ? track.map(t => t && t[1]) : [], have = hrs.filter(x => x), big = have.length > 10;
+  const H = big ? 220 : 140, la = route.map(p => p[0]), lo = route.map(p => p[1]), mnA = Math.min(...la), mxA = Math.max(...la), mnO = Math.min(...lo), mxO = Math.max(...lo);
+  const k = Math.cos(((mnA + mxA) / 2) * Math.PI / 180), w = Math.max((mxO - mnO) * k, 1e-9), h = Math.max(mxA - mnA, 1e-9), sc = Math.min(280 / w, (H - 20) / h);
+  const ox = (300 - w * sc) / 2, oy = (H - h * sc) / 2;
+  const pt = p => ((p[1] - mnO) * k * sc + ox).toFixed(1) + ',' + (H - ((p[0] - mnA) * sc + oy)).toFixed(1);
   const a = pt(route[0]).split(','), b = pt(route[route.length - 1]).split(',');
-  return '<svg viewBox="0 0 300 140" style="width:100%;height:140px;display:block;background:var(--surface2);border-radius:8px;"><polyline points="' + route.map(pt).join(' ') + '" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="' + a[0] + '" cy="' + a[1] + '" r="4" fill="#2deb8f"/><circle cx="' + b[0] + '" cy="' + b[1] + '" r="4" fill="#fb7185"/></svg><div style="font-size:10px;color:var(--text3);margin-top:3px;">Green start, red finish. Drawn from the file\'s GPS points.</div>';
+  let line, key = '', note = 'Green start, red finish. Drawn from the file\'s GPS points.';
+  if (big) {
+    const mn = Math.min(...have), mx = Math.max(...have); let seg = '';
+    for (let i = 1; i < route.length; i++) { const hr = hrs[i] || hrs[i - 1]; seg += '<polyline points="' + pt(route[i - 1]) + ' ' + pt(route[i]) + '" fill="none" stroke="' + (hr ? mhWoHrCol(hr, mn, mx) : 'var(--accent)') + '" stroke-width="3.5" stroke-linecap="round"/>'; }
+    line = seg; key = '<div style="font-size:10px;color:var(--text3);margin-top:3px;line-height:1.4;">Line colour shows your heart rate, low to high (green to red).</div><div style="font-size:10px;color:var(--text3);line-height:1.4;">' + mn + '–' + mx + ' bpm</div>';
+  } else line = '<polyline points="' + route.map(pt).join(' ') + '" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+  return '<svg viewBox="0 0 300 ' + H + '" style="width:100%;height:' + H + 'px;display:block;background:var(--surface2);border-radius:8px;">' + line + '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="4.5" fill="#2deb8f" stroke="#080a0d" stroke-width="1"/><circle cx="' + b[0] + '" cy="' + b[1] + '" r="4.5" fill="#fb7185" stroke="#080a0d" stroke-width="1"/></svg><div style="font-size:10px;color:var(--text3);margin-top:3px;line-height:1.4;">' + note + '</div>' + key;
+}
+// Per-kilometre splits from the recorded track: [seconds, heart rate|null, metres][]. Only what the file recorded; a figure with no data behind it is left out.
+function mhWoSplits(track) {
+  const pts = (Array.isArray(track) ? track : []).filter(t => t && t[2] != null); if (pts.length < 3) return [];
+  const total = pts[pts.length - 1][2], at = d => { for (let i = 1; i < pts.length; i++) if (pts[i][2] >= d) { const a = pts[i - 1], b = pts[i], f = b[2] > a[2] ? (d - a[2]) / (b[2] - a[2]) : 0; return a[0] + (b[0] - a[0]) * f; } return pts[pts.length - 1][0]; };
+  const out = [], hrIn = (d0, d1) => { const v = pts.filter(t => t[2] > d0 && t[2] <= d1 && t[1]).map(t => t[1]); return v.length ? Math.round(v.reduce((x, y) => x + y, 0) / v.length) : null; };
+  let prev = 0, tPrev = pts[0][0];
+  for (let d = 1000; d <= total; d += 1000) { const t = at(d); out.push({ label: String(d / 1000), m: 1000, sec: t - tPrev, hr: hrIn(prev, d) }); prev = d; tPrev = t; }
+  if (total - prev >= 100) out.push({ label: ((total - prev) / 1000).toFixed(2) + ' km', m: total - prev, sec: pts[pts.length - 1][0] - tPrev, hr: hrIn(prev, total + 1) });
+  return out.filter(x => x.sec > 0);
+}
+function mhWoPace(sec, m) { const s = Math.round(sec / (m / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function mhWoSplitsHtml(r) {
+  const sp = mhWoSplits(r.track); if (sp.length < 2) return '';
+  const paces = sp.map(x => x.sec / (x.m / 1000)), fast = Math.min(...paces), slow = Math.max(...paces);
+  const rows = sp.map((x, i) => { const pc = paces[i], wd = slow > fast ? 100 - 55 * (pc - fast) / (slow - fast) : 100;
+    return '<div style="display:flex;align-items:center;gap:8px;font-size:12px;padding:3px 0;"><span style="width:56px;white-space:nowrap;color:var(--text3);">' + esc0(x.label) + '</span><span style="flex:1;"><span style="display:block;height:8px;width:' + wd.toFixed(0) + '%;background:var(--accent);border-radius:4px;opacity:' + (pc === fast ? 1 : 0.55) + ';"></span></span><span style="width:46px;text-align:right;color:var(--text);">' + mhWoPace(x.sec, x.m) + '</span><span style="width:62px;text-align:right;color:var(--text3);">' + (x.hr ? x.hr + ' bpm' : '') + '</span></div>'; }).join('');
+  return '<div style="font-size:11px;color:var(--text3);margin:12px 0 4px;">Each kilometre: pace per km (longer bar = faster) and average heart rate</div>' + rows
+    + '<div style="font-size:10px;color:var(--text3);margin-top:4px;line-height:1.4;">Worked out from the recorded GPS points and clock time, so the distance can differ a little from the watch\'s own figure. Time includes any pauses.</div>';
 }
 function mhWoOther(r) {
   const ex = r.extra || {}, rows = [], one = (k, v) => '<div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0;"><span style="color:var(--text3);">' + k + '</span><span style="color:var(--text);">' + esc0(v) + '</span></div>';
@@ -26331,9 +26368,9 @@ function mhWoOther(r) {
     const tot = z.reduce((a, b) => a + b, 0);
     zones = '<div style="font-size:11px;color:var(--text3);margin:10px 0 4px;">Time in heart-rate zones (as the device reports them)</div><div style="display:flex;height:14px;border-radius:7px;overflow:hidden;">' + z.map((v, i) => v > 0 ? '<div style="flex:' + v + ';background:' + MH_WO_ZONE_COL[i % 6] + ';"></div>' : '').join('') + '</div><div style="display:flex;flex-wrap:wrap;gap:4px 10px;font-size:10px;color:var(--text3);margin-top:4px;">' + z.map((v, i) => v > 0 ? '<span><span style="color:' + MH_WO_ZONE_COL[i % 6] + ';">●</span> Zone ' + i + ' ' + Math.round(v / 60) + ' min</span>' : '').join('') + '</div>';
   }
-  const map = mhWoRouteSvg(r.route);
+  const map = mhWoRouteSvg(r.route, r.track), splits = mhWoSplitsHtml(r);
   if (!rows.length && !zones && !map) return '';
-  return '<div style="font-size:11px;letter-spacing:.08em;color:var(--text3);margin:4px 0 6px;font-family:Space Mono,monospace;">OTHER DEVICE DATA</div><div style="border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:0 0 12px;">' + rows.join('') + zones + (map ? '<div style="margin-top:10px;">' + map + '</div>' : '') + '</div>';
+  return '<div style="font-size:11px;letter-spacing:.08em;color:var(--text3);margin:4px 0 6px;font-family:Space Mono,monospace;">OTHER DEVICE DATA</div><div style="border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:0 0 12px;">' + rows.join('') + zones + (map ? '<div style="margin-top:10px;">' + map + '</div>' : '') + splits + '</div>';
 }
 function mhWoOpen(i) {
   const r = _woRows[i]; if (!r) return;
@@ -55608,6 +55645,17 @@ function generateDemoWearableCSV(persona, days) {
 // decision as the shared meal pools: the generic content stays as baseline
 // variety, what's persona-specific is layered on top rather than replacing it.
 // Sample Workouts for the demo personas (made up, invented numbers; every row is "typed in" so nothing looks like a real device).
+// Demo only: a gentle out-and-back loop with a made-up heart-rate curve, so the analysis view shows working in the demo personas.
+function mhWoDemoTrack(durMin, distM, hrAvg, seed) {
+  const n = 80, route = [], track = [], zones = [0, 0, 0, 0, 0, 0], lat0 = 51.5 + (seed % 7) * 0.01, lon0 = -0.12 - (seed % 5) * 0.01, rad = distM / (2 * Math.PI) / 111320;
+  for (let i = 0; i < n; i++) {
+    const a = i / (n - 1) * 2 * Math.PI, wob = 1 + 0.18 * Math.sin(a * 3), hr = Math.round(hrAvg - 8 + 16 * Math.sin(Math.PI * i / (n - 1)) + 3 * Math.sin(a * 5));
+    route.push([+(lat0 + rad * wob * Math.sin(a)).toFixed(6), +(lon0 + rad * wob * (Math.cos(a) - 1) / Math.cos(lat0 * Math.PI / 180)).toFixed(6)]);
+    track.push([Math.round(i / (n - 1) * durMin * 60), hr, Math.round(i / (n - 1) * distM * (1 + 0.01 * Math.sin(a * 2)))]);
+    zones[Math.min(5, Math.max(0, Math.floor((hr - 90) / 14)))] += durMin * 60 / n;
+  }
+  track[n - 1][2] = Math.round(distM); return { route, track, zones: zones.map(Math.round) };
+}
 function generateDemoWorkoutsForPersona(persona) {
   const seed = String(persona.id || 'x').split('').reduce((a, c) => a + c.charCodeAt(0), 0), now = new Date(), out = [];
   const kinds = [['Walking', 55, 4200, 112, 3], ['Running', 32, 5200, 154, 7], ['Cycling', 48, 14500, 128, 5], ['Walking', 40, 3100, 108, 3], ['Strength training', 45, 0, 118, 6], ['Swimming', 35, 1100, 135, 6]];
@@ -55616,6 +55664,7 @@ function generateDemoWorkoutsForPersona(persona) {
     const st = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dAgo, 7 + ((seed + i) % 10), (i * 13) % 60), en = new Date(st.getTime() + k[1] * 60000);
     const iso = d => d.toISOString().replace('.000Z', 'Z'), r = { id: 'demo-wo-' + i, type: k[0], start: iso(st), end: iso(en), hr_avg: k[3] + ((seed + i) % 9) - 4, effort: k[4] };
     if (k[2]) r.distance_m = k[2] + ((seed * (i + 3)) % 500);
+    if (i === 0 && k[2]) { const t = mhWoDemoTrack(k[1], r.distance_m, r.hr_avg, seed); r.route = t.route; r.track = t.track; r.extra = { hr_zone_seconds: { value: t.zones, unit: 's' } }; }
     out.push(r);
   }
   return out;

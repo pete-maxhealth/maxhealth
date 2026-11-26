@@ -51,5 +51,26 @@ if all(os.path.exists(p) for p in ('/tmp/tcx/z.gpx', '/tmp/tcx/z.tcx', '/tmp/tcx
         pth = os.path.join(tempfile.mkdtemp(), 'f.json')
         for k in order: row = X.add_file_row(pth, files[k])
         check('import order %s -> one row, 6065 m, ascent kept' % '>'.join(order), len(X.load_files(pth)) == 1 and row['distance_m'] == 6065 and 'ascent_m' in row['extra'] and 'distance_calculated' not in row['extra'], row.get('distance_m'))
+
+# track (v3.10.1509): time, heart rate and distance along the route; it travels with the route it was recorded with
+import tempfile as _tf
+def _gpx(n=361, hr=True):
+    L = ['<?xml version="1.0"?><gpx version="1.1" creator="t" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Walking</name><trkseg>']
+    for i in range(0, n * 5, 5):
+        L.append('<trkpt lat="%.6f" lon="-1.0"><time>2026-11-24T09:%02d:%02dZ</time>%s</trkpt>' % (51.0 + i * 0.00001, i // 60, i % 60, '<extensions><hr>%d</hr></extensions>' % (110 + i // 30) if hr else ''))
+    L.append('</trkseg></trk></gpx>'); return ''.join(L)
+_d = _tf.mkdtemp(); _p = os.path.join(_d, 'a.gpx'); open(_p, 'w').write(_gpx())
+g = X.parse_gpx(_p)
+check('GPX track lines up with the route, one entry per point', len(g['track']) == len(g['route']) and len(g['route']) > 100, (len(g['track']), len(g['route'])))
+check('track starts at 0 s / 0 m and ends at the walk length', g['track'][0][0] == 0 and g['track'][0][2] == 0 and abs(g['track'][-1][2] - g['distance_m']) <= 3 and g['track'][-1][0] == 1800, g['track'][-1])
+check('track carries the heart rate', g['track'][0][1] == 110 and g['track'][-1][1] >= 165, (g['track'][0], g['track'][-1]))
+_p2 = os.path.join(_d, 'b.gpx'); open(_p2, 'w').write(_gpx(hr=False)); g2 = X.parse_gpx(_p2)
+check('no heart rate in the file -> None, never a made-up figure', all(t[1] is None for t in g2['track']))
+a = dict(g, id='zepp:2026-11-24T09:00:00Z', start='2026-11-24T09:00:00Z', end='2026-11-24T09:30:00Z', type='walking')
+b = {'id': 'hc-9', 'source': 'zepp', 'type': 'walking', 'start': '2026-11-24T09:00:00Z', 'end': '2026-11-24T09:30:00Z', 'distance_m': 2000, 'hr_avg': 130}
+rr = X.clean([b, a])
+check('Health Connect copy first, file copy second: the file brings its route AND its track', len(rr) == 1 and rr[0].get('route') and rr[0].get('track') and len(rr[0]['track']) == len(rr[0]['route']), len(rr))
+rr = X.clean([b, dict(a, track=None, route=None)])
+check('no route -> no track on the row', 'track' not in rr[0] and 'route' not in rr[0])
 print('\nFAILED: %d' % len(F) if F else '\nALL PASS')
 sys.exit(1 if F else 0)
