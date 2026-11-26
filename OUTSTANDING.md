@@ -66,4 +66,4 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - [x] Voice replace batch, tour v11 and 12 new Shorts published, old versions Private (26 Nov).
 - [x] YouTube clean-up done 26 Nov (Pete OK): 4 private long tours, 1 draft and 21 private Shorts deleted. Kept private: 70-min full tour, PC clip (0:50), 3:07 Stats, and the Short "Sleep on the Trends screen" (no clear public twin).
 - [ ] Brother: after update run Settings > About > SCREEN CHECK, send screenshot.
-- [ ] Still to make: a new PC video (male voice) to replace the Private one; a Guided start clip + tour floor.
+- [ ] PC video v2 (0:58, male voice, music) built and in laptop Videos as MaxedHealth_on_your_pc_v2.mp4: Pete to drag into Studio, then Max titles it, replaces the old private PC clip, playlists. Still to make: a Guided start clip + tour floor.
