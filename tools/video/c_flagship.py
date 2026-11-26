@@ -47,4 +47,4 @@ def s9(h):
     h.smooth('#title-set-carer'); h.tap('#shareRoles >> text=PT or coach', 1.2); h.tap('#shareItems >> text=Sleep', 1.2)
 def s10(h): h.wait(4.0)
 run_clip('flagship', LINES, [s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10], 'http://localhost:5757/?demo=alex', setup=setup)
-sheet('flagship', [2, 12, 24, 36, 50, 64, 80, 100, 116, 132, 150])
+sheet('flagship', [2, 12, 24, 36, 50, 64, 80, 96, 108, 114])
