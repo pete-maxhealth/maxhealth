@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1514 (26 Nov 2026)
+Log chat: after the first photo, an "➕ Add 2nd photo (pack + label)" button appears under it (gone at 3 photos), so people can see that a new food can be read from two photos. Both the 📷 and 🖼 buttons already added more photos; now it is visible. Tests p564 (new), p538, p354, p537.
+
 ## v3.10.1513 (26 Nov 2026)
 Compare Metrics on a phone: the header (title and the five range buttons) wrapped over four rows and took half the screen, leaving a small window to scroll in. It is now two short rows (back and title, then the range buttons in one line). The ↑ / ↓ scroll arrows were hidden behind this full-screen page; they now show on top. Tests p563 (new), p327, p439, p107.
 
