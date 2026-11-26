@@ -11,8 +11,9 @@ REBUILT = {'01_logging_a_meal_pep': 'out_pep/c_pep_logging.mp4', '03_when_you_ea
            '12_carer_view': 'out_carer/c_carer_view.mp4', '13_code_transfer': 'out_code_transfer/c_code_transfer.mp4',
            '14_brain_health': 'out_brain_health/c_brain_health.mp4', '15_brain_prevention': 'out_brain_prevention/c_brain_prevention.mp4',
            '19_compare_periods': 'out_compare_periods/c_compare_periods.mp4', '22_flagship_one_walk': 'out_flagship/c_flagship.mp4',
-           '17_on_your_pc_landscape': 'out_on_your_pc/c_on_your_pc.mp4'}
-KEEP = {'02_voice_logging': F + '02_voice_logging.mp4', '04_compare_foods': F + '04_compare_foods.mp4', '20_two_photos': F + '20_two_photos.mp4',
+           '17_on_your_pc_landscape': 'out_on_your_pc/c_on_your_pc.mp4',
+           '04_compare_foods': 'out_compare_foods/c_compare_foods.mp4', '23_guided_start': 'out_guided_start/c_guided_start.mp4'}
+KEEP = {'02_voice_logging': F + '02_voice_logging.mp4', '20_two_photos': F + '20_two_photos.mp4',
         '09_sleep': F2 + 'sleep.mp4', '10_statistics': F2 + 'statistics.mp4',
         '16_nutrient_cover': F2 + 'nutrient_cover.mp4', '18_plan_my_week': F2 + 'plan_my_week.mp4', '21_workouts': F2 + 'workouts.mp4'}
 def run(a): return subprocess.run(a, capture_output=True, text=True)
