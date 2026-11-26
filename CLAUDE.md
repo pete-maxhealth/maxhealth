@@ -3,6 +3,7 @@
 ## Start of every session (do this BEFORE saying something does or does not exist)
 1. `git fetch origin '+refs/heads/*:refs/remotes/origin/*'`, then `git branch -a` and `git ls-remote --heads origin`. Work is often pushed on a feature branch by an earlier session; `main` alone is not the whole picture.
 2. `git log --oneline -15 --all`, `git status`, `git stash list`. Read the newest CHANGELOG.md entry and BACKLOG.md.
+2b. Read NIGHTLY_DIGEST.md (last night's sweep result, written by the overnight task; Pete no longer pastes it) and OUTSTANDING.md (the running to-do list). Tell Pete what needs him from the digest in your first reply, and tick or remove items in OUTSTANDING.md as they are cleared.
 3. If the user says work was done earlier today and you cannot find it, keep looking (other branches, `gh api repos/pete-maxhealth/maxhealth/branches`, recent events) and say plainly that you may have lost context. Never tell the user it does not exist until every branch has been checked.
 
 ## Release routine
