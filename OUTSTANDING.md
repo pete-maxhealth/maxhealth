@@ -49,3 +49,10 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - Content: features that cannot be filmed (barcode, label, photo, AI) are still mentioned; says when a subject has a deeper second demo; evidence labels and "sample data, not medical advice" where relevant.
 - Finish: title card and end card in the same style, chapter list, accurate title and description, thumbnail, right playlist, old version Private; played through start to finish once after upload.
 - Check method: Max extracts frames at the start, middle and end and every scene change, and measure loudness, before delivery; Pete does the final taste check on a few clips.
+
+## Voice design (Pete, 26 Nov 2026)
+- Narrator: Achird (male) on all new videos and a few re-voiced existing ones.
+- Person speaking to the app: more than one voice, e.g. Doris (female, Kore/Sulafat/Vindemiatrix family) and at least one other; the narrator voice is never also the speaker in the same clip.
+- App / AI reply (read-aloud): the standard computerised device voice, because that is what users get. Made locally with Piper (flat, no expression) for now; ideal later: record the real Android read-aloud on Pete's phone.
+- Typical clip with all three: someone adds a recipe item or asks the AI by voice, the app answers in the device voice, the narrator explains.
+- Needs the phone for the Gemini voices (narrator and speakers); the device voice does not.
