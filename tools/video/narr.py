@@ -33,7 +33,12 @@ def style_for(clip, role):
     return STYLE['persona' if ((role == 'alan') != swapped(clip)) else 'narrator']
 
 
+# 26 Nov 2026 (Pete): every voice should narrate about the same number of videos. The hash gave Kore 7, Sulafat 5, Vindemiatrix 3, so two Kore clips move to Vindemiatrix (7 male / 5 / 5 / 5).
+OVERRIDE = {'dup_check': 'Vindemiatrix', 'recipe_steps': 'Vindemiatrix'}
+
+
 def narrator_for(clip):
+    if clip in OVERRIDE: return OVERRIDE[clip]
     return NARRATORS[int(hashlib.sha1(clip.encode()).hexdigest(), 16) % len(NARRATORS)]
 
 
