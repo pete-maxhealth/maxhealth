@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1518 (26 Nov 2026)
+Guided start [roadmap:guided-start]. A fixed path of 8 hints (Today, Log, Library, History, Shopping, Move, Insights, Settings), each a small bubble with an arrow at the real tab, one at a time. Next and Back, or just tap the highlighted tab. The ✕ hides a hint until the app is next opened; Turn guide off (on the hint) stops it; Settings > Guided start has the on/off switch, a Replay button and a "?" (and is in the Settings search, show/hide and reorder lists). Shown once to everyone, including existing users, on their next open; resumes where it left off after a reload. Never in demo mode or under automated testing unless forced (mh_guide_force). All text in the eight languages (tools/lang_add_guided_start.py). Test p567.
+
 ## v3.10.1517 (26 Nov 2026)
 Languages: the remaining Workouts words are translated in all eight languages: the undo toasts (choice put back, hidden sessions restored, hidden again, import taken back), the average heart rate and effort field labels, the two saved-prompt titles, the Workouts line in the share list, "Hide from Move", and the Move tab itself (which was still English everywhere). Machine-assisted wording like the other packs. Pack: tools/lang_add_workouts_words.py.
 

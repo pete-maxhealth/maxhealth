@@ -471,3 +471,8 @@ Before any merge: list every place the tile appears, keep show/hide and saved or
 - Roles stored per library ingredient (v1: built-in meat role plus the existing swap groups; salad base/extra roles need Pete's confirmation of the list).
 - getTargets() reads the typed targets only; the weight goal is not folded in. A weight-goal change that does not change the typed targets will not trigger the re-fit.
 - Video: tour floor "Shopping: week plan sources" and a short clip (male narrator).
+
+## Guided start: not done yet (26 Nov 2026, v3.10.1518)
+- Video: tour floor "Guided start" and a short clip (male narrator; low typing); Pete asked for a preview, so it shows once to him and Jill on first open.
+- Possible later: AI "where do I find...?" that points an arrow at the answer; per-screen hints beyond the 8 tabs; hint when a card is empty.
+- Arrow placement is checked on a 390 px phone only; check a tablet/desktop width and the Android launcher WebView on a real device.

@@ -315,6 +315,26 @@ Every item being built or shipped carries the same steps. Items not started yet 
   - [ ] Video: clip, tour floor, playlist
   - [ ] Persona test walks it end to end
   - [x] CHANGELOG entry marked [roadmap:id]
+- **Guided start: hints that walk you round the app** (shipped)
+  - [x] Show/hide control
+  - [x] Reorder controls
+  - [x] Filter pill entry
+  - [x] "?" for text longer than a couple of lines
+  - [-] Standard date range (if it has a period)
+  - [x] Settings tile or entry
+  - [x] Uniform look checked side by side, light and dark
+  - [x] Findable in the search list
+  - [-] AI context
+  - [-] Reports / clinician report
+  - [-] History
+  - [-] Backup / export
+  - [-] Carer/clinician share (opt-in only)
+  - [x] Language strings in all packs
+  - [-] Demo personas carry sample data
+  - [x] User guide
+  - [ ] Video: clip, tour floor, playlist
+  - [x] Persona test walks it end to end
+  - [x] CHANGELOG entry marked [roadmap:id]
 
 ## Videos still to make (shipped or released features without a clip)
 - What you really burn (playlist: Insights and reports; tour floor: ?)
@@ -322,6 +342,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - More languages (playlist: ?; tour floor: ?)
 - Workouts (playlist: Move and body; tour floor: Workouts: every session in one list)
 - Week plan: choose what it can use (playlist: Shopping and cupboards; tour floor: Shopping: week plan sources)
+- Guided start: hints that walk you round the app (playlist: Start here; tour floor: Guided start: hints for your first days)
 
 ## User guide still to update
 - Phone setup backup: no guide keyword set

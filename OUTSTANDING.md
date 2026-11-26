@@ -60,3 +60,4 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - Not decided: whether the flagship should include a canned AI answer (would be sample data, must say so) or only show the saved prompts list.
 
 - [ ] Pete's walk (26 Nov): recorded on Amazfit (Zepp) and RingConn. After it syncs, import both (originals needed for track/analysis); they should merge into one Workouts entry, with Sources differ if more than 5% apart. Check it appears and the route/analysis show.
+- [ ] Guided start (v1518): check on the phone: it shows on first open; arrows land on the right tabs; Turn guide off and Settings > Guided start work. Then a video floor + clip.
