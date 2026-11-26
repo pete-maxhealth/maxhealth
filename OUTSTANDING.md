@@ -30,7 +30,7 @@
 
 ## Previous work to assess / later
 - Calendar exercise markers (History). Weekly workouts Trends card (full new-card checklist; own piece).
-- Translate Workouts "?" texts, History line, Reports block.
+- Translations: Workouts toasts, labels, prompt titles, Move tab done (v1517). Still open: Workouts "?" help bodies and the long saved-prompt texts (check they are in the packs), Reports block and History line wording once the demo shows them.
 - Parked: near-match hint, RingConn backfill, launcher stays 14 days.
 - FIT parsing needs `fitdecode` on the server; check data/exercise_files.json is in the server backup; gradle-wrapper.jar missing from launcher zips.
 

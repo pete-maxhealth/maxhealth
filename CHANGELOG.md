@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1517 (26 Nov 2026)
+Languages: the remaining Workouts words are translated in all eight languages: the undo toasts (choice put back, hidden sessions restored, hidden again, import taken back), the average heart rate and effort field labels, the two saved-prompt titles, the Workouts line in the share list, "Hide from Move", and the Move tab itself (which was still English everywhere). Machine-assisted wording like the other packs. Pack: tools/lang_add_workouts_words.py.
+
 ## v3.10.1516 (26 Nov 2026)
 Plan my week now uses up your stock as it builds the week [roadmap:week-plan-sources]. Every food a day takes is deducted from what is left, so two omelettes in the cupboard means at most two omelettes in the week, and a meal that no longer fits is skipped or swapped. Planned weeks you have already added keep reserving stock as before (from yesterday on). A serving of a food counted in 'each' under its own name counts as one each, in both the builder and the reservation; nothing else is guessed. Test p565 extended.
 
