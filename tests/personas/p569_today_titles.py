@@ -50,7 +50,7 @@ with fresh_server() as root, sync_playwright() as pw:
     # Screen check
     ev("switchTab('settings', document.getElementById('maintab-settings'))"); page.wait_for_timeout(600)
     check('Settings search list has Screen check', ev("SITE_SEARCH_SETTINGS.some(x=>x.label==='Screen check')"))
-    ev("(()=>{const d=document.createElement('div');d.id='testwide';d.style.cssText='width:700px;height:10px;flex:none';document.getElementById('dashSection-daymode').appendChild(d)})()")
+    ev("(()=>{const d=document.createElement('div');d.id='testwide';d.style.cssText='width:700px;height:10px;flex:none';document.body.appendChild(d)})()")
     ev("mhScreenCheck()"); page.wait_for_timeout(3500)
     out = ev("document.getElementById('mhScreenCheckOut').textContent")
     check('Screen check reports version, window and every screen', 'Version v3.10.' in out and all(t in out for t in ('TODAY:', 'LOG:', 'INSIGHTS:', 'SETTINGS:')), out[:200])
