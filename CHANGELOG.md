@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1522 (26 Nov 2026)
+Today: Water and Macro ratio get the standard "?" beside the card name (same as Fibre and Meal plan) with a short explanation under the card; the Guided start tile tour picks them up, so Today now offers five tiles [roadmap:guided-start]. Texts translated in the eight languages (tools/lang_add_today_help.py). Checked with p567, p568 and the Water tests p489, p548, p549. Still without a "?": Weight, Day mode, Ketosis/Carbs, Calories & macros, Goal check (no title row), and the dynamic Symptoms, Treatment and Weather cards (BACKLOG).
+
 ## v3.10.1521 (26 Nov 2026)
 Guided start signposts the tile tour [roadmap:guided-start]. "Tiles on this screen →" is now a proper button (same style as Next and Back) instead of a small link; the Today hint says the small ? on a tile explains it and points to the button; the Settings hint says the guide can be replayed, tiles included. The two changed hint texts are translated in the eight languages (tools/lang_add_guided_signpost.py). Tests p567, p568.
 
