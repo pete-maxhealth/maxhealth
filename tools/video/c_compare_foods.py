@@ -5,7 +5,7 @@ LINES = [
  "Does a food go with how you feel, or how you sleep? Open Insights, Trends, then Compare Metrics.",
  "Search your own logged foods, or just tap a suggestion. Foods and food groups come only from what you have actually logged.",
  "Their lines sit on the same chart as your other metrics, so you can see them side by side.",
- "A day with meals but without that food reads zero. A day with nothing logged is a gap, never a guess.",
+ "Give each food its own look: lines, bars or points. A day with meals but without that food reads zero, and a day with nothing logged is a gap, never a guess.",
  "Take any food off with its cross. It also goes into the AI summary and your reports. Sample data shown. Not medical advice.",
 ]
 def s0(h):

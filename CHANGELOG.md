@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1524 (26 Nov 2026)
+Today: the Symptoms ("How are you today?") and Treatment sessions cards get the standard "?" beside the title with a short explanation under it (opens and closes, stays where you leave it, does not fold the card); the Guided start tile tour picks them up; texts translated in all eight languages. Screen check no longer lists sideways-scrolling chip strips that sit inside the window. Weather is not changed (it needs a live forecast to draw). Tests p570, p569 and neighbours.
+
 ## v3.10.1523 (26 Nov 2026)
 Today: Weight, Day mode, Ketosis / Carbs, Calories & macros and Goal check now have a proper title row with the standard "?" beside the name (same as Water) and a short explanation under it; the Guided start tile tour picks them up. Controls (up, down, show/hide, hide) sit on the same row as the Water tile. Settings > About: new SCREEN CHECK button for "part of my screen is cut off": it measures every main screen and lists anything wider than the window (sideways-scrolling strips are ignored). Help texts and the new labels translated into all eight languages; screen-check output stays English. Test p569.
 
