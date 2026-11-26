@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 import narr
 RING = """(xy)=>{const d=document.createElement('div');d.style.cssText='position:fixed;z-index:99999;pointer-events:none;width:46px;height:46px;border-radius:50%;border:4px solid #0ea875;background:rgba(14,168,117,.25);left:'+(xy[0]-23)+'px;top:'+(xy[1]-23)+'px;transition:all .45s ease-out;opacity:1';document.body.appendChild(d);requestAnimationFrame(()=>{d.style.transform='scale(1.7)';d.style.opacity='0'});setTimeout(()=>d.remove(),600)}"""
 class H: pass
-def run_clip(name, lines, steps, url, setup=None, viewport=(540, 960)):
+def run_clip(name, lines, steps, url, setup=None, viewport=(540, 960), trim_lead=False):
     assert len(lines) == len(steps)
     OUT = f'/home/claude/voice/clip/out_{name}'; os.makedirs(OUT, exist_ok=True)
     segs = []; engines = []
@@ -41,7 +41,9 @@ def run_clip(name, lines, steps, url, setup=None, viewport=(540, 960)):
             if left > 0: page.wait_for_timeout(int(left * 1000))
         page.wait_for_timeout(600); ctx.close(); br.close()
     vid = sorted(glob.glob(f'{OUT}/vid/*.webm'), key=os.path.getmtime)[-1]
-    cmd = ['ffmpeg', '-y', '-i', vid] + sum([['-i', s[0]] for s in segs], [])
+    lead = max(0.0, starts[0] - 0.4) if trim_lead else 0.0   # drop the page-load / setup seconds before the first line
+    starts = [x - lead for x in starts]
+    cmd = ['ffmpeg', '-y'] + (['-ss', f'{lead:.2f}'] if lead else []) + ['-i', vid] + sum([['-i', s[0]] for s in segs], [])
     fc = ''.join(f'[{i+1}:a]adelay={int(starts[i]*1000)}|{int(starts[i]*1000)}[a{i}];' for i in range(len(segs)))
     fc += ''.join(f'[a{i}]' for i in range(len(segs))) + f'amix=inputs={len(segs)}:normalize=0,loudnorm=I=-16:TP=-1.5[aout];[0:v]scale={min(viewport[0]*2,1920)}:{min(viewport[0]*2,1920)*viewport[1]//viewport[0]//2*2}:flags=lanczos[vout]'
     subprocess.run(cmd + ['-filter_complex', fc, '-map', '[vout]', '-map', '[aout]', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-c:a', 'aac', '-shortest', f'{OUT}/c_{name}.mp4'], check=True, capture_output=True)

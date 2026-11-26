@@ -20,10 +20,12 @@ _src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'c_workouts
 exec(_src[_src.index('d1 = '):_src.index('def s0')])     # the invented walk, ring session and setup(h), shared with the Workouts clip
 def scr(h, y, sec=1.6): h.page.evaluate("window.scrollBy({top:%d,behavior:'smooth'})" % y); h.wait(sec)
 def sheet_scroll(h, y, sec=1.8): h.page.evaluate("(()=>{const s=document.getElementById('woSheet'); const c=s.querySelector('div'); (c||s).scrollBy({top:%d,behavior:'smooth'})})()" % y); h.wait(sec)
+SEED = "(()=>{const p=loadSavedPrompts(); if(!p.some(x=>x.name==='Walk and breakfast')){p.unshift({id:901,name:'Walk and breakfast',text:'Did my breakfast change how my morning walk went? Put my heart rate zones and distance next to what I ate.',scope:'today'}); saveSavedPrompts(p);}})()"
+def setup2(h): setup(h); h.page.evaluate(SEED); h.page.evaluate("var o=document.getElementById('onboardingOverlay'); if(o) o.style.display='none'")
 def s0(h): h.wait(2.5)
 def s1(h):
     h.tap('#maintab-log', 1.0); h.tap('#searchBtn', 0.9); h.page.fill('#foodSearchInput', 'egg'); h.wait(1.4)
-    h.tap('#foodSearchPanel >> text=Egg, boiled', 1.0)
+    h.tap('#foodSearchPanel >> text=Egg, boiled', 1.2); h.tap('text=60g (1 egg)', 1.0); h.tap('button:has-text("LOG →")', 2.2)
 def s2(h):
     h.page.evaluate("(()=>{const b=document.querySelector('[onclick*=closeFoodSearch]'); if(b) b.click()})()"); h.wait(0.6)
     h.tap('#searchBtn', 0.8); h.wait(2.5)
@@ -37,7 +39,7 @@ def s6(h):
     h.page.evaluate("(()=>{const b=[...document.querySelectorAll('#woSheet button')].find(x=>/6\\.41 km|6\\.07 km/.test(x.textContent)); if(b) b.scrollIntoView({behavior:'smooth',block:'center'})})()"); h.wait(1.4)
     h.tap('#woSheet button:has-text("6.07 km")', 1.8); h.tap('.toast-undo', 1.6); h.tap('#woSheet button:has-text("6.41 km")', 1.5)
 def s7(h):
-    h.page.evaluate("mhWoClose()"); h.wait(0.6); h.tap('#maintab-log', 0.9); h.tap('text=Browse saved prompts', 1.5); h.wait(2.5)
+    h.page.evaluate("mhWoClose()"); h.wait(0.6); h.tap('#maintab-log', 0.9); h.tap('text=Browse saved prompts', 1.5); h.wait(1.2); h.wait(3.2)
 def s8(h):
     h.page.evaluate("closeSavedPromptsManager()"); h.wait(0.5)
     h.tap('#maintab-today', 0.9); h.page.evaluate("mhWeekStart()"); h.wait(3.5)
@@ -46,5 +48,5 @@ def s9(h):
     h.page.evaluate("var w=document.getElementById('set-carer-wrap'); if(w.style.display==='none') toggleSection('set-carer','set-carer-wrap','set-carer-icon')")
     h.smooth('#title-set-carer'); h.tap('#shareRoles >> text=PT or coach', 1.2); h.tap('#shareItems >> text=Sleep', 1.2)
 def s10(h): h.wait(4.0)
-run_clip('flagship', LINES, [s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10], 'http://localhost:5757/?demo=alex', setup=setup)
+run_clip('flagship', LINES, [s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10], 'http://localhost:5757/?demo=alex', setup=setup2, trim_lead=True)
 sheet('flagship', [2, 12, 24, 36, 50, 64, 80, 96, 108, 114])
