@@ -57,7 +57,7 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 
 ## Voices batch (done 26 Nov 2026)
 - 39 male-narrator lines made on the phone and merged. Rebuilt with music: sleep, statistics, workouts, nutrient cover, plan my week, flagship draft (1:56) and the full tour (14:57, tour v9). Files are in the laptop Videos folder (MaxedHealth_*_v3 / _v1 / _draft / tour_v9_malevoice). Waiting for Pete to watch and approve; then upload and set the old versions Private (Alba 1:10 tour, 3:07 Stats, 0:50 PC).
-- Flagship v2 (26 Nov, 1:47): egg now logged on screen, load lead-in trimmed, "Walk and breakfast" saved prompt seeded; music + loudness matched. In laptop Videos as MaxedHealth_flagship_one_walk_v2.mp4, waiting for Pete to watch. Not changed: narration (needs new Gemini lines from the phone if wording changes), saved-prompt answer not shown (AI offline in clips).
+- Flagship v2 "One walk, three answers" (RLXgY6jHeEY, 1:48, vertical so YouTube lists it under Shorts) uploaded by Pete, titled, chaptered, Private. Waiting for Pete to watch and say go: then Public, first in "Start here", featured on channel home. Narration unchanged.
 - Not decided: whether the flagship should include a canned AI answer (would be sample data, must say so) or only show the saved prompts list.
 
 - [ ] Pete's walk (26 Nov): recorded on Amazfit (Zepp) and RingConn. After it syncs, import both (originals needed for track/analysis); they should merge into one Workouts entry, with Sources differ if more than 5% apart. Check it appears and the route/analysis show.
