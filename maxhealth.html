@@ -3189,7 +3189,9 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
              sauce, an unusual cut, a regional dish) - the person should get
              to choose, not only see this after a failure. -->
         <span onclick="tryAISearchForIngredient(document.getElementById('foodSearchInput').value.trim())" style="font-size:11px;color:var(--accent);text-decoration:underline;cursor:pointer;white-space:nowrap;">✨ Try AI</span>
-        <span id="mh2pOpen" onclick="mh2pStart()" style="font-size:11px;color:var(--accent);text-decoration:underline;cursor:pointer;white-space:nowrap;">📷 Two photos</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <button class="copy-btn" id="mh2pOpen" onclick="mh2pStart()" style="width:auto;font-size:12px;padding:6px 10px;">📷 Two photos (pack + label)</button>
       </div>
       <!-- Library ingredients - checked FIRST, instant, no network. Most
            everyday staples (basil, chicken stock, garlic) are far more
@@ -6722,7 +6724,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1510'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1511'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -24114,40 +24116,65 @@ function mhWeekBuild(startOffset) {
   for (let d = startOffset || 1; d < (startOffset || 1) + 7; d++) {
     const date = localISODate(new Date(Date.now() + d * 864e5)), day = { date, picks: [], skipped: existing.some(p => p.date === date), kcal: 0, protein: 0, carbs: 0 };
     if (!day.skipped) MH_WEEK_SLOTS.forEach(([time, share]) => {
-      const target = t.kcal * share, pShare = t.protein * share; let best = null, bs = 1e9;
+      const target = t.kcal * share, pShare = t.protein * share, ranked = [];
       cands.forEach(c => {
         if (day.picks.some(p => p.name === c.name)) return;
         if (t.carbs && day.carbs + c.carbs > t.carbs) return;
         const u = used[c.name] || 0, leftover = c.cooked > u;
         const s = Math.abs(c.kcal - target) / target + (leftover ? 0 : 0.35 * u) - (c.soon ? 0.25 : 0) - (leftover ? 0.3 : 0) + 0.3 * Math.max(0, (pShare - c.protein) / (pShare || 1));
-        if (s < bs - 1e-9 || (Math.abs(s - bs) < 1e-9 && best && c.name < best.name)) { bs = s; best = c; }
+        ranked.push({ c, s, u });
       });
-      if (!best) { day.picks.push({ time, none: true }); return; }
+      ranked.sort((x, y) => (Math.abs(x.s - y.s) < 1e-9 ? (x.c.name < y.c.name ? -1 : 1) : x.s - y.s));
+      if (!ranked.length) { day.picks.push({ time, none: true }); return; }
+      const best = ranked[0].c;
       used[best.name] = (used[best.name] || 0) + 1;
-      const why = [best.soon ? 'uses food that needs using up' : '', best.cooked > (used[best.name] - 1) ? 'cooked leftovers' : ''].filter(Boolean).join(', ');
-      day.picks.push({ time, name: best.name, kind: best.kind, foods: best.foods, kcal: Math.round(best.kcal), protein: Math.round(best.protein), carbs: Math.round(best.carbs * 10) / 10, why });
+      const mkPick = (c, u0) => ({ time, name: c.name, kind: c.kind, foods: c.foods, kcal: Math.round(c.kcal), protein: Math.round(c.protein), carbs: Math.round(c.carbs * 10) / 10,
+        why: [c.soon ? 'uses food that needs using up' : '', c.cooked > u0 ? 'cooked leftovers' : ''].filter(Boolean).join(', ') });
+      const pick = mkPick(best, used[best.name] - 1);
+      pick.alts = ranked.slice(0, 6).map(r => mkPick(r.c, r.u));   // the best few for this slot, in order: "Another idea" steps through them
+      pick.alt = 0; day.picks.push(pick);
       day.kcal += best.kcal; day.protein += best.protein; day.carbs += best.carbs;
     });
     days.push(day);
   }
   return { days, cands: cands.length, stock, t };
 }
+// Preview-only changes (nothing is saved until Add): "Another idea" steps one slot through its best few meals; "Day before / Day after" swaps a whole day's meals with the neighbouring day.
+function mhWeekTotals(d) { d.kcal = d.protein = d.carbs = 0; d.picks.forEach(p => { if (p.none) return; d.kcal += p.kcal; d.protein += p.protein; d.carbs += p.carbs; }); }
+function mhWeekReroll(di, pi) {
+  const w = window._mhWeek, d = w && w.days[di], p = d && d.picks[pi]; if (!p || !p.alts || p.alts.length < 2) return;
+  const taken = new Set(d.picks.filter((q, i) => i !== pi && !q.none).map(q => q.name)), t = w.t;
+  for (let k = 1; k <= p.alts.length; k++) {
+    const i = (p.alt + k) % p.alts.length, c = p.alts[i];
+    if (taken.has(c.name)) continue;
+    const others = d.picks.reduce((s, q, j) => s + (j !== pi && !q.none ? q.carbs : 0), 0);
+    if (t && t.carbs && others + c.carbs > t.carbs) continue;       // never past the day's carb ceiling
+    d.picks[pi] = Object.assign({}, c, { alts: p.alts, alt: i }); break;
+  }
+  mhWeekTotals(d); mhWeekDraw();
+}
+function mhWeekSwapDay(di, dir) {
+  const w = window._mhWeek, a = w && w.days[di], b = w && w.days[di + dir]; if (!a || !b || a.skipped || b.skipped) return;
+  const pa = a.picks; a.picks = b.picks; b.picks = pa; mhWeekTotals(a); mhWeekTotals(b); mhWeekDraw();
+}
 function mhWeekClose() { const o = document.getElementById('mhWeekModal'); if (o) o.remove(); }
-function mhWeekStart() {
-  const w = mhWeekBuild(1); window._mhWeek = w;
-  const old = document.getElementById('mhWeekModal'); if (old) old.remove();
+function mhWeekStart() { window._mhWeek = mhWeekBuild(1); mhWeekDraw(true); }
+function mhWeekDraw(fresh) {
+  const w = window._mhWeek; if (!w) return;
+  const old = document.getElementById('mhWeekModal'), keep = old && !fresh && old.firstElementChild ? old.firstElementChild.scrollTop : 0; if (old) old.remove();
   const o = document.createElement('div'); o.id = 'mhWeekModal'; o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px;';
   const e = mhPlanEsc, nPick = (w.days || []).reduce((a, d) => a + d.picks.filter(p => !p.none).length, 0);
-  const help = '<span class="mh-q" title="Details" onclick="var x=document.getElementById(\'mhWeekHelp\');x.style.display=x.style.display===\'none\'?\'block\':\'none\'">?</span><div id="mhWeekHelp" style="display:none;font-size:12px;color:var(--text3);line-height:1.5;margin:6px 0;">Seven days from tomorrow, three meals a day, picked from your saved meals and recipes that you can make from your cupboards (if you use them). Each pick is the meal nearest its share of your calorie target, kept under the day\'s carb ceiling, with a gentle penalty for repeats, a nudge towards food that needs using up, and cooked leftovers counted. A meal with a missing figure is never used. Days that already have plans are left alone. Nothing is added until you tap Add, and Undo removes exactly what was added.</div>';
+  const help = '<span class="mh-q" title="Details" onclick="var x=document.getElementById(\'mhWeekHelp\');x.style.display=x.style.display===\'none\'?\'block\':\'none\'">?</span><div id="mhWeekHelp" style="display:none;font-size:12px;color:var(--text3);line-height:1.5;margin:6px 0;">Seven days from tomorrow, three meals a day, picked from your saved meals and recipes that you can make from your cupboards (if you use them). Each pick is the meal nearest its share of your calorie target, kept under the day\'s carb ceiling, with a gentle penalty for repeats, a nudge towards food that needs using up, and cooked leftovers counted. A meal with a missing figure is never used. Days that already have plans are left alone. Not keen on a meal? Tap Another idea to step through the next best choices for that slot. Day before and Day after swap a whole day with its neighbour. Nothing is added until you tap Add, and Undo removes exactly what was added.</div>';
   const rows = !nPick ? `<div style="font-size:13px;color:var(--yellow);margin:10px 0;">${e(w.why || 'Nothing fits your targets and carb ceiling right now.')}</div>`
-    : w.days.map(d => `<div style="padding:8px 0;border-top:1px solid var(--border);"><div style="font-size:12px;font-weight:700;color:var(--text);">${e(mhPlanDateLabel(d.date))}${d.skipped ? ' <span style="font-weight:400;color:var(--text3);">already has plans, left alone</span>' : ''}</div>`
-      + d.picks.map(p => p.none ? `<div style="font-size:12px;color:var(--text3);">${e(p.time)} nothing fits</div>` : `<div style="font-size:12px;color:var(--text2);overflow-wrap:anywhere;"><strong>${e(p.time)}</strong> ${e(p.name)} <span style="color:var(--text3);">${p.kcal} kcal · ${p.protein}g P · ${p.carbs}g C${p.why ? ' · ' + e(p.why) : ''}</span></div>`).join('')
+    : w.days.map((d, di) => `<div style="padding:8px 0;border-top:1px solid var(--border);"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><div style="font-size:12px;font-weight:700;color:var(--text);flex:1;min-width:0;">${e(mhPlanDateLabel(d.date))}${d.skipped ? ' <span style="font-weight:400;color:var(--text3);">already has plans, left alone</span>' : ''}</div>`
+      + (d.skipped ? '' : (di > 0 && !w.days[di - 1].skipped ? `<button class="copy-btn" style="padding:4px 8px;font-size:11px;white-space:normal;line-height:1.25;width:auto;min-width:0;" onclick="mhWeekSwapDay(${di},-1)">↑ Day before</button>` : '') + (di < w.days.length - 1 && !w.days[di + 1].skipped ? `<button class="copy-btn" style="padding:4px 8px;font-size:11px;white-space:normal;line-height:1.25;width:auto;min-width:0;" onclick="mhWeekSwapDay(${di},1)">↓ Day after</button>` : '')) + '</div>'
+      + d.picks.map((p, pi) => p.none ? `<div style="font-size:12px;color:var(--text3);">${e(p.time)} nothing fits</div>` : `<div style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--text2);margin-top:4px;"><div style="flex:1;min-width:0;overflow-wrap:anywhere;"><strong>${e(p.time)}</strong> ${e(p.name)} <span style="color:var(--text3);">${p.kcal} kcal · ${p.protein}g P · ${p.carbs}g C${p.why ? ' · ' + e(p.why) : ''}</span></div>${p.alts && p.alts.length > 1 ? `<button class="copy-btn" style="flex:none;padding:4px 8px;font-size:11px;white-space:normal;line-height:1.25;width:auto;min-width:0;" onclick="mhWeekReroll(${di},${pi})">🔄 Another idea</button>` : ''}</div>`).join('')
       + (d.skipped || !d.picks.some(p => !p.none) ? '' : `<div style="font-size:11px;color:var(--text3);margin-top:2px;">Day: ${Math.round(d.kcal)} kcal${w.t && w.t.kcal ? ' of ' + w.t.kcal : ''} · ${Math.round(d.protein)}g protein · ${Math.round(d.carbs)}g carbs${w.t && w.t.carbs ? ' (ceiling ' + w.t.carbs + ')' : ''}</div>`) + '</div>').join('');
   o.innerHTML = `<div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;max-width:420px;width:100%;max-height:88vh;overflow:auto;box-sizing:border-box;">
     <div style="display:flex;align-items:center;gap:8px;"><button class="mh-x" onclick="mhWeekClose()" aria-label="Back" style="cursor:pointer;">←</button><div style="font-weight:700;font-size:15px;">Plan my week</div>${help}</div>
     <div style="font-size:12px;color:var(--text3);margin:6px 0;">From ${w.cands} meal${w.cands === 1 ? '' : 's'} you can make${w.stock ? ' from your cupboards' : ''}.</div>${rows}
     <div style="display:flex;gap:8px;margin-top:12px;">${nPick ? `<button class="run-btn" id="mhWeekAdd" style="flex:1;padding:10px;" onclick="mhWeekAdd()">Add ${nPick} meal${nPick === 1 ? '' : 's'} to my plan</button>` : ''}<button class="modal-btn cancel" style="flex:1;" onclick="mhWeekClose()">${nPick ? 'Cancel' : 'Close'}</button></div></div>`;
-  document.body.appendChild(o);
+  document.body.appendChild(o); if (keep && o.firstElementChild) o.firstElementChild.scrollTop = keep;
 }
 function mhWeekAdd() {
   const w = window._mhWeek; if (!w || !w.days) return;
