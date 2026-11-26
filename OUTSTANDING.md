@@ -2,7 +2,7 @@
 
 ## Videos to upload (need the laptop or Pete dragging files in)
 - [x] Tour v8 titled, described and in quick tours; old v6 duplicate set Private (26 Nov, Max via Studio).
-- Logging by voice short is Public with no description yet (title just "Logging by voice", 0:49, 26 Nov): needs a proper title, description, playlist, tidy against the older "Log a meal by voice: say what you ate" version (duplicate?).
+- [x] Logging by voice clip (Doris + male narrator) titled, described, in Logging your food; older "Log a meal by voice" set Private (26 Nov).
 - [x] Workouts v2, Two photos v2, Compare Foods v2 published 26 Nov with their old versions set Private (Max via Studio, Pete dragged the files in).
 - Files for the three clips are already in Pete's laptop Videos folder (workouts_v2, two_photos_v2, compare_foods_v2). The browser file picker cannot be driven from here: Pete drags them into Studio, then Max sets titles, descriptions, playlists.
 - Playlist check: the three new clips went into Move and body / Logging your food / Insights; confirm each playlist shows them once.
