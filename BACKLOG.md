@@ -463,3 +463,11 @@ Before any merge: list every place the tile appears, keep show/hide and saved or
 - [ ] Workouts: launcher reads 14 days of sessions; Pete decided 25/11 to leave it at 14 (no launcher rebuild just for this). 30 days would be a one-line change (HealthConnectBridge.syncSessions days); deeper needs the Health Connect history permission. RingConn's 3-file export has no workouts.
 - [ ] Workouts: "Possibly the same session" hint for near-matches (same type, within ~30 min, partial overlap) with Merge / Keep separate; parked until Pete wants it (useful for moving over from other apps).
 - [ ] Workouts still to do: analysis view (zones/route larger) + example saved prompt; tour floor, clip and the flagship video 'One walk, one day'; widen exercise markers to the History calendar (no exercise dots exist there today).
+
+
+## Week plan sources: not done yet (26 Nov 2026, v3.10.1515)
+- Choose individual shops for the shopping-list source (v1 uses every item on the list).
+- Day type per day (fasting / training) so a day plans to that day's targets.
+- Roles stored per library ingredient (v1: built-in meat role plus the existing swap groups; salad base/extra roles need Pete's confirmation of the list).
+- getTargets() reads the typed targets only; the weight goal is not folded in. A weight-goal change that does not change the typed targets will not trigger the re-fit.
+- Video: tour floor "Shopping: week plan sources" and a short clip (male narrator).
