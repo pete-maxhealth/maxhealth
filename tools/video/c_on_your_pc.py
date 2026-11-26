@@ -14,7 +14,7 @@ def s1(h): h.tap('#maintab-log', 1.0); h.tap('#searchBtn', 0.8); h.wait(0.6); h.
 def s2(h): h.tap('#foodSearchPanel >> text=Peppers', 1.0); h.tap('button:has-text("150g")', 0.9); h.tap('button:has-text("LOG →")', 1.5)
 def s3(h):
     h.tap('#maintab-insights', 1.2); h.wait(1.2); h.page.evaluate("window.scrollBy({top:420,behavior:'smooth'})"); h.wait(1.8)
-    h.tap('text=STATISTICS', 1.6); h.wait(1.4); h.tap('text=REPORTS', 1.6); h.wait(1.4)
+    h.tap('#insightstab-stats', 1.6); h.wait(1.4); h.tap('#insightstab-reports', 1.6); h.wait(1.4)
 def s4(h):
     h.tap('#maintab-settings', 0.9); h.tap('#settingstab-import', 1.0); h.smooth('#set-databackup-wrap', 'start'); h.wait(2)
 def s5(h): h.wait(2.5)
