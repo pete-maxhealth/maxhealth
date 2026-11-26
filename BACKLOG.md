@@ -476,3 +476,6 @@ Before any merge: list every place the tile appears, keep show/hide and saved or
 - Video: tour floor "Guided start" and a short clip (male narrator; low typing); Pete asked for a preview, so it shows once to him and Jill on first open.
 - Possible later: AI "where do I find...?" that points an arrow at the answer; per-screen hints beyond the 8 tabs; hint when a card is empty.
 - Arrow placement is checked on a 390 px phone only; check a tablet/desktop width and the Android launcher WebView on a real device.
+
+- Guided start, tile tour: Today has no "?" tiles so the tour is empty there; add "?" texts to Today tiles. Idea from Pete (26 Nov): a practice step where the guide helps write a prompt and produces a graphic from sample data that exists only in the guide (demo-persona isolation, canned labelled answer). Real AI use depends on the AI cost decision.
+- Guided practice (Pete, 26 Nov): "spectacular output" tasks (prompt to graphic, plan, report) are built while the user is guided, on sample data, and NOTHING is saved when the tour ends (in-memory sandbox, like demo mode: no state/backup/share/AI-context writes). Needs design answers in roadmap.json before building.

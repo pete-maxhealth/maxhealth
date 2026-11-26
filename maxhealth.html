@@ -1267,6 +1267,7 @@
   .mh-guide::before { content:''; position:absolute; left:var(--ax,50%); width:12px; height:12px; background:var(--surface2); border:1px solid var(--accent); transform:translateX(-50%) rotate(45deg); }
   .mh-guide.below::before { top:-7px; border-right:0; border-bottom:0; }
   .mh-guide.above::before { bottom:-7px; border-left:0; border-top:0; }
+  .mh-guide-tile .mh-guide-body { max-height:38vh; overflow-y:auto; }
   .mh-guide-title { font-weight:700; font-size:14px; margin-bottom:4px; padding-right:22px; }
   .mh-guide-x { position:absolute; top:6px; right:10px; cursor:pointer; color:var(--text2); font-size:15px; padding:4px; }
   .mh-guide-row { display:flex; align-items:center; gap:8px; margin-top:10px; }
@@ -6749,7 +6750,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1518'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1519'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -40637,7 +40638,7 @@ const MH_GUIDE_STEPS = [
   { id: 'insights', sel: '#maintab-insights', go: null, title: 'Insights', text: 'Trends, Statistics and Reports. They fill in as your days build up, so give them a week or two.' },
   { id: 'settings', sel: '#maintab-settings', go: null, title: 'Settings', text: 'Your targets, language and the Guided start switch live here. Switch the guide off or replay it any time.' }
 ];
-let _mhGuideTimer = null, _mhGuideHidden = false;
+let _mhGuideTimer = null, _mhGuideHidden = false, _mhGuideTour = null;
 function mhGuideLoad() { try { const o = JSON.parse(localStorage.getItem('mh_guide') || '{}') || {}; return { off: !!o.off, done: !!o.done, step: Math.max(0, Math.min(MH_GUIDE_STEPS.length - 1, o.step | 0)) }; } catch (_) { return { off: false, done: false, step: 0 }; } }
 function mhGuideSave(o) { try { localStorage.setItem('mh_guide', JSON.stringify(o)); } catch (_) {} }
 function mhGuideActive() { const o = mhGuideLoad(); return !o.off && !o.done; }
@@ -40649,7 +40650,52 @@ function mhGuideAllowed() {
 }
 function mhGuideStart(delay) { if (!mhGuideActive() || _mhGuideHidden) return; setTimeout(() => { if (mhGuideAllowed() && mhGuideActive()) mhGuideShow(); }, delay || 0); }
 function mhGuideClear() { document.querySelectorAll('.mh-guide-ring').forEach(e => e.classList.remove('mh-guide-ring')); const b = document.getElementById('mhGuide'); if (b) b.remove(); clearInterval(_mhGuideTimer); _mhGuideTimer = null; }
+// ── Tiles on this screen (v3.10.1519): the hints are built from the "?" help texts already on each tile, so every tile that has a "?" is
+// covered, in the same words, and a new tile joins the tour as soon as it has its "?". Hidden or collapsed tiles are skipped (and never opened).
+function mhGuideTitleFor(el) {
+  let a = el; for (let i = 0; a && i < 8; i++, a = a.parentElement) {
+    const t = a.querySelector(':scope > .section-title, :scope > .activity-card-title') || (a.previousElementSibling && a.previousElementSibling.matches && a.previousElementSibling.matches('.section-title, .activity-card-title') ? a.previousElementSibling : null);
+    if (t) return (t.innerText || '').split('\n')[0].replace(/[▾▸]\s*(hide|show)?/gi, '').replace(/\d+\/\d+/g, '').replace(/\s+/g, ' ').trim();
+  }
+  return '';
+}
+function mhGuideTiles() {
+  const out = [], seen = new Set();
+  document.querySelectorAll('span[onclick*="help-"]').forEach(b => {
+    if (b.offsetParent === null) return; const m = /getElementById\('help-([^']+)'\)/.exec(b.getAttribute('onclick') || ''); if (!m || seen.has(m[1])) return;
+    const h = document.getElementById('help-' + m[1]); const txt = h ? (h.textContent || '').trim() : ''; if (txt.length < 30) return;
+    const r = b.getBoundingClientRect(); if (r.width < 2) return; seen.add(m[1]); out.push({ id: m[1], el: b, text: txt, title: mhGuideTitleFor(b) });
+  });
+  return out;
+}
+function mhGuideTourStart() {
+  const items = mhGuideTiles(); const o = mhGuideLoad();
+  if (!items.length) { showToast(mhLangT('Nothing on this screen needs explaining')); return; }
+  _mhGuideTour = { items, i: 0, back: o.step }; mhGuideShow();
+}
+function mhGuideTourStep(d) {
+  const t = _mhGuideTour; if (!t) return; const n = t.i + d; if (n < 0) return; if (n >= t.items.length) return mhGuideTourEnd(); t.i = n; mhGuideShow();
+}
+function mhGuideTourEnd() { _mhGuideTour = null; mhGuideShow(); }
+function mhGuideTargetEl() {
+  if (_mhGuideTour) { const it = _mhGuideTour.items[_mhGuideTour.i]; return it && it.el && document.body.contains(it.el) ? it.el : null; }
+  const st = MH_GUIDE_STEPS[mhGuideLoad().step]; return st ? document.querySelector(st.sel) : null;
+}
+function mhGuideShowTour() {
+  const t = _mhGuideTour, it = t.items[t.i], T = mhLangT; if (!it.el || !document.body.contains(it.el) || it.el.offsetParent === null) { t.items.splice(t.i, 1); if (!t.items.length) return mhGuideTourEnd(); if (t.i >= t.items.length) t.i = t.items.length - 1; return mhGuideShowTour(); }
+  mhGuideClear(); try { it.el.scrollIntoView({ block: 'center' }); } catch (_) {} it.el.classList.add('mh-guide-ring');
+  const last = t.i === t.items.length - 1, b = document.createElement('div'); b.id = 'mhGuide'; b.className = 'mh-guide mh-guide-tile';
+  const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  b.innerHTML = '<span class="mh-guide-x" onclick="mhGuideTourEnd()" title="' + T('Back to the guide') + '" aria-label="' + T('Back to the guide') + '">✕</span>'
+    + (it.title ? '<div class="mh-guide-title">' + esc(it.title) + '</div>' : '') + '<div class="mh-guide-body">' + esc(it.text) + '</div>'
+    + '<div class="mh-guide-row"><span class="mh-guide-step">' + T('Tile {0} of {1}').replace('{0}', t.i + 1).replace('{1}', t.items.length) + '</span>'
+    + (t.i > 0 ? '<button class="copy-btn" onclick="mhGuideTourStep(-1)">' + T('← Back') + '</button>' : '')
+    + '<button class="copy-btn" id="mhGuideNext" onclick="mhGuideTourStep(1)">' + (last ? T('Done ✓') : T('Next →')) + '</button></div>'
+    + '<span class="mh-guide-off" onclick="mhGuideTourEnd()">' + T('Back to the guide') + '</span>';
+  document.body.appendChild(b); mhGuidePlace(); clearInterval(_mhGuideTimer); _mhGuideTimer = setInterval(mhGuidePlace, 500);
+}
 function mhGuideShow() {
+  if (_mhGuideTour) return mhGuideShowTour();
   const o = mhGuideLoad(); if (o.off || o.done) { mhGuideClear(); return; }
   let i = o.step, st = MH_GUIDE_STEPS[i], el = st && document.querySelector(st.sel);
   if (st && (!el || el.offsetParent === null) && st.go) { try { st.go(); } catch (_) {} el = document.querySelector(st.sel); }
@@ -40661,12 +40707,13 @@ function mhGuideShow() {
     + '<div class="mh-guide-row"><span class="mh-guide-step">' + T('Step {0} of {1}').replace('{0}', i + 1).replace('{1}', MH_GUIDE_STEPS.length) + '</span>'
     + (i > 0 ? '<button class="copy-btn" onclick="mhGuideStep(-1)">' + T('← Back') + '</button>' : '')
     + '<button class="copy-btn" id="mhGuideNext" onclick="mhGuideStep(1)">' + (last ? T('Done ✓') : T('Next →')) + '</button></div>'
-    + '<span class="mh-guide-off" onclick="mhGuideTurnOff()">' + T('Turn guide off') + '</span>';
+    + '<span class="mh-guide-off" onclick="mhGuideTurnOff()">' + T('Turn guide off') + '</span>'
+    + (mhGuideTiles().length ? '<span class="mh-guide-off" style="margin-left:14px;" onclick="mhGuideTourStart()">' + T('Tiles on this screen →') + '</span>' : '');
   document.body.appendChild(b); mhGuidePlace(); clearInterval(_mhGuideTimer); _mhGuideTimer = setInterval(mhGuidePlace, 500);
 }
 function mhGuidePlace() {
-  const o = mhGuideLoad(), st = MH_GUIDE_STEPS[o.step], b = document.getElementById('mhGuide'); if (!b || !st) return;
-  const el = document.querySelector(st.sel); if (!el || el.offsetParent === null) { b.style.display = 'none'; return; } b.style.display = '';
+  const b = document.getElementById('mhGuide'); if (!b) return;
+  const el = mhGuideTargetEl(); if (!el || el.offsetParent === null) { b.style.display = 'none'; return; } b.style.display = '';
   const r = el.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight, bw = b.offsetWidth, bh = b.offsetHeight, cx = r.left + r.width / 2;
   const below = (r.top + r.height / 2) < vh / 2; let left = Math.max(12, Math.min(vw - bw - 12, cx - bw / 2));
   b.classList.toggle('below', below); b.classList.toggle('above', !below);
@@ -40677,8 +40724,8 @@ function mhGuideStep(d) {
   o.step = n; mhGuideSave(o); mhGuideShow(); mhGuideSettingsLoad();
 }
 function mhGuideFinish() { const o = mhGuideLoad(); o.done = true; o.step = 0; mhGuideSave(o); mhGuideClear(); mhGuideSettingsLoad(); showToast(mhLangT('Guide finished ✓ You can replay it in Settings > Guided start'), mhLangT('Replay'), () => mhGuideReplay(), 7000); }
-function mhGuideDismiss() { _mhGuideHidden = true; mhGuideClear(); }
-function mhGuideTurnOff() { const o = mhGuideLoad(); o.off = true; mhGuideSave(o); mhGuideClear(); mhGuideSettingsLoad(); showToast(mhLangT('Guide off. Switch it back on in Settings > Guided start'), mhLangT('Undo'), () => mhGuideSetOn(true), 7000); }
+function mhGuideDismiss() { _mhGuideHidden = true; _mhGuideTour = null; mhGuideClear(); }
+function mhGuideTurnOff() { const o = mhGuideLoad(); o.off = true; mhGuideSave(o); _mhGuideTour = null; mhGuideClear(); mhGuideSettingsLoad(); showToast(mhLangT('Guide off. Switch it back on in Settings > Guided start'), mhLangT('Undo'), () => mhGuideSetOn(true), 7000); }
 function mhGuideSetOn(on) { const o = mhGuideLoad(); o.off = !on; if (on) { o.done = false; _mhGuideHidden = false; } mhGuideSave(o); mhGuideSettingsLoad(); if (on) mhGuideShow(); else mhGuideClear(); }
 function mhGuideReplay() { _mhGuideHidden = false; mhGuideSave({ off: false, done: false, step: 0 }); mhGuideSettingsLoad(); mhGuideShow(); }
 function mhGuideSettingsLoad() {
@@ -40687,7 +40734,7 @@ function mhGuideSettingsLoad() {
 }
 // Tapping the highlighted tab itself counts as doing the step.
 document.addEventListener('click', e => {
-  const b = document.getElementById('mhGuide'); if (!b || b.contains(e.target)) return; const st = MH_GUIDE_STEPS[mhGuideLoad().step], el = st && document.querySelector(st.sel);
+  const b = document.getElementById('mhGuide'); if (!b || _mhGuideTour || b.contains(e.target)) return; const st = MH_GUIDE_STEPS[mhGuideLoad().step], el = st && document.querySelector(st.sel);
   if (el && el.contains(e.target)) setTimeout(() => { if (document.getElementById('mhGuide')) mhGuideStep(1); }, 350);
 }, true);
 
