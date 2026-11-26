@@ -62,3 +62,7 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 
 - [ ] Pete's walk (26 Nov): recorded on Amazfit (Zepp) and RingConn. After it syncs, import both (originals needed for track/analysis); they should merge into one Workouts entry, with Sources differ if more than 5% apart. Check it appears and the route/analysis show.
 - [ ] Guided start (v1518): check on the phone: it shows on first open; arrows land on the right tabs; Turn guide off and Settings > Guided start work. Then a video floor + clip.
+
+- [x] Tour v10 (26 Nov, 20:24, 21 chapters, new male voices + music) is Public (ZVscuSujF_A); old tour 8jXuuzS-yG0 and incomplete v9 CgEy4VQcVc0 set Private.
+- [ ] Upload the five new clips from the laptop Videos folder (sleep_v3, statistics_v3, workouts_v3, nutrient_cover_v3, plan_my_week_v1) and set Private the old Alba versions: 3:07 Stats (VvIkk4NCCk8), 0:50 PC (QU70TQQLviY) and the old 1:10 tour (Wx-rT0z2pMU). Four stray Shorts drafts (compare foods v2, workouts final, workouts v2, two photos v2) look like duplicate uploads: delete or leave unpublished.
+- [ ] Flagship draft still needs: egg logged, saved-prompts moment, trim.
