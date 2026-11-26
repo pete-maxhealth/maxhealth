@@ -19,15 +19,12 @@
 ## New killer video
 - "One walk, one day": script /home/claude/voice/flagship/script.md, scenes 2-4 now possible; first in "Start here", featured on channel home, tour chapter. Male narrator; looped HR route as centrepiece.
 
-## Build next: Week plan sources (roadmap id week-plan-sources)
-- Source choice: in stock / stock + shopping list / stock + planned shop; items waiting for a shop go late in the week.
-- Substitutions by role in the dish (not food group), confirmed by Pete per swap, library ingredients only, carb ceiling checked, macro change shown.
-- Portion scaling (about +/-25%, whole units stay whole) when goals change or a swap changes the day; plan stamped with the targets it was built for and offers a rebuild when they change; day type (fasting/training) per day.
-- Check first: does getTargets() fold in the weight goal?
+## Week plan sources: built (v3.10.1515); left over
+- Choose individual shops for the shopping-list source; day type per day; roles stored per library ingredient (salad base/extra list needs Pete's OK); weight goal is not part of getTargets(); video floor + clip (male narrator). Details in BACKLOG.md.
 
 ## To locate / test on a real phone
 - Two photos button at the top of food search (long Recently used list); Add 2nd photo in Log chat.
-- Plan my week: Another idea, Day before/after.
+- Plan my week: the three chips (cupboards / + shopping list / swap), Another idea, Day before/after, and the re-fit after changing a target.
 - Compare Metrics: compact header, up/down arrows.
 - Workouts analysis: re-import the real walk from its original file (needs the new track data).
 
