@@ -64,5 +64,6 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - [ ] Guided start (v1518): check on the phone: it shows on first open; arrows land on the right tabs; Turn guide off and Settings > Guided start work. Then a video floor + clip.
 
 - [x] Tour v10 (26 Nov, 20:24, 21 chapters, new male voices + music) is Public (ZVscuSujF_A); old tour 8jXuuzS-yG0 and incomplete v9 CgEy4VQcVc0 set Private.
-- [ ] Upload the five new clips from the laptop Videos folder (sleep_v3, statistics_v3, workouts_v3, nutrient_cover_v3, plan_my_week_v1) and set Private the old Alba versions: 3:07 Stats (VvIkk4NCCk8), 0:50 PC (QU70TQQLviY) and the old 1:10 tour (Wx-rT0z2pMU). Four stray Shorts drafts (compare foods v2, workouts final, workouts v2, two photos v2) look like duplicate uploads: delete or leave unpublished.
+- [x] Five new clips published (26 Nov): workouts yry5-BqAA-Y, nutrient cover cVb9YhwUMlY, plan my week t9cWkwHk3SI, sleep yFJW4meE_Lw, statistics L7Vku7BusKo. Old versions set Private: workouts jgijeDuX7HI, plan 3FRBbPTQY3U, nutrient bCbfJ2rNtB0, statistics FAYWVnpLnok.
+- [ ] Still public Alba/older: 'Sleep on the Trends screen' TafLF-Xf8FM (different view from the new sleep clip; Pete to say keep or Private), 3:07 Stats overview VvIkk4NCCk8, 0:50 PC QU70TQQLviY (no replacement yet), old 1:10 full tour Wx-rT0z2pMU. Four stray Shorts drafts (compare foods v2, workouts final, workouts v2, two photos v2) are duplicate uploads: delete.
 - [ ] Flagship draft still needs: egg logged, saved-prompts moment, trim.
