@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1525 (26 Nov 2026)
+Insights > Trends: new Weekly workouts card [roadmap:trend-workouts]. Minutes of workouts in each Monday-to-Sunday week across the Trends window, with sessions a week, average minutes and best week, from the same merged list as Move > Workouts (hidden sessions left out). Same card controls as its neighbours (▲ ▼ 👁, chart-style toggle, "?"), in the Heart & sleep filter, searchable in the site search, slotted after Distance in a saved card order, hidden when there are no sessions or in the Today view. Texts translated in the eight languages (tools/lang_add_trend_workouts.py). Test p571. Checked in a rendered screenshot (the app's dark theme); light theme and a real phone not yet seen.
+
 ## v3.10.1524 (26 Nov 2026)
 Today: the Symptoms ("How are you today?") and Treatment sessions cards get the standard "?" beside the title with a short explanation under it (opens and closes, stays where you leave it, does not fold the card); the Guided start tile tour picks them up; texts translated in all eight languages. Screen check no longer lists sideways-scrolling chip strips that sit inside the window. Weather is not changed (it needs a live forecast to draw). Tests p570, p569 and neighbours.
 
