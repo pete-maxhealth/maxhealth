@@ -6,7 +6,9 @@ class F(list):
     def add(self, k, m): self.append((k, m)); print(k, m)
 f = F()
 root = pathlib.Path(tempfile.mkdtemp())
-shutil.copy('roadmap.json', root / 'roadmap.json')
+# Items already marked shipped in the real CHANGELOG have no marker in this test's tiny CHANGELOG; leave them out so the test only sees the pending list.
+_rj = json.loads(open('roadmap.json').read()); _rj['items'] = [i for i in _rj['items'] if i.get('status') != 'shipped']
+(root / 'roadmap.json').write_text(json.dumps(_rj))
 (root / 'CHANGELOG.md').write_text('# x\n\n## v3.10.1500 (25 Nov 2026)\n- Did a thing. [roadmap:nutrient-cover]\n\n## v3.10.1499 (24 Nov 2026)\n- other\n')
 d = br.build(today=datetime.date(2026, 11, 26), root=root)
 if 'nutrient-cover' in [i['id'] for i in d['coming']]: f.add('BUG', 'shipped item still in Coming soon')

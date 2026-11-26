@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Adds the Workouts analysis-view strings (v3.10.1509) to lang/*.json. Only adds keys that are absent. Column order: es, de, fr, tr, pt, it, pl, nl.
+"""Adds the Workouts analysis-view strings (v3.10.1510) to lang/*.json. Only adds keys that are absent. Column order: es, de, fr, tr, pt, it, pl, nl.
 Machine-assisted wording, not native-speaker checked (same as the other packs). Numbers (km, pace, bpm range) are built from parts, so they are not here."""
 import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from lang_lib import apply
