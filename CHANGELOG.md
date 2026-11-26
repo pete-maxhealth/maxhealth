@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1509 (26 Nov 2026)
+Nightly-sweep fixes. Workouts pop-ups: Close and Cancel now use the one grey pop-up button style like every other pop-up (they had their own inline look). Query Builder: the link back to Statistics is visible again (it was lost when the explainer text moved behind the "?" in v3.10.1507; the "?" text still mentions it). Tests: p325 (Move card order now includes Workouts), p526 (ignores items already shipped), p131 (tools/split_premium.py now classes exercise_sessions.py as Premium, with server.py, which imports it). Tests p463, p541.
+
 ## v3.10.1508 (25 Nov 2026)
 Workouts is now translated: 51 new strings in Spanish, German, French, Turkish, Portuguese, Italian, Polish and Dutch (card title and buttons, session sheet headings and buttons, correct form, warnings and toasts, exercise names). Machine-assisted wording, not native-speaker checked, like the other packs. Strings that carry changing numbers or times stay built from parts. Writer: tools/lang_add_workouts.py. Test p559. [roadmap:r-workouts]
 

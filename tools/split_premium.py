@@ -17,7 +17,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # only. PRIVATE = development material kept in the private repo only (tests, scripts, notes).
 RULES = [
     ('PREMIUM', ['server.py', 'update_health.py', 'extractors/*', 'amazfit.py', 'garmin*.py', 'fix_amazfit_steps.py',
-                 'clear_day_sleep.py', 'pattern_detector.py', 'selfcheck.py', 'find_orphans.py', 'setup.sh', 'mh_autoupdate.sh',
+                 'clear_day_sleep.py', 'exercise_sessions.py', 'pattern_detector.py', 'selfcheck.py', 'find_orphans.py', 'setup.sh', 'mh_autoupdate.sh',
                  'apk/*', 'premium/*']),
     ('HOST',    ['premium-site/*']),
     ('PRIVATE', ['tests/*', 'tools/*', 'server.py.bak', 'generate_test_data.py', 'test_garmin_*', 'bump_and_deploy.sh',
