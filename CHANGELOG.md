@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1512 (26 Nov 2026)
+Food search sheet: the search line and the "📷 Two photos" button now always sit at the top. The Recently used list (which could be long and pushed the search line off the bottom of the screen) now comes underneath and scrolls inside its own area. Tests p537, p79.
+
 ## v3.10.1511 (26 Nov 2026)
 Plan my week: swap and change suggestions before you add the week [roadmap:weekly-meal-plan]. Each suggested meal has **🔄 Another idea** (cycles to the next best fit, skips meals already in that day and any that would break your carb ceiling, totals update), and each day has **↑ Day before / ↓ Day after** to swap whole days. Preview still changes nothing until you tap Add. Two photos for a new food: the entry in the food search is now a proper "📷 Two photos (pack + label)" button instead of a tiny underlined link next to Try AI (it was easy to miss). 3 new labels translated in 8 languages. Tests p562 (new), p537, p525, p558, p79.
 
