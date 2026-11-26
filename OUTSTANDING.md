@@ -15,10 +15,7 @@
 
 ## Old videos to update
 - Read-only audit of the channel and playlists first.
-- Replace Alba-voiced ones: 1:10 full tour, 3:07 Statistics, probably "Use MaxedHealth on your PC". Retire overlapping older long videos (Private, not deleted).
-
-## New killer video
-- "One walk, one day": script /home/claude/voice/flagship/script.md, scenes 2-4 now possible; first in "Start here", featured on channel home, tour chapter. Male narrator; looped HR route as centrepiece.
+- Still Alba-voiced and private: the 1:10 (70-minute) full tour and the 3:07 Stats video; the PC clip is being replaced (new male-voice version built, upload next).
 
 ## Week plan sources: built (v3.10.1515); left over
 - Choose individual shops for the shopping-list source; day type per day; roles stored per library ingredient (salad base/extra list needs Pete's OK); weight goal is not part of getTargets(); video floor + clip (male narrator). Details in BACKLOG.md.
@@ -70,4 +67,3 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - [x] YouTube clean-up done 26 Nov (Pete OK): 4 private long tours, 1 draft and 21 private Shorts deleted. Kept private: 70-min full tour, PC clip (0:50), 3:07 Stats, and the Short "Sleep on the Trends screen" (no clear public twin).
 - [ ] Brother: after update run Settings > About > SCREEN CHECK, send screenshot.
 - [ ] Still to make: a new PC video (male voice) to replace the Private one; a Guided start clip + tour floor.
-- [ ] Flagship draft still needs: egg logged, saved-prompts moment, trim.
