@@ -66,5 +66,8 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - [x] Tour v10 (26 Nov, 20:24, 21 chapters, new male voices + music) is Public (ZVscuSujF_A); old tour 8jXuuzS-yG0 and incomplete v9 CgEy4VQcVc0 set Private.
 - [x] Five new clips published (26 Nov): workouts yry5-BqAA-Y, nutrient cover cVb9YhwUMlY, plan my week t9cWkwHk3SI, sleep yFJW4meE_Lw, statistics L7Vku7BusKo. Old versions set Private: workouts jgijeDuX7HI, plan 3FRBbPTQY3U, nutrient bCbfJ2rNtB0, statistics FAYWVnpLnok.
 - [x] Set Private (26 Nov, Pete said yes): Sleep on the Trends screen TafLF-Xf8FM, 3:07 Stats overview VvIkk4NCCk8, 0:50 PC QU70TQQLviY, old 1:10 full tour Wx-rT0z2pMU. The four stray Shorts drafts were deleted.
+- [x] Voice replace batch, tour v11 and 12 new Shorts published, old versions Private (26 Nov).
+- [ ] YouTube clean-up: delete Private drafts/duplicates once Pete says yes (list proposed).
+- [ ] Brother: after update run Settings > About > SCREEN CHECK, send screenshot.
 - [ ] Still to make: a new PC video (male voice) to replace the Private one; a Guided start clip + tour floor.
 - [ ] Flagship draft still needs: egg logged, saved-prompts moment, trim.
