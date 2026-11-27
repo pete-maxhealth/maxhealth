@@ -74,3 +74,8 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - [x] Confirm on a real phone: zoom chip now fits the screen (v3.10.1538). Confirmed working on Pete's phone 27 Nov.
 - [x] 27 Nov: Guided start, Compare foods v2 and tour v12 (+ chapters txt) copied to the laptop Videos folder.
 - [ ] Upload those three to YouTube (Pete drags into Studio; Max then sets titles, descriptions, playlists: Compare foods replaces the old one, Guided start goes in Start here, tour v12 uses MaxedHealth_tour_whats_new_v12_chapters.txt for chapters).
+
+## Music spread and multi-voice clips (27 Nov 2026)
+- [ ] Music re-mixed with tracks 1-5 in playlist order (no neighbours the same) for 21 of 23 clips: new files in /home/claude/voice/final3 (old set kept in final3_before_music_shuffle). Voice-logging (02) and Two photos (20) keep their old track (no pre-music source). YouTube cannot swap the file of a live video, so each changed clip would be a new upload + old set Private: Pete to say whether it is worth it, or whether to apply it only to future clips (tools/video/finish_clips.py now does this by itself).
+- Clips needing more than one voice: only Logging by voice (narrator man, woman speaking to the app, flat device voice for the app's reply). Persona demos with no speech (pep logging, two photos, on your PC, flagship, guided start) need the narrator only. Narrators now: man 9 clips, Kore 5, Vindemiatrix 5, Sulafat 4.
+- [ ] Six old Alba Shorts still public (19-20 Nov: routines, Steps/cardio/resistance, Steps/exercise/training, sleep-and-eating, ask your data, code move): set Private (waiting for Pete's OK). About 80 older Shorts not yet audited.

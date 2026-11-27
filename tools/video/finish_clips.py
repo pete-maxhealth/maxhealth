@@ -13,9 +13,13 @@ REBUILT = {'01_logging_a_meal_pep': 'out_pep/c_pep_logging.mp4', '03_when_you_ea
            '19_compare_periods': 'out_compare_periods/c_compare_periods.mp4', '22_flagship_one_walk': 'out_flagship/c_flagship.mp4',
            '17_on_your_pc_landscape': 'out_on_your_pc/c_on_your_pc.mp4',
            '04_compare_foods': 'out_compare_foods/c_compare_foods.mp4', '23_guided_start': 'out_guided_start/c_guided_start.mp4'}
-KEEP = {'02_voice_logging': F + '02_voice_logging.mp4', '20_two_photos': F + '20_two_photos.mp4',
-        '09_sleep': F2 + 'sleep.mp4', '10_statistics': F2 + 'statistics.mp4',
-        '16_nutrient_cover': F2 + 'nutrient_cover.mp4', '18_plan_my_week': F2 + 'plan_my_week.mp4', '21_workouts': F2 + 'workouts.mp4'}
+# 02 and 20 only exist with music already mixed in (no pre-music source), so they are loudness-matched only and keep their old track.
+KEEP = {'02_voice_logging': F + '02_voice_logging.mp4', '20_two_photos': F + '20_two_photos.mp4'}
+REBUILT.update({'09_sleep': 'out_sleep/c_sleep.mp4', '10_statistics': 'out_statistics/c_statistics.mp4',
+                '16_nutrient_cover': 'out_nutrient_cover/c_nutrient_cover.mp4', '18_plan_my_week': 'out_plan_my_week/c_plan_my_week.mp4',
+                '21_workouts': 'out_workouts/c_workouts.mp4'})
+# 27 Nov 2026 (Pete): music tracks spread evenly, no two neighbouring clips (playlist order) on the same track. 1-based index into music.tracks().
+TRACK = {n: i % 5 for i, n in enumerate(sorted(REBUILT))}
 def run(a): return subprocess.run(a, capture_output=True, text=True)
 def norm(src, dst):
     r = run(['ffmpeg', '-hide_banner', '-i', src, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json', '-vn', '-f', 'null', '-']).stderr
@@ -31,7 +35,7 @@ only = sys.argv[1:]
 for name in sorted({**REBUILT, **KEEP}):
     if only and name not in only: continue
     if name in REBUILT:
-        tmp = OUT + name + '_m.mp4'; tr = music.add(C + REBUILT[name], tmp); src = tmp
+        tmp = OUT + name + '_m.mp4'; tr = music.add(C + REBUILT[name], tmp, track=TRACK[name]); src = tmp
     else: src, tr = KEEP[name], '(kept)'
     before = norm(src, OUT + name + '.mp4')
     print(f'{name:26} music={tr:28} before {before:6.1f} -> after {lufs(OUT + name + ".mp4"):6.1f} LUFS', flush=True)
