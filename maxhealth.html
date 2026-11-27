@@ -6802,7 +6802,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1526'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1527'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -35795,7 +35795,7 @@ function editHistDayTotals(dayIdx, renderIdx) {
           <input id="hday-steps-${dayIdx}" class="modal-input" type="number" value="${day.steps || ''}" placeholder="0 = none" style="font-size:14px;padding:7px 10px;">
         </div>
       </div>
-      <div style="font-size:10px;color:var(--text3);margin-top:4px;">Leave blank or 0 for a rest day with nothing to record — not left ambiguous.</div>
+      <div style="font-size:10px;color:var(--text3);margin-top:4px;">Leave blank or 0 for a rest day with nothing to record — not left ambiguous. A steps figure you type here is kept when your devices sync again; clear it to let the device figure back in.</div>
     </div>
 
     <div style="border-top:1px solid var(--border);padding-top:8px;margin-top:2px;">
@@ -36423,6 +36423,11 @@ function saveHistDayTotals(dayIdx) {
   const stepsVal = parseFloat(document.getElementById(`hday-steps-${dayIdx}`)?.value);
   day.water_ml = isNaN(waterVal) ? 0 : Math.round(waterVal);
   day.steps    = isNaN(stepsVal) ? 0 : Math.round(stepsVal);
+  // A figure typed here must survive the next device sync: the combined.csv re-import is "last import wins" and
+  // used to put the device's number straight back (reported 27 Nov 2026: 11k would not become 13103).
+  { const _so = parseFloat(document.getElementById(`hday-steps-orig-${dayIdx}`)?.value) || 0;
+    if (day.steps > 0 && Math.round(_so) !== day.steps) day.steps_typed = day.steps;
+    else if (!(day.steps > 0)) delete day.steps_typed; }
 
   // Weight (v3.10.894): typed in your chosen unit, stored as kg. Blank = no
   // reading for the day. Done before the exercise block so a corrected weight
@@ -36435,7 +36440,9 @@ function saveHistDayTotals(dayIdx) {
       const wKg = mhWtFromField(_wRaw);
       if (isNaN(wKg) || wKg < 40 || wKg > 200) { showToast('Weight looks wrong - 40 to 200 kg expected'); return; }
       day.weight = wKg;
+      if (Math.abs(wKg - weightOrigKg) > 0.0001) day.weight_typed = wKg;
     }
+    if (_wRaw === '') delete day.weight_typed;
     // "Current weight" follows the newest weigh-in
     const _newest = state.history.filter(h => h.weight).sort((a,b) => ddmmyySortKey(a.date) < ddmmyySortKey(b.date) ? 1 : -1)[0];
     if (_newest && _newest.date === day.date) state.weight = day.weight;
@@ -47546,7 +47553,7 @@ function processCombinedText(text, silent, outEl) {
           });
           if (existing) {
             const f=(e,n,v)=>{if(v)e[n]=v;};
-            f(existing,'steps',steps); f(existing,'distance_m',distanceM);
+            if (!existing.steps_typed) f(existing,'steps',steps); f(existing,'distance_m',distanceM);
             f(existing,'calories_active',calActive); f(existing,'elevation_m',elevationM);
             f(existing,'sleep_duration',sleepMin); f(existing,'sleep_deep',deepMin);
             f(existing,'sleep_rem',remMin); f(existing,'sleep_light',lightMin);
@@ -47560,7 +47567,7 @@ function processCombinedText(text, silent, outEl) {
             f(existing,'muscle_pct',musclePct); f(existing,'muscle_mass_kg',muscleMassKg);
             f(existing,'bone_mass_kg',boneMassKg); f(existing,'hydration_kg',hydrationKg);
             f(existing,'pwv',pwv);
-            if (weightKg) existing.weight = weightKg;
+            if (weightKg && !existing.weight_typed) existing.weight = weightKg;
             merged++;
           }
         } else {
