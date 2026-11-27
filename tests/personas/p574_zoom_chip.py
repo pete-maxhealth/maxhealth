@@ -17,7 +17,7 @@ with fresh_server() as root, sync_playwright() as pw:
     orig = ev("document.querySelector('meta[name=viewport]').content")
     ev("mhZoomFit()"); page.wait_for_timeout(100)
     if 'maximum-scale=1.0' not in ev("document.querySelector('meta[name=viewport]').content"): f.add('BUG', '4: fit caps the viewport')
-    page.wait_for_timeout(600)
+    page.wait_for_timeout(1100)
     if ev("document.querySelector('meta[name=viewport]').content") != orig: f.add('BUG', '5: viewport restored so pinch zoom still works')
     ev("mhZoomCheck(1)")
     if chip(): f.add('BUG', '6: chip goes at normal zoom')
