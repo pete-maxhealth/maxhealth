@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1545 (27 Nov 2026)
+Settings: Screen check moved from About into the Diagnostics group under "Advanced — Troubleshooting Tools", under the App Health Check (Pete, 27 Nov: "it's a diagnostic tool, so should be with the rest"). Same button, same result text. Because that group is shut by default, running it now opens the group and card for the moment so the result is on screen, without changing the saved open/shut state; the Settings search entry for Screen check now opens the Advanced group too (any search hit inside it needed that). New test p587; p569, p582 and neighbours pass. Not yet seen rendered on a phone.
+
 ## v3.10.1544 (27 Nov 2026)
 Calories (and every metric drill) and Compare: the bottom was cut off in a browser tab with the address bar showing (Steve, 27 Nov). The scroll box was sized 100vh, which is taller than the visible area there; it now fits its full-screen overlay (height:100%). Same class of fix everywhere else: every bottom sheet and popup that was capped with a plain vh now also has a dvh cap (42 places) so it cannot run off the bottom. New test p585 (scroll box fits the overlay, last card scrolls into view at a short phone height, no vh without dvh); p107, p387, p440, p535, p578, p581 pass. Not seen in a real address-bar browser tab, only checked by layout.
 
