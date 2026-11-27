@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1530 (27 Nov 2026)
+Settings: the title rows that get the ▲ ▼ 👁 controls (Premium, and any other long one) may now wrap onto a second line on a narrow phone instead of running past the edge and being clipped. Prompted by Pete's Screen check on v3.10.1529 ("span#set-premium-icon right 441, cut off", 411 px window); I could not reproduce it in the test browser even with a larger title font, so this is a precaution and still unconfirmed on his phone. Neighbours p569, p119 pass.
+
 ## v3.10.1529 (27 Nov 2026)
 Settings > About > Screen check now also visits every sub-screen (Today > Move, Log > History, Insights > Trends and so on, 13 screens in all), lists any that are wider than the window by name, says how many it looked at, and puts you back where you were. Before it only measured the first screen of each of the four main tabs (brother's phone, v3.10.1528: all four fit at 411 px, so the cut-off must be on a sub-screen). Test p569 extended.
 
