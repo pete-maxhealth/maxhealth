@@ -5141,6 +5141,16 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
     <div style="font-size:11px;color:var(--text3);margin-top:2px;">Not needed for everyday use — only useful if something looks wrong and needs diagnosing.</div>
     </div>
     <div id="advanced-tools-wrap" style="display:none;">
+    <div class="section-title" style="cursor:pointer;border:1px solid rgba(245,197,66,0.2);border-top:none;border-radius:0;" onclick="toggleSection('set-pinchzoom','set-pinchzoom-wrap','set-pinchzoom-icon')">🔍 Pinch zoom <span id="set-pinchzoom-icon" style="font-size:12px;color:var(--text3);">▾ hide</span></div>
+    <div id="set-pinchzoom-wrap">
+    <div class="settings-card">
+      <label style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text);cursor:pointer;">
+        <input type="checkbox" id="settingPinchZoom" checked onchange="mhPinchSet(this.checked)" style="width:16px;height:16px;accent-color:var(--green);">
+        <span>Allow pinch zoom</span>
+        <span class="help-slot" data-id="pinchzoom" data-text="On by default, so you can enlarge text and pictures by pinching with two fingers. Turn it off if the screen keeps ending up zoomed in by accident: the page is then held at normal size. Your phone's own text size setting still works either way."></span>
+      </label>
+    </div>
+    </div>
     <div class="section-title" style="cursor:pointer;border:1px solid rgba(245,197,66,0.2);border-top:none;border-radius:0;" onclick="toggleSection('set-bodycompdebug','set-bodycompdebug-wrap','set-bodycompdebug-icon')">⚖️ Body Comp Debug <span id="set-bodycompdebug-icon" style="font-size:12px;color:var(--text3);">▾ hide</span></div>
     <div id="set-bodycompdebug-wrap">
     <div class="settings-card">
@@ -6810,7 +6820,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1545'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1546'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -13410,6 +13420,7 @@ function initSettings() {
     ['set-profile',       'set-profile-wrap',       'set-profile-icon',       true],
     ['set-carbceilings',  'set-carbceilings-wrap',  'set-carbceilings-icon',  false],
     ['set-deviceprec',    'set-deviceprec-wrap',    'set-deviceprec-icon',    false],
+    ['set-pinchzoom',     'set-pinchzoom-wrap',     'set-pinchzoom-icon',     true],
     ['set-bodycompdebug', 'set-bodycompdebug-wrap', 'set-bodycompdebug-icon', false],
     ['set-rollover',      'set-rollover-wrap',      'set-rollover-icon',      false],
     ['set-wellnessdebug', 'set-wellnessdebug-wrap', 'set-wellnessdebug-icon', false],
@@ -19891,6 +19902,7 @@ const SITE_SEARCH_SETTINGS = [
   { label: 'Treatment Tracking', key: 'set-treatments', subtab: 'manage', wrapId: 'treatmentSettingsContent', keywords: 'pemf physio massage session therapy' },
   { label: '🩸 Lab Results', key: 'set-labresults', subtab: 'manage', wrapId: 'labResultsContent', keywords: 'bloodwork blood test cholesterol liver kidney lipids hba1c crp panel' },
   { label: 'Report Profiles', key: 'set-reportprofiles', subtab: 'manage', wrapId: 'reportProfilesContent', keywords: 'pemf clinician coach share provider recurring reminder wizard' },
+  { label: 'Pinch zoom', key: 'set-pinchzoom', subtab: 'manage', keywords: 'pinch zoom allow two fingers enlarge text size accessibility stuck zoomed in screen fit' },
   { label: '⚖️ Body Comp Debug', key: 'set-bodycompdebug', subtab: 'manage', keywords: 'weight body composition fat muscle bone troubleshooting' },
   { label: '🌙 Rollover Debug Log', key: 'set-rollover', subtab: 'manage', keywords: 'midnight rollover troubleshooting' },
   { label: 'Export, import & backup', key: 'set-databackup', subtab: 'import', keywords: 'erase everything delete all my data wipe reset start again remove export import backup zip csv select all nutrition history master library recipes routines supplements share pack' },
@@ -40477,6 +40489,7 @@ function switchSubTab(parent, tab, el) {
         ['set-treatments',    'treatmentSettingsContent', 'set-treatments-icon',  true],
         ['set-labresults',    'labResultsContent',      'set-labresults-icon',   true],
         ['set-idletimeout',   'set-idletimeout-wrap',   'set-idletimeout-icon',   true],
+        ['set-pinchzoom',     'set-pinchzoom-wrap',     'set-pinchzoom-icon',     true],
         ['set-bodycompdebug', 'set-bodycompdebug-wrap', 'set-bodycompdebug-icon', true],
         ['set-healthcheck',   'set-healthcheck-wrap',   'set-healthcheck-icon',   true],
         ['set-rollover',      'set-rollover-wrap',      'set-rollover-icon',      true],
@@ -54016,6 +54029,7 @@ function mhZoomCheck(sc) {
     const vv = window.visualViewport; const z = sc != null ? sc : (vv ? vv.scale : 1);
     let chip = document.getElementById('mhZoomChip');
     if (z < 1.08 || _mhZoomDismissed) { if (chip) chip.remove(); return; }
+    if (!mhPinchOn()) { if (chip) chip.remove(); return; }
     if (chip) return;
     chip = document.createElement('div'); chip.id = 'mhZoomChip';
     chip.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9000;display:flex;align-items:center;gap:8px;background:var(--surface);color:var(--text);border:1px solid var(--accent);border-radius:999px;padding:8px 12px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.5);max-width:92vw;';
@@ -54023,6 +54037,20 @@ function mhZoomCheck(sc) {
     document.body.appendChild(chip);
   } catch (_) {}
 }
+// "Allow pinch zoom" (Settings > Advanced, 27 Nov 2026). Default on. Off holds the page at normal size; the viewport element is replaced, not edited (Android Chrome ignores an edit).
+const MH_VIEWPORT_ON = 'width=device-width, initial-scale=1.0', MH_VIEWPORT_OFF = 'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no';
+function mhPinchOn() { try { return localStorage.getItem('mh_pinch_zoom') !== 'off'; } catch (_) { return true; } }
+function mhPinchApply() {
+  try {
+    const want = mhPinchOn() ? MH_VIEWPORT_ON : MH_VIEWPORT_OFF; const old = document.querySelector('meta[name="viewport"]');
+    if (old && old.getAttribute('content') === want) return;
+    const n = document.createElement('meta'); n.name = 'viewport'; n.content = want; if (old) old.remove(); document.head.appendChild(n);
+    const c = document.getElementById('mhZoomChip'); if (c && !mhPinchOn()) c.remove();
+  } catch (_) {}
+}
+function mhPinchSet(on) { try { localStorage.setItem('mh_pinch_zoom', on ? 'on' : 'off'); } catch (_) {} mhPinchApply(); showToast(on ? 'Pinch zoom is on' : 'Pinch zoom is off: the screen stays at normal size'); }
+function mhPinchSync() { const c = document.getElementById('settingPinchZoom'); if (c) c.checked = mhPinchOn(); }
+try { mhPinchApply(); document.addEventListener('DOMContentLoaded', mhPinchSync); setTimeout(mhPinchSync, 1500); } catch (_) {}
 function mhZoomFit() {
   // v3.10.1538: Android Chrome ignores a changed viewport attribute on the SAME meta element, so the first version did nothing on Pete's phone.
   // Replace the element itself, pin scale 1 both ways, hold it long enough for the browser to re-lay out, then put the zoomable one back.
@@ -54058,6 +54086,7 @@ async function mhScreenCheck() {
   L.push('Screen ' + screen.width + ' x ' + screen.height + ', pixel ratio ' + window.devicePixelRatio);
   L.push('Window ' + window.innerWidth + ' x ' + window.innerHeight + ', page area ' + cw);
   if (vv) L.push('Zoom ' + (Math.round(vv.scale * 100) / 100) + ', visible width ' + Math.round(vv.width) + (vv.scale > 1.08 ? ' (zoomed in: pinch out, or tap the Zoomed in button, and run this again)' : ''));
+  L.push('Pinch zoom ' + (mhPinchOn() ? 'allowed' : 'switched off in Settings, Advanced'));
   L.push('Text size ' + getComputedStyle(de).fontSize + (window.innerWidth >= 900 ? ', PC layout on' : ''));
   // look at each main screen in turn, then come back to Settings
   const tabs = [...document.querySelectorAll('[id^="maintab-"]')].map(b => b.id.replace('maintab-', ''));

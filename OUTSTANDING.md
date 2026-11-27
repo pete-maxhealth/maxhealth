@@ -71,6 +71,6 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - [ ] premium-site/index.html (new wording for send by code, v3.10.1539) needs a home: GoDaddy was written off for Premium hosting on 30 Oct (free builder, no PHP). Ask Pete where the Premium page lives now (Cloudflare?) before anything is uploaded.
 - [x] 27 Nov: Guided start, Compare foods (as "Compare your foods against any other measure", Insights) and tour v12 (with chapters, quick tours; old v11 set Private) are all Public.
 - [ ] Settings > Advanced "Allow pinch zoom" switch (default on), plus accessibility pass: in-app text size, spoken labels on icon buttons, contrast check both themes, clipping at large text. (Pete OK'd the pinch switch 27 Nov; accessibility pass proposed.)
-- [ ] Confirm on a real phone: zoom chip now fits the screen (v3.10.1538).
+- [x] Confirm on a real phone: zoom chip now fits the screen (v3.10.1538). Confirmed working on Pete's phone 27 Nov.
 - [x] 27 Nov: Guided start, Compare foods v2 and tour v12 (+ chapters txt) copied to the laptop Videos folder.
 - [ ] Upload those three to YouTube (Pete drags into Studio; Max then sets titles, descriptions, playlists: Compare foods replaces the old one, Guided start goes in Start here, tour v12 uses MaxedHealth_tour_whats_new_v12_chapters.txt for chapters).
