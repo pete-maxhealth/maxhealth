@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1537 (27 Nov 2026)
+Today: the four big figures (calories, protein, carbs, fat) are easier to read (Pete's brother, 27 Nov: the 1 looks half missing and the g looks cut off). They were set in the heavy Syne display face with tight letter spacing and a line height of 1 inside a clipping box; they now use the clear DM Sans face, bold, with normal spacing, tabular digits and room for the g's tail. Test p579 checks the font, clipping and line height at 320, 360 and 412 px with real logged values; it fails on the old code. Pinch zoom confirmed working on his phone.
+
 ## v3.10.1536 (27 Nov 2026)
 Recipe builder: the name field gets its own full-width row with a RECIPE NAME label, and Servings moves to a small row under it (Pete, 27 Nov: cannot name a new recipe, so cannot save). The name previously shared a row with Servings and could be squeezed on a phone. Not reproduced in the test browser, so this is a precaution; p578 now also checks the name field is wide and takes real typing.
 
