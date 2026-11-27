@@ -6805,7 +6805,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1540'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1541'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -41141,6 +41141,37 @@ function appPrompt(message, placeholder, onConfirm, defaultVal='', onCancel) {
 function helpToggle(id, text) {
   return `<span onclick="const el=document.getElementById('help-${id}');el.style.display=el.style.display==='none'?'block':'none';" style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);color:var(--text3);font-size:10px;font-weight:700;cursor:pointer;vertical-align:middle;margin-left:6px;">?</span><span id="help-${id}" style="display:none;font-size:12px;color:var(--text3);line-height:1.6;margin-top:6px;">${text}</span>`;
 }
+
+// v3.10.1541: numbers drawn in the heavy Syne display face (the 1 looks half missing, the g loses its tail) are switched to the clear body face
+// wherever they appear, including values added by future screens. Only leaf elements that hold digits plus units and nothing else are touched;
+// words, headings and buttons keep Syne.
+const MH_NUMFONT = "'DM Sans', system-ui, sans-serif";
+function mhNumFontFix(root) {
+  try {
+    (root || document.body).querySelectorAll('*').forEach(e => {
+      if (e.childElementCount || e.dataset.mhNum || !e.firstChild) return;
+      const t = e.textContent || '';
+      if (t.length > 26 || !/\d/.test(t)) return;
+      if (!/^[\s\d.,:\/()+\-–→↑↓·x]*$/i.test(t.replace(/kcal|kg|mg|µg|bpm|mmhg|mins?|steps|of|km|ml|cm|[ghml%]/gi, ''))) return;
+      const c = getComputedStyle(e);
+      if (!/Syne/.test(c.fontFamily)) return;
+      e.dataset.mhNum = '1';
+      e.style.fontFamily = MH_NUMFONT; e.style.fontVariantNumeric = 'tabular-nums'; e.style.letterSpacing = '0';
+      if (parseInt(c.fontWeight, 10) >= 700) e.style.fontWeight = '700';
+      const fs = parseFloat(c.fontSize), lh = parseFloat(c.lineHeight);
+      if (lh && fs && lh / fs < 1.2) e.style.lineHeight = '1.3';
+    });
+  } catch (_) {}
+}
+let _mhNumTimer = null;
+function mhNumFontStart() {
+  mhNumFontFix();
+  try {
+    new MutationObserver(() => { if (_mhNumTimer) return; _mhNumTimer = setTimeout(() => { _mhNumTimer = null; mhNumFontFix(); }, 150); })
+      .observe(document.body, { childList: true, subtree: true, characterData: true });
+  } catch (_) {}
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mhNumFontStart); else mhNumFontStart();
 
 function initHelpSlots() {
   document.querySelectorAll('.help-slot').forEach(slot => {
