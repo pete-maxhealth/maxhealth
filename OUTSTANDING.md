@@ -27,7 +27,7 @@
 - Workouts analysis: re-import the real walk from its original file (needs the new track data).
 
 ## Previous work to assess / later
-- Calendar exercise markers (History). (Weekly workouts Trends card shipped v3.10.1525; still to do: video floor + clip, light-theme/phone look.)
+- (Calendar workout dots shipped v3.10.1526.) (Weekly workouts Trends card shipped v3.10.1525; still to do: video floor + clip, light-theme/phone look.)
 - Translations: checked 26 Nov: every translatable Workouts string and the Workouts "?" are in all eight packs. Saved-prompt names/texts stay English on purpose (their text is what routes to the AI and to commands). Open: Reports block and History line wording once the demo shows them.
 - Parked: near-match hint, RingConn backfill, launcher stays 14 days.
 - FIT parsing needs `fitdecode` on the server; check data/exercise_files.json is in the server backup; gradle-wrapper.jar missing from launcher zips.
