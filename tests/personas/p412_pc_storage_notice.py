@@ -18,7 +18,7 @@ with fresh_server() as root, sync_playwright() as pw:
         if 'Full App State' in t: f.add('BUG', '2: old "Full App State" wording is back')
         if 'Full app backup' not in t: f.add('BUG', '3: does not name Full app backup')
         if 'PC' not in t and 'computer' not in t: f.add('BUG', '4: does not cover PC users')
-    has = ev("(()=>{const e=document.getElementById('bulkDsList'); return e?[...e.querySelectorAll('label')].some(l=>/Full app backup/.test(l.innerText)):'nolist'})()")
+    has = ev("(()=>{const e=document.getElementById('bulkDsList'); return e?[...e.querySelectorAll('label')].some(l=>/Full app backup/.test(l.textContent)):'nolist'})()")
     if has is False: f.add('BUG', '5: Full app backup tick box not found in the export list')
     ev("document.querySelector('#dataBackupWarningHeadline [onclick*=databackupwarning]').click()"); page.wait_for_timeout(300)
     if ev("getComputedStyle(document.getElementById('help-databackupwarning')).display")=='none': f.add('BUG', '7: tapping the ? on the storage notice does not open its text (non-local host)')
