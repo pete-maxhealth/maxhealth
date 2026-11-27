@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1532 (27 Nov 2026)
+Plan my week: a day is never planned past about its calorie target (5% allowance), in the first build and when you step through "Another idea". Before, each meal was chosen only for being near its share of the day and the running total was never checked, so a 1840 kcal pick made a 4146 kcal day against 3400 (Pete's preview, 27 Nov). A slot with nothing that fits now says so, as it already did for carbs. Meal types (a breakfast-sized dish at breakfast) are still not known to the planner; it matches calories only. Test p575 (fails on the old code, passes now); p534, p562, p565, p566 pass.
+
 ## v3.10.1531 (27 Nov 2026)
 A small "Zoomed in. Tap to fit the screen" chip appears when the page is pinch-zoomed in (Pete's own Screen check showed Zoom 1.44 and his brother's screenshot is the app at about 1.3x, so every screen looked cut off on the right while the page itself fitted). Tap fits it (the viewport is capped for a third of a second, then restored so pinch-zoom still works); the ✕ hides it for the session. Screen check now says when it was run zoomed in. Translated in the eight languages. Test p574. Not yet seen on a real phone: whether the reset trick works in Edge/Chrome on his device.
 
