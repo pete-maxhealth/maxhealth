@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1535 (27 Nov 2026)
+Recipe builder: Cancel and Save Recipe are pinned to the bottom of the sheet (Pete, 27 Nov: "no way to save a new recipe"). The long sheet put Save below the visible area on phones where the browser bar covers the bottom; the sheet height now uses the visible height too. Test p578 checks Save is on screen without scrolling and that saving works; it fails on the old code.
+
 ## v3.10.1534 (27 Nov 2026)
 Library section headers wrap on narrow screens (Pete, 27 Nov: "+ New Recipe" button not inline, running off the right edge). The Recipes, A-Z, Library Tools and Ingredients header rows now wrap, with the position badge, arrows, eye and button kept together and right-aligned. Test p577 checks 320, 360 and 390 px widths; it fails on the old code.
 
