@@ -53,7 +53,7 @@ with fresh_server() as root, sync_playwright() as pw:
     # 4 normal Log panel unaffected afterwards
     ev("openFoodSearch();_selectedFoodItem={name:'Zzqx Plain',brand:'',kcal:100,prot:1,carb:1,fat:1};document.getElementById('foodSearchView').style.display='none';document.getElementById('foodAmountView').classList.add('open')"); page.wait_for_timeout(300)
     if not vis('.food-amount-log') or not vis('.food-amount-row'): f.add('BUG', '17: ordinary Log panel keeps Log and amount')
-    if ev("document.querySelector('.food-amount-save').textContent.trim()") != '💾 Save': f.add('BUG', '18: ordinary Save label unchanged')
+    if ev("document.querySelector('.food-amount-save').textContent.trim()") != '💾 Save to library': f.add('BUG', '18: ordinary Save label unchanged')
     ev("closeFoodSearch()")
     # 5 type it
     ev("mhOrdCreate(1)"); ev("mhOrdFind(1,'type')"); page.wait_for_timeout(400)
