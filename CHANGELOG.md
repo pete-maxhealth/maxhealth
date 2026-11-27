@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1536 (27 Nov 2026)
+Recipe builder: the name field gets its own full-width row with a RECIPE NAME label, and Servings moves to a small row under it (Pete, 27 Nov: cannot name a new recipe, so cannot save). The name previously shared a row with Servings and could be squeezed on a phone. Not reproduced in the test browser, so this is a precaution; p578 now also checks the name field is wide and takes real typing.
+
 ## v3.10.1535 (27 Nov 2026)
 Recipe builder: Cancel and Save Recipe are pinned to the bottom of the sheet (Pete, 27 Nov: "no way to save a new recipe"). The long sheet put Save below the visible area on phones where the browser bar covers the bottom; the sheet height now uses the visible height too. Test p578 checks Save is on screen without scrolling and that saving works; it fails on the old code.
 
