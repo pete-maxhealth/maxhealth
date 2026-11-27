@@ -12,6 +12,7 @@ def s0(h):
     h.tap('#maintab-log', 0.8); h.tap('#logtab-shop', 0.8); h.tap("button:has-text('My cupboards')", 0.8); h.tap("button:has-text('Turn cupboards')", 1.0)
     h.page.evaluate(SEED); h.wait(1.5)
 def s1(h): h.tap('text=Move to another device', 1.5); h.tap('text=/Phone to phone/', 2.5)
-def s2(h): h.tap('text=/Show codes/', 3.5)
+def s2(h):
+    h.page.evaluate("var b=[...document.querySelectorAll('button')].find(x=>/Show codes/.test(x.innerText));b&&b.click()"); h.wait(3.5)
 def s3(h): h.wait(3.5)
 run_clip('stock_move', LINES, [s0, s1, s2, s3], 'http://localhost:5757/?demo=bill')
