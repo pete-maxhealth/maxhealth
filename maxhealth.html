@@ -6802,7 +6802,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1532'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1533'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -9155,6 +9155,7 @@ function buildLibraryEditFormHtml(f, origIdx) {
           data-orig-carb="${f.carbs||0}" data-orig-fibre="${f.fibre||0}" data-orig-polyols="${f.polyols||0}"
           oninput="scaleLibraryEditPortion(${origIdx},this)">
       </div>
+      ${isMealEntry(f) ? `<div style="margin-bottom:8px;"><div style="font-size:10px;color:var(--text3);margin-bottom:4px;font-family:Space Mono,monospace;">MEAL TYPE <span style="text-transform:none;">${mhLangT('(used by Plan my week)')}</span></div>${mhRoleChips('lib-edit-role-' + origIdx, f.role)}</div>` : ''}
       <div style="margin-bottom:6px;">
         <div style="font-size:10px;color:var(--text3);margin-bottom:4px;font-family:Space Mono,monospace;">CATEGORIES</div>
         <div id="lib-edit-cats-${origIdx}" style="margin-bottom:6px;">${(Array.isArray(f.categories) && f.categories.length) ? renderCategoryChipsHtml(origIdx, f.categories, false) : renderCategoryChipsHtml(origIdx, getItemCategories(f), true)}</div>
@@ -9897,6 +9898,7 @@ function saveLibraryEdit(index) {
   lib[index].magnesium = magnesium || null;
   lib[index].vitd = vitd || null; lib[index].omega3 = omega3 || null;
   lib[index].portion = portion || null;
+  if (document.getElementById('lib-edit-role-' + index)) { const rl = mhRoleGet('lib-edit-role-' + index); if (rl) lib[index].role = rl; else delete lib[index].role; }
   saveLibrary(lib);
   renderLibrary();
   showToast(name + ' updated ✓');
@@ -24180,6 +24182,48 @@ function mhPlanTileNotes() {
 // never past the day's carb ceiling, leaning on foods that need using up and on cooked leftovers, with a gentle penalty for repeats. Days that already
 // have plans are left alone. Nothing is added until you confirm the preview; Undo removes exactly what was added. The shopping list reads these like any plan.
 const MH_WEEK_SLOTS = [['08:30', 0.25], ['13:00', 0.35], ['19:00', 0.40]];
+// ── Plan my week: what you actually eat (v3.10.1533) ─────────────────────────────────────────────────────────────────────────────────
+// Read from the last 120 days of your own logged meals, nothing guessed: which foods and meals you log most (your regulars, top 20 by days), and what part of
+// the day each is usually eaten in. A meal tagged Breakfast / Main meal by you wins; otherwise 3 or more logs, 70% or more of them in one part of the day,
+// says where it usually goes; anything else stays free for any slot. Slots: 08:30 is breakfast, 13:00 and 19:00 are main meals.
+const MH_WEEK_HABIT_DAYS = 120;
+// Meal type control (Breakfast / Main meal / Either) used on the library meal form and the recipe form.
+function mhRoleChips(id, role) {
+  const one = (v, l) => `<button type="button" class="copy-btn" data-v="${v}" onclick="mhRolePick('${id}','${v}')" style="width:auto;padding:5px 10px;font-size:12px;${(role || '') === v ? 'background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;' : ''}">${mhLangT(l)}</button>`;
+  return `<div id="${id}" data-role="${role || ''}" style="display:flex;gap:6px;flex-wrap:wrap;">${one('breakfast', 'Breakfast')}${one('main', 'Main meal')}${one('', 'Either')}</div>`;
+}
+function mhRolePick(id, v) {
+  const el = document.getElementById(id); if (!el) return; el.dataset.role = v;
+  el.querySelectorAll('button').forEach(b => { const on = b.dataset.v === v; b.style.background = on ? 'var(--accent)' : ''; b.style.borderColor = on ? 'var(--accent)' : ''; b.style.color = on ? '#fff' : ''; b.style.fontWeight = on ? '700' : ''; });
+}
+function mhRoleGet(id) { const el = document.getElementById(id); const v = el ? el.dataset.role : ''; return v === 'breakfast' || v === 'main' ? v : undefined; }
+function mhWeekNormName(n) { return String(n || '').toLowerCase().replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim(); }
+function mhWeekPartOfDay(t) { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); if (!m) return null; const h = +m[1]; return h < 11 ? 'breakfast' : 'main'; }
+function mhWeekHabits() {
+  const cut = new Date(); cut.setHours(0, 0, 0, 0); cut.setDate(cut.getDate() - MH_WEEK_HABIT_DAYS); const cs = localISODate(cut);
+  const by = {}, days = (state.history || []).concat(state.todayLog && state.todayLog.length ? [{ date: todayStr(), log: state.todayLog }] : []);
+  days.forEach(d => { let iso = ''; try { iso = isoDate(d.date); } catch (_) {} if (!iso || iso < cs) return;
+    (d.log || []).forEach(e => { const k = mhWeekNormName(e && e.description); if (!k || !(+e.kcal > 0)) return;
+      const o = by[k] || (by[k] = { name: k, days: new Set(), part: { breakfast: 0, main: 0 }, n: 0, kcal: 0, protein: 0, fat: 0 });
+      o.days.add(iso); o.n++; o.kcal += +e.kcal || 0; o.protein += +e.protein || 0; o.fat += +e.fat || 0; const pd = mhWeekPartOfDay(e.time); if (pd) o.part[pd]++; }); });
+  const list = Object.values(by).map(o => Object.assign(o, { nd: o.days.size })).sort((a, b) => b.nd - a.nd || b.n - a.n);
+  const top = {}; list.filter(o => o.nd >= 3).slice(0, 20).forEach((o, i) => { top[o.name] = i; });
+  return { by, top, list };
+}
+// 'breakfast', 'main' or 'either' for one candidate: your tag first, then where you usually eat it.
+function mhWeekRole(c, hab) {
+  const tag = c.role; if (tag === 'breakfast' || tag === 'main') return { role: tag, why: 'tagged' };
+  const o = hab && hab.by[mhWeekNormName(c.name)];
+  if (o) { const tot = o.part.breakfast + o.part.main; if (tot >= 3) { if (o.part.breakfast / tot >= 0.7) return { role: 'breakfast', why: 'usual' }; if (o.part.main / tot >= 0.7) return { role: 'main', why: 'usual' }; } }
+  return { role: 'either', why: '' };
+}
+// 0 (not a regular) to 1 (your most-logged), from the meal's own name and, for recipes, the share of its ingredients that are regulars.
+function mhWeekRegular(c, hab) {
+  if (!hab) return 0; const t = hab.top[mhWeekNormName(c.name)]; let r = t != null ? 1 - t / 25 : 0;
+  const fs = (c.foods || []).filter(f => f && f.name); if (fs.length > 1 || (fs.length === 1 && mhWeekNormName(fs[0].name) !== mhWeekNormName(c.name))) {
+    const hit = fs.filter(f => hab.top[mhWeekNormName(f.name)] != null).length; r = Math.max(r, 0.6 * hit / fs.length); }
+  return r;
+}
 function mhWeekFoodsOfRecipe(r) {
   const f = 1 / (r.servings || 1);
   return (r.ingredients || []).map(ing => ({ name: ing.name, amount: _recipeIngAmountLabel(ing, f), kcal: Math.round(ing.kcal * f), protein: Math.round(ing.protein * f * 10) / 10, fat: Math.round((ing.fat || 0) * f * 10) / 10, carbs: Math.round(ing.carbs * f * 10) / 10, fibre: Math.round((ing.fibre || 0) * f * 10) / 10, ...(ing.polyols ? { polyols: Math.round(ing.polyols * f * 10) / 10 } : {}) }));
@@ -24223,31 +24267,33 @@ function mhWeekCandidates() {
   try { lib = loadLibrary().filter(f => f && f.name && isMealEntry(f) && ['kcal', 'protein', 'carbs'].every(k => num(f[k])) && +f.kcal > 0); } catch (_) {}
   try { recs = loadRecipes().filter(r => r && r.name && (r.ingredients || []).length && (r.ingredients || []).every(i => i && ['kcal', 'protein', 'carbs'].every(k => num(i[k])))); } catch (_) {}
   const wo = mhWeekOpts(), sv = mhWeekStockView(wo.source), sf = mhSuggestFilter(lib, recs, sv, !wo.swaps), soon = (sf.soon || []).map(x => String(x.name || '').toLowerCase()).filter(Boolean), out = [];
-  const mk = (name, kind, foods, note, buy, swapped) => { const t = calcTotals(foods); if (!(t.kcal > 0)) return;
+  const mk = (name, kind, foods, note, buy, swapped, role) => { const t = calcTotals(foods); if (!(t.kcal > 0)) return;
     const usesSoon = foods.some(x => soon.some(s => String(x.name || '').toLowerCase().includes(s) || s.includes(String(x.name || '').toLowerCase())));
-    out.push({ name, kind, foods, kcal: t.kcal, protein: t.protein, carbs: getEffectiveCarbs(t), fat: t.fat || 0, soon: usesSoon, cooked: (note && note.cooked) || 0, buy: buy || [], swapped: swapped || [], needs: (note && note.cooked) ? [] : mhWeekNeeds(foods, sv) }); };
-  sf.lib.forEach(f => { const c = JSON.parse(JSON.stringify(f)); Object.keys(c).forEach(k => { if (k[0] === '_') delete c[k]; }); mk(f.name, 'food', [c], null, (sf.buyLib || {})[f.name.toLowerCase()]); });
+    out.push({ name, kind, foods, kcal: t.kcal, protein: t.protein, carbs: getEffectiveCarbs(t), fat: t.fat || 0, soon: usesSoon, cooked: (note && note.cooked) || 0, buy: buy || [], swapped: swapped || [], role: role || '', needs: (note && note.cooked) ? [] : mhWeekNeeds(foods, sv) }); };
+  sf.lib.forEach(f => { const c = JSON.parse(JSON.stringify(f)); Object.keys(c).forEach(k => { if (k[0] === '_') delete c[k]; }); mk(f.name, 'food', [c], null, (sf.buyLib || {})[f.name.toLowerCase()], null, f.role); });
   sf.recipes.forEach(r => { const note = (sf.notes || {})[r.name.toLowerCase()] || {}; const foods = mhWeekFoodsOfRecipe(r), swapped = []; let ok = true;
     (note.swaps || []).forEach(sw => { const i = foods.findIndex(x => x.name === sw.from), nf = i >= 0 ? mhWeekSwapFood(sw, foods[i]) : null; if (!nf) { ok = false; return; } foods[i] = nf; swapped.push(sw.to + ' for ' + sw.from); });
-    if (ok) mk(r.name, 'recipe', foods, note, note.buy, swapped); });
+    if (ok) mk(r.name, 'recipe', foods, note, note.buy, swapped, r.role); });
   return { cands: out, stock: !!sf.active, so: sv };
 }
 function mhWeekBuild(startOffset) {
   const { cands, stock, so } = mhWeekCandidates();
   if (!cands.length) return { days: [], cands: 0, stock, why: stock ? 'Nothing in your cupboards makes a meal with every figure on it right now.' : 'You have no saved meals or recipes with calorie, protein and carb figures yet.' };
-  const t = getTargets().standard, used = {}, existing = mhPlanLoad(), days = [], left0 = so && stock ? mhWeekLeft0(so) : {}, left = Object.assign({}, left0), listedKeys = so && so.listed;
+  const hab = mhWeekHabits(), t = getTargets().standard, used = {}, existing = mhPlanLoad(), days = [], left0 = so && stock ? mhWeekLeft0(so) : {}, left = Object.assign({}, left0), listedKeys = so && so.listed;
   for (let d = startOffset || 1; d < (startOffset || 1) + 7; d++) {
     const date = localISODate(new Date(Date.now() + d * 864e5)), day = { date, picks: [], skipped: existing.some(p => p.date === date), kcal: 0, protein: 0, carbs: 0 };
     if (!day.skipped) MH_WEEK_SLOTS.forEach(([time, share]) => {
-      const target = t.kcal * share, pShare = t.protein * share, ranked = [];
+      const target = t.kcal * share, pShare = t.protein * share, fShare = (t.fat || 0) * share, ranked = [], slotKind = time === '08:30' ? 'breakfast' : 'main';
       cands.forEach(c => {
         if (day.picks.some(p => p.name === c.name)) return;
+        c._rr = mhWeekRole(c, hab); c._reg = mhWeekRegular(c, hab);
+        if (c._rr.role !== 'either' && c._rr.role !== slotKind) return;   // a breakfast food stays at breakfast, a main meal out of it
         if (c.buy && c.buy.length && d - (startOffset || 1) < 3) return;   // needs something from the shop: not before day 4
         if (t.carbs && day.carbs + c.carbs > t.carbs) return;
         if (t.kcal && day.kcal + c.kcal > t.kcal * 1.05) return;   // nor more than about the day's calories (27 Nov: a 1840 kcal "snack" made a 4146 kcal day against 3400)
         if (stock && !c.cooked && !mhWeekAfford(c.needs, left, c.buy && c.buy.length ? listedKeys : null)) return;   // not enough left once the meals already picked have taken their share
         const u = used[c.name] || 0, leftover = c.cooked > u;
-        const s = Math.abs(c.kcal - target) / target + (leftover ? 0 : 0.35 * u) - (c.soon ? 0.25 : 0) - (leftover ? 0.3 : 0) + 0.3 * Math.max(0, (pShare - c.protein) / (pShare || 1));
+        const s = Math.abs(c.kcal - target) / target + (leftover ? 0 : 0.35 * u) - (c.soon ? 0.25 : 0) - (leftover ? 0.3 : 0) + 0.3 * Math.max(0, (pShare - c.protein) / (pShare || 1)) - 0.3 * c._reg + (fShare > 0 ? 0.3 * Math.max(0, (c.fat - 1.3 * fShare) / fShare) : 0);   // regulars lean in; a slot is not loaded with far more than its share of the day's fat
         ranked.push({ c, s, u });
       });
       ranked.sort((x, y) => (Math.abs(x.s - y.s) < 1e-9 ? (x.c.name < y.c.name ? -1 : 1) : x.s - y.s));
@@ -24255,7 +24301,7 @@ function mhWeekBuild(startOffset) {
       const best = ranked[0].c;
       used[best.name] = (used[best.name] || 0) + 1; if (stock && !best.cooked) mhWeekTake(best.needs, left);
       const mkPick = (c, u0) => ({ time, name: c.name, kind: c.kind, foods: c.foods, needs: c.needs || [], cooked: c.cooked || 0, buy: c.buy || [], kcal: Math.round(c.kcal), protein: Math.round(c.protein), carbs: Math.round(c.carbs * 10) / 10,
-        why: [c.soon ? 'uses food that needs using up' : '', c.cooked > u0 ? 'cooked leftovers' : '', (c.swapped || []).length ? '↔ ' + c.swapped.join(', ') : '', (c.buy || []).length ? '🛒 buy ' + c.buy.join(', ') : ''].filter(Boolean).join(', ') });
+        role: c._rr ? c._rr.role : 'either', why: [c._reg >= 0.5 ? 'a regular of yours' : '', (c._rr && c._rr.why === 'usual' && c._rr.role === 'breakfast') ? 'usually eaten at breakfast' : '', c.soon ? 'uses food that needs using up' : '', c.cooked > u0 ? 'cooked leftovers' : '', (c.swapped || []).length ? '↔ ' + c.swapped.join(', ') : '', (c.buy || []).length ? '🛒 buy ' + c.buy.join(', ') : ''].filter(Boolean).join(', ') });
       const pick = mkPick(best, used[best.name] - 1);
       pick.alts = ranked.slice(0, 6).map(r => mkPick(r.c, r.u));   // the best few for this slot, in order: "Another idea" steps through them
       pick.alt = 0; day.picks.push(pick);
@@ -24298,7 +24344,7 @@ function mhWeekDraw(fresh) {
   const old = document.getElementById('mhWeekModal'), keep = old && !fresh && old.firstElementChild ? old.firstElementChild.scrollTop : 0; if (old) old.remove();
   const o = document.createElement('div'); o.id = 'mhWeekModal'; o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px;';
   const e = mhPlanEsc, nPick = (w.days || []).reduce((a, d) => a + d.picks.filter(p => !p.none).length, 0);
-  const help = '<span class="mh-q" title="Details" onclick="var x=document.getElementById(\'mhWeekHelp\');x.style.display=x.style.display===\'none\'?\'block\':\'none\'">?</span><div id="mhWeekHelp" style="display:none;font-size:12px;color:var(--text3);line-height:1.5;margin:6px 0;">Seven days from tomorrow, three meals a day, picked from your saved meals and recipes that you can make from your cupboards (if you use them). Each pick is the meal nearest its share of your calorie target, kept under the day\'s carb ceiling, with a gentle penalty for repeats, a nudge towards food that needs using up, and cooked leftovers counted. A meal with a missing figure is never used. Days that already have plans are left alone. Not keen on a meal? Tap Another idea to step through the next best choices for that slot. Day before and Day after swap a whole day with its neighbour. Shopping list also uses what is already on your shopping list (only foods in your library), with those meals kept to the end of the week and marked 🛒. Swap when out replaces a food you have run out of with a like-for-like one from your library, shown as ↔, and never one that breaks your carb ceiling. Nothing is added until you tap Add, and Undo removes exactly what was added.</div>';
+  const help = '<span class="mh-q" title="Details" onclick="var x=document.getElementById(\'mhWeekHelp\');x.style.display=x.style.display===\'none\'?\'block\':\'none\'">?</span><div id="mhWeekHelp" style="display:none;font-size:12px;color:var(--text3);line-height:1.5;margin:6px 0;">Seven days from tomorrow, three meals a day, picked from your saved meals and recipes that you can make from your cupboards (if you use them). Each pick is the meal nearest its share of your calorie target, kept under the day\'s carb ceiling, with a gentle penalty for repeats, a nudge towards food that needs using up, and cooked leftovers counted. Breakfast and main-meal types are respected: a meal you tagged Breakfast or Main meal (on its library or recipe form) only goes in that kind of slot, and one you log mostly at breakfast or mostly later (3 or more logs, 70% or more) is treated the same way; anything else can go anywhere. The things you log most over the last 4 months get a lean in, so the week includes some of your regulars, and no meal is loaded with far more than its share of the day\'s fat. A day is never planned past about its calorie target. A meal with a missing figure is never used. Days that already have plans are left alone. Not keen on a meal? Tap Another idea to step through the next best choices for that slot. Day before and Day after swap a whole day with its neighbour. Shopping list also uses what is already on your shopping list (only foods in your library), with those meals kept to the end of the week and marked 🛒. Swap when out replaces a food you have run out of with a like-for-like one from your library, shown as ↔, and never one that breaks your carb ceiling. Nothing is added until you tap Add, and Undo removes exactly what was added.</div>';
   const rows = !nPick ? `<div style="font-size:13px;color:var(--yellow);margin:10px 0;">${e(w.why || 'Nothing fits your targets and carb ceiling right now.')}</div>`
     : w.days.map((d, di) => `<div style="padding:8px 0;border-top:1px solid var(--border);"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><div style="font-size:12px;font-weight:700;color:var(--text);flex:1;min-width:0;">${e(mhPlanDateLabel(d.date))}${d.skipped ? ' <span style="font-weight:400;color:var(--text3);">already has plans, left alone</span>' : ''}</div>`
       + (d.skipped ? '' : (di > 0 && !w.days[di - 1].skipped ? `<button class="copy-btn" style="padding:4px 8px;font-size:11px;white-space:normal;line-height:1.25;width:auto;min-width:0;" onclick="mhWeekSwapDay(${di},-1)">↑ Day before</button>` : '') + (di < w.days.length - 1 && !w.days[di + 1].skipped ? `<button class="copy-btn" style="padding:4px 8px;font-size:11px;white-space:normal;line-height:1.25;width:auto;min-width:0;" onclick="mhWeekSwapDay(${di},1)">↓ Day after</button>` : '')) + '</div>'
@@ -36681,12 +36727,14 @@ function openRecipeBuilder(editId = null) {
   _recipeSteps = [];
   _editingRecipeId = editId;
   document.getElementById('recipeBuilderTitle').textContent = editId ? 'EDIT RECIPE' : 'NEW RECIPE';
+  document.getElementById('recipeRoleBox').innerHTML = mhRoleChips('recipeRole', '');   // a new recipe starts as Either; editing one fills in its own
 
   if (editId) {
     const recipe = loadRecipes().find(r => r.id === editId);
     if (recipe) {
       document.getElementById('recipeName').value = recipe.name;
       document.getElementById('recipeServings').value = recipe.servings;
+      document.getElementById('recipeRoleBox').innerHTML = mhRoleChips('recipeRole', recipe.role);
       _recipeIngredients = [...recipe.ingredients];
       // Back-compat: older recipes (or ones built from an AI suggestion's
       // plain-string method[] array) may store steps as bare strings rather
@@ -38746,9 +38794,9 @@ function saveRecipe() {
   const recipes = loadRecipes();
   if (_editingRecipeId) {
     const idx = recipes.findIndex(r => r.id === _editingRecipeId);
-    if (idx > -1) recipes[idx] = { ...recipes[idx], name, servings, ingredients: _recipeIngredients, steps: _recipeSteps, total };
+    if (idx > -1) recipes[idx] = { ...recipes[idx], name, servings, ingredients: _recipeIngredients, steps: _recipeSteps, total, role: mhRoleGet('recipeRole') };
   } else {
-    recipes.push({ id: 'r_' + Date.now(), name, servings, ingredients: _recipeIngredients, steps: _recipeSteps, total, created: new Date().toISOString() });
+    recipes.push({ id: 'r_' + Date.now(), name, servings, ingredients: _recipeIngredients, steps: _recipeSteps, total, role: mhRoleGet('recipeRole'), created: new Date().toISOString() });
   }
   saveRecipes(recipes);
   _clearRecipeDraft();
@@ -59221,6 +59269,7 @@ function mhHold(fn) {
         <input id="recipeServings" class="modal-input" type="number" value="1" min="1" style="font-size:14px;padding:10px 12px;width:100%;" oninput="updateRecipeTotals()">
       </div>
     </div>
+    <div style="margin-bottom:14px;"><div style="font-size:10px;color:var(--text3);margin-bottom:4px;font-family:Space Mono,monospace;">MEAL TYPE <span style="text-transform:none;" id="recipeRoleHint">(used by Plan my week)</span></div><div id="recipeRoleBox"></div></div>
 
     <!-- Add ingredient row -->
     <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:14px;">
