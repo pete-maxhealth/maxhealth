@@ -42,6 +42,12 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("document.getElementById('hday-steps-0').value=''; saveHistDayTotals(0)"); page.wait_for_timeout(400)
     imp(12000, 94.0)
     if get('steps') != 12000: f.add('BUG', f"6: cleared steps let device back in ({get('steps')})")
+    # notes tags: steps tag follows the saved figure and an "Exercise: 86min Walking" tag is not doubled by a save
+    ev("state.history[0].notes='Exercise: 11k steps, Exercise: 86min Walking'; state.history[0].exercises=[{type:'walking',name:'Walking',duration:'86',effort:'Moderate',kcal:300}]; saveState()")
+    openEdit(); ev("document.getElementById('hday-steps-0').value='13103'; saveHistDayTotals(0)"); page.wait_for_timeout(400)
+    nt = get('notes')
+    if nt.count('86min Walking') != 1: f.add('BUG', f'8: walk tag doubled: {nt}')
+    if '13.1k steps' not in nt or '11k steps' in nt: f.add('BUG', f'9: steps tag follows the figure: {nt}')
     # the form says so
     openEdit()
     if 'kept when your devices sync' not in ev("document.getElementById('hday-steps-0').closest('div[style]').parentElement.parentElement.textContent"): f.add('BUG', '7: form note')

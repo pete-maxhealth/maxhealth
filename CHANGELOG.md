@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1528 (27 Nov 2026)
+Fix: saving History > Edit day totals no longer doubles the exercise tag or leaves a stale steps tag. The rebuild of the day's note tags only recognised "86min Walking", not the "Exercise: 86min Walking" form the Today screen writes, so each save added a second copy (Pete, 27 Nov: "86min Walking" twice on a walk he entered once). It also left "11k steps" in the header after the steps were changed; the steps tag is now rebuilt from the saved figure. Test p573 extended; p163, p425, p51 pass.
+
 ## v3.10.1527 (27 Nov 2026)
 Fix: a steps figure (or weight) typed in History > Edit day totals is now kept when the device data is imported again. Before, the combined.csv re-import ("last import wins", run on every app open) put the device's number straight back, so 11k could not become 13,103. Typed values are flagged on the day (steps_typed / weight_typed); clearing the field lets the device figure back in. The form now says so. Test p573 (fails on the old code, passes now); neighbours p83, p06, p04 pass.
 
