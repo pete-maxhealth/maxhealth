@@ -19,6 +19,9 @@
 - Full sweep: `python3 -u tools/run_sweep_par.py <logfile> [workers=3] [timeout=240]` (as root). Each test runs in its own network namespace, so all keep port 5757 and run 3 at a time: about 27 min instead of ~75 (28/10/2026). Logs PASS/FAIL per test and ends with DONE. The old serial `tools/run_sweep.py` still works if namespaces are unavailable.
 - Background jobs die when the workspace restarts; check the log is still growing.
 
+## Reachability sweep (Pete, 27 Nov 2026: "bottom missing off the screen" happened five times)
+- `tests/personas/p586_reachability_sweep.py` runs in the nightly sweep. It lints the source (no `height:100vh`, no `vh` cap without a `dvh` partner) and opens every main screen/sheet at 360x560, 360x640 and 412x740, scrolls each scroll box to its end and fails if content, a button or a full-screen overlay is still off the visible area or runs off the right edge. Every new screen, sheet or popup goes into `SCREENS` in that test when it is built. Verified to fail on v3.10.1533 (Library header) and on pre-1544 (vh lint).
+
 ## Standing rules from Pete
 - Every new card needs show/hide and reorder controls.
 - Never guess nutrition values or portions; a missing figure stays missing until he adds it.
