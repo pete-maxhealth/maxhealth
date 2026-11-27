@@ -21,6 +21,11 @@ with fresh_server() as root, sync_playwright() as pw:
             p.wait_for_timeout(900); seen += 1
             bad = ev(JS)
             if bad: f.add('BUG', f'{tab}/{sub}: still Syne: {bad[:6]}')
+    ev("switchTab('settings')"); p.wait_for_timeout(800)
+    ev("mhScreenCheck()"); p.wait_for_timeout(14000)
+    sc = ev("(document.getElementById('mhScreenCheckOut')||{}).textContent||''")
+    if 'Fonts: Syne' not in sc: f.add('BUG', 'Screen check has no Fonts line')
+    if 'Numbers still in the heavy font: none' not in sc: f.add('BUG', 'Screen check reports heavy numbers: ' + sc[-200:])
     if seen < 8: f.add('BUG', f'only walked {seen} screens')
     if 'Syne' not in ev("(()=>{const e=document.querySelector('.section-title, .sub-tab');return e?getComputedStyle(e).fontFamily:'Syne'})()"): f.add('BUG', 'headings lost Syne')
     if errs: f.add('BUG', f'page errors {errs}')
