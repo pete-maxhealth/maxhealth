@@ -19,7 +19,7 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("state.workoutHidden=['k1']"); t = ev("mhExerciseContext(state.history)") or ''
     check('hidden session is left out', 'running 40min' not in t and 'cycling 30min' in t, t[-300:])
     check('Workouts is in the Move card list names', ev("MOVE_SECTION_LABELS.workouts")=='Workouts')
-    check('Workouts is in the search list', ev("(typeof SETTINGS_SEARCH!=='undefined'?SETTINGS_SEARCH:[]).some(x=>x.key==='move-workouts-wrap')") or 'move-workouts-wrap' in open('/home/claude/maxhealth/maxhealth.html').read())
+    check('Workouts is in the search list', ev("(typeof SITE_SEARCH_SETTINGS!=='undefined'?SITE_SEARCH_SETTINGS:[]).some(x=>x.key==='move-workouts-wrap')") or 'move-workouts-wrap' in open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),'maxhealth.html')).read())
     for pid in ['alex', 'sam']:
         ev("startDemoMode('%s')" % pid); page.wait_for_timeout(2000); ev("switchTabById('move')"); page.wait_for_timeout(1500)
         n = ev("document.querySelectorAll('#woList .mh-wo-row').length")
