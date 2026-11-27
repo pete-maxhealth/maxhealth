@@ -80,3 +80,5 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - Clips needing more than one voice: only Logging by voice (narrator man, woman speaking to the app, flat device voice for the app's reply). Persona demos with no speech (pep logging, two photos, on your PC, flagship, guided start) need the narrator only. Narrators now: man 9 clips, Kore 5, Vindemiatrix 5, Sulafat 4.
 - [x] Six old Alba Shorts (19-20 Nov) set Private 27 Nov.
 - [ ] Channel audit (27 Nov, all 110 Shorts read): 74 older Shorts are still Public from 26 Oct to 19 Nov (29 Oct 27, 3 Nov 31, 10-12 Nov 9, 4 Nov 3, 19 Nov 3, 26 Oct 1), all made before the male/Gemini voices and with music only on the 26-27 Nov set; many show the earlier app layout. Needs Pete's rule call (29 Oct curation rule: keep same-feature-different-example, drop repeats and old layouts) before any are set Private.
+
+- [ ] Video re-make queue (27 Nov, Pete: Max decides, flashy, show ALL features): see VIDEO_QUEUE.md. 11 replaced Shorts set Private; 63 older Shorts stay public until re-made in batches A-F. Needs Pete's phone for Gemini narration of each batch.

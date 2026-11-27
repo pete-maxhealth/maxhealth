@@ -1,0 +1,20 @@
+# Video re-make queue (27 Nov 2026, Pete: "make the decision, flashy, variety, show off ALL features")
+
+Decision: 11 old Shorts that the new 23-clip set replaces were set Private on 27 Nov (log from library x2, three letters, coach/carer x2, when you eat x2, recipe steps, statistics, move, phone to phone, Voice) plus the six Alba clips earlier. 63 older Shorts stay public for now because the new set does not cover them; they are re-made in batches, each re-made clip replaces its old one (old set Private).
+
+Rules for every re-make: male/Gemini narrator voices spread evenly (narr.py); music = finish_clips.py (tracks 1-5 rotating, no neighbours the same); low typing, features shown working; a different logging route and a different Trends view in each demo persona; features Max cannot film (barcode, label, photo, AI) are named in the narration; narrator says when a deeper demo exists; end gently, no frozen screens. Voice needs Pete's phone (gemini_narration_make.py) once the scripts exist.
+
+## Batch A: kitchen (nothing in the new set)
+Cupboards count themselves + stock counts down as you log | Use up what is about to go | Portions, leftovers and stock | Your own plates and bowls | Shopping list: tap foods, several shops, saved lists | Move cupboards and list to a new phone
+## Batch B: receipts and new foods
+Photograph a receipt | Bring in a receipt file | Paste a receipt | Swap an ingredient: library, barcode, label, AI | A meal photo plus a few words | Copy a meal / copy History lines to Today
+## Batch C: recipes
+Build a recipe from your own foods | Say a recipe | Ask for any recipe | Change a recipe before you log it | Whiteboard photo becomes a recipe | Meal planner "did you eat this?"
+## Batch D: coach and checks
+Coach Full Summary and phases | Timing suggestions (12 Nov, research) | Ketosis badge | Sanity checks on every meal | Water target and weather | Fasting times itself | Daily supplements | Three AIs check a meal | Saved prompts | Read aloud | Offline logging
+## Batch E: setup, settings, people
+Set it up once | Settings: filter by topic | Make it yours | Me and targets | AI, language and alerts | About and troubleshooting | Health check | Starter packs | A day with Alex / Bill / Doris / John / Raj (one clip each, different logging route and Trends view)
+## Batch F: insights and data
+Trends | Compare | Compare Metrics (after Foods) | Charts your way / One number, many shapes | Reports across days weeks months | Ask your data then take it to your appointment | Share with your appointment | Which device wins | Your data, your file | Health tracking | Plan, tag, ask | Shopping idea to plate | Why this is not just a chatbot | What is coming | What shall I eat? (2:23 overview)
+
+Cleanup rule when a batch is up: set the replaced old clips Private, update pinned comments and playlists, add to the tour.
