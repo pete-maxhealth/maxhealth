@@ -6802,7 +6802,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1530'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1531'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -53896,6 +53896,28 @@ async function mhServedPageNewer() {
 // button that can silently do nothing and look broken.
 // Screen check (v3.10.1523): for a screen that is cut off on the right. Reports the real screen and page widths and names the
 // widest things sticking out past the screen edge, so a fix can aim at the actual cause. Read-only; nothing is changed or saved.
+// Stuck pinch-zoom (27 Nov 2026: two phones showed the app zoomed in at 1.3-1.4x, so every screen looked cut off on the right).
+// Zoom stays allowed (it is an accessibility feature), but when the page is zoomed in a small chip offers to fit it back to the screen.
+let _mhZoomDismissed = false, _mhZoomTimer = null;
+function mhZoomCheck(sc) {
+  try {
+    const vv = window.visualViewport; const z = sc != null ? sc : (vv ? vv.scale : 1);
+    let chip = document.getElementById('mhZoomChip');
+    if (z < 1.08 || _mhZoomDismissed) { if (chip) chip.remove(); return; }
+    if (chip) return;
+    chip = document.createElement('div'); chip.id = 'mhZoomChip';
+    chip.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9000;display:flex;align-items:center;gap:8px;background:var(--surface);color:var(--text);border:1px solid var(--accent);border-radius:999px;padding:8px 12px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.5);max-width:92vw;';
+    chip.innerHTML = '<span onclick="mhZoomFit()" style="cursor:pointer;">\uD83D\uDD0D ' + mhLangT('Zoomed in. Tap to fit the screen') + '</span><span class="mh-x" onclick="_mhZoomDismissed=true;mhZoomCheck(1)" style="cursor:pointer;">\u2715</span>';
+    document.body.appendChild(chip);
+  } catch (_) {}
+}
+function mhZoomFit() {
+  const m = document.querySelector('meta[name="viewport"]'); if (!m) return;
+  const orig = m.getAttribute('content');
+  m.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0');
+  setTimeout(() => { m.setAttribute('content', orig); mhZoomCheck(); }, 350);
+}
+try { if (window.visualViewport) visualViewport.addEventListener('resize', () => { clearTimeout(_mhZoomTimer); _mhZoomTimer = setTimeout(() => mhZoomCheck(), 700); }); } catch (_) {}
 function mhScreenMeasure(cw) {
   const over = [];
   document.querySelectorAll('body *').forEach(e => { try {
@@ -53917,7 +53939,7 @@ async function mhScreenCheck() {
   L.push('Browser ' + (ua || '?') + (window.matchMedia && matchMedia('(display-mode: standalone)').matches ? ' (installed app)' : ''));
   L.push('Screen ' + screen.width + ' x ' + screen.height + ', pixel ratio ' + window.devicePixelRatio);
   L.push('Window ' + window.innerWidth + ' x ' + window.innerHeight + ', page area ' + cw);
-  if (vv) L.push('Zoom ' + (Math.round(vv.scale * 100) / 100) + ', visible width ' + Math.round(vv.width));
+  if (vv) L.push('Zoom ' + (Math.round(vv.scale * 100) / 100) + ', visible width ' + Math.round(vv.width) + (vv.scale > 1.08 ? ' (zoomed in: pinch out, or tap the Zoomed in button, and run this again)' : ''));
   L.push('Text size ' + getComputedStyle(de).fontSize + (window.innerWidth >= 900 ? ', PC layout on' : ''));
   // look at each main screen in turn, then come back to Settings
   const tabs = [...document.querySelectorAll('[id^="maintab-"]')].map(b => b.id.replace('maintab-', ''));
