@@ -6802,7 +6802,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1528'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1529'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -53920,16 +53920,33 @@ async function mhScreenCheck() {
   // look at each main screen in turn, then come back to Settings
   const tabs = [...document.querySelectorAll('[id^="maintab-"]')].map(b => b.id.replace('maintab-', ''));
   const cur = (document.querySelector('[id^="maintab-"].active') || {}).id; const home = cur ? cur.replace('maintab-', '') : 'settings';
-  let total = 0;
+  let total = 0, looked = 0, bad = 0;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const look = async label => {
+    await wait(450);
+    const w = de.scrollWidth, over = mhScreenMeasure(de.clientWidth); total += over.length; looked++;
+    if (w > de.clientWidth + 1 || over.length) bad++;
+    if (w > de.clientWidth + 1 || over.length || !label.includes(' > ')) {
+      L.push(label + ': page width ' + w + (w > de.clientWidth + 1 ? ' (wider than the screen)' : '') + (over.length ? ', ' + over.length + ' past the right edge' : ', fits'));
+      over.slice(0, 5).forEach(o => L.push('  ' + o.t + '  right ' + o.r + ', width ' + o.w + (o.clip ? ', ' + o.clip : '')));
+    }
+  };
   for (const t of tabs) {
     try { switchTab(t, document.getElementById('maintab-' + t)); } catch (_) { continue; }
-    await new Promise(r => setTimeout(r, 450));
-    const w = de.scrollWidth, over = mhScreenMeasure(de.clientWidth); total += over.length;
-    L.push(t.toUpperCase() + ': page width ' + w + (w > de.clientWidth + 1 ? ' (wider than the screen)' : '') + (over.length ? ', ' + over.length + ' past the right edge' : ', fits'));
-    over.slice(0, 5).forEach(o => L.push('  ' + o.t + '  right ' + o.r + ', width ' + o.w + (o.clip ? ', ' + o.clip : '')));
+    await look(t.toUpperCase());
+    // then each sub-screen of that tab (Today > Move, Log > History, Insights > Trends ...); the one that was showing is put back
+    const row = document.getElementById('subtabs-' + t); if (!row) continue;
+    const btns = [...row.querySelectorAll('.sub-tab')]; const was = btns.find(b => b.classList.contains('active'));
+    for (const b of btns) {
+      if (b === was) continue;
+      try { b.click(); } catch (_) { continue; }
+      await look(t.toUpperCase() + ' > ' + (b.textContent || '').trim().toUpperCase());
+    }
+    try { if (was) was.click(); } catch (_) {}
   }
   try { switchTab(home, document.getElementById('maintab-' + home)); } catch (_) {}
-  L.push(total ? 'Send a screenshot of this.' : 'Every screen fits this window.');
+  L.push('Looked at ' + looked + ' screens.');
+  L.push(total || bad ? 'Send a screenshot of this.' : 'Every screen fits this window.');
   out.textContent = L.join('\n');
 }
 function manualCheckForUpdate() {

@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1529 (27 Nov 2026)
+Settings > About > Screen check now also visits every sub-screen (Today > Move, Log > History, Insights > Trends and so on, 13 screens in all), lists any that are wider than the window by name, says how many it looked at, and puts you back where you were. Before it only measured the first screen of each of the four main tabs (brother's phone, v3.10.1528: all four fit at 411 px, so the cut-off must be on a sub-screen). Test p569 extended.
+
 ## v3.10.1528 (27 Nov 2026)
 Fix: saving History > Edit day totals no longer doubles the exercise tag or leaves a stale steps tag. The rebuild of the day's note tags only recognised "86min Walking", not the "Exercise: 86min Walking" form the Today screen writes, so each save added a second copy (Pete, 27 Nov: "86min Walking" twice on a walk he entered once). It also left "11k steps" in the header after the steps were changed; the steps tag is now rebuilt from the saved figure. Test p573 extended; p163, p425, p51 pass.
 
