@@ -6820,7 +6820,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1546'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1547'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -26575,6 +26575,8 @@ async function mhWoRender() {
       + '<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;"><span style="font-size:13px;font-weight:700;color:var(--text);">' + esc0(mhWoName(r)) + '</span><span style="font-size:10px;color:var(--text3);white-space:nowrap;">' + esc0(src) + '</span></div>'
       + '<div style="font-size:12px;color:var(--text2);margin-top:3px;">' + bits.map(esc0).join(' · ') + '</div>'
       + (r.edited ? '<div style="font-size:10px;color:var(--text3);margin-top:4px;">Corrected by you</div>' : '')
+      + (r.times_from ? '<div style="font-size:10px;color:var(--text3);margin-top:4px;">Start and end from ' + esc0(r.times_from) + '</div>' : '')
+      + (r.overlaps && r.overlaps.length ? '<div class="mh-wo-overlap" style="font-size:11px;color:var(--yellow);margin-top:5px;">⚠ Overlaps your ' + esc0(String(r.overlaps[0].type).toLowerCase()) + ' at ' + mhWoTime(r.overlaps[0].start) + '–' + mhWoTime(r.overlaps[0].end) + ' · edit one of them</div>' : '')
       + (r.differ ? '<div class="mh-wo-differ" style="font-size:11px;color:var(--yellow);margin-top:5px;">⚠ Sources differ: ' + Object.keys(r.differ).map(mhWoFieldLabel).join(', ').toLowerCase() + ' · tap to choose</div>' : '')
       + '</div>';
   }).join('');
@@ -26756,6 +26758,7 @@ function mhWoEdit(id) {
     + lab('Distance (' + (mhWoMiles() ? 'miles' : 'km') + '), optional') + '<input id="woDist" type="number" step="0.01" min="0" value="' + dist + '" style="' + inp + '">'
     + lab('Average heart rate, optional') + '<input id="woHr" type="number" min="30" max="220" value="' + (cur && cur.hr_avg ? cur.hr_avg : '') + '" style="' + inp + '">'
     + lab('How hard did it feel? 1 to 10, optional') + '<input id="woEffort" type="number" min="1" max="10" value="' + (cur && cur.effort ? cur.effort : '') + '" style="' + inp + '">'
+    + (cur && ((_woAll || []).find(r => r.id === cur.id) || {}).times_from ? '<div style="font-size:11px;color:var(--text3);margin-top:8px;">The start and end shown on the list come from ' + esc0(((_woAll || []).find(r => r.id === cur.id) || {}).times_from) + "'s heart rate and track, not from these.</div>" : '')
     + '<div id="woMsg" style="font-size:12px;color:var(--red);margin-top:8px;min-height:16px;"></div>'
     + '<button onclick="mhWoSave(' + (id ? '\'' + esc0(id) + '\'' : '') + ')" style="width:100%;padding:12px;background:var(--accent);color:#080a0d;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;margin-top:4px;">Save</button>'
     + (cur ? '<button onclick="mhWoDelete(\'' + esc0(id) + '\')" style="width:100%;padding:10px;background:none;border:1px solid var(--border);color:var(--text3);border-radius:10px;font-size:13px;cursor:pointer;margin-top:8px;">Delete this session</button>' : '')
@@ -26773,14 +26776,32 @@ function mhWoSave(id, force) {
   const dv = parseFloat(g('woDist')), hr = parseFloat(g('woHr')), ef = parseInt(g('woEffort'));
   const row = { id: id || 'm-' + Date.now().toString(36), type: g('woType'), start: s.toISOString().replace('.000Z', 'Z'), end: e.toISOString().replace('.000Z', 'Z') };
   if (dv > 0) row.distance_m = Math.round(dv * (mhWoMiles() ? 1609.344 : 1000)); if (hr > 0) row.hr_avg = hr; if (ef >= 1 && ef <= 10) row.effort = ef;
-  if (!force && !id) {
-    // Same time already on file? Say so loudly before saving a second copy (typed twice) or tell them a device copy will be merged.
-    const a0 = s.getTime(), b0 = e.getTime();
-    const hit = (_woAll || []).filter(r => r.id !== row.id && !(r.origin === 'manual' && !state.workoutSessions.some(x => x.id === r.id)) && Math.min(b0, new Date(r.end).getTime()) - Math.max(a0, new Date(r.start).getTime()) > 0.5 * Math.min(b0 - a0, new Date(r.end).getTime() - new Date(r.start).getTime()));
-    const typed = hit.filter(r => r.origin === 'manual'), dev = hit.filter(r => r.origin !== 'manual');
-    if (typed.length || dev.length) {
-      const w = typed.length ? 'You already typed in ' + esc0(typed[0].type) + ' at ' + mhWoTime(typed[0].start) + '–' + mhWoTime(typed[0].end) + '. Saving adds a second one.' : esc0(dev[0].source) + ' already has a session at ' + mhWoTime(dev[0].start) + '–' + mhWoTime(dev[0].end) + '. Saving merges them into one row, and you choose which numbers to keep.';
-      document.getElementById('woMsg').innerHTML = '<div id="woDup" style="border:2px solid var(--yellow);background:var(--surface2);border-radius:10px;padding:10px 12px;color:var(--text);font-size:13px;line-height:1.4;">⚠ ' + w + '<div style="display:flex;gap:8px;margin-top:8px;"><button onclick="mhWoSave(\'\',true)" style="flex:1;padding:9px;background:var(--accent);color:#080a0d;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">' + (typed.length ? 'Save anyway' : 'Save and merge') + '</button><button onclick="document.getElementById(\'woMsg\').innerHTML=\'\'" style="flex:1;padding:9px;background:none;border:1px solid var(--border);color:var(--text2);border-radius:8px;font-size:13px;cursor:pointer;">Change it</button></div></div>';
+  {
+    // Pete, 27 Nov 2026: no two sessions may overlap, and where a device recorded the workout its heart rate / track decides the start and end.
+    //  - mostly the same time as a device-only session: it is the same workout, saving merges them (the device's times are used);
+    //  - any other overlap (typed twice, or only partly overlapping anything): not saved; the app says what to change and offers the fix.
+    const a0 = s.getTime(), b0 = e.getTime(), own = row.id, hits = [];
+    (_woAll || []).forEach(r => {
+      if (r.id === own || (r.origin === 'manual' && !state.workoutSessions.some(x => x.id === r.id))) return;
+      const rs = new Date(r.start).getTime(), re = new Date(r.end).getTime(), ov = Math.min(b0, re) - Math.max(a0, rs);
+      if (ov > 60000) hits.push({ r, rs, re, frac: ov / Math.min(b0 - a0, re - rs) });
+    });
+    const typedHit = hits.find(h => h.r.origin === 'manual'), devSame = hits.find(h => h.r.origin !== 'manual' && h.frac >= 0.5);
+    const box = document.getElementById('woMsg'), hm = t => mhWoTime(new Date(t).toISOString()), st = 'border:2px solid var(--yellow);background:var(--surface2);border-radius:10px;padding:10px 12px;color:var(--text);font-size:13px;line-height:1.4;';
+    const bad = hits.filter(h => !(h === devSame && !typedHit));
+    if (bad.length) {
+      const h = bad[0], whose = h.r.origin === 'manual' ? 'your ' + esc0(String(h.r.type).toLowerCase()) + (h.r.times_from ? ' (times from ' + esc0(h.r.times_from) + ')' : '') : esc0(h.r.source) + "'s " + esc0(String(h.r.type).toLowerCase());
+      let fix = null; const min5 = 5 * 60000;
+      if (bad.length === 1) { if (a0 < h.rs && h.rs - a0 >= min5) fix = [a0, h.rs]; else if (b0 > h.re && b0 - h.re >= min5) fix = [h.re, b0]; }
+      const hmm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+      box.innerHTML = '<div id="woDup" style="' + st + '">⚠ This overlaps ' + whose + ' at ' + hm(h.rs) + '–' + hm(h.re) + '. Two sessions cannot be at the same time' + (h.r.origin !== 'manual' || h.r.times_from ? ", and the watch's heart rate decides when a workout started and ended" : '') + '.'
+        + '<div style="display:flex;gap:8px;margin-top:8px;">' + (fix ? '<button onclick="document.getElementById(\'woStart\').value=\'' + hmm(fix[0]) + '\';document.getElementById(\'woEnd\').value=\'' + hmm(fix[1]) + '\';document.getElementById(\'woDur\').value=\'\';document.getElementById(\'woMsg\').innerHTML=\'\'" style="flex:1;padding:9px;background:var(--accent);color:#080a0d;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">Use ' + hmm(fix[0]) + '–' + hmm(fix[1]) + '</button>' : '')
+        + '<button onclick="document.getElementById(\'woMsg\').innerHTML=\'\'" style="flex:1;padding:9px;background:none;border:1px solid var(--border);color:var(--text2);border-radius:8px;font-size:13px;cursor:pointer;">Change it</button></div></div>';
+      return;
+    }
+    if (devSame && !force) {
+      box.innerHTML = '<div id="woDup" style="' + st + '">⚠ ' + esc0(devSame.r.source) + ' already has this workout at ' + hm(devSame.rs) + '–' + hm(devSame.re) + '. Saving merges them into one row, with the start and end from ' + esc0(devSame.r.source) + ', and you choose which numbers to keep.'
+        + '<div style="display:flex;gap:8px;margin-top:8px;"><button onclick="mhWoSave(\'' + (id ? esc0(id) : '') + '\',true)" style="flex:1;padding:9px;background:var(--accent);color:#080a0d;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">Save and merge</button><button onclick="document.getElementById(\'woMsg\').innerHTML=\'\'" style="flex:1;padding:9px;background:none;border:1px solid var(--border);color:var(--text2);border-radius:8px;font-size:13px;cursor:pointer;">Change it</button></div></div>';
       return;
     }
   }

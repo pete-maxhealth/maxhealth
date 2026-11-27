@@ -33,7 +33,7 @@ with fresh_server() as root, sync_playwright() as pw:
     loc = ev(f"[new Date('{d}T09:50:00Z').toTimeString().slice(0,5), new Date('{d}T11:03:00Z').toTimeString().slice(0,5), (()=>{{const x=new Date('{d}T09:50:00Z');return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}})()]")
     add(loc[2], loc[0], loc[1])
     w = ev("document.getElementById('woDup') ? document.getElementById('woDup').innerText : ''")
-    check('overlap with a device session warns and offers to merge', 'already has a session' in w and 'Save and merge' in w, w)
+    check('overlap with a device session warns and offers to merge', 'already has this workout' in w and 'Save and merge' in w, w)
     check('nothing saved yet', ev("state.workoutSessions.length") == 0)
     page.locator('#woDup button', has_text='Change it').click(); page.wait_for_timeout(200)
     check('Change it clears the warning and keeps the form', ev("!document.getElementById('woDup') && !!document.getElementById('woDate')"))
@@ -43,7 +43,7 @@ with fresh_server() as root, sync_playwright() as pw:
     # --- typed twice
     add(loc[2], loc[0], loc[1])
     w = ev("document.getElementById('woDup') ? document.getElementById('woDup').innerText : ''")
-    check('typing the same session again warns that it is a second copy', 'already typed in' in w and 'Save anyway' in w, w)
+    check('typing the same session again is blocked (no overlap allowed), no Save anyway', 'overlaps your walking' in w.lower() and 'Save anyway' not in w and 'Save and merge' not in w, w)
     page.locator('#woDup button', has_text='Change it').click(); page.wait_for_timeout(200); ev("mhWoClose()")
     check('cancelling leaves exactly one typed session', ev("state.workoutSessions.length") == 1)
     # --- a different time does not warn

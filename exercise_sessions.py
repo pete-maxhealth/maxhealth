@@ -143,6 +143,17 @@ def clean(raw, order=None, choices=None):
         row = {'id': sid, 'key': skey, 'origin': k['origin'], 'date': r.get('date') or k['start'].astimezone().date().isoformat(), 'start': r.get('start'), 'end': r.get('end'),
                'type': label(r.get('type')), 'source': source_label(k['source']),
                'duration_min': int(r.get('duration_min') or round((k['end'] - k['start']).total_seconds() / 60))}
+        # Pete, 27 Nov 2026: when a typed session and a device session are the same workout, the device's heart rate / track decides
+        # the start and end (typed numbers stay as they were; this is times only). Among devices the one with a track, then heart rate,
+        # then the best Device Precedence rank supplies the times.
+        devs = [m for m in members if m['origin'] != 'manual']
+        if devs and k['origin'] == 'manual':
+            tm = sorted(devs, key=lambda m: (0 if m['raw'].get('route') or m['raw'].get('track') else 1, 0 if _val(m['raw'], 'hr_avg') else 1, rank(m)))[0]
+            row['start'], row['end'] = tm['raw'].get('start'), tm['raw'].get('end')
+            row['date'] = tm['start'].astimezone().date().isoformat()
+            row['duration_min'] = int(tm['raw'].get('duration_min') or round((tm['end'] - tm['start']).total_seconds() / 60))
+            row['times_from'] = source_label(tm['source'])
+            row['_s'], row['_e'] = tm['start'], tm['end']
         if r.get('title') and str(r['title']).strip().lower() != row['type'].lower(): row['title'] = str(r['title']).strip()
         for f in DIFFER_FIELDS + ('hr_max',):
             if isinstance(r.get(f), (int, float)) and r[f] > 0: row[f] = round(r[f], 1)
@@ -155,6 +166,17 @@ def clean(raw, order=None, choices=None):
         if differ: row['differ'] = differ
         if chosen_src: row['value_from'] = {f: chan_label(sn) for f, sn in chosen_src.items()}
         out.append(row)
+    # No two sessions may overlap: name any that still do (a late upload that only partly overlaps a typed entry, older data).
+    # Back-to-back is fine; under a minute of overlap is clock rounding and is ignored.
+    spans = []
+    for row, k in zip(out, kept):
+        st, en = row.pop('_s', None) or k['start'], row.pop('_e', None) or k['end']
+        spans.append((row, st, en))
+    for i, (ra, sa, ea) in enumerate(spans):
+        for j, (rb, sb, eb) in enumerate(spans):
+            if i == j: continue
+            if (min(ea, eb) - max(sa, sb)).total_seconds() > 60:
+                ra.setdefault('overlaps', []).append({'id': rb['id'], 'key': rb['key'], 'type': rb['type'], 'origin': rb['origin'], 'start': rb['start'], 'end': rb['end']})
     out.sort(key=lambda x: x['start'], reverse=True)
     return out
 
