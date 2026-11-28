@@ -1,5 +1,9 @@
 # Working notes for any Claude session on MaxedHealth
 
+## Pete's phone paths (hard-wired, 28/11/2026: never guess, never use ~/app/maxhealth, it does not exist)
+- Repo root on the phone: `/storage/emulated/0/maxhealth/app/maxhealth` (his prompt only shows `.../app/maxhealth $`). Every Termux hand-off starts with `cd /storage/emulated/0/maxhealth/app/maxhealth`.
+- Downloaded patches/files: `/storage/emulated/0/Download/` (so `cp /storage/emulated/0/Download/<file> .`).
+
 ## Start of every session (do this BEFORE saying something does or does not exist)
 1. `git fetch origin '+refs/heads/*:refs/remotes/origin/*'`, then `git branch -a` and `git ls-remote --heads origin`. Work is often pushed on a feature branch by an earlier session; `main` alone is not the whole picture.
 2. `git log --oneline -15 --all`, `git status`, `git stash list`. Read the newest CHANGELOG.md entry and BACKLOG.md.
