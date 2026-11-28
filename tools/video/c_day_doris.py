@@ -17,7 +17,7 @@ def s1(h):
     h.tap('.library-add-btn >> visible=true >> nth=0', 1.8)
     h.tap('#libPortionInput', 0.4); h.page.fill('#libPortionInput', ''); h.page.type('#libPortionInput', '30', delay=200); h.wait(1.0)
     h.tap('button:has-text("Log it")', 2.5)
-    h.page.evaluate("var b=document.querySelector('#libraryImpactBanner > div:first-child button');b&&b.click()"); h.wait(0.8)
+    h.page.evaluate("var b=document.getElementById('libraryImpactBanner');b&&b.remove()"); h.wait(0.8)
 def s2(h):
     h.tap('#maintab-today', 1.2); h.page.evaluate("window.scrollTo({top:420,behavior:'smooth'})"); h.wait(3.5)
 def s3(h):
