@@ -94,3 +94,10 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - [ ] Translations: new/changed strings (audit screen wording, verify badge, toasts, 'Fill and check missing nutrient figures...') are English-only in lang/*.json until a translation sweep.
 - [ ] Phone check: audit screen fill, Library verify badge, toasts on log/shop/import.
 - [x] Channel trailer set to the new flagship (28 Nov, done). Playlists done 28 Nov (all new clips added: Start here, Logging your food, Your kitchen, Move and body, Insights, Health and sharing, Your health data, Your data, Make it yours, Recipes and cooking). Still: tour floors, pinned comments; the stale playlist counts on the channel page include deleted videos and will settle by themselves.
+
+## v3.10.1553 (28 Nov): one automatic fill (built and tested here; Pete pushes the patch, then `bash ~/mh_autoupdate.sh`)
+- [ ] Pete to push the patch from Termux, then check on the phone: Library > Auto-Categorize, a card's "category set from" badge, Settings > Fill and check missing nutrient figures (Past days card, Left for you list), Shopping > Check the cupboards count.
+- [ ] DECISION (Pete): replace the last cupboard list ("how much you have") with a question asked the first time a food is used, so the Check the cupboards tile can go entirely. Not built: that list is also where amounts are typed after adding foods, and about ten tests rest on it.
+- [ ] Clips to re-check for old layouts (footage not yet inspected frame by frame): fill_gaps (audit screen gained the Past days card and Left for you list), cupboards, dup_check, stock_move, swap_ingredient, use_up (stock screens; the need-details count is now smaller). Then a short new clip "fill everything" (c_fill_everything.py named in roadmap.json, not yet written).
+- [ ] Translations: new audit strings are English only until the next translation sweep.
+- [ ] Library "category set from" badge not yet seen rendered in light and dark (text confirmed by test p594).
