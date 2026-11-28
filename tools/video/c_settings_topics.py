@@ -4,8 +4,8 @@ import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
 from clip_lib import run_clip
 LINES = [
  "There is a lot in Settings, so it sorts itself. Open Settings, tap Filter, and pick a topic. Me and targets, AI and alerts, Health tracking, About and setup, or Advanced.",
- "Me and targets holds your profile, your goal, and the numbers worked out for you. Change your units to kilograms, pounds, or stones and pounds, and everything follows.",
- "AI and alerts is where you choose your AI helper, or stay local only. Your data stays on your phone, and nothing is sent anywhere unless you say so. Language is here too, in nine languages.",
+ "Me and targets holds your language, in nine of them, your profile, your goal, and the numbers worked out for you. Change your units to kilograms, pounds, or stones and pounds, and everything follows.",
+ "AI and alerts is where you choose your AI helper, or stay local only. Your data stays on your phone, and nothing is sent anywhere unless you say so.",
  "Looking for one setting? Tap the magnifying glass and type a word. It finds the setting, and takes you straight there. Sample data shown. Not medical advice.",
 ]
 def pill(h, name): h.tap('[onclick*="mhTogglePills"] >> visible=true', 0.8) if False else None
