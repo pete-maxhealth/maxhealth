@@ -11,12 +11,12 @@ LINES = [
 def s0(h):
     h.tap('#maintab-settings', 1.0); h.tap('[onclick*="mhTogglePills"] >> visible=true', 1.0); h.tap('[onclick*="mhTopicSet(\'manage\',\'about\')"] >> visible=true', 3.0)
 def s1(h):
-    h.page.evaluate("window.scrollBy({top:400,behavior:'smooth'})"); h.wait(3.5)
+    h.page.evaluate("var e=document.querySelector('[onclick*=\\"checkForUpdate\\"]')||document.querySelector('.copy-btn');e&&e.scrollIntoView({block:'center',behavior:'smooth'})"); h.wait(3.5)
 def s2(h):
     h.page.evaluate("window.scrollTo({top:0,behavior:'smooth'})"); h.wait(0.8)
     h.tap('[onclick*="mhTogglePills"] >> visible=true', 0.9); h.tap('[onclick*="mhTopicSet(\'manage\',\'adv\')"] >> visible=true', 2.0)
     h.page.evaluate("var e=document.getElementById('advToolsHeader');if(e){e.scrollIntoView({block:'start'});}"); h.wait(1.0)
-    h.page.evaluate("var w=document.getElementById('advanced-tools-wrap');if(w&&getComputedStyle(w).display==='none'){document.getElementById('advToolsHeader').click();}"); h.wait(1.5)
+    h.page.evaluate("var w=document.getElementById('advanced-tools-wrap');var b0=document.querySelector('[onclick=\\"runAppHealthCheck()\\"]');if(!b0||b0.offsetParent===null){var t=document.querySelector('#advToolsHeader [onclick]');t&&t.click();}"); h.wait(1.5)
     h.page.evaluate("var b=document.querySelector('[onclick=\"runAppHealthCheck()\"]');if(b){b.scrollIntoView({block:'center',behavior:'smooth'});}"); h.wait(2.0)
     h.page.evaluate("runAppHealthCheck()"); h.wait(4.0)
 def s3(h):
