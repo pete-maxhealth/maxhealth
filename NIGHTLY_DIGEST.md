@@ -3,6 +3,19 @@
 Newest first. The overnight task replaces the top section each morning and keeps the last 7 days below it.
 
 
+## 28 Nov 2026 (sweep on v3.10.1547, fixed in v3.10.1548)
+- Headline: 4 new failures, 3 fixed, 0 need you.
+- Needs Pete: nothing from the sweep. ROADMAP_WORK.md "Needs Pete" list is unchanged (see For the laptop).
+- Fixed (app, v3.10.1548, in maxhealth.html): p73 - collapsed Settings cards with long bare titles (Formulas & Technical Reference, Tableware & Portion Sizes, Premium) were 72 px tall instead of one line. Cause: the v3.10.1530 wrap precaution sets an inline flex-wrap on every title row, which beat the collapsed-row rule. The collapsed rule now wins (flex-wrap: nowrap !important). p64 - five code comments named the developer as bare "Pete"; they now say Pete Spence.
+- Fixed (tools only): p131 - tools/split_premium.py had no rule for VIDEO_QUEUE.md (now PRIVATE, not published).
+- Re-checked after the fixes: p73, p64, p131, p569, p119, p586 all pass; no other test uses the collapsed-row class.
+- Flakes (passed alone, nothing changed): p545.
+- No change needed: p547 failed in the long run; run alone on the Import screens it gives 0 findings (known timing artefact).
+- Known: p278 (row stays small, 151px against 150px), already in BACKLOG.
+- Roadmap drift handled: regenerated Coming-soon page and ROADMAP_WORK.md and pushed (no version bump). Tile audit still lists one new look-alike pair (move-workouts-wrap and trends-workouts) to judge, then `python3 tools/tile_audit.py --accept`.
+- Backup branch pushed: backup/pre-v3.10.1548. Roll back by reverting the v3.10.1548 commit.
+- For the laptop: Needs Pete items in ROADMAP_WORK.md (nutrient cover, week plan chips, Weekly workouts on Trends: check on phone in light and dark; YouTube titles/playlists from the upload pack; Premium pricing and Google Play steps; launcher source to a private repo; second encrypted copy of the release keystore; export Cloudflare KV and note secrets; AI cost route for practice mode). New since yesterday: video for "Week plan: knows breakfasts and your regulars"; translations missing in de, es, fr, it, nl, pl, pt, tr for "Meal type", "a regular of yours", "usually eaten at breakfast". Other videos and guide gaps as before (What you really burn, Phone setup backup, More languages, Workouts, Week plan sources, Guided start, Practice mode, Weekly workouts on Trends, Workout days on History calendar; guide: Phone setup backup, More languages, practice mode). Memory & brain health pack still untranslated.
+
 ## 27 Nov 2026 (sweep on v3.10.1526)
 - Headline: 4 new failures, 2 fixed, 1 needs you.
 - Needs Pete: p419 (scroll up/down buttons clear of text) fails at 400px wide on Today, scrolled to 1400px: the right-edge up button sits over a card's "▾ hide" label. It started with v3.10.1523 (Today title rows with "?"; v3.10.1522 passes, 1523 fails). Not fixed: moving the floating buttons or the card title rows is a design call. Not pushed.
