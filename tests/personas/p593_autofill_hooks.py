@@ -26,7 +26,7 @@ with fresh_server() as root, sync_playwright() as pw:
       {id:'a3',name:'Unknown thing',kcal:100,protein:1,carbs:10,fat:5,portion:'100g',per100g:true},
       {id:'a4',name:'Mystery bar',kcal:200,protein:5,carbs:20,fat:8,portion:'1 bar'}])"""); page.reload(); page.wait_for_timeout(1500)
     lib = lambda: {f['id']: f for f in ev("loadLibrary()")}
-    check('candidates skip unweighable portions', sorted(ev("mhAfCandidates()")) == ['a1', 'a2', 'a3'])
+    check('candidates skip unweighable portions', sorted(ev("mhAfCandidates()")) == ['a1', 'a2', 'a3', 'a4'])   # a3 and a4 also need a category
     # logging hook
     ev("logFoods([{name:'Oats',kcal:370,protein:13,carbs:60,fat:7}], 'Oats')"); page.wait_for_timeout(7000)
     L = lib(); check('logging a food fills its missing figures', L['a1'].get('fibre') == 10 and L['a1']['autoFill']['ok'] is False, L['a1'])
@@ -35,7 +35,8 @@ with fresh_server() as root, sync_playwright() as pw:
     # no match -> tried date; not retried
     ev("mhAfAuto(['Unknown thing'])"); page.wait_for_timeout(5000)
     check('unmatched food is marked tried', lib()['a3'].get('afTry'))
-    check('tried food leaves candidates for 30 days', 'a3' not in ev("mhAfCandidates()"))
+    ev("saveLibrary(loadLibrary().map(f => f.id==='a3' ? Object.assign(f, {categories:['savoury']}) : f))")
+    check('tried food (and categorised) leaves candidates for 30 days', 'a3' not in ev("mhAfCandidates()"))
     # off switch
     ev("mhAfAutoSet(false)"); n = len(calls); ev("mhAfAuto(['Rice'])"); page.wait_for_timeout(5000)
     check('switch off: nothing runs', len(calls) == n and 'fibre' not in lib()['a2'])

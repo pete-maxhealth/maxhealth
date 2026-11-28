@@ -28,11 +28,8 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("mhNutrientAudit()"); page.wait_for_timeout(300)
 
     modal_txt = ev("document.getElementById('mhAuditModal')?.textContent || ''")
-    if 'Mark these' not in modal_txt: f.add('BUG', f'bulk button did not appear with eligible items present: {modal_txt[:200]!r}')
-    if '5 as no fibre' not in modal_txt and 'Mark these 5' not in modal_txt:
-        f.add('BUG', f'bulk count should be 5 (m1-m5; m6 is a meal, m7 is beans, m8 already checked), got: {modal_txt[:300]!r}')
-
-    ev("mhAuditBulkNoFibre()"); page.wait_for_timeout(200)
+    if 'Mark these' in modal_txt: f.add('BUG', 'the manual bulk button is gone: the fill applies the rule itself')
+    ev("mhAutoFillRun(['m1','m2','m3','m4','m5','m6','m7','m8'],{quiet:true,cands:()=>[]})"); page.wait_for_timeout(200)
     lib = ev("loadLibrary()")
     byId = {x['id']: x for x in lib}
     for mid in ['m1', 'm2', 'm3', 'm4', 'm5']:

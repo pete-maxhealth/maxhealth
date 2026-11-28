@@ -438,6 +438,26 @@ Every item being built or shipped carries the same steps. Items not started yet 
   - [ ] Video: clip, tour floor, playlist
   - [ ] Persona test walks it end to end
   - [x] CHANGELOG entry marked [roadmap:id]
+- **One automatic fill: categories, fibre and cupboard details look after themselves** (shipped)
+  - [ ] Show/hide control
+  - [ ] Reorder controls
+  - [ ] Filter pill entry
+  - [ ] "?" for text longer than a couple of lines
+  - [ ] Standard date range (if it has a period)
+  - [ ] Settings tile or entry
+  - [ ] Uniform look checked side by side, light and dark
+  - [ ] Findable in the search list
+  - [ ] AI context
+  - [ ] Reports / clinician report
+  - [ ] History
+  - [ ] Backup / export
+  - [ ] Carer/clinician share (opt-in only)
+  - [ ] Language strings in all packs
+  - [ ] Demo personas carry sample data
+  - [ ] User guide
+  - [ ] Video: clip, tour floor, playlist
+  - [ ] Persona test walks it end to end
+  - [x] CHANGELOG entry marked [roadmap:id]
 
 ## Videos still to make (shipped or released features without a clip)
 - What you really burn (playlist: Insights and reports; tour floor: ?)
@@ -452,6 +472,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - Workout days on the History calendar (playlist: Move and body; tour floor: History: workout days)
 - Week plan: knows breakfasts and your regulars (playlist: Shopping and cupboards; tour floor: Shopping: week plan habits)
 - Fill missing nutrition figures automatically (playlist: Nutrition and food; tour floor: ?)
+- One automatic fill: categories, fibre and cupboard details look after themselves (playlist: Nutrition and food; tour floor: ?)
 
 ## User guide still to update
 - Phone setup backup: no guide keyword set
@@ -459,6 +480,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - Week plan: no repeat dinners, skip a meal, light lunches, cooking for more: no guide keyword set
 - Practice mode: try the clever features on sample data: user guide has no "practice mode"
 - Fill missing nutrition figures automatically: no guide keyword set
+- One automatic fill: categories, fibre and cupboard details look after themselves: no guide keyword set
 
 ## Translations still to add (lang packs)
 - "Memory & brain health" (Memory and brain health pack) missing in: de, es, fr, it, nl, pl, pt, tr

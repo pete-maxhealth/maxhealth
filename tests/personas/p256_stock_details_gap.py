@@ -18,7 +18,7 @@ with fresh_server() as root, sync_playwright() as pw:
     if ev("mhStockGaps(mhStockLoad().items[mhShopKey('Zzqx Loo Roll')]).length") != 0: f.add('BUG', '2: non-nutritional items need nothing')
     ev("mhStockTrack('Zzqx Bare',{base:'g'})")
     g = ev("mhStockGaps(mhStockLoad().items[mhShopKey('Zzqx Bare')])")
-    if g != ['how much you have', 'when to reorder', 'one serving']: f.add('BUG', f'3: a bare food lists what is missing: {g}')
+    if g != ['how much you have', 'one serving']: f.add('BUG', f'3: a bare food lists what is missing: {g}')
     if ev("mhStockGapCount()") != 1: f.add('BUG', '4: counted')
     ev("switchTabById('shop')"); page.wait_for_timeout(300)
     card = ev("mhStockCardHtml(mhShopLoad())")

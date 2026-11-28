@@ -42,22 +42,22 @@ with fresh_server() as root, sync_playwright() as pw:
     before = ev("getDashboardOrder().indexOf('fibre')"); ev("moveDashboardSection('fibre','down')")
     if ev("getDashboardOrder().indexOf('fibre')") != before + 1: f.add('BUG', 'reorder down failed')
     # audit
-    ev("saveLibrary([{id:'t1',name:'Spinach',kcal:20,protein:2,carbs:1,fat:0,portion:'80g'},{id:'t2',name:'Chicken',kcal:200,protein:40,carbs:0,fat:5},{id:'t3',name:'Oats',kcal:150,protein:5,carbs:25,fat:3,fibre:4}])")
+    ev("saveLibrary([{id:'t1',name:'Spinach',kcal:20,protein:2,carbs:1,fat:0,portion:'80g',afTry:'2026-11-27'},{id:'t2',name:'Zzq powder',kcal:200,protein:40,carbs:0,fat:5},{id:'t3',name:'Oats',kcal:150,protein:5,carbs:25,fat:3,fibre:4}])")
     ev("mhNutrientAudit()")
     txt = ev("document.getElementById('mhAuditModal').innerText")
-    if 'Spinach' not in txt or 'Chicken' not in txt or 'Oats' in txt.split('Foods with no fibre')[1]: f.add('BUG', 'audit list wrong')
+    if 'Spinach' not in txt or 'Zzq Powder' not in txt or 'Oats' in txt.split('Left for you')[1]: f.add('BUG', 'audit list wrong')
     if '1 of 3' not in txt: f.add('BUG', 'coverage count wrong')
     if 'One portion = 80g' not in txt: f.add('BUG', 'audit row does not say which portion the figure is for')
     if 'Portion not set' not in txt: f.add('BUG', 'a food with no saved portion must say so, not assume 100g')
     if 'One portion = 100g' in txt: f.add('BUG', 'portion was assumed to be 100g')
     if ev("document.getElementById('mhAud-t1').getBoundingClientRect().width") < 90: f.add('BUG', 'fibre input too narrow to use')
     ev("document.getElementById('mhAud-t1').value='2.2'; mhAuditSave('t1',false)")
-    ev("mhAuditSave('t2',true)")   # Chicken has no portion: "No fibre" must still succeed (v3.10.1108) — portion is irrelevant to zero
+    ev("mhAuditSave('t2',true)")   # Zzq powder has no portion: "No fibre" must still succeed (v3.10.1108) — portion is irrelevant to zero
     lib = ev("loadLibrary()")
     sp = [x for x in lib if x['id'] == 't1'][0]; ch = [x for x in lib if x['id'] == 't2'][0]
     if sp.get('fibre') != 2.2 or not sp.get('fibreChecked'): f.add('BUG', f'save failed {sp}')
     if ch.get('fibre') != 0 or not ch.get('fibreChecked'): f.add('BUG', f'no-fibre failed {ch}')
     if ch.get('portion'): f.add('BUG', f'no-fibre should not invent a portion: {ch}')
-    if 'Every food has a fibre figure' not in ev("document.getElementById('mhAuditModal').innerText"): f.add('BUG', 'audit did not finish')
+    if 'Nothing left for you' not in ev("document.getElementById('mhAuditModal').innerText"): f.add('BUG', 'audit did not finish')
     if errs: f.add('BUG', f'page errors {errs[:2]}')
 print('findings', len(f)); [print(x) for x in f] if f else None; sys.exit(1 if f else 0)
