@@ -88,3 +88,9 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - [ ] Video re-make queue (27 Nov, Pete: Max decides, flashy, show ALL features): see VIDEO_QUEUE.md. 11 replaced Shorts set Private; 63 older Shorts stay public until re-made in batches A-F. Needs Pete's phone for Gemini narration of each batch.
 - [x] Batch A clip 1 (cupboards and stock) published 27 Nov; old 'Your cupboards count themselves' and 'Stock counts down as you log' set Private. Clip 2 c_shopping_list.py scripted and recorded (waiting for its Gemini audio from Pete's phone).
 - 28 Nov: batch B clips 29-32 built with Gemini voices + music, in /home/claude/voice/final5 and sent to Pete. Next: Pete approves, then upload to YouTube (Pete or via Studio), publish, set old batch B clips Private (receipt clips, swap ingredient, meal photo plus words, copy meal). Then batch C.
+
+## Fill missing figures (v3.10.1551/1552, 28 Nov)
+- [ ] Video 'fill_gaps' (c_fill_gaps.py, male narrator): visuals recorded and checked; needs Pete to run on the phone: `bash ~/mh_autoupdate.sh` then `python3 tools/video/gemini_narration_make.py fill_gaps`, zip and send. Then Max builds with music, Pete reviews, Max uploads.
+- [ ] Translations: new/changed strings (audit screen wording, verify badge, toasts, 'Fill and check missing nutrient figures...') are English-only in lang/*.json until a translation sweep.
+- [ ] Phone check: audit screen fill, Library verify badge, toasts on log/shop/import.
+- [ ] Channel trailer set to the new flagship (28 Nov, done). Still: playlists, tour floors, pinned comments.
