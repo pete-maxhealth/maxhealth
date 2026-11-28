@@ -17,7 +17,7 @@ def s1(h):
 def s2(h):
     h.tap('#maintab-today', 1.2); h.page.evaluate("window.scrollTo({top:420,behavior:'smooth'})"); h.wait(3.5)
 def s3(h):
-    h.tap('#maintab-insights', 1.2); h.tap('#insightstab-trends', 1.0)
+    h.tap('#maintab-insights', 1.2); h.tap('#insightstab-trends', 1.0); h.tap('#trendsBtn30', 1.2)
     h.tap('[onclick*="mhTogglePills"] >> visible=true', 0.9); h.tap('[onclick*="mhTrendsGroupSet(\'food\')"] >> visible=true', 2.0)
     h.page.evaluate("window.scrollBy({top:350,behavior:'smooth'})"); h.wait(4.5)
 def s4(h):

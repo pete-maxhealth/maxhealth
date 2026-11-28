@@ -13,11 +13,11 @@ def s0(h):
     h.page.evaluate("window.scrollTo({top:260,behavior:'smooth'})"); h.wait(3.5)
 def s1(h):
     h.tap('#maintab-log', 0.8); h.tap('#logtab-log', 0.8); h.tap('#searchBtn', 0.8); h.page.type('#foodSearchInput', 'chick', delay=300); h.wait(1.0)
-    h.tap('#foodSearchPanel >> text=Chicken breast, grilled', 1.2); h.tap('button:has-text("LOG") >> visible=true >> nth=-1', 2.0)
+    h.tap('#foodSearchPanel >> text=Chicken breast, grilled', 1.2); h.tap('button:has-text("LOG") >> visible=true >> nth=-1', 2.0); h.page.evaluate("try{closeFoodSearch()}catch(e){}"); h.wait(0.6)
 def s2(h):
     h.tap('#maintab-today', 1.2); h.page.evaluate("window.scrollTo({top:420,behavior:'smooth'})"); h.wait(3.5)
 def s3(h):
-    h.tap('#maintab-insights', 1.2); h.tap('#insightstab-trends', 1.0)
+    h.tap('#maintab-insights', 1.2); h.tap('#insightstab-trends', 1.0); h.tap('#trendsBtn30', 1.2)
     h.tap('[onclick*="mhTogglePills"] >> visible=true', 0.9); h.tap('[onclick*="mhTrendsGroupSet(\'patterns\')"] >> visible=true', 2.0)
     h.page.evaluate("window.scrollBy({top:350,behavior:'smooth'})"); h.wait(4.5)
 def s4(h):
