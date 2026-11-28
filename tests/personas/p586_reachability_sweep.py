@@ -10,7 +10,7 @@ for pat, why in ((r'(?<![-\w])height:\s*100vh', 'height:100vh (use 100% or dvh)'
     # CSS rules that already carry a dvh partner on the following declaration are allowed (checked by the lookahead above)
     if bad: f.add('BUG', f'source lint: {len(bad)} x {why}, e.g. {bad[:2]}')
 CHECK = """(()=>{
- const H=innerHeight, probs=[], vis=e=>{const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0};
+ const H=innerHeight, probs=[], vis=e=>{const cs=getComputedStyle(e);if(e.closest('details:not([open])')&&!e.closest('summary'))return false;if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0};
  // 1. fixed overlays and sheets must sit inside the screen
  for(const e of document.querySelectorAll('body *')){const cs=getComputedStyle(e); if(cs.position!=='fixed'||!vis(e))continue; const r=e.getBoundingClientRect(); if(r.width*r.height<0.25*innerWidth*H)continue; if(r.bottom>H+2||r.top<-2) probs.push('overlay '+(e.id||e.className||e.tagName)+' spans '+Math.round(r.top)+'..'+Math.round(r.bottom)+' of '+H)}
  // 2. every scroll box: scroll to the end, nothing may stay below its visible bottom
@@ -27,7 +27,7 @@ SCREENS = [
  ('Calories drill', "openMetricDrill('calories')"), ('Protein drill', "openMetricDrill('protein')"), ('Weight drill', "openMetricDrill('weight')"), ('Compare', "openMultiMetricOverlay()"),
  ('Amount sheet', """openFoodSearch(); document.getElementById('foodResults').innerHTML='<div class="food-result-item" data-name="Oats" data-brand="" data-kcal="380" data-prot="11" data-carb="60" data-fat="7" data-fibre="9" data-sugars="1" data-satfat="1" data-salt="0.01" data-polyols="0" data-ing="oats"></div>'; selectFoodResult(0)"""),
  ('Recipe builder', "openRecipeBuilder()"), ('Weight entry', "openWeightModal()"), ('Manage categories', "openManageCategoriesModal()"), ('Send/receive', "mhxOpen()"),
- ('Plan my week', "mhWeekStart()"), ('Breakfast foods', "mhBreakfastTagOpen()"),
+ ('Plan my week', "mhWeekStart()"), ('Breakfast foods', "mhBreakfastTagOpen()"), ('Nutrient audit', "mhNutrientAudit()"),
 ]
 CLOSERS = "['closeFoodSearch','closeMetricDrill','closeMultiMetricOverlay','closeRecipeBuilder','mhxClose','closeWeightModal'].forEach(n=>{try{typeof window[n]==='function'&&window[n]()}catch(e){}}); ['mhWeekModal','mhBfModal','mhWeekConfirm','mhWeekRefit'].forEach(i=>{const x=document.getElementById(i);x&&x.remove()}); document.querySelectorAll('.modal-overlay.open,.modal-bg').forEach(e=>{try{e.remove()}catch(_){}});"
 with fresh_server() as root, sync_playwright() as pw:
