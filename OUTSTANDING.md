@@ -7,8 +7,8 @@
 - Files for the three clips are already in Pete's laptop Videos folder (workouts_v2, two_photos_v2, compare_foods_v2). The browser file picker cannot be driven from here: Pete drags them into Studio, then Max sets titles, descriptions, playlists.
 - Playlist check: the three new clips went into Move and body / Logging your food / Insights; confirm each playlist shows them once.
 
-## Videos: batches C-F built silent-voice (28 Nov 2026), waiting for the Gemini phone run
-- 17 new clips scripted, recorded and frame-checked (Piper placeholder voice): build_recipe recipe_ideas meal_plan daily_habits ketosis_carbs coach_summary verify_foods settings_topics make_it_yours data_tour day_alex day_doris day_john day_raj insights_tour reports_share health_setup (73 lines). Next: Pete runs ONE phone command, uploads the zip, Max rebuilds, mixes music, sends files.
+## Videos: batches C-F built and sent (28 Nov 2026), waiting for upload
+- 17 new clips (33-49, /home/claude/voice/final6, Gemini voices + music, ~1 min each) sent to Pete: build_recipe recipe_ideas meal_plan daily_habits ketosis_carbs coach_summary verify_foods settings_topics make_it_yours data_tour day_alex day_doris day_john day_raj insights_tour reports_share health_setup. Next: Pete reviews; then Max uploads them as drafts in Studio (titles/descriptions "... | MaxedHealth"), adds tour floors, playlists, pinned comments, and sets replaced old videos Private.
 - Not made: Bill's "A day with" (PEMFit-branded persona, partner branding not agreed), read aloud, offline logging, weather, Which device wins, What is coming, What shall I eat (covered in part by the clips above).
 
 ## Videos to adjust
