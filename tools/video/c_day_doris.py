@@ -15,8 +15,9 @@ def s1(h):
     h.tap('#maintab-log', 0.8); h.tap('#logtab-library', 1.0)
     h.page.evaluate("var e=document.querySelector('.library-add-btn');e&&e.scrollIntoView({block:'center'})"); h.wait(1.0)
     h.tap('.library-add-btn >> visible=true >> nth=0', 1.8)
-    h.tap('#libPortionInput', 0.4); h.page.fill('#libPortionInput', ''); h.page.type('#libPortionInput', '150', delay=200); h.wait(1.0)
-    h.tap('button:has-text("Log it")', 2.0)
+    h.tap('#libPortionInput', 0.4); h.page.fill('#libPortionInput', ''); h.page.type('#libPortionInput', '30', delay=200); h.wait(1.0)
+    h.tap('button:has-text("Log it")', 2.5)
+    h.tap('#libraryImpactBanner button:has-text("✕")', 0.8)
 def s2(h):
     h.tap('#maintab-today', 1.2); h.page.evaluate("window.scrollTo({top:420,behavior:'smooth'})"); h.wait(3.5)
 def s3(h):
