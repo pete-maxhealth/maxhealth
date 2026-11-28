@@ -12,8 +12,9 @@ LINES = [
 def s0(h):
     h.page.evaluate("window.scrollTo({top:260,behavior:'smooth'})"); h.wait(3.5)
 def s1(h):
-    h.tap('#maintab-log', 0.8); h.tap('#logtab-library', 1.0); h.page.evaluate("mhLibTopicSet('ingredients')"); h.wait(1.2)
-    h.tap('button:has-text("LOG") >> visible=true >> nth=0', 1.8); h.tap('button:has-text("LOG") >> visible=true >> nth=-1', 2.0)
+    h.tap('#maintab-log', 0.8); h.tap('#logtab-library', 1.0)
+    h.page.evaluate("var e=document.querySelector('.library-add-btn');e&&e.scrollIntoView({block:'center'})"); h.wait(1.0)
+    h.tap('.library-add-btn >> visible=true >> nth=0', 1.5); h.tap('button:text-matches("^\\d+g") >> visible=true >> nth=0', 1.2); h.tap('button:has-text("LOG →")', 2.0)
 def s2(h):
     h.tap('#maintab-today', 1.2); h.page.evaluate("window.scrollTo({top:420,behavior:'smooth'})"); h.wait(3.5)
 def s3(h):
