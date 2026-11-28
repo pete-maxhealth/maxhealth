@@ -93,4 +93,4 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - [ ] Video 'fill_gaps' (c_fill_gaps.py, male narrator): visuals recorded and checked; needs Pete to run on the phone: `bash ~/mh_autoupdate.sh` then `python3 tools/video/gemini_narration_make.py fill_gaps`, zip and send. Then Max builds with music, Pete reviews, Max uploads.
 - [ ] Translations: new/changed strings (audit screen wording, verify badge, toasts, 'Fill and check missing nutrient figures...') are English-only in lang/*.json until a translation sweep.
 - [ ] Phone check: audit screen fill, Library verify badge, toasts on log/shop/import.
-- [ ] Channel trailer set to the new flagship (28 Nov, done). Still: playlists, tour floors, pinned comments.
+- [x] Channel trailer set to the new flagship (28 Nov, done). Playlists done 28 Nov (all new clips added: Start here, Logging your food, Your kitchen, Move and body, Insights, Health and sharing, Your health data, Your data, Make it yours, Recipes and cooking). Still: tour floors, pinned comments; the stale playlist counts on the channel page include deleted videos and will settle by themselves.
