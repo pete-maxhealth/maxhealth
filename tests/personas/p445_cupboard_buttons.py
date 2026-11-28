@@ -20,7 +20,7 @@ with fresh_server() as root, sync_playwright() as pw:
     if ev("mhStockGapCount()") == 0 and any('Check the cupboards' in x for x in t): f.add('BUG', f'4: nothing needs details, no Check tile: {t}')
     ev("mhStockTrack('Zzqx Gap',{base:'g'}); mhShopRender()"); page.wait_for_timeout(300)
     t = tiles()
-    if ev("mhStockGapCount()") > 0 and not any('Check the cupboards' in x for x in t): f.add('BUG', f'5: foods need details, the Check tile shows: {t}')
+    if any('Check the cupboards' in x or 'need details' in x for x in t): f.add('BUG', f'5: uncounted foods never nag: no Check the cupboards tile even with foods lacking details: {t}')
     if ev("[...document.querySelectorAll('#stockctlCard span')].some(e=>/^(📤 Send stock and list to another device|📥 Receive stock and list)$/.test(e.innerText.trim()))"): f.add('BUG', '6: the transfer links are folded into one')
     if not page.locator('#mhMoveLink').count(): f.add('BUG', '7: a Move to another device link')
     else:

@@ -22,7 +22,7 @@ with fresh_server() as root, sync_playwright() as pw:
     if ev("mhStockGapCount()") != 1: f.add('BUG', '4: counted')
     ev("switchTabById('shop')"); page.wait_for_timeout(300)
     card = ev("mhStockCardHtml(mhShopLoad())")
-    if '1 need details' not in card: f.add('BUG', '5: the cupboards card says how many need details')
+    if 'need details' in card or 'Check the cupboards' in card: f.add('BUG', '5: the cupboards card no longer nags about uncounted foods')
     ev("mhSlGaps()"); page.wait_for_timeout(300)
     names = page.locator('#mhSlRows [data-sl]').evaluate_all("els=>els.map(e=>e.dataset.n)")
     if names != ['Zzqx Bare']: f.add('BUG', f'6: the Needs details chip lists only those: {names}')
