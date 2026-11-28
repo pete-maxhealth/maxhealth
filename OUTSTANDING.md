@@ -83,4 +83,4 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 
 - [ ] Video re-make queue (27 Nov, Pete: Max decides, flashy, show ALL features): see VIDEO_QUEUE.md. 11 replaced Shorts set Private; 63 older Shorts stay public until re-made in batches A-F. Needs Pete's phone for Gemini narration of each batch.
 - [x] Batch A clip 1 (cupboards and stock) published 27 Nov; old 'Your cupboards count themselves' and 'Stock counts down as you log' set Private. Clip 2 c_shopping_list.py scripted and recorded (waiting for its Gemini audio from Pete's phone).
-- 27 Nov: batch B scripts all built and frame-checked (receipts, copy_meal, swap_ingredient, photo_words; Piper placeholder voice). Waiting on Pete: one Gemini phone run for the four, then build+music+publish, then set old batch B clips Private.
+- 28 Nov: batch B clips 29-32 built with Gemini voices + music, in /home/claude/voice/final5 and sent to Pete. Next: Pete approves, then upload to YouTube (Pete or via Studio), publish, set old batch B clips Private (receipt clips, swap ingredient, meal photo plus words, copy meal). Then batch C.
