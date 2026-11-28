@@ -7,7 +7,7 @@
 - Files for the three clips are already in Pete's laptop Videos folder (workouts_v2, two_photos_v2, compare_foods_v2). The browser file picker cannot be driven from here: Pete drags them into Studio, then Max sets titles, descriptions, playlists.
 - Playlist check: the three new clips went into Move and body / Logging your food / Insights; confirm each playlist shows them once.
 
-## Videos: all 49 clips uploaded by Pete (28 Nov 2026 13:42) as drafts; titles + descriptions now set on all 49 drafts (28 Nov, done in Studio). Still to do: playlists, tour floors, pinned comments, publish (Pete's OK), old versions Private
+## Videos: all 49 clips uploaded by Pete (28 Nov 2026 13:42) as drafts; ALL 49 PUBLISHED with titles/descriptions (28 Nov); 59 old versions deleted at Pete's OK (replaced Shorts + old private PC clip). Still to do: channel trailer (old flagship RLXgY6jHeEY was deleted: set the new 'One walk, three answers' as trailer), playlists, tour floors, pinned comments; 20-min tour private, 70-min tour private and 3:07 Stats private left in place
 - 17 new clips (33-49, /home/claude/voice/final6, Gemini voices + music, ~1 min each) sent to Pete: build_recipe recipe_ideas meal_plan daily_habits ketosis_carbs coach_summary verify_foods settings_topics make_it_yours data_tour day_alex day_doris day_john day_raj insights_tour reports_share health_setup. Next: Pete reviews; then Max uploads them as drafts in Studio (titles/descriptions "... | MaxedHealth"), adds tour floors, playlists, pinned comments, and sets replaced old videos Private.
 - Not made: Bill's "A day with" (PEMFit-branded persona, partner branding not agreed), read aloud, offline logging, weather, Which device wins, What is coming, What shall I eat (covered in part by the clips above).
 
