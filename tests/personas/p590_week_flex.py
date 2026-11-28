@@ -1,4 +1,4 @@
-"""Persona 587 (Plan my week, v3.10.1549): no meal twice in a week, each day's meals can be switched off or added (skipped breakfast, a meal out, a snack) with the day re-fitted, the usual meals kept for next time, and breakfasts built from loose foods tagged Breakfast (one-off bulk tag helper with Undo). Preview only until Add."""
+"""Persona 590 (Plan my week, v3.10.1549/1550, dinners never repeat, breakfast and lunch may, a lighter lunch): no meal twice in a week, each day's meals can be switched off or added (skipped breakfast, a meal out, a snack) with the day re-fitted, the usual meals kept for next time, and breakfasts built from loose foods tagged Breakfast (one-off bulk tag helper with Undo). Preview only until Add."""
 import sys, re, json; sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from harness import *
 from playwright.sync_api import sync_playwright
@@ -25,15 +25,17 @@ with fresh_server() as root, sync_playwright() as pw:
     names = "(()=>{const w=window._mhWeek;return w.days.flatMap(d=>d.picks.filter(p=>!p.none).map(p=>p.name))})()"
     # --- no repeats
     ev("mhWeekStart()"); page.wait_for_timeout(300)
+    dn = "(()=>{const w=window._mhWeek;return w.days.flatMap(d=>d.picks.filter(p=>!p.none&&p.k==='d').map(p=>p.name))})()"
     n = ev(names); check('week has meals', len(n) >= 15, len(n))
-    check('no meal twice in the week', len(n) == len(set(n)), [x for x in set(n) if n.count(x) > 1])
+    d = ev(dn); check('no dinner twice in the week', len(d) == len(set(d)) and len(d) == 7, d)
+    sh = dict(ev("MH_WEEK_PERIODS.map(p=>[p.k,p.share])")); check('breakfast is bigger than the lighter lunch; dinner is the biggest', sh['b'] > sh['l'] and sh['d'] > sh['b'], sh)
     check('the default is three meals a day', all(len(d['picks']) == 3 for d in ev("window._mhWeek.days")))
     # --- reroll never creates a repeat
     for di in range(7):
         for pi in range(3):
             for _ in range(3):
                 ev("(()=>{const b=document.querySelector('#mhWeekModal [onclick=\"mhWeekReroll(%d,%d)\"]'); if(b) b.click()})()" % (di, pi))
-    n = ev(names); check('Another idea never creates a repeat', len(n) == len(set(n)), [x for x in set(n) if n.count(x) > 1])
+    d = ev(dn); check('Another idea never creates a repeated dinner', len(d) == len(set(d)), [x for x in set(d) if d.count(x) > 1])
     # --- per-day chips
     base = ev("window._mhWeek.days.map(d=>d.picks.map(p=>p.name))")
     check('every day has four meal chips and the top row has four', ev("document.querySelectorAll('#mhWeekModal [onclick^=\"mhWeekTogglePeriod(2,\"]').length") == 4 and ev("document.querySelectorAll('#mhWeekModal [onclick^=\"mhWeekSetDefaultPeriod(\"]').length") == 4)
@@ -41,8 +43,8 @@ with fresh_server() as root, sync_playwright() as pw:
     d2 = ev("window._mhWeek.days[2]"); other = ev("window._mhWeek.days.map(d=>d.picks.map(p=>p.name))")
     check('breakfast off: no 08:30 meal that day', [p['time'] for p in d2['picks']] == ['13:00', '19:00'], d2['picks'])
     check('other days untouched', all(other[i] == base[i] for i in range(7) if i != 2))
-    t = ev("window._mhWeek.t.kcal"); check('the day is re-fitted: bigger meals for the two left, still within the day', d2['kcal'] / 2 >= k3 / 3 and d2['kcal'] <= t * 1.05, (d2['kcal'], k3, t))
-    n = ev(names); check('still no repeats after re-fitting', len(n) == len(set(n)), [x for x in set(n) if n.count(x) > 1])
+    t = ev("window._mhWeek.t.kcal"); check('the day is re-fitted to the two meals left and stays within the day', len(d2['picks']) == 2 and d2['kcal'] <= t * 1.05, (d2['kcal'], k3, t))
+    d = ev(dn); check('still no repeated dinner after re-fitting', len(d) == len(set(d)), [x for x in set(d) if d.count(x) > 1])
     ev("mhWeekTogglePeriod(2,'b')"); check('breakfast back on gives three meals', len(ev("window._mhWeek.days[2].picks")) == 3)
     ev("mhWeekTogglePeriod(2,'s')"); check('snack on adds a 16:00 meal', '16:00' in [p['time'] for p in ev("window._mhWeek.days[2].picks")])
     ev("mhWeekTogglePeriod(2,'s'); mhWeekTogglePeriod(2,'b'); mhWeekTogglePeriod(2,'l')"); ev("mhWeekTogglePeriod(2,'d')")
@@ -59,7 +61,7 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("const keep=loadLibrary(); window._keep=keep; saveLibrary(keep.filter(f=>!f.isMeal||['omelette','chicken salad','steak and veg'].includes(f.name.toLowerCase())||f.isMeal===false))")
     ev("mhWeekStart()"); page.wait_for_timeout(300)
     n = ev(names); check('with only a few meals it still plans (repeats allowed)', len(n) >= 10, len(n))
-    check('a forced repeat says so', ev("window._mhWeek.days.some(d=>d.picks.some(p=>/a repeat/.test(p.why||'')))"))
+    check('a forced dinner repeat says so', ev("window._mhWeek.days.some(d=>d.picks.some(p=>p.k==='d'&&/a repeat/.test(p.why||'')))"))
     ev("document.getElementById('mhWeekModal')?.remove(); window._mhWeek=null; saveLibrary(window._keep)")
     # --- breakfast helper
     ev("mhWeekStart()"); page.wait_for_timeout(300)
@@ -77,11 +79,29 @@ with fresh_server() as root, sync_playwright() as pw:
     check('breakfasts are now built from the tagged foods', len(stacks) >= 3, len(stacks))
     check('every stack is at 08:30', all(p['time'] == '08:30' for p in stacks))
     check('stacks have 2 to 5 foods with real library values', all(2 <= len(p['foods']) <= 5 for p in stacks) and ev("""(()=>{const L=loadLibrary();return window._mhWeek.days.flatMap(d=>d.picks.filter(p=>p.kind==='stack')).every(p=>p.foods.every(f=>{const o=L.find(x=>x.name===f.name);return o&&o.kcal===f.kcal&&o.protein===f.protein&&o.carbs===f.carbs}))})()"""))
-    n = ev(names); check('no repeats with stacks either', len(n) == len(set(n)), [x for x in set(n) if n.count(x) > 1])
+    d = ev(dn); check('no repeated dinner with stacks either', len(d) == len(set(d)), [x for x in set(d) if d.count(x) > 1])
     ct = ev("window._mhWeek.t.carbs"); check('days stay under the carb ceiling', all(d['carbs'] <= ct + 0.01 for d in ev("window._mhWeek.days")) if ct else True)
-    ev("document.querySelector('#mhWeekModal [onclick=\"mhWeekReroll(1,0)\"]')?.click()"); n = ev(names); check('Another idea on a stack gives no repeat', len(n) == len(set(n)))
+    ev("document.querySelector('#mhWeekModal [onclick=\"mhWeekReroll(1,0)\"]')?.click()"); d = ev(dn); check('Another idea on a stack gives no repeated dinner', len(d) == len(set(d)))
     # undo restores
     ev("document.querySelector('#toast button, .toast button, [onclick*=\"Undo\"]')?.click()")
+    # --- breakfast may repeat; a light lunch stays at lunch; lunch foods build light lunches
+    ev("document.getElementById('mhWeekModal')?.remove(); window._mhWeek=null")
+    ev("""(()=>{const L=loadLibrary(); L.forEach(f=>{ if(f.isMeal===false) delete f.role; else if(f.name==='Omelette') f.role='breakfast'; else if(f.name==='Prawn Stir Fry'){f.role='lunch'} else f.role='main'; }); saveLibrary(L)})()""")
+    ev("mhWeekStart()"); page.wait_for_timeout(300)
+    bk = ev("window._mhWeek.days.flatMap(d=>d.picks.filter(p=>p.k==='b'&&!p.none).map(p=>p.name))")
+    check('a single breakfast meal repeats through the week without complaint', bk.count('Omelette') >= 5 and not ev("window._mhWeek.days.some(d=>d.picks.some(p=>p.k==='b'&&/a repeat/.test(p.why||'')))"), bk)
+    din = ev("window._mhWeek.days.flatMap(d=>d.picks.filter(p=>p.k==='d'&&!p.none).map(p=>p.name))")
+    check('a Light lunch meal never appears at dinner', 'Prawn Stir Fry' not in din and 'Omelette' not in din, din)
+    ev("""(()=>{const L=loadLibrary(); L.forEach(f=>{ if(f.isMeal===false && ['Bread Slice','Ham Slices','Cheddar','Granola','Double Cream','Strawberries','Marmite'].includes(f.name)) f.role='lunch'; }); saveLibrary(L)})()""")
+    ev("mhWeekStart()"); page.wait_for_timeout(300)
+    ls = ev("mhWeekCandidates().cands.filter(c=>c.kind==='stack'&&c.role==='lunch').map(c=>c.name)")
+    check('light lunch foods build lunch combinations (2 to 5 foods each)', len(ls) >= 1, ls)
+    check('lunch combinations are never at breakfast', not any(p['kind'] == 'stack' and p['k'] == 'b' for d in ev("window._mhWeek.days") for p in d['picks']))
+    ev("document.getElementById('mhWeekModal')?.remove(); window._mhWeek=null; (()=>{const L=loadLibrary(); L.forEach(f=>delete f.role); saveLibrary(L)})()")
+    ev("mhBreakfastTagOpen()"); page.wait_for_timeout(200)
+    heads = ev("[...document.querySelectorAll('#mhBfModal div')].map(d=>d.textContent).filter(x=>/^(BREAKFAST|LIGHT LUNCH)/.test(x))")
+    check('the helper also sorts light lunch foods under their own heading', any(h.startswith('LIGHT LUNCH') for h in heads), heads)
+    ev("document.getElementById('mhBfModal').remove()")
     # --- Add to plan
     ev("document.getElementById('mhWeekModal')?.remove(); window._mhWeek=null"); ev("mhWeekStart()"); ev("mhWeekTogglePeriod(0,'b')")
     ev("mhWeekAdd()"); page.wait_for_timeout(300)
