@@ -22,5 +22,5 @@ def s2(h):
     h.tap('[onclick*="mhTogglePills"] >> visible=true', 0.9); h.tap('[onclick*="mhTopicSet(\'reports\',\'ask\')"] >> visible=true', 2.5)
     h.page.evaluate("window.scrollBy({top:300,behavior:'smooth'})"); h.wait(5.0)
 def s3(h):
-    h.page.evaluate("window.scrollBy({top:350,behavior:'smooth'})"); h.wait(5.0)
+    h.page.evaluate("window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})"); h.wait(5.0)
 run_clip('reports_share', LINES, [s0, s1, s2, s3], 'http://localhost:5757/?demo=harold')

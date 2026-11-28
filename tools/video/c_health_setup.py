@@ -11,8 +11,8 @@ LINES = [
 def s0(h):
     h.tap('#maintab-settings', 1.0); h.tap('[onclick*="mhTogglePills"] >> visible=true', 1.0); h.tap('[onclick*="mhTopicSet(\'manage\',\'about\')"] >> visible=true', 3.0)
 def s1(h):
-    h.page.evaluate("var e=document.querySelector('[onclick=\"runAppHealthCheck()\"]');e&&e.scrollIntoView({behavior:'smooth',block:'center'})"); h.wait(1.5)
-    h.tap('[onclick="runAppHealthCheck()"]', 5.0)
+    h.page.evaluate("var e=document.querySelector('[onclick=\"runAppHealthCheck()\"]');if(e){e.scrollIntoView({block:'center'});}"); h.wait(1.5)
+    h.page.evaluate("runAppHealthCheck()"); h.wait(5.0)
 def s2(h):
     h.page.evaluate("window.scrollBy({top:350,behavior:'smooth'})"); h.wait(4.5)
 def s3(h):
