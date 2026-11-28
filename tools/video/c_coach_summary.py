@@ -12,8 +12,7 @@ def s0(h):
     h.tap('#maintab-insights', 0.8); h.tap('#insightstab-reports', 1.2)
     h.page.evaluate("document.getElementById('rptFullSummaryBtn').scrollIntoView({block:'center'})"); h.wait(1.5)
     h.tap('#rptFullSummaryBtn', 0.5); h.wait(4.5)
-def s1(h):
-    h.page.evaluate("window.scrollBy({top:450,behavior:'smooth'})"); h.wait(3.5); h.page.evaluate("window.scrollBy({top:450,behavior:'smooth'})"); h.wait(3.0)
+def s1(h): h.page.evaluate("window.scrollBy({top:200,behavior:'smooth'})"); h.wait(7.0)
 def s2(h):
     h.page.evaluate("document.getElementById('wheneatCoachBtn').scrollIntoView({block:'center',behavior:'smooth'})"); h.wait(1.5)
     for r in ('dietitian', 'pt', 'coach'): h.page.evaluate("mhCoachSetRole('%s')" % r); h.wait(1.8)
