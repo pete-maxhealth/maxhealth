@@ -21,7 +21,7 @@ STYLE = {
 
 
 # Clips where the person talking to the app is a woman (Doris, "Logging by voice"): she gets the clip's female voice and the narrator is the man (Pete, 26 Nov 2026).
-SWAP = {'swap_ingredient', 'photo_words', 'voice_logging', 'workouts', 'sleep', 'statistics', 'nutrient_cover', 'plan_my_week', 'flagship', 'on_your_pc', 'guided_start'}   # 26 Nov 2026 (Pete): the male voice narrates these; any woman speaking to the app gets the clip's female voice
+SWAP = {'swap_ingredient', 'photo_words', 'voice_logging', 'workouts', 'sleep', 'statistics', 'nutrient_cover', 'plan_my_week', 'flagship', 'on_your_pc', 'guided_start', 'day_alex', 'day_john', 'ketosis_carbs', 'coach_summary', 'insights_tour'}   # 26 Nov 2026 (Pete): the male voice narrates these; any woman speaking to the app gets the clip's female voice
 
 
 def swapped(clip):
@@ -34,7 +34,9 @@ def style_for(clip, role):
 
 
 # 26 Nov 2026 (Pete): every voice should narrate about the same number of videos. The hash gave Kore 7, Sulafat 5, Vindemiatrix 3, so two Kore clips move to Vindemiatrix (7 male / 5 / 5 / 5).
-OVERRIDE = {'dup_check': 'Vindemiatrix', 'recipe_steps': 'Vindemiatrix'}
+OVERRIDE = {'dup_check': 'Vindemiatrix', 'recipe_steps': 'Vindemiatrix',
+            # 28 Nov 2026: batch C-F balance (male 5, Sulafat 5, Kore 4, Vindemiatrix 3 of the new 17)
+            'data_tour': 'Sulafat', 'reports_share': 'Sulafat', 'verify_foods': 'Sulafat', 'health_setup': 'Sulafat', 'settings_topics': 'Sulafat', 'daily_habits': 'Kore'}
 
 
 def narrator_for(clip):
