@@ -18,6 +18,5 @@ def s2(h):
     h.page.evaluate("document.getElementById('wheneatCoachBtn').scrollIntoView({block:'center',behavior:'smooth'})"); h.wait(1.5)
     for r in ('dietitian', 'pt', 'coach'): h.page.evaluate("mhCoachSetRole('%s')" % r); h.wait(1.8)
 def s3(h):
-    h.page.evaluate("var b=[...document.querySelectorAll('button')].find(b=>/Browse saved prompts/.test(b.innerText)&&b.offsetParent);b&&b.scrollIntoView({block:'center',behavior:'smooth'})"); h.wait(1.5)
-    h.tap('button:has-text("Browse saved prompts") >> nth=0', 4.0)
+    h.page.evaluate("openSavedPromptsManager('setAskStarter')"); h.wait(6.0)
 run_clip('coach_summary', LINES, [s0, s1, s2, s3], 'http://localhost:5757/?demo=alex')
