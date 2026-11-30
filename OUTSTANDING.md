@@ -101,3 +101,18 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - [ ] Clips to re-check for old layouts (footage not yet inspected frame by frame): fill_gaps (audit screen gained the Past days card and Left for you list), cupboards, dup_check, stock_move, swap_ingredient, use_up (stock screens; the need-details count is now smaller). Then a short new clip "fill everything" (c_fill_everything.py named in roadmap.json, not yet written).
 - [ ] Translations: new audit strings are English only until the next translation sweep.
 - [ ] Library "category set from" badge not yet seen rendered in light and dark (text confirmed by test p594).
+
+## Pete's notes and screenshots, 30 Nov 2026 (triaged; tick or remove as cleared)
+- [x] v3.10.1556: Save-food warning (Dijon mustard screenshot): button said Delete for "Save anyway?", and "1 tablespoon (15g)" was read as 1 g. Fixed, test p596.
+- [ ] Audit every other appConfirm(..., true) whose question is not a delete (danger mode defaults its button to "Delete"); give each a label that says what it does. Found so far: only the Save-food warning; stock import already has its own labels.
+- [ ] Settings > Manage > About & setup: "Keep it running" text runs off the right edge ("choose Unrestric…") and the page scrolls sideways (screenshots 7:47). Reproduce at 360/390 wide, fix wrapping, add to p586 SCREENS.
+- [ ] Fibre card still its own card on Today (screenshot 7:59): fold it into the Nutrition information card (consolidation, same as fill-gaps); keep show/hide and reorder on the merged card.
+- [ ] Reports > Timing advice / When you eat (two screenshots 8:13): speculative advice should sit with the timing suggestions, above them; all three parts moveable; the whole When you eat block has no move, hide or reorder controls (every card needs them).
+- [ ] Saved shopping lists (screenshot 7:51): no preview of a saved list's items and no way to edit its items; only Use, rename pencil and X. Add a preview and item edit.
+- [ ] My cupboards: one button to minimise to the compact view (Pete: "See screenshot", but no cupboards screenshot arrived; ask him which).
+- [ ] White sourdough bread: no breakfast pill (screenshot not in the batch; ask which screen).
+- [ ] Planned meals: let Pete choose his own meals as well as the suggestions (Plan my week).
+- [ ] "The 2 photo should also accept images, not just photos": the Log bar has a camera button and a gallery button (accept="image/*" already); unclear what is missing (screenshots or PDFs such as the ASDA order PDF?). Ask.
+- [ ] YouTube: 80 Alba videos made private; some playlists do not play in sequence automatically (set playlist order/autoplay in Studio).
+- [ ] RingConn sleep debt, their newest paid addition: RingConn's own pages (guide, app-features) do not describe a Sleep Debt feature or its price; need Pete's screenshot of it in their app, or the support centre, before deciding anything.
+- [ ] DESIGN (Pete, leave to the very start or very end of a session): one digest of what is right, wrong and could improve, plus one ask-AI chat over everything with a visible prompt; Reports/Trends keep only data too complex for queries; "Explain" and the advice under graphs gathered into generated advice on the multi-metric screen, text changing with what is chosen and restricted so it cannot be abused; fasting and When you eat stay as reports but link into the multi-metric/statistics generator so people can see how it was built and roll their own; fold duplicated adherence boxes behind "?". Needs a design pass and roadmap entry before any build.

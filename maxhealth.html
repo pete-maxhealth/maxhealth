@@ -6820,7 +6820,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1555'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1556'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -11335,13 +11335,15 @@ function validateAndSaveLibraryEntry(entry) {
   // Physical impossibility check: protein+fat+carbs, in grams, cannot exceed
   // the food's own weight. Catches entries like "135g protein per 100g" —
   // often a whole-pack total mistakenly entered under a smaller portion.
-  const massGrams = entry.per100g ? 100 : (parseFloat(entry.portion) || null);
+  // Only a portion that really is a weight counts ("1 tablespoon (15g)" is 15 g, "1 slice" is unknown), v3.10.1556.
+  const _pm = String(entry.portion || '');
+  const massGrams = entry.per100g ? 100 : (mhAfGrams(entry) || (parseFloat((/\((\d+(?:\.\d+)?)\s*(?:g|ml)\)/i.exec(_pm) || [])[1]) || null) || (/^\s*\d+(?:\.\d+)?\s*$/.test(_pm) ? parseFloat(_pm) : null));
   if (massGrams) {
     const macroMass = (entry.protein||0) + (entry.fat||0) + (entry.carbs||0);
     if (macroMass > massGrams * 1.05) {
       appConfirm(
         `${Math.round(macroMass*10)/10}g of protein+fat+carbs can't physically fit inside ${massGrams}g of food — that's more mass than the food itself. Double-check these values (often means the portion should be larger, e.g. this looks like a whole-pack total entered under a smaller portion). Save anyway?`,
-        () => { _proceedLibrarySaveAfterPlausibilityCheck(entry); }, () => { mhAbortIngredientSaveQueue(); }, true
+        () => { _proceedLibrarySaveAfterPlausibilityCheck(entry); }, () => { mhAbortIngredientSaveQueue(); }, true, { confirm: 'Save anyway', cancel: 'Go back and check' }
       );
       return;
     }
