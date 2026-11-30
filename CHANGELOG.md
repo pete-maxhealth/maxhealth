@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1558 (30 Nov 2026)
+Choose a PDF as well as a photo (Pete, 30 Nov: "images, not just photos... another feather in our cap"): [roadmap:pdf-as-photo] in the Log bar, the Choose button and the Choose 2nd image button now also take a PDF (a nutrition sheet, a label, a recipe page). Its pages are drawn on the phone with the PDF.js already bundled and go through the same route as photos: the first page is the photo, the next two are the extra photos (never more than 3 in all, and only as many as are still free). A PDF with more pages says "Used the first 3 pages of N"; a PDF that will not open says so and queues nothing. Order and receipt PDFs still go through Shopping > Import. The camera button stays images only. Test p598.
+
 ## v3.10.1557 (30 Nov 2026)
 Fix (Pete, 30 Nov: "when you try to add a second photo it automatically opened the camera"): in the Log chat the add-another-photo button only ever opened the camera, although its hint said the image button adds one too. It is now two buttons, **Take 2nd photo** and **Choose 2nd image**, so the pack and the label can come from existing images (screenshots, saved photos) as well as the camera. Up to three, as before. Test p597.
 
