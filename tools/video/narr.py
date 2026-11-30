@@ -21,7 +21,7 @@ STYLE = {
 
 
 # Clips where the person talking to the app is a woman (Doris, "Logging by voice"): she gets the clip's female voice and the narrator is the man (Pete, 26 Nov 2026).
-SWAP = {'swap_ingredient', 'photo_words', 'voice_logging', 'workouts', 'sleep', 'statistics', 'nutrient_cover', 'plan_my_week', 'flagship', 'on_your_pc', 'guided_start', 'day_alex', 'day_john', 'ketosis_carbs', 'coach_summary', 'insights_tour', 'fill_gaps'}   # 26 Nov 2026 (Pete): the male voice narrates these; any woman speaking to the app gets the clip's female voice
+SWAP = {'swap_ingredient', 'photo_words', 'voice_logging', 'workouts', 'sleep', 'statistics', 'nutrient_cover', 'plan_my_week', 'flagship', 'on_your_pc', 'guided_start', 'day_alex', 'day_john', 'ketosis_carbs', 'coach_summary', 'insights_tour', 'fill_gaps', 'overview'}   # 26 Nov 2026 (Pete): the male voice narrates these; any woman speaking to the app gets the clip's female voice
 
 
 def swapped(clip):
