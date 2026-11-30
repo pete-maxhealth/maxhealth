@@ -46,8 +46,11 @@ def s1(h):
     h.tap('#maintab-log', 0.9); h.tap('#searchBtn', 0.8); h.page.fill('#foodSearchInput', 'egg'); h.wait(1.4)
     h.tap('#foodSearchPanel >> text=Egg, boiled', 1.0); h.tap('text=60g (1 egg)', 0.9); h.tap('button:has-text("LOG →")', 1.8)
 def logfood(h, q, label):
-    h.tap('#maintab-log', 0.7); h.tap('#searchBtn', 0.7); h.page.fill('#foodSearchInput', q); h.wait(1.2)
+    h.page.evaluate("var m=document.getElementById('mhAuditModal'); if(m) m.remove(); document.getElementById('maintab-log').click()"); h.wait(0.7)
+    h.page.evaluate("document.getElementById('searchBtn').click()"); h.wait(0.7); h.page.fill('#foodSearchInput', q, timeout=8000); h.wait(1.2)
     h.tap('#foodSearchPanel >> text=' + label, 1.0)
+    try: h.tap('text=100g', 0.6)
+    except Exception: pass
     try: h.tap('button:has-text("LOG →")', 1.3)
     except Exception: pass
 @ok
@@ -55,7 +58,7 @@ def s2(h):
     closeall(h); h.page.evaluate("mhNutrientAudit()"); h.wait(1.0)
     h.page.evaluate("var m=document.getElementById('mhAuditModal');var d=m&&m.querySelector('details');if(d)d.open=true"); h.wait(1.0)
     h.page.evaluate("var b=document.getElementById('mhAfGo');b&&b.scrollIntoView({block:'center',behavior:'smooth'})"); h.wait(0.8)
-    h.tap('#mhAfGo', 3.5); h.page.evaluate("var m=document.getElementById('mhAuditModal');m&&m.remove()"); h.wait(0.4)
+    h.tap('#mhAfGo', 3.5); h.page.evaluate("var m=document.getElementById('mhAuditModal');m&&m.remove()"); h.wait(0.4); print('after fill: logtab', h.page.locator('#maintab-log').is_visible(), h.page.evaluate("document.body.className+' | '+[...document.querySelectorAll('[style*=fixed]')].filter(e=>e.offsetParent!==null||getComputedStyle(e).display!=='none').map(e=>e.id||e.className).slice(0,6).join(',')"), flush=True)
     logfood(h, 'oats', 'Oats'); logfood(h, 'spinach', 'Spinach'); logfood(h, 'almonds', 'Almonds'); closeall(h)
     h.tap('#maintab-today', 0.9); h.tap('#todaytab-dash', 0.6); h.smooth('#dashSection-fibre', 'start'); h.wait(3.0)
 @ok
