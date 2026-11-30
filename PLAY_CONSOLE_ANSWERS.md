@@ -42,7 +42,7 @@ Do you provide a way for users to request data deletion? **Yes** (v3.10.1429): S
 
 ## 4. Store listing extras (not in PLAY_STORE_LISTING.md)
 - **Category:** Health & Fitness. **Tags:** nutrition, diet and weight management, fitness tracking (choose what Play offers).
-- **Contact email:** use the public contact address you are happy to show (Play shows it; your trader status makes it public). The privacy policy lists pspence@pspence.co.uk.
+- **Contact email:** use the public contact address you are happy to show (Play shows it; your trader status makes it public). The privacy policy lists mhsupport@pspence.co.uk.
 - **Website:** https://pete-maxhealth.github.io/maxhealth/ (landing page). It must not link to Premium until Premium is live; check it before submitting.
 - **Release notes (first release, 500 max):** "First release on Google Play. Track food, movement, sleep and weight for your goal. Free, no account, your records stay on your phone. Try the demo people to see it with a month of sample data."
 - **Screenshots:** 4 to 8 phone shots from the demo people (Doris, Sam, John, Alex), no personal data, no Premium card (the Play build hides it). Take them from the Play-mode link ?src=play so no Premium appears.
