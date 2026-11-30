@@ -45,14 +45,18 @@ def s0(h): h.tap('#maintab-today', 0.6); h.tap('#todaytab-dash', 0.6); h.wait(2.
 def s1(h):
     h.tap('#maintab-log', 0.9); h.tap('#searchBtn', 0.8); h.page.fill('#foodSearchInput', 'egg'); h.wait(1.4)
     h.tap('#foodSearchPanel >> text=Egg, boiled', 1.0); h.tap('text=60g (1 egg)', 0.9); h.tap('button:has-text("LOG →")', 1.8)
+def quick(h, sel, pause=0.8):
+    """Like h.tap but gives up after 4 s, so one missing control never costs 30 s."""
+    try:
+        el = h.page.locator(sel).first; el.wait_for(state='visible', timeout=4000); el.click(timeout=4000); h.wait(pause); return True
+    except Exception as e:
+        print('quick miss:', sel, str(e)[:60], flush=True); return False
 def logfood(h, q, label):
     h.page.evaluate("var m=document.getElementById('mhAuditModal'); if(m) m.remove(); document.getElementById('maintab-log').click()"); h.wait(0.7)
     h.page.evaluate("document.getElementById('searchBtn').click()"); h.wait(0.7); h.page.fill('#foodSearchInput', q, timeout=8000); h.wait(1.2)
-    h.tap('#foodSearchPanel >> text=' + label, 1.0)
-    try: h.tap('text=100g', 0.6)
-    except Exception: pass
-    try: h.tap('button:has-text("LOG →")', 1.3)
-    except Exception: pass
+    quick(h, '#foodSearchPanel >> text=' + label, 1.0)
+    quick(h, 'button:has-text("100g"):not(:has-text("per"))', 0.6)
+    quick(h, 'button:has-text("LOG →")', 1.3)
 @ok
 def s2(h):
     closeall(h); h.page.evaluate("mhNutrientAudit()"); h.wait(1.0)
