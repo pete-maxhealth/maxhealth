@@ -29,7 +29,8 @@ def s2(h):
     code = h.page.inner_text('#mhxCode').replace('-', ''); h.wait(1.5)
     h.page.evaluate("var l=loadLibrary().filter(x=>x.name!==window._sentName); saveLibrary(l)")   # the 'other device' does not have it yet
     h.tap('button:has-text("Done")', 0.6); h.page.evaluate("document.getElementById('mhXferOverlay').scrollTo({top:9999,behavior:'smooth'})"); h.wait(0.8)
-    h.tap('button:has-text("Receive by code")', 0.8); h.tap('#mhxCodeIn', 0.3); h.page.locator('#mhxCodeIn').press_sequentially(code, delay=130); h.wait(0.8)
+    h.page.evaluate("Array.from(document.querySelectorAll('#mhXferOverlay button')).find(b=>/Receive by code/.test(b.textContent)).scrollIntoView({behavior:'smooth',block:'center'})"); h.wait(1.0)
+    h.tap('#mhXferOverlay button:has-text("Receive by code")', 0.8); h.tap('#mhxCodeIn', 0.3); h.page.locator('#mhxCodeIn').press_sequentially(code, delay=130); h.wait(0.8)
     h.tap('button:has-text("Get it")', 4.0)
 def s3(h): h.page.evaluate("document.getElementById('mhXferOverlay').scrollTo({top:0})"); h.wait(1); h.page.evaluate("document.getElementById('mhXferOverlay').scrollTo({top:400,behavior:'smooth'})"); h.wait(3.5)
 def s4(h):
