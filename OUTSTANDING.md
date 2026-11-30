@@ -104,8 +104,8 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 
 ## Pete's notes and screenshots, 30 Nov 2026 (triaged; tick or remove as cleared)
 - [x] v3.10.1556: Save-food warning (Dijon mustard screenshot): button said Delete for "Save anyway?", and "1 tablespoon (15g)" was read as 1 g. Fixed, test p596.
-- [ ] Audit every other appConfirm(..., true) whose question is not a delete (danger mode defaults its button to "Delete"); give each a label that says what it does. Found so far: only the Save-food warning; stock import already has its own labels.
-- [ ] Settings > Manage > About & setup: "Keep it running" text runs off the right edge ("choose Unrestric…") and the page scrolls sideways (screenshots 7:47). Reproduce at 360/390 wide, fix wrapping, add to p586 SCREENS.
+- [x] Audit every other appConfirm(..., true) whose question is not a delete (danger mode defaults its button to "Delete"); give each a label that says what it does. Found so far: only the Save-food warning; stock import already has its own labels. Done v3.10.1565.
+- [x] Settings > Manage > About & setup: "Keep it running" text runs off the right edge ("choose Unrestric…") and the page scrolls sideways (screenshots 7:47). Reproduce at 360/390 wide, fix wrapping, add to p586 SCREENS. Done v3.10.1565 (label could not shrink; p586 now opens every Settings help).
 - [x] Fibre card still its own card on Today (screenshot 7:59): fold it into the Nutrition information card (consolidation, same as fill-gaps); keep show/hide and reorder on the merged card. Done v3.10.1561 (Nutrients card, nine tiles, own controls).
 - [x] Reports > Timing advice / When you eat (two screenshots 8:13): speculative advice should sit with the timing suggestions, above them; all three parts moveable; the whole When you eat block has no move, hide or reorder controls (every card needs them). Done v3.10.1562.
 - [x] Saved shopping lists (screenshot 7:51): no preview of a saved list's items and no way to edit its items; only Use, rename pencil and X. Add a preview and item edit. Done v3.10.1563.

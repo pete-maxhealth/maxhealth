@@ -27,6 +27,7 @@ SCREENS = [
  ('Calories drill', "openMetricDrill('calories')"), ('Protein drill', "openMetricDrill('protein')"), ('Weight drill', "openMetricDrill('weight')"), ('Compare', "openMultiMetricOverlay()"),
  ('Amount sheet', """openFoodSearch(); document.getElementById('foodResults').innerHTML='<div class="food-result-item" data-name="Oats" data-brand="" data-kcal="380" data-prot="11" data-carb="60" data-fat="7" data-fibre="9" data-sugars="1" data-satfat="1" data-salt="0.01" data-polyols="0" data-ing="oats"></div>'; selectFoodResult(0)"""),
  ('Recipe builder', "openRecipeBuilder()"), ('Weight entry', "openWeightModal()"), ('Manage categories', "openManageCategoriesModal()"), ('Send/receive', "mhxOpen()"),
+ ('Manage help open', "switchTabById('manage'); [...document.querySelectorAll('.settings-label')].filter(l=>l.querySelector('[id^=help-]')).forEach(l=>{const q=l.querySelector('[onclick]');q&&q.click()})"),
  ('Plan my week', "mhWeekStart()"), ('Breakfast foods', "mhBreakfastTagOpen()"), ('Nutrient audit', "mhNutrientAudit()"),
 ]
 CLOSERS = "['closeFoodSearch','closeMetricDrill','closeMultiMetricOverlay','closeRecipeBuilder','mhxClose','closeWeightModal'].forEach(n=>{try{typeof window[n]==='function'&&window[n]()}catch(e){}}); ['mhWeekModal','mhBfModal','mhWeekConfirm','mhWeekRefit'].forEach(i=>{const x=document.getElementById(i);x&&x.remove()}); document.querySelectorAll('.modal-overlay.open,.modal-bg').forEach(e=>{try{e.remove()}catch(_){}});"
