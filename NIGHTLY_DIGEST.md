@@ -3,6 +3,20 @@
 Newest first. The overnight task replaces the top section each morning and keeps the last 7 days below it.
 
 
+## 30 Nov 2026 (sweep on v3.10.1561, fixed in v3.10.1566)
+- Headline: 20 failures in the sweep, 16 new ones fixed or explained, 4 need you (all one question).
+- Needs Pete (one decision): does a reload count as a new visit to My cupboards? v3.10.1559 makes every fresh visit open My cupboards fully closed (your 30 Nov call), and a page reload starts a fresh visit, so what you opened no longer survives a reload. Four older tests demand the opposite (an earlier request of yours: folds survive a reload): p271, p277, p375, p378 (p378 also fails the same way). Not changed, because it is a product choice. Either say reload should keep folds (small app change) or say closed-on-reload is right (then those four tests are rewritten).
+- Fixed (app, v3.10.1566, maxhealth.html): p64 - three code comments named the developer as bare "Pete"; now Pete Spence (comment text only, nothing the app does changed).
+- Fixed (tests only): p225, p248, p270, p434 (open Use soon and the cupboard sections after arriving, since they now start closed); p379 (scrolls the row into view; the new Close all row pushed it off a short screen); p448 (opens all sections in its walk, and three phrases for the "Check the cupboards" tile and "Needs details" chip that v3.10.1554 removed are dropped from p448_phrases.json); p585 and p586 (read a fixed old checkout path; now use the repo's own maxhealth.html).
+- Flakes (passed alone, nothing changed): p03 (slow under load), p25, p104, p408, p545.
+- No change needed: p547 failed after 24 min in the long run (known timing artefact, not re-run).
+- Known: p278 (151px against a 150px limit), already in BACKLOG; still fails alone in this container.
+- Re-checked after the fixes: p64, p225, p248, p270, p379, p434, p448, p545, p585, p586, p599, p214, p237, p251, p346, p131, p52, p99, p459.
+- Note: other sessions pushed v3.10.1562 to 1565 while the sweep ran, so this fix went in as v3.10.1566 (it also fixed a fourth bare "Pete" they added). Their new tests (p602 to p605) were not in tonight's sweep.
+- Roadmap drift: none. Tile audit still lists one look-alike pair (move-workouts-wrap and trends-workouts) to judge, then `python3 tools/tile_audit.py --accept`.
+- Backup branch pushed: backup/pre-v3.10.1566. Roll back by reverting the v3.10.1566 commit.
+- For the laptop: Needs Pete items in ROADMAP_WORK.md (nutrient cover, week plan chips and Plan my week meal chips, Weekly workouts on Trends: check on phone in light and dark; YouTube titles/descriptions/playlists from the upload pack; Premium pricing and Google Play steps; launcher source to a private repo; second encrypted copy of the release keystore; export Cloudflare KV and note secrets; AI cost route for practice mode). The reload-versus-folds question above.
+
 ## 28 Nov 2026 (sweep on v3.10.1547, fixed in v3.10.1548)
 - Headline: 4 new failures, 3 fixed, 0 need you.
 - Needs Pete: nothing from the sweep. ROADMAP_WORK.md "Needs Pete" list is unchanged (see For the laptop).
