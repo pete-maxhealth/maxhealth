@@ -21,6 +21,7 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("mhCbFoldAll(false)"); page.wait_for_timeout(300)
     def tap(sel):
         ev("document.querySelectorAll('.toast').forEach(t=>t.style.display='none')")
+        page.locator(sel).first.scroll_into_view_if_needed()   # the Close all row added in v3.10.1559 pushes the lower rows below a short screen
         bb = page.locator(sel).first.bounding_box(); page.mouse.move(bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2); page.mouse.down(); page.mouse.up(); page.wait_for_timeout(450)
     onlist = lambda n: ev(f"mhShopLoad().items.some(i=>i.name==='{n}')")
     def state(n): return ev(f"(()=>{{const r=[...document.querySelectorAll('#stockctlCard [data-stock]')].find(e=>e.dataset.stock==='{n}'); if(!r) return 'norow'; return r.querySelector('[data-lowlist]')?'on':r.querySelector('[data-lowbtn]')?'off':'none'}})()")

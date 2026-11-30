@@ -15,7 +15,7 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("""(ns)=>{ns.forEach((n,i)=>{ mhStockTrack('Zz '+n,{base:'g',store:i<10?'fridge':'cupboard'}); mhStockSetLevel(mhShopKey('Zz '+n),500); mhStockSetUseBy && 0; const o=mhStockLoad(); o.items[mhShopKey('Zz '+n)].useBy=todayStr?undefined:undefined; mhStockSave(o);}); }""", names)
     # Use soon needs use-by dates tomorrow
     ev("""(()=>{const o=mhStockLoad(); const d=new Date(Date.now()+86400000); const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); Object.values(o.items).forEach(i=>{ i.useBy=iso; }); mhStockSave(o);})()""")
-    ev("switchTabById('shop')"); ev("mhShopView('list')"); page.wait_for_timeout(500)
+    ev("switchTabById('shop')"); ev("mhShopView('list')"); page.wait_for_timeout(500); ev("for (let i = 0; i <= MH_SHOP_WALK.length + 1; i++) mhCbState().fold['a' + i] = false; mhCbState().fold.soon = false; mhShopRender()")   # a visit to Shopping now opens My cupboards closed (v3.10.1559): open what this test looks inside, after arriving
     if not page.locator('#mhCbAddRow button').count(): f.add('BUG', 'an Add foods button sits at the top of My cupboards')
     # it comes before the search box and before the aisle groups
     order = ev("(()=>{const a=document.getElementById('mhCbAddRow'), q=document.getElementById('mhCbQ'), g=document.querySelector('[data-cb-aisle]'); return [a.compareDocumentPosition(q) & 4 ? 1 : 0, a.compareDocumentPosition(g) & 4 ? 1 : 0];})()")

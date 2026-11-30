@@ -16,7 +16,7 @@ ATTRS = ['Details', 'Show it in my cupboards', 'Someone else ate it: take it off
 PHRASES = json.load(open('tests/personas/p448_phrases.json', encoding='utf-8'))
 def walk(page, ev, grab):
     for pane in ('list', 'stock'):
-        ev(f"localStorage.setItem('mh_shop_pane','{pane}')"); ev("mhShopOpen()"); page.wait_for_timeout(600); grab()
+        ev(f"localStorage.setItem('mh_shop_pane','{pane}')"); ev("mhShopOpen()"); page.wait_for_timeout(600); grab(); ev("try { mhCbFoldAll(false) } catch (_) {}"); page.wait_for_timeout(300); grab()   # My cupboards opens closed on each visit (v3.10.1559): open every section too, so its wording is still walked
     for v in ('stocklist', 'recipes', 'usuals', 'quick', 'lists', 'sync', 'csvimport', 'picker'):
         try: ev(f"mhShopView('{v}')"); page.wait_for_timeout(400); grab()
         except Exception as e: f.add('BUG', f'view {v} failed: {str(e)[:80]}')

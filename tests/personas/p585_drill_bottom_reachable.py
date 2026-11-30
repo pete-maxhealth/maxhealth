@@ -3,7 +3,7 @@ import sys, re; sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from harness import *
 from playwright.sync_api import sync_playwright
 f = Findings()
-html = open('/home/claude/maxhealth/maxhealth.html').read()
+html = open(os.path.join(REPO, 'maxhealth.html')).read()
 if 'height:100vh;overflow-y:scroll' in html: f.add('BUG', 'a scroll box still uses height:100vh')
 bad = [m.group(0) for m in re.finditer(r'max-height:\d+vh;(?!max-height)', html)]
 if bad: f.add('BUG', f'{len(bad)} max-height vh without dvh, e.g. {bad[:2]}')

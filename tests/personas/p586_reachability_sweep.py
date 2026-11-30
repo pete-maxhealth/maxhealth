@@ -4,7 +4,7 @@ import sys, re; sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from harness import *
 from playwright.sync_api import sync_playwright
 f = Findings()
-html = open('/home/claude/maxhealth/maxhealth.html').read()
+html = open(os.path.join(REPO, 'maxhealth.html')).read()
 for pat, why in ((r'(?<![-\w])height:\s*100vh', 'height:100vh (use 100% or dvh)'), (r'(?<!min-)height:\s*\d+vh;(?!\s*(?:max-)?height:\s*\d+dvh)', 'height in vh with no dvh partner'), (r'max-height:\s*\d+vh;(?!\s*max-height:\s*\d+dvh)', 'max-height in vh with no dvh partner')):
     bad = [m.group(0) for m in re.finditer(pat, html) if 'min-height' not in html[max(0, m.start() - 4):m.start()]]
     # CSS rules that already carry a dvh partner on the following declaration are allowed (checked by the lookahead above)

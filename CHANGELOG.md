@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1566 (30 Nov 2026)
+Nightly fix: two code comments named the developer as bare "Pete"; they now say Pete Spence (test p64). No change to what the app does. Tests only: p225, p248, p270, p379, p434, p448 now cope with My cupboards opening closed (v3.10.1559) and the removed "Check the cupboards" tile (v3.10.1554); p585/p586 read the repo's own maxhealth.html instead of a fixed old path.
+Rollback: branch backup/pre-v3.10.1566 (revert the release commit).
+
 ## v3.10.1565 (30 Nov 2026)
 Two clean-ups from the 30 Nov triage. (1) Confirm buttons now name what they do: a danger confirm whose question starts with Remove, Clear, Reset, Discard, Replace, Restore, Stop, Disconnect or Turn off gets that word on its button instead of always "Delete" (so "Remove this activity?" says **Remove**, "Clear today's food log?" says **Clear**); an explicit label still wins, and a plain delete still says Delete. The other dangerous-default confirms were checked and already carry matching labels. (2) Settings > Manage > About, "Keep it running": opening its "?" widened the row to about 3700px and the whole page scrolled sideways (a label that cannot shrink held the long help text). A Settings label that carries its own opened help now wraps; found by opening every help at 360 and 320 wide, and "Manage help open" is now a screen in the reachability sweep (p586). Test p605; p586 and p208 clean.
 

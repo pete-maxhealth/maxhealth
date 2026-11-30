@@ -22,7 +22,7 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("""(h)=>{ h.forEach(([n,b,l,st])=>{ mhStockTrack(n,{base:b,pack:l,serving:null,shop:'Asda'}); const k=mhShopKey(n); mhStockSetLevel(k,l); if(st) mhStockSetStore(k,st); });
       const o=mhStockLoad(); ['Toilet roll','Bin bags'].forEach(n=>{ o.items[mhShopKey(n)].nonFood=true; });
       o.items[mhShopKey('Butter')].reorder=500; o.items[mhShopKey('Whole Milk')].useBy=new Date(Date.now()+86400000).toISOString().slice(0,10); mhStockSave(o); }""", held)
-    ev("mhShopOpen()"); page.wait_for_timeout(300)
+    ev("mhShopOpen()"); page.wait_for_timeout(300); ev("for (let i = 0; i <= MH_SHOP_WALK.length + 1; i++) mhCbState().fold['a' + i] = false; mhCbState().fold.soon = false; mhShopRender()")   # a visit to Shopping now opens My cupboards closed (v3.10.1559): open what this test looks inside, after arriving
     rows = lambda: ev("()=>[...document.querySelectorAll('#stockctlBody [data-stock]')].map(e=>e.dataset.stock)")
     tabs = lambda: ev("()=>[...document.querySelectorAll('#mhCbTabs button')].map(b=>b.textContent.trim())")
     txt = lambda sel: ev("(s)=>document.querySelector(s)?.innerText || ''", sel)

@@ -13,7 +13,7 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("""(()=>{ ['Zzqx Pate','Zzqx Cheddar','Zzqx Old Ham'].forEach(n=>{ mhStockTrack(n,{base:'g',pack:400,shop:'Asda'}); mhStockSetLevel(mhShopKey(n),400); });
       const o=mhStockLoad(), iso=n=>{const d=new Date(Date.now()+n*86400000); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
       o.items[mhShopKey('Zzqx Pate')].useBy=iso(1); o.items[mhShopKey('Zzqx Cheddar')].useBy=iso(2); o.items[mhShopKey('Zzqx Old Ham')].useBy=iso(-2); mhStockSave(o); })()""")
-    ev("mhShopOpen()"); page.wait_for_timeout(500)
+    ev("mhShopOpen()"); page.wait_for_timeout(500); ev("for (let i = 0; i <= MH_SHOP_WALK.length + 1; i++) mhCbState().fold['a' + i] = false; mhCbState().fold.soon = false; mhShopRender()")   # a visit to Shopping now opens My cupboards closed (v3.10.1559): open what this test looks inside, after arriving
     lvl = lambda n: ev(f"mhStockLoad().items[mhShopKey('{n}')]?.level")
     mealsBefore = ev("(state.todayLog||[]).length")
     # 1 the button is on each Use soon line, and the link on the Past use-by line, laid out beside Ideas

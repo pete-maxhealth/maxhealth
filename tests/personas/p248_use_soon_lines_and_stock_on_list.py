@@ -16,7 +16,7 @@ with fresh_server() as root, sync_playwright() as pw:
       mhStockTrack('Zzqx Cheddar',{base:'g',pack:400,shop:'Asda'}); mhStockSetLevel(mhShopKey('Zzqx Cheddar'),800);
       const o=mhStockLoad(); const d=new Date(Date.now()+86400000), y=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
       Object.values(o.items).forEach(i=>{i.useBy=y;}); mhStockSave(o); })()""")
-    ev("mhShopOpen()"); page.wait_for_timeout(400)
+    ev("mhShopOpen()"); page.wait_for_timeout(400); ev("mhCbState().fold.soon = false; mhShopRender()")   # a visit to Shopping now opens My cupboards closed (v3.10.1559): open Use soon after arriving (aisles stay closed, as before)
     rows = ev("[...document.querySelectorAll('[data-soon-row]')].map(e=>e.innerText.replace(/\\n+/g,' | '))")
     if len(rows) != 2: f.add('BUG', f'1: one line per food: {rows}')
     elif not any('Zzqx Kimchi' in r and '400' in r and 'tomorrow' in r for r in rows): f.add('BUG', f'2: each line shows its amount and when: {rows}')
