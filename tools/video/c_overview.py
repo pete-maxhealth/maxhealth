@@ -5,16 +5,16 @@ import sys, os, json; from datetime import datetime, timedelta, timezone; sys.pa
 from clip_lib import run_clip, sheet
 LINES = [
  "Everything this free app does, in about a minute. No account, and it stays on your phone.",
- "Log a meal with a few letters from your own library, or just say it. New foods come from a barcode, a label photo, or AI.",
- "It fills missing fibre, iron and other nutrients for you, and shows your whole day on one Nutrients card.",
+ "Log a meal from a few letters of your own library, or say it. New foods come from a barcode, a label photo, or AI.",
+ "It fills missing fibre and iron for you, and one Nutrients card shows your whole day.",
  "Plan my week fills seven days from your cupboards. Pick your own meals where you like.",
- "Your shopping lists and cupboards keep themselves up to date. A receipt photo puts the whole shop away.",
- "Ask for any recipe, say one aloud, or photograph a whiteboard, and it becomes a recipe with its numbers.",
- "Trends, Compare and Statistics put your food, weight and sleep side by side.",
- "Sleep, steps, workouts and exercise sit together on Move, and the sources are reconciled for you.",
- "When you eat and fasting time themselves. Ask your own data a question and take the answer to your appointment.",
+ "Your cupboards count themselves down as you log, and a receipt photo puts the whole shop away.",
+ "Ask for a recipe, say one, or photograph a whiteboard, and it becomes a recipe with its numbers.",
+ "Trends, Compare and Statistics put food, weight and sleep side by side.",
+ "Steps, workouts and sleep sit together on Move, and the sources are reconciled for you.",
+ "Fasting times itself. Ask your own data a question, and take the answer to your appointment.",
  "You choose what a carer or clinician sees. Nothing is shared unless you tick it.",
- "Free, private, in nine languages, on your phone and your PC. The link is on screen and in the description. Sample data shown. Not medical advice.",
+ "Free, private, in nine languages. Link on screen. Sample data shown. Not medical advice.",
 ]
 _src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'c_workouts.py'), encoding='utf-8').read()
 exec(_src[_src.index('d1 = '):_src.index('def s0')])     # the invented walk and ring session, and setup(h)
@@ -27,11 +27,11 @@ def js(h, code, sec=0.8): h.page.evaluate(code); h.wait(sec)
 def closeall(h): js(h, "(()=>{for(const f of ['closeFoodSearch','mhWeekClose','mhWoClose','closeSavedPromptsManager']){try{window[f]&&window[f]()}catch(e){}}})()", 0.5)
 def setup2(h): setup(h); h.page.evaluate("var o=document.getElementById('onboardingOverlay'); if(o) o.style.display='none'")
 @ok
-def s0(h): h.wait(3.0)
+def s0(h): h.tap('#maintab-today', 0.6); h.tap('#todaytab-dash', 0.6); h.wait(2.0)
 @ok
 def s1(h):
     h.tap('#maintab-log', 0.9); h.tap('#searchBtn', 0.8); h.page.fill('#foodSearchInput', 'egg'); h.wait(1.4)
-    h.tap('#foodSearchPanel >> text=Egg, boiled', 1.0); h.wait(2.0)
+    h.tap('#foodSearchPanel >> text=Egg, boiled', 1.0); h.tap('text=60g (1 egg)', 0.9); h.tap('button:has-text("LOG →")', 1.8)
 @ok
 def s2(h):
     closeall(h); h.tap('#maintab-today', 0.9); h.tap('#todaytab-dash', 0.6); h.smooth('#dashSection-fibre', 'start'); h.wait(3.5)
