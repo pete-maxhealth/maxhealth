@@ -6820,7 +6820,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1554'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1555'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -28766,13 +28766,19 @@ function mhNutrientAudit() {
     + (hp.length ? '<div style="font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:6px;">' + hp.length + ' logged item' + (hp.length === 1 ? '' : 's') + ' on ' + hDays + ' day' + (hDays === 1 ? '' : 's') + ' lack figures their library food now has. Only blanks are filled, a figure already there is never changed.</div><button onclick="mhAfHistRun()" class="copy-btn" style="width:100%;padding:10px;font-size:13px;">Fill past days</button>'
       : '<div style="font-size:12px;color:var(--green);">Past days already match your library ✓</div>')
     + (hUndo ? '<div style="margin-top:6px;"><a href="#" onclick="event.preventDefault();mhAfHistUndo()" style="font-size:12px;color:var(--accent);">Undo the last past-days fill</a></div>' : '') + '</div>';
+  const pp = mhAfPlanPlan(); let allUndo = false; try { allUndo = ((JSON.parse(localStorage.getItem('mh_afall_last') || '{}').ids || []).length > 0) || JSON.parse(localStorage.getItem('mh_afhist_last') || '[]').length > 0 || JSON.parse(localStorage.getItem('mh_afplan_last') || '[]').length > 0; } catch (_) {}
+  const allN = afList.length + hp.length + pp.length;
+  const allHtml = '<div id="mhAfEvery" style="background:var(--surface2);border:1px solid var(--accent);border-radius:10px;padding:10px 12px;margin-bottom:12px;"><div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px;">Fill everything</div>'
+    + '<div style="font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:6px;">' + afList.length + ' library food' + (afList.length === 1 ? '' : 's') + ' · ' + hp.length + ' logged item' + (hp.length === 1 ? '' : 's') + ' · ' + pp.length + ' planned item' + (pp.length === 1 ? '' : 's') + ' to catch up. Library first, then logged days and planned meals. Blanks only; one Undo for all.</div>'
+    + (allN ? '<button id="mhAfAll" onclick="mhAfEverything()" class="copy-btn" style="width:100%;padding:10px;font-size:13px;">Fill everything</button>' : '<div style="font-size:12px;color:var(--green);">Nothing outstanding that can be filled ✓</div>')
+    + (allUndo ? '<div style="margin-top:6px;"><a href="#" onclick="event.preventDefault();mhAfEverythingUndo()" style="font-size:12px;color:var(--accent);">Undo the last fill</a></div>' : '') + '</div>';
   const old = document.getElementById('mhAuditModal'); if (old) old.remove();
   const m = document.createElement('div'); m.id = 'mhAuditModal'; m.style.cssText = 'position:fixed;inset:0;z-index:600;background:rgba(0,0,0,0.6);display:flex;align-items:flex-end;';
   m.innerHTML = '<div style="background:var(--surface);border-radius:16px 16px 0 0;width:100%;padding:20px 16px 32px;max-height:85vh;max-height:85dvh;overflow-y:auto;">'
     + '<div style="font-family:Syne,sans-serif;font-size:13px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Nutrient figures in your library</div>'
     + '<div style="font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:8px;">How many of your ' + lib.length + ' foods carry each figure. Missing figures can be filled automatically below; anything unsure is left for you.</div>'
     + '<table style="font-size:12px;border-collapse:collapse;margin-bottom:12px;">' + cov + '</table>'
-    + afHtml + histHtml
+    + allHtml + afHtml + histHtml
     + '<div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px;">Left for you' + (todo.length ? ' (' + todo.length + ')' : '') + '</div>'
     + '<div style="font-size:11px;color:var(--text3);line-height:1.5;">The automatic fill could not settle the fibre for these (no matching product, no weighable portion, or the database was out of reach). Say what portion the figures are for if none is saved, then type the fibre for that portion, or tap No fibre.</div>'
     + (rows || '<div style="font-size:12px;color:var(--green);padding:10px 0;">Nothing left for you: every food has a fibre figure, is filled automatically, or has been marked as having none ✓</div>')
@@ -28940,23 +28946,73 @@ function mhAfTickAll(on) { document.querySelectorAll('#mhAuditModal .mhAfTick').
 // A logged item keeps its own copy of every figure, so filling the library never changed past days. For each logged item (history and today) whose name is a library food
 // and whose own calories, protein and carbs agree with that food's figures at the same quantity, any blank figure is filled from the food, scaled by that same quantity.
 // Blanks only: a figure already there is never changed. Entry and day fibre totals follow. One batch Undo.
+function mhAfLibMap() {
+  const key = n => mhStockLooseKey(String(n || '').toLowerCase().trim()), by = new Map();
+  loadLibrary().forEach(f => { if (isMealEntry(f)) return; const k = key(f.name); if (k && !by.has(k)) by.set(k, f); });
+  return { by, key };
+}
+// The blanks one logged or planned item can take from its library food (null when nothing agrees or nothing is blank).
+function mhAfFillFor(it, m) {
+  const f = it && m.by.get(m.key(it.name)); if (!f) return null;
+  const lk = parseFloat(f.kcal) || 0, ik = parseFloat(it.kcal) || 0; if (!(lk > 0) || !(ik > 0)) return null;
+  const sc = ik / lk; if (sc < 0.05 || sc > 50) return null;
+  const ok = (a, b) => Math.abs(a - b * sc) <= Math.max(2, 0.15 * Math.max(a, b * sc));
+  if (!ok(parseFloat(it.protein) || 0, parseFloat(f.protein) || 0) || !ok(parseFloat(it.carbs) || 0, parseFloat(f.carbs) || 0)) return null;
+  const fill = {}; MH_AF_FIELDS.forEach(([k, , , dp]) => { if (!(parseFloat(it[k]) > 0) && parseFloat(f[k]) > 0) fill[k] = Math.round(parseFloat(f[k]) * sc * dp) / dp; });
+  return Object.keys(fill).length ? fill : null;
+}
 function mhAfHistPlan() {
-  const lib = loadLibrary(), by = new Map(), plan = [], key = n => mhStockLooseKey(String(n || '').toLowerCase().trim());
-  lib.forEach(f => { if (isMealEntry(f)) return; const k = key(f.name); if (k && !by.has(k)) by.set(k, f); });
+  const m = mhAfLibMap(), plan = [];
   const walk = (d, log) => (log || []).forEach(e => { if (!e || mhIsDeviceStub(e) || !Array.isArray(e.items)) return;
-    e.items.forEach((it, ii) => { const f = it && by.get(key(it.name)); if (!f) return;
-      const lk = parseFloat(f.kcal) || 0, ik = parseFloat(it.kcal) || 0; if (!(lk > 0) || !(ik > 0)) return;
-      const sc = ik / lk; if (sc < 0.05 || sc > 50) return;
-      const ok = (a, b) => Math.abs(a - b * sc) <= Math.max(2, 0.15 * Math.max(a, b * sc));
-      if (!ok(parseFloat(it.protein) || 0, parseFloat(f.protein) || 0) || !ok(parseFloat(it.carbs) || 0, parseFloat(f.carbs) || 0)) return;
-      const fill = {}; MH_AF_FIELDS.forEach(([k, , , dp]) => { if (!(parseFloat(it[k]) > 0) && parseFloat(f[k]) > 0) fill[k] = Math.round(parseFloat(f[k]) * sc * dp) / dp; });
-      if (Object.keys(fill).length) plan.push({ d, e, ii, fill }); }); });
+    e.items.forEach((it, ii) => { const fill = mhAfFillFor(it, m); if (fill) plan.push({ d, e, ii, fill }); }); });
   (state.history || []).forEach(d => walk(d, d.log)); walk(null, state.todayLog);
   return plan;
 }
+// Planned weeks (v3.10.1555): a planned meal keeps its own copy of every figure, exactly like a logged one, so it is caught up the same way.
+function mhAfPlanPlan() {
+  const m = mhAfLibMap(), plan = [];
+  mhPlanLoad().forEach(p => (p.foods || []).forEach((it, fi) => { const fill = mhAfFillFor(it, m); if (fill) plan.push({ p, fi, fill }); }));
+  return plan;
+}
+function mhAfPlanRun(quiet) {
+  const plan = mhAfPlanPlan(); if (!plan.length) { if (!quiet) showToast('Nothing to fill on planned meals'); return 0; }
+  const all = mhPlanLoad(), rec = new Map();
+  plan.forEach(pl => { const p = all.find(x => x.id === pl.p.id); const it = p && (p.foods || [])[pl.fi]; if (!it) return; const old = {};
+    Object.keys(pl.fill).forEach(k => { old[k] = it[k] == null ? null : it[k]; it[k] = pl.fill[k]; });
+    if (!rec.has(p.id)) rec.set(p.id, { id: p.id, items: [] }); rec.get(p.id).items.push({ fi: pl.fi, old }); });
+  try { localStorage.setItem('mh_afplan_last', JSON.stringify([...rec.values()])); } catch (_) {}
+  mhPlanSave(all); try { mhPlanRender(); } catch (_) {} try { mhFibreRender(); } catch (_) {}
+  if (!quiet) { showToast(plan.length + ' planned item' + (plan.length === 1 ? '' : 's') + ' filled', 'Undo', () => mhAfPlanUndo(), 9000); try { mhNutrientAudit(); } catch (_) {} }
+  return plan.length;
+}
+function mhAfPlanUndo(quiet) {
+  let rec = []; try { rec = JSON.parse(localStorage.getItem('mh_afplan_last') || '[]'); } catch (_) {} let n = 0; const all = mhPlanLoad();
+  rec.forEach(r => { const p = all.find(x => x.id === r.id); if (!p) return; r.items.forEach(x => { const it = (p.foods || [])[x.fi]; if (!it) return; Object.keys(x.old).forEach(k => { if (x.old[k] == null) delete it[k]; else it[k] = x.old[k]; }); n++; }); });
+  try { localStorage.removeItem('mh_afplan_last'); } catch (_) {}
+  mhPlanSave(all); try { mhPlanRender(); } catch (_) {} try { mhFibreRender(); } catch (_) {}
+  if (!quiet) { showToast(n + ' planned items put back'); try { mhNutrientAudit(); } catch (_) {} }
+  return n;
+}
+// One button for all three (v3.10.1555): the whole library first (every food that can be looked up or ruled), then logged days, then planned meals, because the last two copy from the library.
+async function mhAfEverything() {
+  const btn = document.getElementById('mhAfAll'); if (btn) { btn.disabled = true; btn.textContent = 'Working…'; }
+  const lib = loadLibrary(), ids = lib.filter(f => !isMealEntry(f) && (mhAfNeedsCat(f) || mhAfRuleFibre(f) || (mhAfMissing(f).length && mhAfGrams(f)))).map(f => f.id);
+  const r = ids.length ? await mhAutoFillRun(ids, { mark: true }) : { done: [], needs: [], offline: false };
+  if (r.busy) { showToast('Already working on it'); mhNutrientAudit(); return; }
+  const h = mhAfHistRun(true), pl = mhAfPlanRun(true);
+  try { localStorage.setItem('mh_afall_last', JSON.stringify({ ids: r.done, at: Date.now() })); } catch (_) {}
+  mhNutrientAudit();
+  showToast('Library ' + r.done.length + ' filled · logged days ' + h + ' items · planned ' + pl + ' items' + (r.offline ? ' · food database unreachable, run again online' : '') + (r.needs.length ? ' · ' + r.needs.length + ' left for you' : ''), (r.done.length || h || pl) ? 'Undo' : null, (r.done.length || h || pl) ? mhAfEverythingUndo : null, 12000);
+}
+function mhAfEverythingUndo() {
+  let rec = { ids: [] }; try { rec = JSON.parse(localStorage.getItem('mh_afall_last') || '{"ids":[]}'); } catch (_) {}
+  mhAfUndoBatch(rec.ids || []); mhAfHistUndo(true); mhAfPlanUndo(true);
+  try { localStorage.removeItem('mh_afall_last'); } catch (_) {}
+  mhNutrientAudit(); showToast('Everything from the last Fill everything put back');
+}
 function mhAfHistFibreTotals(d) { if (d && d.totals && d.log) d.totals.fibre = Math.round(d.log.reduce((a, e) => a + (parseFloat(e.fibre) || 0), 0) * 10) / 10; }
-function mhAfHistRun() {
-  const plan = mhAfHistPlan(); if (!plan.length) { showToast('Nothing to fill on past days'); return; }
+function mhAfHistRun(quiet) {
+  const plan = mhAfHistPlan(); if (!plan.length) { if (!quiet) showToast('Nothing to fill on past days'); return 0; }
   const undo = [], seen = new Map(), days = new Set();
   plan.forEach(pl => { const it = pl.e.items[pl.ii], old = {}; Object.keys(pl.fill).forEach(k => { old[k] = it[k] == null ? null : it[k]; it[k] = pl.fill[k]; });
     if (!seen.has(pl.e)) seen.set(pl.e, { id: pl.e.id, ofibre: pl.e.fibre == null ? null : pl.e.fibre, items: [] }); seen.get(pl.e).items.push({ ii: pl.ii, old });
@@ -28964,10 +29020,10 @@ function mhAfHistRun() {
     if (pl.d) days.add(pl.d.date); });
   try { localStorage.setItem('mh_afhist_last', JSON.stringify([...seen.values()])); } catch (_) {}
   saveState(); try { mhFibreRender(); } catch (_) {} try { renderNutrientCover(); } catch (_) {}
-  showToast(plan.length + ' logged items filled on ' + (days.size || 1) + ' day' + (days.size === 1 ? '' : 's'), 'Undo', mhAfHistUndo, 9000);
-  try { mhNutrientAudit(); } catch (_) {}
+  if (!quiet) { showToast(plan.length + ' logged items filled on ' + (days.size || 1) + ' day' + (days.size === 1 ? '' : 's'), 'Undo', () => mhAfHistUndo(), 9000); try { mhNutrientAudit(); } catch (_) {} }
+  return plan.length;
 }
-function mhAfHistUndo() {
+function mhAfHistUndo(quiet) {
   let rec = []; try { rec = JSON.parse(localStorage.getItem('mh_afhist_last') || '[]'); } catch (_) {} let n = 0;
   const logs = [state.todayLog].concat((state.history || []).map(d => d.log));
   rec.forEach(r => { for (const log of logs) { const e = (log || []).find(x => x && x.id === r.id && Array.isArray(x.items)); if (!e) continue;
@@ -28976,7 +29032,8 @@ function mhAfHistUndo() {
   (state.history || []).forEach(mhAfHistFibreTotals);
   try { localStorage.removeItem('mh_afhist_last'); } catch (_) {}
   saveState(); try { mhFibreRender(); } catch (_) {} try { renderNutrientCover(); } catch (_) {}
-  showToast(n + ' logged items put back'); try { mhNutrientAudit(); } catch (_) {}
+  if (!quiet) { showToast(n + ' logged items put back'); try { mhNutrientAudit(); } catch (_) {} }
+  return n;
 }
 // Cupboard items take their serving size from the library portion (same unit only), so it never has to be typed (v3.10.1553).
 function mhStockAutoServing() {
