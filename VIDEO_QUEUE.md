@@ -24,3 +24,9 @@ Set it up once | Settings: filter by topic | Make it yours | Me and targets | AI
 Trends | Compare | Compare Metrics (after Foods) | Charts your way / One number, many shapes | Reports across days weeks months | Ask your data then take it to your appointment | Share with your appointment | Which device wins | Your data, your file | Health tracking | Plan, tag, ask | Shopping idea to plate | Why this is not just a chatbot | What is coming | What shall I eat? (2:23 overview)
 
 Cleanup rule when a batch is up: set the replaced old clips Private, update pinned comments and playlists, add to the tour.
+
+## Re-voice batch plan (30 Nov 2026, Pete)
+- Step 1 (Pete's phone): `python3 tools/video/voice_audition.py` makes six short samples (Achird for comparison, Charon, Orus, Iapetus, Sadaltager, Algieba) in Download/voice_audition. Pete picks one new male voice by ear.
+- Step 2: add 3 to 5 more Pixabay background tracks of the same kind (Pete downloads, the sandbox cannot reach Pixabay), put in /home/claude/voice/music as 6_*.mp3 ...
+- Step 3: rebalance so every voice (male, new male, Sulafat, Kore, Vindemiatrix) and every tune narrates/plays under about the same number of clips; narr.py hash picks are overridden per clip like the 26/28 Nov balances.
+- Step 4: re-make the clips on the VIDEO_QUEUE re-make list with the new voice and tunes in that order.
