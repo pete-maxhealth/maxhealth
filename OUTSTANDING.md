@@ -111,7 +111,7 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - [x] Saved shopping lists (screenshot 7:51): no preview of a saved list's items and no way to edit its items; only Use, rename pencil and X. Add a preview and item edit. Done v3.10.1563.
 - [x] My cupboards: one button to minimise to the compact view (Pete's screenshot 28 Nov 21:39 shows the Shopping > Filtered (76) list with every aisle shut). Close all / Open all exists only inside the aisle list and only when a tab has more than 8 items; add one button on the card header that shuts every section, including Use soon and Filtered.
 - [x] White sourdough bread (Needs a category screenshot 28 Nov 16:46): the category pills have no Breakfast (food types only; Breakfast Cereal exists). The old queue is now mostly automatic (1553 would set bread + grain from the database). Decide: add a Breakfast meal-time tag, as the week planner already has Breakfast / Light lunch / Main roles. Done v3.10.1560 (Meal type row, same control as the library form).
-- [ ] Planned meals: let Pete choose his own meals as well as the suggestions (Plan my week).
+- [x] Planned meals: let Pete choose his own meals as well as the suggestions (Plan my week). Done v3.10.1564.
 - [x] v3.10.1557: second photo now has Take and Choose buttons (it only opened the camera). 
 - [ ] YouTube: 80 Alba videos made private; some playlists do not play in sequence automatically (set playlist order/autoplay in Studio).
 - [ ] RingConn sleep debt, their newest paid addition: RingConn's own pages (guide, app-features) do not describe a Sleep Debt feature or its price; need Pete's screenshot of it in their app, or the support centre, before deciding anything.

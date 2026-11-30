@@ -6870,7 +6870,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1563'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1564'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -24504,6 +24504,37 @@ function mhWeekReroll(di, pi) {
   if (!moved) { try { showToast('No other idea fits here'); } catch (_) {} }
   mhWeekTotals(d); mhWeekDraw();
 }
+// ── Plan my week: choose your own meal for a slot (v3.10.1564) ──
+// Suggestions are built from targets, the carb ceiling and the cupboards; a meal you pick yourself is your call, so the list is everything in your library
+// and recipes that has calories, protein and carbs recorded (nothing guessed), whether or not it fits. Its figures show so you can see what it does to the day.
+function mhWeekOwnList() {
+  const num = v => v !== '' && v != null && isFinite(+v), out = [];
+  const add = (name, kind, foods) => { if (!name || !foods || !foods.length) return; const t = calcTotals(foods); if (!(t.kcal > 0)) return; out.push({ name, kind, foods, kcal: Math.round(t.kcal), protein: Math.round(t.protein), carbs: Math.round(getEffectiveCarbs(t) * 10) / 10 }); };
+  try { loadLibrary().forEach(f => { if (!f || !f.name || !['kcal', 'protein', 'carbs'].every(k => num(f[k])) || !(+f.kcal > 0)) return; const c = JSON.parse(JSON.stringify(f)); Object.keys(c).forEach(k => { if (k[0] === '_') delete c[k]; }); add(f.name, isMealEntry(f) ? 'food' : 'loose', [c]); }); } catch (_) {}
+  try { loadRecipes().forEach(r => { if (!r || !r.name || !(r.ingredients || []).length || !(r.ingredients || []).every(i => i && ['kcal', 'protein', 'carbs'].every(k => num(i[k])))) return; add(r.name, 'recipe', mhWeekFoodsOfRecipe(r)); }); } catch (_) {}
+  const seen = new Set(); return out.filter(x => { const k = x.kind + '|' + x.name.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => ((a.kind === 'loose') - (b.kind === 'loose')) || a.name.localeCompare(b.name));   // meals and recipes first, single foods after
+}
+function mhWeekOwnOpen(di, pi) {
+  const old = document.getElementById('mhWeekOwn'); if (old) old.remove();
+  window._mhWeekOwn = { di, pi, list: mhWeekOwnList(), q: '' };
+  const o = document.createElement('div'); o.id = 'mhWeekOwn'; o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10001;display:flex;align-items:center;justify-content:center;padding:12px;';
+  o.innerHTML = `<div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;max-width:420px;width:100%;max-height:88vh;max-height:88dvh;overflow:auto;box-sizing:border-box;"><div style="display:flex;align-items:center;gap:8px;"><button class="mh-x" onclick="mhWeekOwnClose()" aria-label="Back" style="cursor:pointer;">←</button><div style="font-weight:700;font-size:15px;">Choose your own meal</div></div>
+    <div style="font-size:12px;color:var(--text3);margin:6px 0;">Anything in your library or recipes with calories, protein and carbs recorded. It goes in whether or not it fits the targets; its figures are shown so you can see what it does to the day.</div>
+    <input id="mhWeekOwnQ" placeholder="Search your meals, recipes and foods" oninput="mhWeekOwnFilter(this.value)" style="width:100%;box-sizing:border-box;padding:11px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:16px;margin-bottom:6px;"><div id="mhWeekOwnList"></div></div>`;
+  document.body.appendChild(o); mhWeekOwnFilter('');
+}
+function mhWeekOwnClose() { const o = document.getElementById('mhWeekOwn'); if (o) o.remove(); }
+function mhWeekOwnFilter(q) {
+  const st = window._mhWeekOwn, el = document.getElementById('mhWeekOwnList'); if (!st || !el) return; st.q = String(q || '');
+  const e = mhPlanEsc, ql = st.q.trim().toLowerCase(), hits = st.list.map((x, i) => [x, i]).filter(([x]) => !ql || x.name.toLowerCase().includes(ql)).slice(0, 40), tag = { recipe: 'recipe', food: 'meal', loose: 'food' };
+  el.innerHTML = hits.length ? hits.map(([x, i]) => `<div data-own="${i}" onclick="mhWeekOwnPick(${i})" style="padding:11px 4px;border-top:1px solid var(--border);cursor:pointer;"><div style="font-size:15px;color:var(--text);overflow-wrap:anywhere;">${e(x.name)} <span style="font-size:11px;color:var(--text3);">${tag[x.kind] || ''}</span></div><div style="font-size:12px;color:var(--text3);">${x.kcal} kcal · ${x.protein}g P · ${x.carbs}g C</div></div>`).join('')
+    : `<div style="font-size:13px;color:var(--text3);padding:10px 0;">${st.list.length ? 'Nothing matches that.' : 'No meal, recipe or food in your library has calories, protein and carbs recorded yet.'}</div>`;
+}
+function mhWeekOwnPick(i) {
+  const st = window._mhWeekOwn, w = window._mhWeek, c = st && st.list[i], d = w && w.days[st.di], p = d && d.picks[st.pi]; if (!c || !p) return;
+  d.picks[st.pi] = { time: p.time, k: p.k, name: c.name, kind: c.kind === 'recipe' ? 'recipe' : 'food', foods: JSON.parse(JSON.stringify(c.foods)), needs: [], cooked: 0, buy: [], kcal: c.kcal, protein: c.protein, carbs: c.carbs, role: 'either', why: 'your choice', own: true, alts: p.alts, alt: p.alt || 0 };
+  mhWeekOwnClose(); mhWeekTotals(d); mhWeekDraw();
+}
 function mhWeekFitsStock(w, di, pi, c) {
   if (!w.stock || !w.left0 || c.cooked) return true; const left = Object.assign({}, w.left0);
   w.days.forEach((d, i) => d.picks.forEach((q, j) => { if (q.none || (i === di && j === pi)) return; mhWeekTake(q.needs, left); }));
@@ -24563,7 +24594,7 @@ function mhWeekDraw(fresh) {
     : w.days.map((d, di) => `<div style="padding:8px 0;border-top:1px solid var(--border);"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><div style="font-size:12px;font-weight:700;color:var(--text);flex:1;min-width:0;">${e(mhPlanDateLabel(d.date))}${d.skipped ? ' <span style="font-weight:400;color:var(--text3);">already has plans, left alone</span>' : ''}</div>`
       + (d.skipped ? '' : (di > 0 && !w.days[di - 1].skipped ? `<button class="copy-btn" style="padding:4px 8px;font-size:11px;white-space:normal;line-height:1.25;width:auto;min-width:0;" onclick="mhWeekSwapDay(${di},-1)">↑ Day before</button>` : '') + (di < w.days.length - 1 && !w.days[di + 1].skipped ? `<button class="copy-btn" style="padding:4px 8px;font-size:11px;white-space:normal;line-height:1.25;width:auto;min-width:0;" onclick="mhWeekSwapDay(${di},1)">↓ Day after</button>` : '')) + '</div>'
       + (d.skipped ? '' : mhWeekPeriodChips("mhWeekTogglePeriod(" + di + ",'", d.periods, '4px 0 2px'))
-      + d.picks.map((p, pi) => p.none ? `<div style="font-size:12px;color:var(--text3);">${e(p.time)} nothing fits</div>` : `<div style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--text2);margin-top:4px;"><div style="flex:1;min-width:0;overflow-wrap:anywhere;"><strong>${e(p.time)}</strong> ${e(p.name)} <span style="color:var(--text3);">${p.kcal} kcal · ${p.protein}g P · ${p.carbs}g C${p.why ? ' · ' + e(p.why) : ''}</span></div>${p.alts && p.alts.length > 1 ? `<button class="copy-btn" style="flex:none;padding:4px 8px;font-size:11px;white-space:normal;line-height:1.25;width:auto;min-width:0;" onclick="mhWeekReroll(${di},${pi})">🔄 Another idea</button>` : ''}</div>`).join('')
+      + d.picks.map((p, pi) => p.none ? `<div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text3);margin-top:4px;"><div style="flex:1;min-width:0;">${e(p.time)} nothing fits</div><button class="copy-btn" style="flex:none;padding:4px 8px;font-size:11px;white-space:normal;line-height:1.25;width:auto;min-width:0;" onclick="mhWeekOwnOpen(${di},${pi})">✎ My own</button></div>` : `<div style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--text2);margin-top:4px;"><div style="flex:1;min-width:0;overflow-wrap:anywhere;"><strong>${e(p.time)}</strong> ${e(p.name)} <span style="color:var(--text3);">${p.kcal} kcal · ${p.protein}g P · ${p.carbs}g C${p.why ? ' · ' + e(p.why) : ''}</span></div>${p.alts && p.alts.length > 1 ? `<button class="copy-btn" style="flex:none;padding:4px 8px;font-size:11px;white-space:normal;line-height:1.25;width:auto;min-width:0;" onclick="mhWeekReroll(${di},${pi})">🔄 Another idea</button>` : ''}<button class="copy-btn" style="flex:none;padding:4px 8px;font-size:11px;white-space:normal;line-height:1.25;width:auto;min-width:0;" onclick="mhWeekOwnOpen(${di},${pi})">✎ My own</button></div>`).join('')
       + (d.skipped || !d.picks.some(p => !p.none) ? '' : `<div style="font-size:11px;color:var(--text3);margin-top:2px;">Day: ${Math.round(d.kcal)} kcal${w.t && w.t.kcal ? ' of ' + w.t.kcal : ''} · ${Math.round(d.protein)}g protein · ${Math.round(d.carbs)}g carbs${w.t && w.t.carbs ? ' (ceiling ' + w.t.carbs + ')' : ''}</div>`) + '</div>').join('');
   o.innerHTML = `<div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;max-width:420px;width:100%;max-height:88vh;max-height:88dvh;overflow:auto;box-sizing:border-box;">
     <div style="display:flex;align-items:center;gap:8px;"><button class="mh-x" onclick="mhWeekClose()" aria-label="Back" style="cursor:pointer;">←</button><div style="font-weight:700;font-size:15px;">Plan my week</div>${help}</div>
