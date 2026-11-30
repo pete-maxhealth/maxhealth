@@ -2,7 +2,7 @@
 """Make the Gemini narration WAVs for every demo clip (run on Pete's phone or laptop: this sandbox cannot reach Google).
 
     cd <the maxhealth app folder>
-    GEMINI_API_KEY='your key' python3 tools/video/gemini_narration_make.py            # all clips
+    python3 tools/video/gemini_narration_make.py            # all clips (asks for the key once, hidden, then keeps it in ~/.mh_gemini_key)
     GEMINI_API_KEY='your key' python3 tools/video/gemini_narration_make.py move sleep  # only these clips
     python3 tools/video/gemini_narration_make.py --list                                # show what would be made, no key needed
 
@@ -23,6 +23,24 @@ OUT = os.environ.get('MH_NARR_OUT') or ('/storage/emulated/0/Download/gemini_nar
 PAUSE = float(os.environ.get('MH_NARR_PAUSE', '7'))   # seconds between requests (per-minute limits)
 BASE = 'https://generativelanguage.googleapis.com/v1beta'
 STANDALONE = {'c_when_you_eat.py': 'when_you_eat', 'c_carer_view.py': 'carer_view', 'c_pep_logging.py': 'pep_logging'}
+
+
+def get_key():
+    """The Gemini key: GEMINI_API_KEY, else ~/.mh_gemini_key, else ask once (typing is hidden) and keep it in ~/.mh_gemini_key (30 Nov 2026)."""
+    k = os.environ.get('GEMINI_API_KEY', '').strip()
+    if k: return k
+    p = os.path.expanduser('~/.mh_gemini_key')
+    if os.path.isfile(p):
+        k = open(p).read().strip()
+        if k: return k
+    import getpass
+    k = getpass.getpass('Paste your Gemini key (it will not show as you type), then press Enter: ').strip()
+    if not k: sys.exit('No key entered.')
+    with open(p, 'w') as f: f.write(k)
+    try: os.chmod(p, 0o600)
+    except OSError: pass
+    print('Key kept in', p, '(next time it is read from there).')
+    return k
 
 
 def lines_of(path):
@@ -111,8 +129,7 @@ if __name__ == '__main__':
     if '--list' in sys.argv:
         for clip, role, text, v, k, _ in todo: print('  %-16s %-12s %s' % (clip, v, text[:70]))
         sys.exit(0)
-    KEY = os.environ.get('GEMINI_API_KEY', '').strip()
-    if not KEY: sys.exit('Set GEMINI_API_KEY first (see the top of this file).')
+    KEY = get_key()
     if not todo: sys.exit('Nothing to do.')
     os.makedirs(OUT, exist_ok=True)
     req = urllib.request.Request(BASE + '/models?pageSize=200', headers={'x-goog-api-key': KEY})

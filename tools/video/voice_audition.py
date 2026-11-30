@@ -2,7 +2,7 @@
 """Audition new male narrator voices (30 Nov 2026, Pete: "one new male voice", equal exposure with the others).
 
     cd /storage/emulated/0/maxhealth/app/maxhealth
-    GEMINI_API_KEY='your key' python3 tools/video/voice_audition.py
+    python3 tools/video/voice_audition.py      # asks for the key once (hidden), then keeps it in ~/.mh_gemini_key
 
 Makes one short WAV per candidate voice, all reading the same two lines in the narrator style, plus Achird for comparison,
 into Download/voice_audition (7 s pause between requests). Python standard library only. Pete picks one by ear; Max adds it to
@@ -16,8 +16,7 @@ CANDIDATES = ['Achird', 'Charon', 'Orus', 'Iapetus', 'Sadaltager', 'Algieba']   
 TEXT = ("MaxedHealth is a free app that tracks your food, your health and your kitchen. "
         "Log a meal in a few taps, see how your week is going, and share only what you choose with a carer.")
 OUT = os.environ.get('MH_AUDITION_OUT') or ('/storage/emulated/0/Download/voice_audition' if os.path.isdir('/storage/emulated/0/Download') else 'voice_audition')
-g.KEY = os.environ.get('GEMINI_API_KEY', '').strip()
-if not g.KEY: sys.exit('Set GEMINI_API_KEY first.')
+g.KEY = g.get_key()
 req = urllib.request.Request(g.BASE + '/models?pageSize=200', headers={'x-goog-api-key': g.KEY})
 models = [m['name'] for m in json.loads(urllib.request.urlopen(req, timeout=60).read()).get('models', []) if 'tts' in m['name'].lower()]
 if not models: sys.exit('No text-to-speech model listed for this key.')
