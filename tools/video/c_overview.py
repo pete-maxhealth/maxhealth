@@ -54,7 +54,7 @@ def quick(h, sel, pause=0.8):
 def logfood(h, q, label):
     h.page.evaluate("var m=document.getElementById('mhAuditModal'); if(m) m.remove(); document.getElementById('maintab-log').click()"); h.wait(0.7)
     h.page.evaluate("document.getElementById('searchBtn').click()"); h.wait(0.7); h.page.fill('#foodSearchInput', q, timeout=8000); h.wait(1.2)
-    quick(h, '#foodSearchPanel >> text=' + label, 1.0)
+    quick(h, '#foodSearchPanel >> text="' + label + '"', 1.0)
     quick(h, 'button:has-text("100g"):not(:has-text("per"))', 0.6)
     quick(h, 'button:has-text("LOG →")', 1.3)
 @ok
