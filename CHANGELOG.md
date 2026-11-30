@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1557 (30 Nov 2026)
+Fix (Pete, 30 Nov: "when you try to add a second photo it automatically opened the camera"): in the Log chat the add-another-photo button only ever opened the camera, although its hint said the image button adds one too. It is now two buttons, **Take 2nd photo** and **Choose 2nd image**, so the pack and the label can come from existing images (screenshots, saved photos) as well as the camera. Up to three, as before. Test p597.
+
 ## v3.10.1556 (30 Nov 2026)
 Fix (Pete, screenshot 30 Nov, Dijon mustard): the "can't physically fit" warning when saving a food (1) said "Save anyway?" but its button said **Delete**; the buttons now read **Save anyway** and **Go back and check**, and (2) read "1 tablespoon (15g)" as 1 g, so 3 g of macros looked impossible. Only a portion that is really a weight now counts (15g, 30g, a bare number, a weight in brackets, or per 100g); "1 slice" or "1 bowl" is unknown and raises no warning. Real impossibilities still warn. Test p596.
 
