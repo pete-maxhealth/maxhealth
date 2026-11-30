@@ -34,6 +34,23 @@ def add(src, dst, track=None, level_db=-22):
     return os.path.basename(path)
 
 
+def clip_names():
+    """Every clip name (from the c_*.py scripts plus the three standalone ones), sorted."""
+    import re
+    here = os.path.dirname(os.path.abspath(__file__)); names = {'when_you_eat', 'carer_view', 'pep_logging'}
+    for p in glob.glob(os.path.join(here, 'c_*.py')):
+        m = re.search(r"run_clip\(\s*'([^']+)'", open(p, encoding='utf-8').read())
+        if m: names.add(m.group(1))
+    return sorted(names)
+
+
+def track_for(clip):
+    """30 Nov 2026 (Pete: every tune about the same exposure): clips in alphabetical order take the tracks in turn, so 50 clips over 11 tracks is 4 or 5 each.
+    Use this index with add(..., track=track_for(clip)) when a clip is (re)mixed."""
+    names = clip_names()
+    return names.index(clip) % len(tracks())
+
+
 if __name__ == '__main__':
     a = [x for x in sys.argv[1:] if not x.startswith('--')]
     if len(a) < 2: sys.exit(__doc__)

@@ -33,3 +33,6 @@ Cleanup rule when a batch is up: set the replaced old clips Private, update pinn
 
 - DECIDED 30 Nov (Pete picked Charon and Iapetus as the two new male voices): narr.py now spreads the 50 clips Achird 8, Charon 8, Iapetus 8, Kore 8, Sulafat 9, Vindemiatrix 9 (MALE_NARRATOR). Achird keeps the 8 approved clips in the full tour. 16 clips need new audio and a re-mix: coach_summary day_alex day_john fill_gaps insights_tour ketosis_carbs on_your_pc photo_words swap_ingredient code_transfer compare_periods shopping_list stock_move use_up move steps_plan (the last 7 were female-narrated and are now male-narrated with the clip's own female voice speaking to the app). Run on the phone: `python3 tools/video/gemini_narration_make.py` makes only the missing lines.
 - Tunes: still to do, needs 3 to 5 more Pixabay tracks from Pete; then spread every track over the same number of clips.
+
+## Tunes (30 Nov 2026, Pete)
+11 tunes now in /home/claude/voice/music (5 old + 6 new). `music.track_for(clip)` gives each of the 50 clips a track in alphabetical rotation: 4 or 5 clips per tune. Use it with `music.add(..., track=music.track_for(name))` when re-mixing. The 30 s "tech explainer loop" repeats under clips; the other Ivan_Luzan "Tech" tune was not in the zip.
