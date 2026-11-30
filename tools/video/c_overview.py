@@ -63,7 +63,7 @@ def s2(h):
     h.page.evaluate("var m=document.getElementById('mhAuditModal');var d=m&&m.querySelector('details');if(d)d.open=true"); h.wait(1.0)
     h.page.evaluate("var b=document.getElementById('mhAfGo');b&&b.scrollIntoView({block:'center',behavior:'smooth'})"); h.wait(0.8)
     h.tap('#mhAfGo', 3.5); h.page.evaluate("var m=document.getElementById('mhAuditModal');m&&m.remove()"); h.wait(0.4); print('after fill: logtab', h.page.locator('#maintab-log').is_visible(), h.page.evaluate("document.body.className+' | '+[...document.querySelectorAll('[style*=fixed]')].filter(e=>e.offsetParent!==null||getComputedStyle(e).display!=='none').map(e=>e.id||e.className).slice(0,6).join(',')"), flush=True)
-    logfood(h, 'oats', 'Oats'); logfood(h, 'spinach', 'Spinach'); logfood(h, 'almonds', 'Almonds'); closeall(h)
+    logfood(h, 'oats', 'Oats'); closeall(h)
     h.tap('#maintab-today', 0.9); h.tap('#todaytab-dash', 0.6); h.smooth('#dashSection-fibre', 'start'); h.wait(3.0)
 @ok
 def s3(h):
