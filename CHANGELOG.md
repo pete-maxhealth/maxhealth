@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1560 (30 Nov 2026)
+Meal type on the Needs a category screen (Pete, 30 Nov, White sourdough loaf: "if breakfast is a second assignable tag for incoming ingredients, we need it on that screen... the controller for both should be the same"): the screen now has the same **Meal type** row (Breakfast / Light lunch / Main meal / Either) as the library edit form and the recipe form, built by the same `mhRoleChips` control and saved to the same `role` field that Plan my week reads. Save & Next stores it with the categories, Either clears it, and a food that already has a tag shows it selected. Test p600; p594 and p586 clean.
+
 ## v3.10.1559 (30 Nov 2026)
 My cupboards now opens closed and has one **Close all** button (Pete, 30 Nov: "Default as closed when visiting the page. Only needs to be open for checking"): the Stock card header has a **▸ Close all** button that shuts every aisle, Use soon and Filtered at once, and every fresh visit to Shopping (arriving from another main tab, or tapping the Shopping pill from another pill) starts with all of them closed. Opening some by hand and re-drawing, or jumping into Shopping from inside the app while already there, keeps them as you left them (4 Nov rule). Test p599; neighbours p214/p237/p251/p276/p290/p293/p312/p445/p256/p586/p594 clean.
 
