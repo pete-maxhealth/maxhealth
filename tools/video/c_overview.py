@@ -25,16 +25,39 @@ def ok(f):
     return w
 def js(h, code, sec=0.8): h.page.evaluate(code); h.wait(sec)
 def closeall(h): js(h, "(()=>{for(const f of ['closeFoodSearch','mhWeekClose','mhWoClose','closeSavedPromptsManager']){try{window[f]&&window[f]()}catch(e){}}})()", 0.5)
-def setup2(h): setup(h); h.page.evaluate("var o=document.getElementById('onboardingOverlay'); if(o) o.style.display='none'")
+def P(name, brand, kcal, p, c, f, **n):
+    d = {'energy-kcal_100g': kcal, 'proteins_100g': p, 'carbohydrates_100g': c, 'fat_100g': f}; d.update(n); return {'product_name': name, 'brands': brand, 'nutriments': d}
+# invented sample products, the same ones the Fill-the-gaps clip uses; the demo library has no fibre or iron figures of its own
+DB = {'oats': [P('Porridge Oats', 'Quaker', 372, 13, 60, 7, fiber_100g=10, iron_100g=0.0046)],
+      'spinach': [P('Spinach', 'Waitrose', 23, 2.9, 3.6, 0.4, fiber_100g=2.2, iron_100g=0.0027)],
+      'almonds': [P('Almonds', 'Whitworths', 600, 21, 9, 52, fiber_100g=12, iron_100g=0.0037)]}
+def setup2(h):
+    setup(h)
+    def off(r):
+        q = r.request.url.split('search_terms=')[1].split('&')[0].split('%20')[0].lower()
+        r.fulfill(status=200, content_type='application/json', body=json.dumps({'products': DB.get(q, [])}))
+    h.page.route(__import__('re').compile(r'^https://world\.openfoodfacts\.org/cgi/search'), off)
+    h.page.evaluate("""(()=>{const l=loadLibrary(); const add=[{id:'ov1',name:'Oats',kcal:370,protein:13,carbs:60,fat:7,portion:'100g',per100g:true},{id:'ov2',name:'Spinach',kcal:23,protein:2.9,carbs:3.6,fat:0.4,portion:'100g',per100g:true},{id:'ov3',name:'Almonds',kcal:600,protein:21,carbs:9,fat:52,portion:'100g',per100g:true}]; saveLibrary(l.concat(add)); try{renderLibrary()}catch(e){}})()""")
+    h.page.evaluate("var o=document.getElementById('onboardingOverlay'); if(o) o.style.display='none'")
 @ok
 def s0(h): h.tap('#maintab-today', 0.6); h.tap('#todaytab-dash', 0.6); h.wait(2.0)
 @ok
 def s1(h):
     h.tap('#maintab-log', 0.9); h.tap('#searchBtn', 0.8); h.page.fill('#foodSearchInput', 'egg'); h.wait(1.4)
     h.tap('#foodSearchPanel >> text=Egg, boiled', 1.0); h.tap('text=60g (1 egg)', 0.9); h.tap('button:has-text("LOG →")', 1.8)
+def logfood(h, q, label):
+    h.tap('#maintab-log', 0.7); h.tap('#searchBtn', 0.7); h.page.fill('#foodSearchInput', q); h.wait(1.2)
+    h.tap('#foodSearchPanel >> text=' + label, 1.0)
+    try: h.tap('button:has-text("LOG →")', 1.3)
+    except Exception: pass
 @ok
 def s2(h):
-    closeall(h); h.tap('#maintab-today', 0.9); h.tap('#todaytab-dash', 0.6); h.smooth('#dashSection-fibre', 'start'); h.wait(3.5)
+    closeall(h); h.page.evaluate("mhNutrientAudit()"); h.wait(1.0)
+    h.page.evaluate("var m=document.getElementById('mhAuditModal');var d=m&&m.querySelector('details');if(d)d.open=true"); h.wait(1.0)
+    h.page.evaluate("var b=document.getElementById('mhAfGo');b&&b.scrollIntoView({block:'center',behavior:'smooth'})"); h.wait(0.8)
+    h.tap('#mhAfGo', 3.5); h.page.evaluate("var m=document.getElementById('mhAuditModal');m&&m.remove()"); h.wait(0.4)
+    logfood(h, 'oats', 'Oats'); logfood(h, 'spinach', 'Spinach'); logfood(h, 'almonds', 'Almonds'); closeall(h)
+    h.tap('#maintab-today', 0.9); h.tap('#todaytab-dash', 0.6); h.smooth('#dashSection-fibre', 'start'); h.wait(3.0)
 @ok
 def s3(h):
     h.page.evaluate("mhWeekStart()"); h.wait(5.0)
