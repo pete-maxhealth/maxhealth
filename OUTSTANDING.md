@@ -121,3 +121,5 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 
 - [ ] Videos 30 Nov: overview re-made (Gemini male voice, music, Nutrients filled; 102 s, Pete: "excellent"), file /home/claude/voice/final3/overview.mp4 sent to Pete; UPLOADED, public, first in Start here (30 Nov); the old private Alba-era clips (all 32 private Shorts incl. the old 45-second one, plus the 3 min "Stats, trends and reports") were deleted on Pete's word, only the private 70-minute full tour is kept; the re-make list stays in VIDEO_QUEUE.md; add more background tunes and a second male voice at re-voicing, equal exposure each (Pete 30 Nov); recheck playlists for dead entries (scheduled for 1 Dec); decide "A day with Bill" (private, still in Logging your food).
 - [x] Start here order done 30 Nov: overview, One walk three answers, Guided start, On your PC.
+
+- [ ] New full tour (25 min, 24 chapters) uploaded 30/11, published, in "full walkthrough" playlist; once public and playing, delete the old private 70-min Alba tour (Wx-rT0z2pMU). Build: /home/claude/voice/clip/tour4/build.py
