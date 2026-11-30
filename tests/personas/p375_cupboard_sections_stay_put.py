@@ -40,10 +40,10 @@ with fresh_server() as root, sync_playwright() as pw:
     go("mhCbTab('cupboard')"); go("mhCbTab('all')")
     a = ev(AIS)
     if f"{NF}:open" not in a or any(x.endswith('open') for x in a if not x.startswith(f'{NF}:')): f.add('BUG', f'6: tab switch and back keeps only Non-nutritional open: {a}')
-    # reload keeps it
+    # a reload is a fresh visit: every section starts shut (v3.10.1559)
     page.reload(); page.wait_for_timeout(1200); ev("mhShopOpen()"); page.wait_for_timeout(400)
     a = ev(AIS)
-    if a and (f"{NF}:open" not in a or any(x.endswith('open') for x in a if not x.startswith(f'{NF}:'))): f.add('BUG', f'7: after a reload the same section is open and the rest shut: {a}')
+    if a and any(x.endswith('open') for x in a): f.add('BUG', f'7: after a reload (a fresh visit) every section starts shut: {a}')
     # search is still a flat list, and a small cupboard is still flat
     go("mhCbQ('chicken')")
     if ev(AIS): f.add('BUG', '8: a search shows a flat list as before')

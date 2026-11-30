@@ -66,6 +66,6 @@ with fresh_server() as root, sync_playwright() as pw:
     same('11: add a cupboard non-nutritional item')
     ev("mhStockLowNow(mhShopKey('Rice'),1)"); page.wait_for_timeout(300); same('12: Low button')
     page.reload(); page.wait_for_timeout(1200); ev("localStorage.setItem('mh_shop_pane','stock'); mhShopOpen()"); page.wait_for_timeout(400)
-    same('13: after a reload')
+    if any(v == 'open' for v in {x.split(':')[0]: x.split(':')[1] for x in json.loads(ev(AIS))}.values()): f.add('BUG', '13: after a reload (a fresh visit) every aisle starts shut')
     if errs: f.add('BUG', f'page errors: {errs}')
 print('findings', len(f)); [print(v) for v in f] if f else None; sys.exit(1 if f else 0)

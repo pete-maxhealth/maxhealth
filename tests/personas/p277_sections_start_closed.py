@@ -1,4 +1,4 @@
-"""Persona 277: list and cupboard aisles start closed, opening one is remembered across a reload, a search opens them (v3.10.1172). Invented data."""
+"""Persona 277: list and cupboard aisles start closed, opening one lasts while you stay in the app, but a reload is a fresh visit so My cupboards starts closed again (v3.10.1559, Pete 30 Nov; list groups stay as left), a search opens them (v3.10.1172). Invented data."""
 import sys; sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from harness import *
 from playwright.sync_api import sync_playwright
@@ -20,7 +20,7 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("document.querySelector('#mhShopPane .mh-aisle span[onclick]').click()"); page.wait_for_timeout(300)
     if ev(lst) < 1: f.add('BUG', 'tapping a list aisle opens it')
     page.reload(); page.wait_for_timeout(1500); ev("document.getElementById('onboardingOverlay')?.remove()"); ev("switchTabById('shop')"); page.wait_for_timeout(600)
-    if ev(cup) != n1 or ev(lst) < 1: f.add('BUG', f'what you opened stays open after a reload: cupboard {ev(cup)} (was {n1}), list {ev(lst)}')
+    if ev(cup) != 0 or ev(lst) < 1: f.add('BUG', f'after a reload My cupboards starts closed and the list keeps its groups: cupboard {ev(cup)} (want 0), list {ev(lst)} (want 1 or more)')
     ev("mhCbFoldAll(true)"); ev("mhCbState().q='cheddar'; mhShopRender()"); page.wait_for_timeout(300)
     if ev(cup) < 1: f.add('BUG', 'a search shows its matches even when aisles are closed')
     if errs: f.add('BUG', f'page errors: {errs}')
