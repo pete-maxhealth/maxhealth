@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1567 (30 Nov 2026)
+Fix (Pete's phone screenshot): Settings > About > Keep it running, with its "?" opened, squeezed the label to one letter per line beside the long "Battery, autostart, Health Connect" value. Cause: the v3.10.1565 rule that lets a label with opened help shrink gave it a zero width basis. Now such rows wrap, so the label takes the full width and the value drops to its own line. Tests: p546 checks the opened label stays readable (verified to fail on 1566); p586 gained a squeezed-text check and opens every "?" on Manage, Customise, Data, Today, Move, Reports and Log at 360 and 412 px (verified to fail on 1566, no other screen shows the problem).
+Rollback: tag pre-v3.10.1567 (revert the release commit).
+
 ## v3.10.1566 (30 Nov 2026)
 Nightly fix: two code comments named the developer as bare "Pete"; they now say Pete Spence (test p64). No change to what the app does. Tests only: p225, p248, p270, p379, p434, p448 now cope with My cupboards opening closed (v3.10.1559) and the removed "Check the cupboards" tile (v3.10.1554); p585/p586 read the repo's own maxhealth.html instead of a fixed old path.
 Rollback: branch backup/pre-v3.10.1566 (revert the release commit).

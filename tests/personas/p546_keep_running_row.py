@@ -23,6 +23,11 @@ with fresh_server() as root, sync_playwright() as pw:
             chk(r['vis'], f'{th}: row not visible'); chk(r['hq'], f'{th}: no ? button'); chk(r['help'] and 'Unrestricted' in r['help'] and 'autostart' in r['help'].lower() and 'Health Connect' in r['help'], f'{th}: help text missing steps')
             chk(any('Version' in l for l in r['labels']) and any('System health' in l for l in r['labels']), f'{th}: neighbours gone {r["labels"]}')
             chk(r['sw'] <= 391, f'{th}: sideways scroll {r["sw"]}')
+        # v3.10.1567: opened "?" text must keep a readable label (was one letter wide beside the long value)
+        ev("document.querySelector('.mh-keeprunning-row span[onclick*=\"help-keeprunning\"]').click()"); pg.wait_for_timeout(300)
+        lw = ev("(()=>{const r=document.querySelector('.mh-keeprunning-row');const l=r.querySelector('.settings-label');return [l.getBoundingClientRect().width,r.getBoundingClientRect().width,document.documentElement.scrollWidth]})()")
+        chk(lw[0] >= lw[1] * 0.6, f'{th}: opened Keep it running label squeezed {lw}'); chk(lw[2] <= 391, f'{th}: sideways scroll when opened {lw}')
+        pg.screenshot(path=f'/tmp/p546_open_{th}.png')
         chk(ev("(()=>{const a=document.getElementById('hcOpenBtn');return !!a&&a.offsetParent!==null&&a.getAttribute('href')==='maxedhealth-launcher://healthconnect'&&!!document.getElementById('help-hcopen')})()"), f'{th}: Health Connect Open row missing/wrong')
         chk(ev("!!document.getElementById('set-about-wrap').innerText.match(/Check for updates/i)"), f'{th}: update button gone')
         # search finds About for these words
