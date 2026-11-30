@@ -6870,7 +6870,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1562'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1563'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -29745,6 +29745,32 @@ function mhShopListRenameTo(id, nameIn) {
   if (o.lists.some(x => x.id !== id && x.name.toLowerCase() === nm.toLowerCase())) { _shopUi.msg = 'Another saved list already has that name'; mhShopRender(); return false; }
   l.name = nm; mhShopListsSave(o); mhShopRender(); return true;
 }
+// ── Saved lists: preview and edit (v3.10.1563) ──
+// Preview shows what is in a saved list without bringing it in; Edit changes it in place (name, amount, how many, remove, add). Changes save as you go.
+function mhShopListPreview(id) { _shopUi.pvList = _shopUi.pvList === id ? null : id; mhShopRender(); }
+function mhShopListEdit(id) { if (!mhShopListsLoad().lists.some(x => x.id === id)) return; _shopUi.editList = id; _shopUi.pvList = null; mhShopView('listedit'); }
+function mhShopListEditMut(id, fn) { const o = mhShopListsLoad(), l = o.lists.find(x => x.id === id); if (!l) return; fn(l); mhShopListsSave(o); }
+function mhShopListItemQty(id, i, d) { mhShopListEditMut(id, l => { const it = l.items[i]; if (!it) return; const q = Math.max(1, Math.min(99, (it.qty || 1) + d)); it.qty = q > 1 ? q : undefined; }); mhShopRender(); }
+function mhShopListItemAmount(id, i, v) { mhShopListEditMut(id, l => { if (l.items[i]) l.items[i].amount = String(v || '').slice(0, 30); }); }
+function mhShopListItemRemove(id, i) { const before = mhUndoRaw(); mhShopListEditMut(id, l => { l.items.splice(i, 1); }); showToast('Taken out of the saved list', 'Undo', () => mhUndoRestore(before), 9000); mhShopRender(); }
+function mhShopListItemAdd(id) {
+  const el = document.getElementById('mhShopListNewItem'), nm = String(el ? el.value : '').trim().slice(0, 60); if (!nm) return;
+  const o = mhShopListsLoad(), l = o.lists.find(x => x.id === id); if (!l) return;
+  if (l.items.some(x => mhShopKey(x.name) === mhShopKey(nm))) { _shopUi.msg = '"' + nm + '" is already in this saved list'; mhShopRender(); return; }
+  const shop = mhShopListShops(l)[0] || mhShopLoad().shop, cat = mhShopCat(nm);
+  l.items.push({ name: nm, cat, shop, nonFood: cat === 'nonfood', amount: '' }); mhShopListsSave(o); mhShopRender();
+  try { const e2 = document.getElementById('mhShopListNewItem'); if (e2) e2.focus(); } catch (_) {}
+}
+function mhShopListItemsHtml(l, edit) {
+  const esc = x => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), sm = 'cursor:pointer;padding:8px;font-size:16px;';
+  if (!l.items.length) return '<div style="font-size:13px;color:var(--text3);padding:8px 0;">Nothing in this saved list.</div>';
+  return l.items.map((it, i) => edit
+    ? '<div data-li="' + i + '" style="display:flex;align-items:center;gap:4px;padding:10px 0;border-top:1px solid var(--border);flex-wrap:nowrap;"><div style="flex:1 1 100px;min-width:0;overflow-wrap:anywhere;font-size:16px;color:var(--text);">' + esc(it.name) + '</div>'
+      + '<span data-qtyctl="1" style="display:inline-flex;align-items:center;gap:2px;font-size:16px;color:var(--text2);"><span title="One fewer" data-id="' + esc(l.id) + '" data-i="' + i + '" onclick="mhShopListItemQty(this.dataset.id,+this.dataset.i,-1)" style="' + sm + '">−</span><span>' + (it.qty || 1) + '</span><span title="One more" data-id="' + esc(l.id) + '" data-i="' + i + '" onclick="mhShopListItemQty(this.dataset.id,+this.dataset.i,1)" style="' + sm + '">+</span></span>'
+      + '<input value="' + esc(it.amount || '') + '" placeholder="amount" data-id="' + esc(l.id) + '" data-i="' + i + '" oninput="mhShopListItemAmount(this.dataset.id,+this.dataset.i,this.value)" style="width:68px;padding:8px 6px;font-size:14px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);">'
+      + '<span class="mh-x" title="Take out of this saved list" data-id="' + esc(l.id) + '" data-i="' + i + '" onclick="mhShopListItemRemove(this.dataset.id,+this.dataset.i)" style="' + sm + 'color:var(--red);">✕</span></div>'
+    : '<div data-li="' + i + '" style="display:flex;gap:8px;padding:6px 4px;border-top:1px solid var(--border);font-size:14px;color:var(--text2);"><span style="flex:1;min-width:0;overflow-wrap:anywhere;">' + esc(it.name) + '</span><span style="color:var(--text3);">' + (it.qty > 1 ? '× ' + it.qty + ' ' : '') + esc(it.amount || '') + '</span></div>').join('');
+}
 function mhShopListDelete(id) {
   const l = mhShopListsLoad().lists.find(x => x.id === id); if (!l) return;
   appConfirm('Delete the saved list "' + mhPlanEsc(l.name) + '"? Your shopping list is not touched.', () => { const before = mhUndoRaw(); const o = mhShopListsLoad(); o.lists = o.lists.filter(x => x.id !== id); mhShopListsSave(o); if (_shopUi.useList === id) _shopUi.useList = null; showToast('Saved list deleted', 'Undo', () => mhUndoRestore(before), 9000); mhShopRender(); }, null, true, { confirm: 'Delete' });
@@ -32785,6 +32811,13 @@ function mhShopRender(keepFocus) {
     const nS = Object.keys(mhStockLoad().items).length, nL = s.items.length;
     body = '<div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:4px;">🔄 Keep another phone in step</div><div style="font-size:13px;line-height:1.55;color:var(--text2);margin-bottom:10px;">Show codes on one phone, scan them with the other. Free, and it adds instead of replacing.</div><div style="margin-bottom:14px;"><button class="copy-btn" onclick="mhxOpen()" style="font-size:14px;padding:11px 14px;background:var(--accent);color:#fff;">📲 Phone to phone (QR)</button></div><div style="font-size:12px;color:var(--text3);margin-bottom:6px;">Or with a file (replaces the other phone\'s stock and list):</div><div style="font-size:13px;line-height:1.55;color:var(--text2);margin-bottom:12px;">One phone is the main one (the master). <b>Send</b> on that phone makes one file with your stock (' + nS + ' tracked) and your shopping list (' + nL + ' item' + (nL === 1 ? '' : 's') + ') and offers to share it, for example by WhatsApp or email. <b>Receive</b> on the other phone picks that file up and replaces its stock and list with it, after asking and checking a backup exists. Send again whenever you want them level; nothing is sent back.</div>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap;">' + btn('📤 Send from this phone', 'mhStockExportAsk()', 'font-size:14px;padding:11px 14px;background:var(--accent);color:#fff;') + btn('📥 Receive on this phone', 'mhStockImportPick()', 'font-size:14px;padding:11px 14px;') + btn('Back', "mhShopView('list')", 'font-size:14px;padding:11px 14px;') + '</div>';
+  } else if (_shopUi.view === 'listedit') {
+    const el0 = mhShopListsLoad().lists.find(x => x.id === _shopUi.editList);
+    if (!el0) { _shopUi.view = 'lists'; mhShopRender(); return; }
+    body = '<div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:4px;">✎ ' + esc(el0.name) + '</div><div style="font-size:12px;color:var(--text3);margin-bottom:10px;">Change what this saved list brings back. Changes save as you go; your shopping list is not touched.</div>'
+      + mhShopListItemsHtml(el0, true)
+      + '<div style="display:flex;gap:6px;margin-top:12px;"><input id="mhShopListNewItem" placeholder="Add an item to this saved list" onkeydown="if(event.key===\'Enter\')mhShopListItemAdd(_shopUi.editList)" style="flex:1;min-width:0;padding:11px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:16px;"><button class="copy-btn" onclick="mhShopListItemAdd(_shopUi.editList)" style="font-size:14px;padding:11px 14px;">Add</button></div>'
+      + '<div style="margin-top:14px;">' + btn('Save', "mhShopView('lists')") + '</div>';
   } else if (_shopUi.view === 'lists') {
     const lo = mhShopListsLoad().lists, nShop = s.items.filter(i => !i.hidden && i.shop === s.shop).length, nAll = s.items.filter(i => !i.hidden).length, multiShop = s.shops.length > 1;
     const lrow = l => {
@@ -32793,8 +32826,9 @@ function mhShopRender(keepFocus) {
       const choice = open ? '<div id="mhShopListChoice" style="margin-top:10px;padding:12px;background:var(--surface2);border-radius:8px;font-size:13px;line-height:1.5;color:var(--text2);">You already have <b>' + nCur + '</b> item' + (nCur === 1 ? '' : 's') + ' on your list for ' + esc(shops.join(', ')) + '. <b>Add what is missing</b> keeps them and adds the rest. <b>Replace</b> takes those ' + nCur + ' off first, then brings this list in.'
         + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;"><button class="copy-btn" data-id="' + esc(l.id) + '" data-mode="merge" onclick="mhShopListApply(this.dataset.id,this.dataset.mode)" style="font-size:13px;padding:9px 12px;background:var(--accent);color:#fff;">Add what is missing</button><button class="copy-btn" data-id="' + esc(l.id) + '" data-mode="replace" onclick="mhShopListApply(this.dataset.id,this.dataset.mode)" style="font-size:13px;padding:9px 12px;">Replace</button>' + btn('Cancel', 'mhShopListCancelUse()', 'font-size:13px;padding:9px 12px;') + '</div></div>' : '';
       return '<div data-list="' + esc(l.name) + '" style="padding:12px 4px;border-top:1px solid var(--border);"><div style="display:flex;align-items:center;gap:6px;"><div style="flex:1;min-width:0;"><div style="font-size:16px;color:var(--text);">' + esc(l.name) + '</div><div style="font-size:12px;color:var(--text3);">' + l.items.length + ' item' + (l.items.length === 1 ? '' : 's') + (shops.length ? ' · ' + esc(shops.join(', ')) : '') + '</div></div>'
+        + '<span data-id="' + esc(l.id) + '" title="Preview what is in it" onclick="mhShopListPreview(this.dataset.id)" style="' + sm + 'color:' + (_shopUi.pvList === l.id ? 'var(--accent)' : 'var(--text3)') + ';">👁</span>'
         + '<button class="copy-btn" data-id="' + esc(l.id) + '" onclick="mhShopListUse(this.dataset.id)" style="font-size:13px;padding:9px 14px;' + (open ? 'background:var(--accent);color:#fff;' : '') + '">Use</button>'
-        + '<span data-id="' + esc(l.id) + '" title="Rename" onclick="mhShopListRename(this.dataset.id)" style="' + sm + 'color:var(--text3);">✎</span><span class="mh-x" data-id="' + esc(l.id) + '" title="Delete this saved list" onclick="mhShopListDelete(this.dataset.id)" style="' + sm + 'color:var(--red);">✕</span></div>' + choice + '</div>';
+        + '<span data-id="' + esc(l.id) + '" title="Rename" onclick="mhShopListRename(this.dataset.id)" style="' + sm + 'color:var(--text3);">✎</span><span class="mh-x" data-id="' + esc(l.id) + '" title="Delete this saved list" onclick="mhShopListDelete(this.dataset.id)" style="' + sm + 'color:var(--red);">✕</span></div>' + (_shopUi.pvList === l.id ? '<div id="mhShopListPreview" style="margin-top:8px;padding:8px 10px;background:var(--surface2);border-radius:8px;">' + mhShopListItemsHtml(l, false) + '<div style="margin-top:8px;">' + '<button class="copy-btn" data-id="' + esc(l.id) + '" onclick="mhShopListEdit(this.dataset.id)" style="font-size:13px;padding:8px 12px;">✎ Edit items</button></div></div>' : '') + choice + '</div>';
     };
     body = '<div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:4px;">📁 Saved lists</div><div style="font-size:12px;color:var(--text3);margin-bottom:10px;">Keep a copy of what you were buying so you can bring it back later, for example when you go back to a shop after a few weeks. Ticks are not saved, only what you wanted.</div>'
       + '<div id="mhShopListSaveBar" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">' + btn('💾 Save ' + esc(s.shop) + ' (' + nShop + ')', "mhShopListSaveAs('shop')", 'font-size:13px;padding:9px 12px;') + (multiShop ? btn('💾 Save the whole list (' + nAll + ')', "mhShopListSaveAs('all')", 'font-size:13px;padding:9px 12px;') : '') + '</div>'

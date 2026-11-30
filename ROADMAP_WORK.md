@@ -518,6 +518,26 @@ Every item being built or shipped carries the same steps. Items not started yet 
   - [ ] Video: clip, tour floor, playlist
   - [ ] Persona test walks it end to end
   - [x] CHANGELOG entry marked [roadmap:id]
+- **Preview and edit saved shopping lists** (shipped)
+  - [ ] Show/hide control
+  - [ ] Reorder controls
+  - [ ] Filter pill entry
+  - [ ] "?" for text longer than a couple of lines
+  - [ ] Standard date range (if it has a period)
+  - [ ] Settings tile or entry
+  - [ ] Uniform look checked side by side, light and dark
+  - [ ] Findable in the search list
+  - [ ] AI context
+  - [ ] Reports / clinician report
+  - [ ] History
+  - [ ] Backup / export
+  - [ ] Carer/clinician share (opt-in only)
+  - [ ] Language strings in all packs
+  - [ ] Demo personas carry sample data
+  - [ ] User guide
+  - [ ] Video: clip, tour floor, playlist
+  - [ ] Persona test walks it end to end
+  - [x] CHANGELOG entry marked [roadmap:id]
 
 ## Videos still to make (shipped or released features without a clip)
 - What you really burn (playlist: Insights and reports; tour floor: ?)
@@ -536,6 +556,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - Choose a PDF as well as a photo (playlist: Logging your food; tour floor: ?)
 - Nutrients card on Today (playlist: Your daily numbers; tour floor: ?)
 - Move and hide the parts of Fasting & when you eat (playlist: Insights and reports; tour floor: ?)
+- Preview and edit saved shopping lists (playlist: Shopping and cupboards; tour floor: ?)
 
 ## User guide still to update
 - Phone setup backup: no guide keyword set
@@ -547,6 +568,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - Choose a PDF as well as a photo: no guide keyword set
 - Nutrients card on Today: no guide keyword set
 - Move and hide the parts of Fasting & when you eat: no guide keyword set
+- Preview and edit saved shopping lists: no guide keyword set
 
 ## Translations still to add (lang packs)
 - "Memory & brain health" (Memory and brain health pack) missing in: de, es, fr, it, nl, pl, pt, tr
