@@ -4,6 +4,11 @@ Decision: 11 old Shorts that the new 23-clip set replaces were set Private on 27
 
 Rules for every re-make: male/Gemini narrator voices spread evenly (narr.py); music = finish_clips.py (tracks 1-5 rotating, no neighbours the same); low typing, features shown working; a different logging route and a different Trends view in each demo persona; features Max cannot film (barcode, label, photo, AI) are named in the narration; narrator says when a deeper demo exists; end gently, no frozen screens. Voice needs Pete's phone (gemini_narration_make.py) once the scripts exist.
 
+## Batch 0 (first): re-make "Everything this free app does in 45 seconds" (UNVFZidkPck, 37 views, Pete 30 Nov 2026: "update it, make sure all killer features are covered, extend if needed")
+Plan: about 60 seconds, male narrator (the voice rotation gives the new second male voice its share), music from the extra tunes once added. Keep the same YouTube video so the 37 views and the link stay: Pete replaces the file in Studio ("Replace video" is not offered for public videos, so if Studio refuses, upload as new, then set the old one Private and put the new one first in the Start here playlist).
+Killer features to show working (one beat each, a few seconds, nothing typed but a few letters): log by voice | log from the library (a few letters) | fill the gaps (fibre, iron) | Nutrients card | Plan my week + choose your own meals | shopping list and cupboards that count themselves | receipt photo to stock | recipe ideas (say it, ask for it, whiteboard) | Statistics, Trends and Compare | sleep, weight and exercise in one place (Move, Workouts, steps plan) | carer view (you choose what is shared) | When you eat / fasting | ask your data (saved prompts) | private on your device, nine languages, free.
+Script is written once the clip file c_overview.py exists (model on c_flagship.py). Voice needs Pete's phone (gemini_narration_make.py).
+
 ## Batch A: kitchen (nothing in the new set)
 Cupboards count themselves + stock counts down as you log | Use up what is about to go | Portions, leftovers and stock | Your own plates and bowls | Shopping list: tap foods, several shops, saved lists | Move cupboards and list to a new phone
 ## Batch B: receipts and new foods
