@@ -41270,7 +41270,7 @@ function showTabTip(tabId) {
   banner.id = `tip-banner-${tabId}`;
   banner.innerHTML = `
     <div class="tip-banner-icon">${tip.icon}</div>
-    <div class="tip-banner-text">${tip.text}</div>
+    <div class="tip-banner-text">${mhLangT(tip.text)}</div>
     <div class="tip-banner-dismiss" onclick="dismissTip('${tabId}')">Got it ✕</div>
   `;
 
@@ -43327,19 +43327,27 @@ function mhDigestCompute(rows, opts) {
   const vals = (arr, f) => arr.map(f).filter(v => v != null && !isNaN(v) && v > 0);
   const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
   const lines = [];
+  // Whole-sentence templates so every language gets a complete sentence (never pieces glued together).
+  const _t = typeof mhLangT === 'function' ? mhLangT : x => x;
+  const TPL = {
+    steps_up:   'Steps up to {0} steps a day on average, from {1} steps the week before ({2} and {3} days with a figure).',
+    steps_down: 'Steps down to {0} steps a day on average, from {1} steps the week before ({2} and {3} days with a figure).',
+    sleep_up:   'Sleep up to {0} a night on average, from {1} the week before ({2} and {3} days with a figure).',
+    sleep_down: 'Sleep down to {0} a night on average, from {1} the week before ({2} and {3} days with a figure).',
+  };
   // Compare the average of a metric across the two windows; fire only past a threshold.
-  const cmp = (id, area, f, minRel, minAbs, fmt, noun, link, per) => {
+  const cmp = (id, area, f, minRel, minAbs, fmt, link) => {
     if (!areas[area]) return;
     const a = vals(cur, f), b = vals(prev, f);
     if (a.length < MIN_DAYS || b.length < MIN_DAYS) return;
     const ca = avg(a), pb = avg(b), diff = ca - pb;
     if (Math.abs(diff) < minAbs || Math.abs(diff) / pb < minRel) return;
-    lines.push({ id, area, dir: diff > 0 ? 'up' : 'down', link,
-      text: noun + ' ' + (diff > 0 ? 'up' : 'down') + ' to ' + fmt(ca) + per + ', from ' + fmt(pb) +
-            ' the week before (' + a.length + ' and ' + b.length + ' days with a figure).' });
+    const dir = diff > 0 ? 'up' : 'down';
+    lines.push({ id, area, dir, link,
+      text: _t(TPL[id + '_' + dir]).replace('{0}', fmt(ca)).replace('{1}', fmt(pb)).replace('{2}', a.length).replace('{3}', b.length) });
   };
-  cmp('steps', 'activity', r => r.steps, 0.15, 500, v => Math.round(v).toLocaleString('en-GB') + ' steps', 'Steps', 'mcSteps', ' a day on average');
-  cmp('sleep', 'sleep', r => r.sleep_duration, 0.08, 30, v => Math.floor(v / 60) + 'h ' + String(Math.round(v % 60)).padStart(2, '0') + 'm', 'Sleep', 'mcSleep', ' a night on average');
+  cmp('steps', 'activity', r => r.steps, 0.15, 500, v => Math.round(v).toLocaleString('en-GB'), 'mcSteps');
+  cmp('sleep', 'sleep', r => r.sleep_duration, 0.08, 30, v => Math.floor(v / 60) + 'h ' + String(Math.round(v % 60)).padStart(2, '0') + 'm', 'mcSleep');
   return lines;
 }
 
@@ -43372,16 +43380,16 @@ function renderDigestCard() {
   const lines = [];
   (window._mhPatternWarnings || []).forEach(html => {
     const m = /<strong>([^<]*)<\/strong>/.exec(html);
-    if (m) lines.push({ text: m[1].replace(/:$/, '').trim() + '.', link: 'patternsCard', label: 'See the details' });
+    if (m) lines.push({ text: m[1].replace(/:$/, '').trim() + '.', link: 'patternsCard', label: mhLangT('See the details') });
   });
   let rows = [];
   try { rows = getTrendsData(true); } catch (_) {}
-  mhDigestCompute(rows, { today: todayStr() }).forEach(l => lines.push({ text: l.text, link: l.link, label: 'See the details' }));
-  const help = helpToggle('digest', 'Lines appear only when something changed or needs a look. They come from Patterns and from steps and sleep compared with the week before, using your own logged days. Days with no figure are left out, never counted as zero. No AI. Hide this card with the 👁 control or the Filter button; everything it links to stays where it is.');
+  mhDigestCompute(rows, { today: todayStr() }).forEach(l => lines.push({ text: l.text, link: l.link, label: mhLangT('See the details') }));
+  const help = helpToggle('digest', mhLangT('Lines appear only when something changed or needs a look. They come from Patterns and from steps and sleep compared with the week before, using your own logged days. Days with no figure are left out, never counted as zero. No AI. Hide this card with the 👁 control or the Filter button; everything it links to stays where it is.'));
   // One-time note (existing users and new): where it is and how to switch it off; the standard tip banner, dismissed once with Got it.
   try { if (!getGenericHidden('trends').includes('trends-digest') && !document.getElementById('tip-banner-digest')) showTabTip('digest'); } catch (_) {}
   if (!lines.length) {
-    content.innerHTML = '<div style="color:var(--text3);">Nothing has changed or needs a look this week.' + help + '</div>';
+    content.innerHTML = '<div style="color:var(--text3);">' + mhLangT('Nothing has changed or needs a look this week.') + help + '</div>';
     return;
   }
   content.innerHTML = lines.map((l, i) => `<div style="margin-bottom:8px;">${l.text} <span style="color:var(--accent);cursor:pointer;white-space:nowrap;" onclick="mhDigestGo('${l.link}')">${l.label} ›</span>${i === lines.length - 1 ? help : ''}</div>`).join('');

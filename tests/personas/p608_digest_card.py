@@ -65,6 +65,24 @@ with fresh_server() as root, sync_playwright() as pw:
     if ev("document.getElementById('settingDigestOn').checked") is not False: f.add('BUG', 'Settings switch should follow the card hide control')
     ev("saveGenericHidden('trends',[]); applyGenericOrder('trends')")
     ev("switchTab('insights'); switchSubTab('insights','trends')"); page.wait_for_timeout(400)
+    # translated: the whole sentence, the link, the note and the Settings entry (es, de, pl spot-checked; all 8 files carry the keys)
+    import json as _j, os as _o
+    keys = ['This week at a glance', '📋 This week at a glance', 'See the details', 'Nothing has changed or needs a look this week.', 'Show "This week at a glance" on Insights',
+            'A short summary at the top of Insights, each line linking to the full detail.']
+    for lc in ('es', 'de', 'fr', 'tr', 'pt', 'it', 'pl', 'nl'):
+        d = _j.load(open(_o.path.join(root if False else _o.path.dirname(__file__), '..', '..', 'lang', lc + '.json'), encoding='utf-8'))
+        for k in keys + ['Steps up to {0} steps a day on average, from {1} steps the week before ({2} and {3} days with a figure).']:
+            if k not in d: f.add('BUG', f'{lc}: missing translation {k[:50]}')
+        for ph in ('{0}', '{1}', '{2}', '{3}'):
+            if ph not in d['Sleep down to {0} a night on average, from {1} the week before ({2} and {3} days with a figure).']: f.add('BUG', f'{lc}: placeholder {ph} lost')
+    for lc, want in (('es', 'Los pasos suben'), ('de', 'Schritte gestiegen'), ('pl', 'Liczba kroków wzrosła')):
+        ev(f"localStorage.setItem('mh_lang','{lc}')"); page.reload(); page.wait_for_timeout(2500)
+        ev("switchTab('insights'); switchSubTab('insights','trends')"); page.wait_for_timeout(800)
+        ev(f"({seed})(9000, 6000, 360, 450)"); page.wait_for_timeout(600)
+        txt = ev("document.getElementById('digestCard').innerText")
+        if want not in txt: f.add('BUG', f'{lc}: digest sentence not translated: {txt[:160]!r}')
+        if 'See the details' in txt or 'This week at a glance' in txt: f.add('BUG', f'{lc}: English left on the card: {txt[:160]!r}')
+    ev("localStorage.removeItem('mh_lang')"); page.reload(); page.wait_for_timeout(2000)
     # searchable
     if not ev("SITE_SEARCH_SETTINGS.some(x => x.key === 'trends-digest' && /glance/i.test(x.label)) && SITE_SEARCH_SETTINGS.some(x => x.key === 'set-digest')"): f.add('BUG', 'digest and its Settings entry are not both in the search list')
     ev("document.getElementById('digestCard').scrollIntoView()")

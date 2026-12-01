@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""This week at a glance (Insights digest, simple-digest). Only adds absent keys. Order: es, de, fr, tr, pt, it, pl, nl."""
+import os, sys; sys.path.insert(0, os.path.dirname(__file__))
+from lang_lib import apply
+T = {
+ 'This week at a glance': ['Esta semana de un vistazo', 'Diese Woche auf einen Blick', 'Votre semaine en un coup d’œil', 'Bu hafta bir bakışta', 'Esta semana em resumo', 'La settimana in sintesi', 'Ten tydzień w skrócie', 'Deze week in één oogopslag'],
+ '📋 This week at a glance': ['📋 Esta semana de un vistazo', '📋 Diese Woche auf einen Blick', '📋 Votre semaine en un coup d’œil', '📋 Bu hafta bir bakışta', '📋 Esta semana em resumo', '📋 La settimana in sintesi', '📋 Ten tydzień w skrócie', '📋 Deze week in één oogopslag'],
+ 'See the details': ['Ver los detalles', 'Details ansehen', 'Voir le détail', 'Ayrıntıları gör', 'Ver os detalhes', 'Vedi i dettagli', 'Zobacz szczegóły', 'Bekijk de details'],
+ 'Nothing has changed or needs a look this week.': ['Esta semana no ha cambiado nada ni hay nada que revisar.', 'Diese Woche hat sich nichts geändert und nichts braucht einen Blick.', 'Rien n’a changé cette semaine et rien ne demande votre attention.', 'Bu hafta hiçbir şey değişmedi ve bakılması gereken bir şey yok.', 'Nada mudou esta semana e não há nada que precise de atenção.', 'Questa settimana non è cambiato nulla e non c’è niente da controllare.', 'W tym tygodniu nic się nie zmieniło i nic nie wymaga uwagi.', 'Er is deze week niets veranderd en er hoeft niets bekeken te worden.'],
+ 'Steps up to {0} steps a day on average, from {1} steps the week before ({2} and {3} days with a figure).': [
+  'Los pasos suben a {0} al día de media, desde {1} la semana anterior ({2} y {3} días con dato).',
+  'Schritte gestiegen auf durchschnittlich {0} pro Tag, von {1} in der Woche davor ({2} und {3} Tage mit Wert).',
+  'Les pas montent à {0} par jour en moyenne, contre {1} la semaine précédente ({2} et {3} jours avec une valeur).',
+  'Adımlar günlük ortalama {0} oldu, önceki hafta {1} idi ({2} ve {3} günün verisi var).',
+  'Os passos subiram para {0} por dia em média, de {1} na semana anterior ({2} e {3} dias com dado).',
+  'I passi salgono a {0} al giorno in media, da {1} la settimana prima ({2} e {3} giorni con un dato).',
+  'Liczba kroków wzrosła do średnio {0} dziennie, z {1} tydzień wcześniej ({2} i {3} dni z danymi).',
+  'Stappen gestegen naar gemiddeld {0} per dag, van {1} de week ervoor ({2} en {3} dagen met een waarde).'],
+ 'Steps down to {0} steps a day on average, from {1} steps the week before ({2} and {3} days with a figure).': [
+  'Los pasos bajan a {0} al día de media, desde {1} la semana anterior ({2} y {3} días con dato).',
+  'Schritte gesunken auf durchschnittlich {0} pro Tag, von {1} in der Woche davor ({2} und {3} Tage mit Wert).',
+  'Les pas baissent à {0} par jour en moyenne, contre {1} la semaine précédente ({2} et {3} jours avec une valeur).',
+  'Adımlar günlük ortalama {0} oldu, önceki hafta {1} idi ({2} ve {3} günün verisi var).',
+  'Os passos caíram para {0} por dia em média, de {1} na semana anterior ({2} e {3} dias com dado).',
+  'I passi scendono a {0} al giorno in media, da {1} la settimana prima ({2} e {3} giorni con un dato).',
+  'Liczba kroków spadła do średnio {0} dziennie, z {1} tydzień wcześniej ({2} i {3} dni z danymi).',
+  'Stappen gedaald naar gemiddeld {0} per dag, van {1} de week ervoor ({2} en {3} dagen met een waarde).'],
+ 'Sleep up to {0} a night on average, from {1} the week before ({2} and {3} days with a figure).': [
+  'El sueño sube a {0} por noche de media, desde {1} la semana anterior ({2} y {3} días con dato).',
+  'Schlaf gestiegen auf durchschnittlich {0} pro Nacht, von {1} in der Woche davor ({2} und {3} Tage mit Wert).',
+  'Le sommeil passe à {0} par nuit en moyenne, contre {1} la semaine précédente ({2} et {3} jours avec une valeur).',
+  'Uyku geceye ortalama {0} oldu, önceki hafta {1} idi ({2} ve {3} günün verisi var).',
+  'O sono subiu para {0} por noite em média, de {1} na semana anterior ({2} e {3} dias com dado).',
+  'Il sonno sale a {0} a notte in media, da {1} la settimana prima ({2} e {3} giorni con un dato).',
+  'Sen wydłużył się do średnio {0} na noc, z {1} tydzień wcześniej ({2} i {3} dni z danymi).',
+  'Slaap gestegen naar gemiddeld {0} per nacht, van {1} de week ervoor ({2} en {3} dagen met een waarde).'],
+ 'Sleep down to {0} a night on average, from {1} the week before ({2} and {3} days with a figure).': [
+  'El sueño baja a {0} por noche de media, desde {1} la semana anterior ({2} y {3} días con dato).',
+  'Schlaf gesunken auf durchschnittlich {0} pro Nacht, von {1} in der Woche davor ({2} und {3} Tage mit Wert).',
+  'Le sommeil baisse à {0} par nuit en moyenne, contre {1} la semaine précédente ({2} et {3} jours avec une valeur).',
+  'Uyku geceye ortalama {0} oldu, önceki hafta {1} idi ({2} ve {3} günün verisi var).',
+  'O sono caiu para {0} por noite em média, de {1} na semana anterior ({2} e {3} dias com dado).',
+  'Il sonno scende a {0} a notte in media, da {1} la settimana prima ({2} e {3} giorni con un dato).',
+  'Sen skrócił się do średnio {0} na noc, z {1} tydzień wcześniej ({2} i {3} dni z danymi).',
+  'Slaap gedaald naar gemiddeld {0} per nacht, van {1} de week ervoor ({2} en {3} dagen met een waarde).'],
+ 'Lines appear only when something changed or needs a look. They come from Patterns and from steps and sleep compared with the week before, using your own logged days. Days with no figure are left out, never counted as zero. No AI. Hide this card with the 👁 control or the Filter button; everything it links to stays where it is.': [
+  'Las líneas aparecen solo cuando algo ha cambiado o necesita atención. Vienen de Patrones y de los pasos y el sueño comparados con la semana anterior, con tus propios días registrados. Los días sin dato se dejan fuera, nunca cuentan como cero. Sin IA. Oculta esta tarjeta con el control 👁 o el botón Filtro; todo lo que enlaza sigue donde estaba.',
+  'Zeilen erscheinen nur, wenn sich etwas geändert hat oder einen Blick braucht. Sie stammen aus den Mustern sowie aus Schritten und Schlaf im Vergleich zur Vorwoche, auf Basis deiner eigenen erfassten Tage. Tage ohne Wert werden ausgelassen, nie als null gezählt. Keine KI. Blende diese Karte mit dem 👁-Symbol oder der Filter-Taste aus; alles, worauf sie verweist, bleibt am bisherigen Ort.',
+  'Les lignes n’apparaissent que si quelque chose a changé ou mérite un coup d’œil. Elles viennent des Tendances et des pas et du sommeil comparés à la semaine précédente, à partir de vos propres jours saisis. Les jours sans valeur sont ignorés, jamais comptés comme zéro. Pas d’IA. Masquez cette carte avec le contrôle 👁 ou le bouton Filtre ; tout ce vers quoi elle renvoie reste à sa place.',
+  'Satırlar yalnızca bir şey değiştiğinde veya bakılması gerektiğinde görünür. Örüntülerden, ayrıca adım ve uykunun önceki haftayla karşılaştırmasından gelir ve kendi kaydettiğiniz günleri kullanır. Verisi olmayan günler dışarıda bırakılır, asla sıfır sayılmaz. Yapay zekâ yok. Bu kartı 👁 düğmesiyle veya Filtre düğmesiyle gizleyin; bağlandığı her şey yerinde kalır.',
+  'As linhas só aparecem quando algo mudou ou precisa de atenção. Vêm dos Padrões e dos passos e do sono comparados com a semana anterior, usando os seus próprios dias registrados. Os dias sem dado ficam de fora, nunca contam como zero. Sem IA. Oculte este cartão com o controle 👁 ou o botão Filtrar; tudo o que ele liga continua onde estava.',
+  'Le righe compaiono solo quando qualcosa è cambiato o merita un’occhiata. Derivano dagli Schemi e dai passi e dal sonno confrontati con la settimana prima, usando i tuoi giorni registrati. I giorni senza dato vengono esclusi, mai contati come zero. Nessuna IA. Nascondi questa scheda con il controllo 👁 o il pulsante Filtro; tutto ciò a cui rimanda resta dov’è.',
+  'Wiersze pojawiają się tylko wtedy, gdy coś się zmieniło lub wymaga uwagi. Pochodzą z Wzorców oraz z porównania kroków i snu z poprzednim tygodniem, na podstawie Twoich zapisanych dni. Dni bez danych są pomijane, nigdy nie liczą się jako zero. Bez AI. Ukryj tę kartę przyciskiem 👁 lub przyciskiem Filtr; wszystko, do czego odsyła, pozostaje na swoim miejscu.',
+  'Regels verschijnen alleen als er iets veranderd is of aandacht nodig heeft. Ze komen uit Patronen en uit stappen en slaap vergeleken met de week ervoor, op basis van je eigen vastgelegde dagen. Dagen zonder waarde worden weggelaten en tellen nooit als nul. Geen AI. Verberg deze kaart met de 👁-knop of de Filterknop; alles waarnaar hij verwijst blijft op zijn plek.'],
+ 'A short summary at the top of Insights, each line linking to the full detail.': ['Un resumen corto al principio de Análisis, cada línea enlaza con el detalle completo.', 'Eine kurze Zusammenfassung oben in der Auswertung, jede Zeile führt zum vollständigen Detail.', 'Un court résumé en haut d’Analyses, chaque ligne renvoie au détail complet.', 'Analizlerin üstünde kısa bir özet; her satır tam ayrıntıya bağlanır.', 'Um resumo curto no topo de Insights, cada linha liga ao detalhe completo.', 'Un breve riepilogo in cima ad Approfondimenti, ogni riga rimanda al dettaglio completo.', 'Krótkie podsumowanie na górze Wniosków, każdy wiersz prowadzi do pełnych szczegółów.', 'Een korte samenvatting bovenaan Inzichten, elke regel verwijst naar het volledige detail.'],
+ 'It shows what changed this week and what needs a look, taken from Patterns and from steps and sleep compared with the week before. Switching it off changes nothing else; everything it links to stays where it is.': [
+  'Muestra lo que ha cambiado esta semana y lo que necesita atención, a partir de Patrones y de los pasos y el sueño comparados con la semana anterior. Desactivarlo no cambia nada más; todo lo que enlaza sigue donde estaba.',
+  'Sie zeigt, was sich diese Woche geändert hat und was einen Blick braucht, aus den Mustern sowie aus Schritten und Schlaf im Vergleich zur Vorwoche. Ausschalten ändert sonst nichts; alles, worauf sie verweist, bleibt am bisherigen Ort.',
+  'Elle montre ce qui a changé cette semaine et ce qui mérite un coup d’œil, à partir des Tendances et des pas et du sommeil comparés à la semaine précédente. La désactiver ne change rien d’autre ; tout ce vers quoi elle renvoie reste à sa place.',
+  'Bu hafta neyin değiştiğini ve nelere bakılması gerektiğini gösterir; Örüntülerden ve adım ile uykunun önceki haftayla karşılaştırmasından alınır. Kapatmak başka hiçbir şeyi değiştirmez; bağlandığı her şey yerinde kalır.',
+  'Mostra o que mudou esta semana e o que precisa de atenção, a partir dos Padrões e dos passos e do sono comparados com a semana anterior. Desligá-lo não altera mais nada; tudo o que ele liga continua onde estava.',
+  'Mostra cosa è cambiato questa settimana e cosa merita un’occhiata, dagli Schemi e dai passi e dal sonno confrontati con la settimana prima. Disattivarla non cambia nient’altro; tutto ciò a cui rimanda resta dov’è.',
+  'Pokazuje, co zmieniło się w tym tygodniu i co wymaga uwagi, na podstawie Wzorców oraz porównania kroków i snu z poprzednim tygodniem. Wyłączenie niczego więcej nie zmienia; wszystko, do czego odsyła, pozostaje na swoim miejscu.',
+  'Ze toont wat er deze week veranderd is en wat aandacht nodig heeft, uit Patronen en uit stappen en slaap vergeleken met de week ervoor. Uitzetten verandert verder niets; alles waarnaar ze verwijst blijft op zijn plek.'],
+ 'Show "This week at a glance" on Insights': ['Mostrar «Esta semana de un vistazo» en Análisis', '„Diese Woche auf einen Blick“ in der Auswertung anzeigen', 'Afficher « Votre semaine en un coup d’œil » dans Analyses', 'Analizlerde “Bu hafta bir bakışta” bölümünü göster', 'Mostrar «Esta semana em resumo» em Insights', 'Mostra «La settimana in sintesi» in Approfondimenti', 'Pokaż „Ten tydzień w skrócie” we Wnioskach', 'Toon “Deze week in één oogopslag” in Inzichten'],
+ 'New: <strong>This week at a glance</strong> sits at the top of Insights, a short summary where each line links to the full detail. You can switch it off in <strong>Settings</strong> any time.': [
+  'Novedad: <strong>Esta semana de un vistazo</strong> está al principio de Análisis, un resumen corto donde cada línea enlaza con el detalle completo. Puedes desactivarlo en <strong>Ajustes</strong> cuando quieras.',
+  'Neu: <strong>Diese Woche auf einen Blick</strong> steht oben in der Auswertung, eine kurze Zusammenfassung, in der jede Zeile zum vollständigen Detail führt. Du kannst sie jederzeit in den <strong>Einstellungen</strong> ausschalten.',
+  'Nouveau : <strong>Votre semaine en un coup d’œil</strong> se trouve en haut d’Analyses, un court résumé où chaque ligne renvoie au détail complet. Vous pouvez la désactiver à tout moment dans <strong>Réglages</strong>.',
+  'Yeni: <strong>Bu hafta bir bakışta</strong> Analizlerin üstünde yer alır; her satırı tam ayrıntıya bağlanan kısa bir özettir. İstediğiniz zaman <strong>Ayarlar</strong> bölümünden kapatabilirsiniz.',
+  'Novo: <strong>Esta semana em resumo</strong> está no topo de Insights, um resumo curto em que cada linha liga ao detalhe completo. Pode desligá-lo em <strong>Configurações</strong> quando quiser.',
+  'Novità: <strong>La settimana in sintesi</strong> è in cima ad Approfondimenti, un breve riepilogo in cui ogni riga rimanda al dettaglio completo. Puoi disattivarla in qualsiasi momento in <strong>Impostazioni</strong>.',
+  'Nowość: <strong>Ten tydzień w skrócie</strong> jest na górze Wniosków, krótkie podsumowanie, w którym każdy wiersz prowadzi do pełnych szczegółów. Możesz je w każdej chwili wyłączyć w <strong>Ustawieniach</strong>.',
+  'Nieuw: <strong>Deze week in één oogopslag</strong> staat bovenaan Inzichten, een korte samenvatting waarin elke regel verwijst naar het volledige detail. Je kunt het altijd uitzetten in <strong>Instellingen</strong>.'],
+ 'Got it ✕': ["Entendido ✕", "Verstanden ✕", "Compris ✕", "Anladım ✕", "Entendi ✕", "Capito ✕", "Rozumiem ✕", "Begrepen ✕"],
+}
+if __name__ == '__main__': apply(T)
