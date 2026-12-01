@@ -29,7 +29,7 @@ with fresh_server() as root, sync_playwright() as pw:
         p2 = ctx.new_page(); p2.on('pageerror', lambda e: errs.append('carer ' + str(e)[:160])); p2.goto('http://localhost:5757/carer.html#' + hashv); p2.wait_for_timeout(1800)
         t = p2.inner_text('body'); p2.close(); return t
     pl, h = link()
-    chk(sorted(pl.get('off', [])) == ['meals', 'nutrients', 'supps', 'timing', 'treat', 'workouts'], f'3: default off list is {pl.get("off")}')
+    chk(sorted(pl.get('off', [])) == ['digest', 'meals', 'nutrients', 'supps', 'timing', 'treat', 'workouts'], f'3: default off list is {pl.get("off")}')
     chk('Zzqx' not in json.dumps(pl), '4: food names in the default link')
     t = carer_text(h)
     chk('Not shown on this page' in t and 'meal times and food names' in t and 'Ask the person' in t, f'5: carer page default note missing: {t[-300:]!r}')
