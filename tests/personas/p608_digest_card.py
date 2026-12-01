@@ -42,8 +42,21 @@ with fresh_server() as root, sync_playwright() as pw:
     if ev("getComputedStyle(document.getElementById('digestCard')).display") != 'none': f.add('BUG', 'hide did not hide the card')
     ev("saveGenericHidden('trends',[]); applyGenericOrder('trends')"); page.wait_for_timeout(300)
     if ev("getComputedStyle(document.getElementById('digestCard')).display") == 'none': f.add('BUG', 'restore did not show the card')
+    # Settings switch agrees with the card's own hidden state, both ways
+    ev("switchTab('settings')"); page.wait_for_timeout(600); ev("mhDigestSettingLoad()")
+    if ev("document.getElementById('settingDigestOn').checked") is not True: f.add('BUG', 'Settings switch should be on when the card is shown')
+    ev("const c=document.getElementById('settingDigestOn'); c.checked=false; mhDigestSettingSave()")
+    if 'trends-digest' not in ev("getGenericHidden('trends')"): f.add('BUG', 'Settings off did not hide the card')
+    ev("switchTab('insights'); switchSubTab('insights','trends')"); page.wait_for_timeout(500)
+    if ev("getComputedStyle(document.getElementById('digestCard')).display") != 'none': f.add('BUG', 'card still visible after Settings off')
+    ev("const c=document.getElementById('settingDigestOn'); c.checked=true; mhDigestSettingSave()"); page.wait_for_timeout(300)
+    if 'trends-digest' in ev("getGenericHidden('trends')"): f.add('BUG', 'Settings on did not restore the card')
+    ev("saveGenericHidden('trends',['trends-digest']); mhDigestSettingLoad()")
+    if ev("document.getElementById('settingDigestOn').checked") is not False: f.add('BUG', 'Settings switch should follow the card hide control')
+    ev("saveGenericHidden('trends',[]); applyGenericOrder('trends')")
+    ev("switchTab('insights'); switchSubTab('insights','trends')"); page.wait_for_timeout(400)
     # searchable
-    if not ev("SITE_SEARCH_SETTINGS.some(x => x.key === 'trends-digest' && /glance/i.test(x.label))"): f.add('BUG', 'digest is not in the screen/settings search list')
+    if not ev("SITE_SEARCH_SETTINGS.some(x => x.key === 'trends-digest' && /glance/i.test(x.label)) && SITE_SEARCH_SETTINGS.some(x => x.key === 'set-digest')"): f.add('BUG', 'digest and its Settings entry are not both in the search list')
     ev("document.getElementById('digestCard').scrollIntoView()")
     for theme in ('light', 'dark'):
         ev(f"document.documentElement.setAttribute('data-theme','{theme}')"); page.wait_for_timeout(300)
