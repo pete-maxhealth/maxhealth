@@ -6875,7 +6875,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1568'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1569'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -24214,11 +24214,21 @@ function mhPlanEat(id) {
   window._planPending = null;
   // Ticked before its planned time (or day) it was eaten NOW; the planned time is only kept for plans already due.
   const _isFuture = (p.date || localISODate()) > localISODate() || ((p.date || localISODate()) === localISODate() && String(p.time || '') > nowTime());
-  window._pendingMealTimeOverride = _isFuture ? null : (p.time || null);
-  if (!_isFuture && p.date && p.date !== localISODate()) window._logTargetDate = mhPlanISOtoDMY(p.date);
-  try { logFoods(foods, p.text); } finally { window._pendingMealTimeOverride = null; window._logTargetDate = null; }
-  try { updateDashboard(); } catch (_) {}
-  mhPlanRender();
+  const _ppl = Math.round(+p.people) > 1 ? Math.round(+p.people) : 1;
+  const doLog = (recipeId) => {
+    window._pendingMealTimeOverride = _isFuture ? null : (p.time || null);
+    if (!_isFuture && p.date && p.date !== localISODate()) window._logTargetDate = mhPlanISOtoDMY(p.date);
+    window._stockRecipe = recipeId ? { id: recipeId, servings: 1 } : null;   // the batch is already cooked: this serving is eaten from it and takes nothing more
+    window._stockScale = !recipeId && _ppl > 1 && mhStockOn() ? _ppl : null;   // a loose or library meal planned for N: stock loses N portions, your log stays one
+    try { logFoods(foods, p.text); } finally { window._pendingMealTimeOverride = null; window._logTargetDate = null; window._stockRecipe = null; window._stockScale = null; }
+    try { updateDashboard(); } catch (_) {}
+    mhPlanRender();
+  };
+  // v3.10.1569: a recipe planned with "Cooking for N" (N above 1) takes the whole pot off stock when you tick it (the "Cooked a batch" routine, with its
+  // swap question), then logs your one serving from it, so the other N-1 portions wait as leftovers. Before this only your one plate came off.
+  const _yest = mhAddDaysISO(-1);
+  let _rcp = null; try { if (_ppl > 1 && mhStockOn() && String(p.date || mhISO()) >= _yest) _rcp = (loadRecipes() || []).find(r => r && r.name === p.text && (r.servings || 1) >= 1 && mhStockRecipeLines(r).length) || null; } catch (_) {}
+  if (_rcp) mhStockCookRun(_rcp.id, _ppl, () => doLog(_rcp.id)); else doLog(null);
 }
 function mhPlanChanged(id) {
   const p = mhPlanLoad().find(x => x.id === id); if (!p) return;
@@ -30323,6 +30333,7 @@ function mhStockAskLink(entry, f, k, sg, b) {
 function mhStockOnLog(entry, dateStr, opts) {
   try {
     const _ao = window._ateOut && Date.now() - window._ateOut < 5000; window._ateOut = null; window._stockTook = [];
+    const _sc = window._stockScale > 1 ? window._stockScale : 1; window._stockScale = null;   // planned for N people (v3.10.1569)
     if (!entry || !entry.id || !Array.isArray(entry.items)) return;
     const o = mhStockLoad(); if (o.enabled === false || !Object.keys(o.items).length) return;
     if (_ao || entry.noStock) { if (!entry.noStock) { entry.noStock = true; showToast('🍽 Ate out: your stock was left alone'); } return; }
@@ -30354,10 +30365,10 @@ function mhStockOnLog(entry, dateStr, opts) {
       if (!it) { const sg = mhStockSuggest(o, k); if (sg) { const b0 = mhStockAmountBase(f.amount, o.items[sg]); if (b0 > 0 && !(eaten < (o.items[sg].since || 0))) mhStockAskLink(entry, f, k, sg, frac < 1 ? Math.round(b0 * frac * 100) / 100 : b0); } return; }
       if (!it || it.level == null) return;
       if (eaten < (it.since || 0)) return;
-      const b = mhStockAmountBase(f.amount, it);
+      const b = mhPlanFoodBase(f, it);   // amount, else the stored portion (a planned library meal has only a portion) (v3.10.1569)
       if ((b == null || !(b > 0)) && mhStockNeedsDensity(f.amount, it)) { needDensity.push({ k, it, f }); return; }
       if (b == null || !(b > 0)) { skipped.push(it.name); return; }
-      if (mhStockAdjust(k, -(frac < 1 ? Math.round(b * frac * 100) / 100 : b), 'log', entry.id)) { took++; try { window._stockTook.push(k); } catch (_) {} }
+      if (mhStockAdjust(k, -(frac < 1 ? Math.round(b * frac * 100) / 100 : Math.round(b * _sc * 100) / 100), 'log', entry.id)) { took++; try { window._stockTook.push(k); } catch (_) {} }
     });
     if (needDensity.length) mhStockAskDensity(entry, needDensity[0], frac, eaten);
     if (skipped.length) showToast('Stock: could not read the amount of ' + skipped.join(', ') + ', so its stock was left alone', null, null, 4500);
