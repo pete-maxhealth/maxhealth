@@ -4,6 +4,10 @@
 
 Raised by Pete Spence while simplifying. Tick off as released (see CHANGELOG.md).
 
+## Exercise timeline (parked)
+- [x] v3.10.1574 "Use the watch figures" on Exercise Today (today only, one source per row).
+- [ ] Full single timeline for a day (typed + recorded, no overlaps) and a shown-not-silent merge for past days: parked until Pete asks.
+
 ## Data tab (Settings → Data)
 - [x] v3.10.949 One Export / Import card: Select all / Unselect all, one zip or separate files, share sheet.
 - [x] v3.10.949 Duplicate "Export All Data" removed (the reminder banners still offer it).

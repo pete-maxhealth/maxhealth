@@ -6893,7 +6893,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1573'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1574'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -16797,6 +16797,60 @@ function calcActivityKcal(act) {
   return getCalibratedKcal(raw, cat);
 }
 
+// ── "Use the watch figures" on Exercise Today (Pete, 1 Dec) ─────────────────────────────────────────
+// Exercise Today rows have no start/end time, so a typed forecast and a recorded session for the same day could never meet.
+// Small, safe join: when a watch/file session of the SAME kind exists today, the row offers one tap to take the watch's
+// minutes and distance. The row stays the single source (so calories and the daily target are untouched and nothing is counted
+// twice), the previous numbers are kept for "Use mine again", and it clears with the day like the rest of the row.
+function mhActDevType(t) {
+  const x = String(t || '').toLowerCase().replace(/_/g, ' ');
+  if (/\bwalk/.test(x)) return 'walking'; if (/\brun|jog/.test(x)) return 'running'; if (/cycl|\bbik/.test(x)) return 'cycling';
+  if (/swim/.test(x)) return 'swimming'; if (/\browing|\browed?\b/.test(x)) return 'rowing'; return '';
+}
+function mhActDeviceMatch(act) {
+  try {
+    if (!act || !act.type || typeof _woAll === 'undefined' || !Array.isArray(_woAll) || !_woAll.length) return null;
+    const today = localISODate(new Date());
+    const rows = mhWoOverlay(_woAll).filter(r => r && r.origin !== 'manual' && r.duration_min > 0 && (r.date || localISODate(new Date(r.start))) === today && mhActDevType(r.type || r.title) === act.type);
+    if (!rows.length) return null;
+    const sum = f => rows.reduce((a, r) => a + (parseFloat(r[f]) || 0), 0);
+    return { rows, minutes: Math.round(sum('duration_min')), meters: sum('distance_m'), keys: rows.map(r => r.key).sort(), sources: [...new Set(rows.map(r => r.source).filter(Boolean))] };
+  } catch (_) { return null; }
+}
+function mhActDeviceNoteHtml(act, i) {
+  const m = mhActDeviceMatch(act); if (!m) return '';
+  const today = localISODate(new Date()), applied = act._deviceDay === today && JSON.stringify(act._deviceKeys || []) === JSON.stringify(m.keys);
+  const unit = act.distanceUnit === 'miles' ? 'mi' : 'km', dist = m.meters > 0 ? (Math.round((act.distanceUnit === 'miles' ? m.meters / 1609.344 : m.meters / 1000) * 100) / 100) + ' ' + unit : '';
+  const what = m.minutes + ' min' + (dist && act.needsDistance ? ', ' + dist : ''), src = m.sources.length ? ' (' + m.sources.join(', ') + ')' : '';
+  const link = (fn, txt) => `<span style="color:var(--accent);cursor:pointer;white-space:nowrap;" onclick="${fn}(${i})">${txt}</span>`;
+  const base = 'font-size:10px;color:var(--text3);padding-left:2px;width:100%;line-height:1.5;';
+  return applied
+    ? `<div style="${base}">⌚ ${mhLangT('Using the watch figures: {0}{1}.').replace('{0}', what).replace('{1}', src)} ${link('mhActUseMine', mhLangT('Use mine again'))}</div>`
+    : `<div style="${base}">⌚ ${mhLangT('Your watch recorded {0}{1}.').replace('{0}', what).replace('{1}', src)} ${link('mhActUseDevice', mhLangT('Use the watch figures'))}</div>`;
+}
+// The watch sessions arrive after Exercise Today has first drawn, so redraw once when the offers change (never while a box is being typed in).
+function mhActDevSig() { try { return getActivities().map(a => { const m = mhActDeviceMatch(a); return m ? m.keys.join(',') + (a._deviceDay === localISODate(new Date()) ? '|' + (a._deviceKeys || []).join(',') : '') : ''; }).join(';'); } catch (_) { return ''; } }
+function mhActDeviceRefresh() {
+  const el = document.getElementById('activityRows'); if (!el) return;
+  const sig = mhActDevSig(); if (sig === window._mhActDevSig) return;
+  const ae = document.activeElement; if (ae && el.contains(ae) && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)) return;
+  renderActivityCard();
+}
+function mhActUseDevice(i) {
+  const acts = getActivities(), a = acts[i], m = mhActDeviceMatch(a); if (!a || !m) return;
+  if (!(a._deviceDay === localISODate(new Date()) && a._beforeDevice)) a._beforeDevice = { duration: a.duration || '', distance: a.distance || '', enabled: !!a.enabled };
+  a.duration = String(m.minutes);
+  if (a.needsDistance && m.meters > 0) a.distance = String(Math.round((a.distanceUnit === 'miles' ? m.meters / 1609.344 : m.meters / 1000) * 100) / 100);
+  a.enabled = true; a._manualEffort = false; a._deviceKeys = m.keys; a._deviceDay = localISODate(new Date());
+  saveActivities(acts); saveActivityToNotes(acts); if (a.needsDistance) recordActivityHistoryPoint(a, todayStr());
+  renderActivityCard(); updateDashboard();
+}
+function mhActUseMine(i) {
+  const acts = getActivities(), a = acts[i]; if (!a || !a._beforeDevice) return;
+  const b = a._beforeDevice; a.duration = b.duration; a.distance = b.distance; a.enabled = b.enabled; a._manualEffort = false;
+  a._beforeDevice = null; a._deviceKeys = null; a._deviceDay = null;
+  saveActivities(acts); saveActivityToNotes(acts); renderActivityCard(); updateDashboard();
+}
 function renderActivityCard() {
   const acts = getActivities();
   const el = document.getElementById('activityRows');
@@ -16846,6 +16900,7 @@ function renderActivityCard() {
           </select>
         </div>
       </div>
+      ${mhActDeviceNoteHtml(act, i)}
       ${act.type==='resistance' && act._syncedFromStrength ? `<div style="font-size:10px;color:var(--accent);padding-left:2px;width:100%;">🔗 ${act._estimatedDuration ? `Duration estimated from sets logged (~2.5min/set)` : `Synced from today's Resistance log`} — edit here to override <span onclick="openResistanceEstimateHelp()" style="cursor:pointer;font-size:12px;border:1px solid var(--accent);border-radius:50%;width:14px;height:14px;display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle;">ⓘ</span></div>` : ''}
       ${act.type==='resistance' && act.enabled && !act._syncedFromStrength && !(state.strengthLog||[]).some(s=>s.date===todayStr()) ? `<div style="font-size:10px;color:var(--yellow);padding-left:2px;width:100%;background:rgba(245,197,66,0.08);border-radius:6px;padding:6px 8px;margin-top:4px;">💪 Want the actual sets and reps for this session too? <span onclick="showTrainChooser();document.getElementById('routineTrainBtn')?.scrollIntoView({behavior:'smooth',block:'center'});" style="cursor:pointer;color:var(--accent);text-decoration:underline;">▶ Train</span></div>` : ''}
       ${act.needsDistance && suggestedEffort ? `<div style="font-size:10px;color:var(--text3);padding-left:2px;width:100%;">${act._manualEffort ? 'Manually set · ' : 'Auto-calculated from pace & distance · '}<span onclick="resetActivityEffort(${i})" style="cursor:pointer;color:var(--accent);text-decoration:underline;${act._manualEffort?'':'display:none;'}">use auto</span></div>` : ''}
@@ -16863,6 +16918,7 @@ function renderActivityCard() {
   // Resistance lives in its own section below (v3.10.1068); this list is everything else (walking, running, cycling...).
   // v3.10.1239: Walking is just the first row of Exercise today (no separate walk box in the Steps card).
   el.innerHTML = acts.map((a, i) => a.type === 'resistance' ? '' : _rowHtml[i]).join('');
+  try { window._mhActDevSig = mhActDevSig(); } catch (_) {}
   const _resSimple = document.getElementById('resistanceSimple');
   if (_resSimple) _resSimple.innerHTML = acts.map((a, i) => a.type === 'resistance' ? _rowHtml[i] : '').join('');
   try { mhRenderStepsNote(); mhRenderResistanceHeader(); mhRenderWhatIf(); } catch (_) {}
@@ -26797,9 +26853,10 @@ async function mhWoLoad() {
   mhWoState();
   try {
     const r = await fetch(MH_SERVER + '/exercise-sessions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ manual: state.workoutSessions, choices: state.workoutChoices }), signal: AbortSignal.timeout(4000) });
-    const j = await r.json(); if (j && j.ok && Array.isArray(j.sessions)) { _woAll = j.sessions; return mhWoOverlay(j.sessions); }
+    const j = await r.json(); if (j && j.ok && Array.isArray(j.sessions)) { _woAll = j.sessions; try { mhActDeviceRefresh(); } catch (_) {} return mhWoOverlay(j.sessions); }
   } catch (_) {}
   _woAll = mhWoLocalRows().sort((a, b) => String(b.start).localeCompare(String(a.start)));
+  try { mhActDeviceRefresh(); } catch (_) {}
   return mhWoOverlay(_woAll);
 }
 // One line of workouts for a History day (needs the list loaded once at startup or on Move; shows nothing until then, never guesses).
@@ -28165,7 +28222,7 @@ function _updateDashboardCore(skipActivityRender) {
     state.waterToday = 0; state.waterLast = null;
     localStorage.removeItem('mh_steps_today');
     localStorage.removeItem('mh_today_notes');
-    saveActivities(getActivities().map(a => ({...a, enabled:false, duration:'', effort: a.effort || 'Moderate'})));
+    saveActivities(getActivities().map(a => ({...a, enabled:false, duration:'', effort: a.effort || 'Moderate', _deviceKeys: null, _deviceDay: null, _beforeDevice: null})));
     try { resetSupplementLog(); } catch(e) { localStorage.setItem('mh_supplement_log', JSON.stringify({ date: todayStr() })); }
     saveState(); // persists today's date immediately
 
