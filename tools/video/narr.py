@@ -29,8 +29,8 @@ SWAP = {'swap_ingredient', 'photo_words', 'voice_logging', 'workouts', 'sleep', 
 # female-narrated, so they join SWAP (the clip's own female voice then speaks to the app and the man narrates).
 MALE_NARRATOR = {'coach_summary': 'Charon', 'day_alex': 'Iapetus', 'day_john': 'Charon', 'fill_gaps': 'Iapetus', 'insights_tour': 'Charon', 'ketosis_carbs': 'Iapetus',
                  'on_your_pc': 'Charon', 'photo_words': 'Iapetus', 'swap_ingredient': 'Charon', 'code_transfer': 'Iapetus', 'compare_periods': 'Charon',
-                 'shopping_list': 'Iapetus', 'stock_move': 'Charon', 'use_up': 'Iapetus', 'move': 'Charon', 'steps_plan': 'Iapetus'}
-SWAP |= {'code_transfer', 'compare_periods', 'shopping_list', 'stock_move', 'use_up', 'move', 'steps_plan'}
+                 'shopping_list': 'Iapetus', 'stock_move': 'Charon', 'use_up': 'Iapetus', 'move': 'Charon', 'steps_plan': 'Iapetus', 'digest': 'Charon'}
+SWAP |= {'digest', 'code_transfer', 'compare_periods', 'shopping_list', 'stock_move', 'use_up', 'move', 'steps_plan'}
 
 
 def swapped(clip):
