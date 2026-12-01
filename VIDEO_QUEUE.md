@@ -42,3 +42,6 @@ Cleanup rule when a batch is up: set the replaced old clips Private, update pinn
 - Playlist re-adds are a GUESS (old memberships were lost with the deletes): stock_move in Your data and Your kitchen; coach_summary in Insights; ketosis_carbs and fill_gaps in Logging your food. Pete to correct.
 - BUILT 1 Dec: use_up has all 6 Gemini lines (Iapetus) and is built (57.7 s, -16 LUFS, no music yet). Next: add music (`python3 tools/video/music.py <in> <out> --track 2`, needs the 11 tunes), upload, delete old, add to Your kitchen. c_use_up.py now opens the Use soon list first (My cupboards opens closed since v3.10.1559).
 - The full tour (tour4) still has the old-voice clips inside.
+
+## Tune retired (1 Dec 2026, Pete)
+"Science Tech Corporate Full" (SoundGuru48, file 2_science_tech_corporate.mp3) got a copyright claim, "Blocked globally", on the overview video. Moved to /home/claude/voice/music_retired; 10 tunes remain (music.py finds the 30 s loop by name now). Overview re-mixed with a_encouraging_motivational_corporate (final9/overview.mp4), waiting to replace the live one. Every other clip that used that tune needs the same treatment: day_alex (today's batch, old index 1) is one; the 28 Nov batch used tracks 1-5 so about a fifth of those did too. Check Notices in Studio and re-mix each.

@@ -52,7 +52,8 @@ def track_for(clip):
     Use this index with add(..., track=track_for(clip)) when a clip is (re)mixed."""
     names = clip_names(); n = len(tracks()); base = {c: i % n for i, c in enumerate(names)}
     # Pete 30 Nov: the 30 s loop (8_*) only under the shortest clips. Swap with whichever clips would have had it, so every tune keeps its share.
-    short = [c for c in SHORT_CLIPS if c in base][:4]; loop = 7
+    short = [c for c in SHORT_CLIPS if c in base][:4]
+    loop = next((i for i, f in enumerate(tracks()) if 'background_loop' in os.path.basename(f)), 7)
     holders = [c for c in names if base[c] == loop and c not in short]
     for c, h in zip([c for c in short if base[c] != loop], holders):
         base[c], base[h] = loop, base[c]
