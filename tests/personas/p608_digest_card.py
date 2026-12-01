@@ -35,6 +35,16 @@ with fresh_server() as root, sync_playwright() as pw:
     # link goes to its source card
     ev(f"({seed})(9000, 6000, 360, 450)"); page.wait_for_timeout(200)
     ev("document.querySelector('#digestContent span[onclick]').click()"); page.wait_for_timeout(500)
+    # one-time note: shown once above the card, gone after Got it, and stays gone after a reload
+    ev("localStorage.removeItem('mh_tips_seen'); document.querySelectorAll('.tip-banner').forEach(e=>e.remove()); renderTrends()")
+    if ev("document.querySelectorAll('#tip-banner-digest').length") != 1: f.add('BUG', 'one-time note should show exactly once')
+    ev("renderTrends(); renderTrends()")
+    if ev("document.querySelectorAll('#tip-banner-digest').length") != 1: f.add('BUG', 'one-time note duplicated on re-render')
+    if ev("document.getElementById('tip-banner-digest').nextElementSibling.id") != 'digestContent': f.add('BUG', 'note should sit at the top of the digest card itself')
+    ev("dismissTip('digest')"); page.wait_for_timeout(500); ev("renderTrends()")
+    if ev("document.querySelectorAll('#tip-banner-digest').length") != 0: f.add('BUG', 'note came back after Got it')
+    page.reload(); page.wait_for_timeout(2000); ev("switchTab('insights'); switchSubTab('insights','trends')"); page.wait_for_timeout(800)
+    if ev("document.querySelectorAll('#tip-banner-digest').length") != 0: f.add('BUG', 'note came back after a reload')
     # first on Trends, then hide / restore with the standard controls
     order = ev("getGenericOrder('trends')")
     if order[0] != 'trends-digest': f.add('BUG', f'digest not first in the Trends order: {order}')
