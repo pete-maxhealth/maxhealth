@@ -3,6 +3,18 @@
 Newest first. The overnight task replaces the top section each morning and keeps the last 7 days below it.
 
 
+## 1 Dec 2026 (sweep on v3.10.1567, fixed in v3.10.1568)
+- Headline: 4 failures in the sweep: 1 fixed, 1 flake, 1 known (p278), 1 timing artefact (p547), 0 need you.
+- Needs Pete: nothing from the sweep. ROADMAP_WORK.md "Needs Pete" list is unchanged (see For the laptop).
+- Fixed (app, v3.10.1568, maxhealth.html): p64 - the comment added in v3.10.1567 named the developer as bare "Pete"; now Pete Spence (comment text only, nothing the app does changed).
+- Flakes (passed alone, nothing changed): p545.
+- No change needed: p547 failed after 22 min in the long run (known timing artefact, not re-run).
+- Known: p278 (151px against a 150px limit), already in BACKLOG; still fails alone in this container.
+- Re-checked after the fix: p64, p546, p73 pass. Sweep ran 599 tests.
+- Roadmap drift handled: regenerated Coming-soon page and ROADMAP_WORK.md and pushed (no version bump). Tile audit still lists one look-alike pair (move-workouts-wrap and trends-workouts) to judge, then `python3 tools/tile_audit.py --accept`.
+- Backup branch pushed: backup/pre-v3.10.1568. Roll back by reverting the v3.10.1568 commit.
+- For the laptop: Needs Pete items in ROADMAP_WORK.md (nutrient cover, week plan chips and Plan my week meal chips, Weekly workouts on Trends: check on phone in light and dark; YouTube titles/descriptions/playlists from the upload pack; Premium pricing and Google Play steps; launcher source to a private repo; second encrypted copy of the release keystore; export Cloudflare KV and note secrets; AI cost route for practice mode). No new video, guide or translation items since yesterday.
+
 ## 30 Nov 2026 (sweep on v3.10.1561, fixed in v3.10.1566)
 - Headline: 20 failures in the sweep: 9 fixed, 5 flakes, 1 known (p278), 1 timing artefact (p547), 4 need you (all one question).
 - RESOLVED 30 Nov (Pete: closed on arrival is good; Max rewrote p271, p277, p375, p378 to expect a reload starts My cupboards closed): was: does a reload count as a new visit to My cupboards? v3.10.1559 makes every fresh visit open My cupboards fully closed (your 30 Nov call), and a page reload starts a fresh visit, so what you opened no longer survives a reload. Four older tests demand the opposite (an earlier request of yours: folds survive a reload): p271, p277, p375, p378 (p378 also fails the same way). Not changed, because it is a product choice. Either say reload should keep folds (small app change) or say closed-on-reload is right (then those four tests are rewritten).
