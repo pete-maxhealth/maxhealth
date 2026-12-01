@@ -18,7 +18,10 @@ SEED = """()=>{const iso=n=>{const d=new Date();d.setDate(d.getDate()+n);return 
 def s0(h):
     h.tap('#maintab-log', 0.8); h.tap('#logtab-shop', 0.8); h.tap("button:has-text('My cupboards')", 0.8); h.tap("button:has-text('Turn cupboards')", 1.2)
     h.page.evaluate(SEED); h.wait(1.5)
-def s1(h): h.page.evaluate("var e=document.querySelector('[data-use-soon]');e&&e.scrollIntoView({behavior:'smooth',block:'center'})"); h.wait(3)
+def s1(h):
+    # 1 Dec 2026: My cupboards now opens fully closed (v3.10.1559), so open the Use soon list if it is folded
+    if not h.page.query_selector("[data-soon-row]"): h.tap("[data-use-soon] > div", 0.8)
+    h.page.evaluate("var e=document.querySelector('[data-use-soon]');e&&e.scrollIntoView({behavior:'smooth',block:'center'})"); h.wait(3)
 def s2(h): h.tap("[data-soon-row='Spinach'] button:has-text('Ideas')", 2.5)
 def s3(h):
     h.tap('#logtab-shop', 0.8); h.tap("button:has-text('My cupboards')", 0.8)
