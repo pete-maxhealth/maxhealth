@@ -14,7 +14,7 @@
 ## Videos to adjust
 - Compare Metrics narration should mention line / bar / point styles (new voice files, made on Pete's phone).
 - Vary chart styles in other clips that show Compare Metrics.
-- Re-voice a few existing clips with the male narrator for variety; all NEW videos use the male narrator.
+- [x] Re-voice (1 Dec): 15 clips re-voiced and live, old deleted; only use_up still waits for the Gemini quota (rerun after ~08:00). Playlist placement is a guess, see VIDEO_QUEUE.md.
 - Check other clips for the Doris/narrator voice mix-up.
 
 ## Old videos to update
