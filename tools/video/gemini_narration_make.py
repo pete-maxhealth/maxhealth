@@ -136,7 +136,19 @@ if __name__ == '__main__':
     models = [m['name'] for m in json.loads(urllib.request.urlopen(req, timeout=60).read()).get('models', []) if 'tts' in m['name'].lower()]
     if not models: sys.exit('No text-to-speech model listed for this key.')
     MODEL = models[0]; print('Using', MODEL)
-    for i, (clip, role, text, v, k, path) in enumerate(todo, 1):
-        make(v, role, text, path, k, clip); print('%d/%d %s (%s) ok' % (i, len(todo), clip, v), flush=True)
-        time.sleep(PAUSE)
-    print('Done. Zip the folder and send it to Max.')
+    made = []
+    def small_zip():
+        # 1 Dec 2026 (Pete: the whole folder is too big): a zip of ONLY the lines made in this run, next to the folder
+        if not made: return
+        import zipfile
+        zp = os.path.join(os.path.dirname(OUT.rstrip('/')) or '.', 'gemini_new_lines.zip')
+        with zipfile.ZipFile(zp, 'w') as z:
+            for pth in made: z.write(pth, os.path.basename(pth))
+        print('Small zip of the %d new lines (send this one to Max): %s' % (len(made), zp))
+    try:
+        for i, (clip, role, text, v, k, path) in enumerate(todo, 1):
+            make(v, role, text, path, k, clip); made.append(path); print('%d/%d %s (%s) ok' % (i, len(todo), clip, v), flush=True)
+            time.sleep(PAUSE)
+    finally:
+        small_zip()
+    print('Done. Send Max the small zip above (not the whole folder).')
