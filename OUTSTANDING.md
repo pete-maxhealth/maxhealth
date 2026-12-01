@@ -125,3 +125,6 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - [ ] New full tour (25 min, 24 chapters) uploaded 30/11, published, in "full walkthrough" playlist; once public and playing, delete the old private 70-min Alba tour (Wx-rT0z2pMU). Build: /home/claude/voice/clip/tour4/build.py
 
 - [ ] Support email (30 Nov): mhsupport@ and maxedhealth@pspence.co.uk forward to Pete's inbox (GoDaddy Email Forwarding, free). Public contact now mhsupport@ (LICENSE, legal pages). Replying as mhsupport@ NOT set up: domain has DMARC p=reject with GoDaddy-only SPF, Gmail send-as would fail; Brevo and SMTP2GO both want a postal address (Pete declined). Half-made Brevo and SMTP2GO accounts exist, nothing attached (delete if wanted). Still personal: Play Console contact email, workers.dev names carry the Gmail name.
+
+- [ ] Playlists (1 Dec, Pete): only 2 of the playlists he checked work with "Play all". Find out why (private/deleted/unlisted members, wrong visibility, empty, ordering) and fix; placement was a guess (VIDEO_QUEUE.md).
+- [ ] Simple digest ("See the details") build, then one short video + 8 languages. One exercise timeline: sketch done 1 Dec, build not started.
