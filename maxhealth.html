@@ -43269,6 +43269,63 @@ function checkSPCBreach(series) {
   };
 }
 
+// ── Simple digest ("See the details") — rule-based, no AI, never invents ────
+// A line appears only when something CHANGED between the last 7 days and the 7 before,
+// or crossed one of the person's own limits. Days with no figure are skipped, never counted
+// as zero, and a comparison needs at least 3 real days in BOTH windows or it stays silent.
+// Pure function: rows are getTrendsData(true)-shaped (date 'dd/mm/yy', totals{}, weight, steps,
+// sleep_duration in minutes); opts = { today:'dd/mm/yy', targets:{kcal,protein,carbs}, areas:{...} }.
+function mhDigestParseDMY(s) {
+  const m = /^(\d{2})\/(\d{2})\/(\d{2})$/.exec(s || ''); if (!m) return null;
+  return Date.UTC(2000 + (+m[3]), (+m[2]) - 1, +m[1]) / 86400000;
+}
+function mhDigestCompute(rows, opts) {
+  opts = opts || {};
+  const areas = Object.assign({ food: true, sleep: true, activity: true, weight: true }, opts.areas || {});
+  const t0 = mhDigestParseDMY(opts.today); if (t0 == null) return [];
+  const tg = opts.targets || {};
+  const cur = [], prev = [];
+  (rows || []).forEach(r => {
+    const d = mhDigestParseDMY(r && r.date); if (d == null) return;
+    const age = t0 - d;
+    if (age >= 0 && age < 7) cur.push(r); else if (age >= 7 && age < 14) prev.push(r);
+  });
+  const MIN_DAYS = 3;
+  const vals = (arr, f) => arr.map(f).filter(v => v != null && !isNaN(v) && v > 0);
+  const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const lines = [];
+  // Compare the average of a metric across the two windows; fire only past a threshold.
+  const cmp = (id, area, f, minRel, minAbs, fmt, noun, link, per) => {
+    if (!areas[area]) return;
+    const a = vals(cur, f), b = vals(prev, f);
+    if (a.length < MIN_DAYS || b.length < MIN_DAYS) return;
+    const ca = avg(a), pb = avg(b), diff = ca - pb;
+    if (Math.abs(diff) < minAbs || Math.abs(diff) / pb < minRel) return;
+    lines.push({ id, area, dir: diff > 0 ? 'up' : 'down', link,
+      text: noun + ' ' + (diff > 0 ? 'up' : 'down') + ' to ' + fmt(ca) + per + ', from ' + fmt(pb) +
+            ' the week before (' + a.length + ' and ' + b.length + ' days with a figure).' });
+  };
+  cmp('steps', 'activity', r => r.steps, 0.15, 500, v => Math.round(v).toLocaleString('en-GB') + ' steps', 'Steps', 'mcSteps', ' a day on average');
+  cmp('sleep', 'sleep', r => r.sleep_duration, 0.08, 30, v => Math.floor(v / 60) + 'h ' + String(Math.round(v % 60)).padStart(2, '0') + 'm', 'Sleep', 'mcSleep', ' a night on average');
+  cmp('weight', 'weight', r => r.weight, 0, 0.5, v => (Math.round(v * 10) / 10) + ' kg', 'Weight', 'mcWeight', ' on average');
+  // Limits the person set themselves: count days over the carb ceiling / under the protein target.
+  if (areas.food) {
+    const withT = arr => arr.filter(r => r && r.totals && r.totals.kcal > 0);
+    const c = withT(cur);
+    if (c.length >= MIN_DAYS && tg.carbs > 0) {
+      const over = c.filter(r => r.totals.carbs > tg.carbs).length;
+      if (over >= 2) lines.push({ id: 'carbs-over', area: 'food', dir: 'up', link: 'mcCarb',
+        text: 'Carbs went over your ' + tg.carbs + ' g limit on ' + over + ' of ' + c.length + ' logged days.' });
+    }
+    if (c.length >= MIN_DAYS && tg.protein > 0) {
+      const under = c.filter(r => r.totals.protein < tg.protein * 0.8).length;
+      if (under >= 3) lines.push({ id: 'protein-under', area: 'food', dir: 'down', link: 'mcProt',
+        text: 'Protein was more than 20% under your ' + tg.protein + ' g target on ' + under + ' of ' + c.length + ' logged days.' });
+    }
+  }
+  return lines;
+}
+
 function renderPatternsCard() {
   const card = document.getElementById('patternsCard');
   const content = document.getElementById('patternsContent');
