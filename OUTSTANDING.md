@@ -132,5 +132,5 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - [x] 1 Dec evening: new overview (v2, new tune) uploaded by Pete, titled, described, Public, first in Start here (video YXVTvLPu44k). use_up clip is live in Your kitchen.
 - [ ] Old blocked overview oUhQOb5IOv8 still on the channel (Blocked, 30 Nov): Pete to say yes to "Delete forever" (the auto-mode check blocked Max from clicking it). Same title as the new one until deleted.
 - [ ] New overview carries a Content ID claim "Encourage" by DIMMYSAD (the new tune, no impact on reach, no strike). Decide: leave, or remix with another tune. Check whether that tune is also in the 15 re-voiced clips.
-- [ ] Possible duplicate in Your kitchen: "Use up food before it goes off: Use soon, Ideas and leftovers" (older) vs the new "Use up food before it goes off, and track leftovers". Pete to say which goes.
-- [ ] Other clips still on the retired tune (day_alex etc.): check Studio Notices column ("A day with Alex" shows an Other notice) and remix.
+- [x] 1 Dec: older duplicate Use up clip (wxCGx2THOns) deleted, hmbpsJ6Qw-s kept.
+- [ ] Other clips still on the retired tune (day_alex etc.): check Studio Notices column ("A day with Alex" shows an Other notice) and remix. 1 Dec: Replace song submitted (processing, recheck tomorrow) on "A day with Alex" (m0ggtcDkjEE, now Spring In My Step) and "Log by voice" (tZnCfYPD0Wk, now Statement). Still to audit: the long tours (25:11 and 21:37) and the rest of the Notices column.
