@@ -126,6 +126,14 @@ if __name__ == '__main__':
         if not os.path.isfile(path): todo.append((clip, role, text, v, k, path))
     print('%d lines in %d clips; %d already made; %d to make into %s' % (
         len(items), len({c for c, _, _ in items}), len(items) - len(todo), len(todo), OUT))
+    if '--zip' in sys.argv:   # zip every already-made line of the named clip(s), nothing else (1 Dec 2026)
+        import zipfile
+        have = [os.path.join(OUT, narr.key(narr.voice_for(c, r), t, r, c) + '.wav') for c, r, t in items]
+        have = [h for h in have if os.path.isfile(h)]
+        zp = os.path.join(os.path.dirname(OUT.rstrip('/')) or '.', 'gemini_%s_all.zip' % '_'.join(args or ['clips']))
+        with zipfile.ZipFile(zp, 'w') as z:
+            for h in have: z.write(h, os.path.basename(h))
+        print('%d of %d lines zipped into %s' % (len(have), len(items), zp)); sys.exit(0)
     if '--list' in sys.argv:
         for clip, role, text, v, k, _ in todo: print('  %-16s %-12s %s' % (clip, v, text[:70]))
         sys.exit(0)
