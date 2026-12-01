@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1575 (1 Dec 2026)
+Small: when a long walk, run or ride is rated "Hard" only because of its distance (a gentle pace, but over the long-distance mark), the line under Effort now says so: "Auto-calculated from pace & distance · a long distance counts as harder". Rating itself unchanged. All 8 languages; p610 checks it. Not checked: a real phone.
+Rollback: branch backup/pre-v3.10.1575 (revert the release commit).
+
 ## v3.10.1574 (1 Dec 2026)
 New: "Use the watch figures" on Today → Move → Exercise today [roadmap:one-exercise-timeline] (the small first step, Pete 1 Dec). When your watch, Health Connect or an imported file recorded a session of the same kind today (walking, running, cycling, swimming, rowing), the row shows "⌚ Your watch recorded 99 min, 5.78 mi (Zepp)" with a **Use the watch figures** link. Tapping it puts the watch minutes and distance in that row (several sessions are added together); **Use mine again** puts back what you typed. The row still counts once: nothing is added on top, and the calorie calculation is untouched. Nothing happens by itself, only today is offered, and the applied state clears at the next day. The note appears by itself when a session arrives, but never redraws while you are typing in a box. All 8 languages. Test p610 (16 checks incl. languages). Not done: past days, and the full single timeline (parked in BACKLOG). Not checked: a real phone.
 Rollback: branch backup/pre-v3.10.1574 (revert the release commit).
