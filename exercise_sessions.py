@@ -287,8 +287,14 @@ def parse_tcx(path, max_route_points=300):
 # time in each heart-rate zone. `local_timestamp` in this file was an hour off the real local time (watch time-zone
 # setting), so only the UTC timestamps are used.
 def parse_fit(path, max_route_points=300):
+    # fitdecode ships with the app (lib/py, pure Python, MIT) so a FIT file needs no pip install on the phone; an installed copy wins.
     try: import fitdecode
-    except ImportError: return None
+    except ImportError:
+        try:
+            import os, sys
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lib', 'py'))
+            import fitdecode
+        except ImportError: return None
     sess, recs, dev = None, [], ''
     try:
         with fitdecode.FitReader(path) as f:
