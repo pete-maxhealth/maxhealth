@@ -3812,6 +3812,13 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
       </div>
     </div>
 
+    <div class="metric-card card-unit" id="digestCard" style="margin-bottom:16px;">
+      <div class="section-title" id="title-trends-digest" style="cursor:pointer;margin-bottom:10px;" onclick="toggleSection('trends-digest','trends-digest-wrap','trends-digest-icon')">📋 This week at a glance <span id="trends-digest-icon" style="font-size:12px;color:var(--text3);">▾ hide</span></div>
+      <div id="trends-digest-wrap">
+        <div id="digestContent" style="font-size:12px;color:var(--text2);line-height:1.6;"></div>
+      </div>
+    </div>
+
     <div class="metric-card card-unit" id="periodCmpCard" style="margin-bottom:16px;">
       <div class="section-title" id="title-trends-periodcmp" style="cursor:pointer;margin-bottom:10px;" onclick="toggleSection('trends-periodcmp','trends-periodcmp-wrap','trends-periodcmp-icon')">⚖️ Compare Two Periods <span id="trends-periodcmp-icon" style="font-size:12px;color:var(--text3);">▾ hide</span></div>
       <div id="trends-periodcmp-wrap"></div>
@@ -8802,6 +8809,7 @@ window._reorderableSections = {};
 // is inferred. This mirrors that proven pattern exactly.
 const GENERIC_SECTION_IDS = {
   trends: {
+    'trends-digest': ['title-trends-digest', 'trends-digest-wrap'],
     'trends-patterns': ['title-trends-patterns', 'trends-patterns-wrap'],
     'trends-periodcmp': ['title-trends-periodcmp', 'trends-periodcmp-wrap'],
     'trends-wellness': ['title-trends-wellness', 'trends-wellness-wrap'],
@@ -8874,7 +8882,7 @@ const GENERIC_SECTION_IDS = {
   },
 };
 const GENERIC_DEFAULT_ORDER = {
-  trends: ['trends-patterns', 'trends-periodcmp', 'trends-wellness'],
+  trends: ['trends-digest', 'trends-patterns', 'trends-periodcmp', 'trends-wellness'],
   reports: ['rpt-summary', 'rpt-insights-box', 'activitycredit', 'rpt-askai', 'rpt-export', 'rpt-sleepketo', 'rpt-fasting', 'rpt-weightproto', 'rpt-nutrients', 'rpt-treatment', 'rpt-gbm', 'rpt-research'],
   manage: ['set-aiprovider', 'set-language', 'set-profile', 'set-carbceilings', 'set-deviceprec', 'set-formulas', 'set-carer', 'set-notifications', 'set-idletimeout', 'set-water', 'set-fasting', 'set-timingtips', 'set-guide', 'set-tableware', 'set-stepsplan', 'set-premium', 'set-about', 'set-setup', 'set-supplements', 'set-symptoms', 'set-treatments', 'set-labresults', 'set-reportprofiles'],
   import: ['imp-sync', 'imp-manual', 'set-databackup', 'imp-restore', 'imp-gaps'],   // Wearable History and Add New Device now live inside the Sync card (v3.10.1227)
@@ -20042,6 +20050,7 @@ const SITE_SEARCH_SETTINGS = [
   { label: 'Compare Metrics (Trends)', key: 'trends-compare-metrics', subtab: 'trends', tab: 'insights', wrapId: 'trends-compare-metrics', keywords: 'overlay chart lines foods food category single food days with without steps sleep weight lab symptom treatment combine compare' },
   { label: 'Compare Two Periods (Trends)', key: 'trends-periodcmp', subtab: 'trends', tab: 'insights', keywords: 'holiday photo accuracy estimate compare weeks before after intake weight maintenance calibration' },
   { label: 'Weekly workouts (Trends)', key: 'trends-workouts', subtab: 'trends', tab: 'insights', keywords: 'workouts weekly week minutes sessions exercise training gym run cycle swim chart bar trend card move watch health connect typed' },
+  { label: 'This week at a glance (Trends)', key: 'trends-digest', subtab: 'trends', tab: 'insights', keywords: 'summary digest simple what changed this week see the details steps sleep early warning at a glance overview' },
   { label: 'Patterns & routine (Trends)', key: 'trends-patterns', subtab: 'trends', tab: 'insights', keywords: 'findings correlations early warning cross-metric your routine usual meal times sleep steps hrv baseline normal habits' },
   { label: "Wellness Balance", key: 'trends-wellness', subtab: 'trends', tab: 'insights', keywords: 'sleep activity vitals nutrition score summary wellness balance' },
 ];
@@ -40985,6 +40994,7 @@ function switchSubTab(parent, tab, el) {
       // this scope either). All 3 default open (no display:none in their
       // real markup).
       [
+        ['trends-digest', 'trends-digest-wrap', 'trends-digest-icon', true],
         ['trends-patterns', 'trends-patterns-wrap', 'trends-patterns-icon', true],
         ['trends-periodcmp', 'trends-periodcmp-wrap', 'trends-periodcmp-icon', true],
         ['trends-wellness', 'trends-wellness-wrap', 'trends-wellness-icon', true],
@@ -43273,17 +43283,18 @@ function checkSPCBreach(series) {
 // A line appears only when something CHANGED between the last 7 days and the 7 before,
 // or crossed one of the person's own limits. Days with no figure are skipped, never counted
 // as zero, and a comparison needs at least 3 real days in BOTH windows or it stays silent.
-// Pure function: rows are getTrendsData(true)-shaped (date 'dd/mm/yy', totals{}, weight, steps,
-// sleep_duration in minutes); opts = { today:'dd/mm/yy', targets:{kcal,protein,carbs}, areas:{...} }.
+// Only steps and sleep week-on-week live here: calories and weight drift, fast loss and the rest already
+// come from Patterns (renderPatternsCard) and the digest reads those, so the two never disagree.
+// Pure function: rows are getTrendsData(true)-shaped (date 'dd/mm/yy', steps, sleep_duration in minutes);
+// opts = { today:'dd/mm/yy', areas:{sleep,activity} }.
 function mhDigestParseDMY(s) {
   const m = /^(\d{2})\/(\d{2})\/(\d{2})$/.exec(s || ''); if (!m) return null;
   return Date.UTC(2000 + (+m[3]), (+m[2]) - 1, +m[1]) / 86400000;
 }
 function mhDigestCompute(rows, opts) {
   opts = opts || {};
-  const areas = Object.assign({ food: true, sleep: true, activity: true, weight: true }, opts.areas || {});
+  const areas = Object.assign({ sleep: true, activity: true }, opts.areas || {});
   const t0 = mhDigestParseDMY(opts.today); if (t0 == null) return [];
-  const tg = opts.targets || {};
   const cur = [], prev = [];
   (rows || []).forEach(r => {
     const d = mhDigestParseDMY(r && r.date); if (d == null) return;
@@ -43307,23 +43318,34 @@ function mhDigestCompute(rows, opts) {
   };
   cmp('steps', 'activity', r => r.steps, 0.15, 500, v => Math.round(v).toLocaleString('en-GB') + ' steps', 'Steps', 'mcSteps', ' a day on average');
   cmp('sleep', 'sleep', r => r.sleep_duration, 0.08, 30, v => Math.floor(v / 60) + 'h ' + String(Math.round(v % 60)).padStart(2, '0') + 'm', 'Sleep', 'mcSleep', ' a night on average');
-  cmp('weight', 'weight', r => r.weight, 0, 0.5, v => (Math.round(v * 10) / 10) + ' kg', 'Weight', 'mcWeight', ' on average');
-  // Limits the person set themselves: count days over the carb ceiling / under the protein target.
-  if (areas.food) {
-    const withT = arr => arr.filter(r => r && r.totals && r.totals.kcal > 0);
-    const c = withT(cur);
-    if (c.length >= MIN_DAYS && tg.carbs > 0) {
-      const over = c.filter(r => r.totals.carbs > tg.carbs).length;
-      if (over >= 2) lines.push({ id: 'carbs-over', area: 'food', dir: 'up', link: 'mcCarb',
-        text: 'Carbs went over your ' + tg.carbs + ' g limit on ' + over + ' of ' + c.length + ' logged days.' });
-    }
-    if (c.length >= MIN_DAYS && tg.protein > 0) {
-      const under = c.filter(r => r.totals.protein < tg.protein * 0.8).length;
-      if (under >= 3) lines.push({ id: 'protein-under', area: 'food', dir: 'down', link: 'mcProt',
-        text: 'Protein was more than 20% under your ' + tg.protein + ' g target on ' + under + ' of ' + c.length + ' logged days.' });
-    }
-  }
   return lines;
+}
+
+// "This week at a glance": a short summary that only restates what Patterns already flagged plus the steps/sleep
+// week-on-week lines, each linking to the card it came from. Rule-based, no AI, no new thresholds of its own.
+function mhDigestGo(id) {
+  try {
+    const el = document.getElementById(id); if (!el) return;
+    const unit = el.closest('.card-unit') || el;
+    unit.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (_) {}
+}
+function renderDigestCard() {
+  const content = document.getElementById('digestContent'); if (!content) return;
+  const lines = [];
+  (window._mhPatternWarnings || []).forEach(html => {
+    const m = /<strong>([^<]*)<\/strong>/.exec(html);
+    if (m) lines.push({ text: m[1].replace(/:$/, '').trim() + '.', link: 'patternsCard', label: 'See the details' });
+  });
+  let rows = [];
+  try { rows = getTrendsData(true); } catch (_) {}
+  mhDigestCompute(rows, { today: todayStr() }).forEach(l => lines.push({ text: l.text, link: l.link, label: 'See the details' }));
+  const help = helpToggle('digest', 'Lines appear only when something changed or needs a look. They come from Patterns and from steps and sleep compared with the week before, using your own logged days. Days with no figure are left out, never counted as zero. No AI. Hide this card with the 👁 control or the Filter button; everything it links to stays where it is.');
+  if (!lines.length) {
+    content.innerHTML = '<div style="color:var(--text3);">Nothing has changed or needs a look this week.' + help + '</div>';
+    return;
+  }
+  content.innerHTML = lines.map((l, i) => `<div style="margin-bottom:8px;">${l.text} <span style="color:var(--accent);cursor:pointer;white-space:nowrap;" onclick="mhDigestGo('${l.link}')">${l.label} ›</span>${i === lines.length - 1 ? help : ''}</div>`).join('');
 }
 
 function renderPatternsCard() {
@@ -43734,6 +43756,7 @@ function renderPatternsCard() {
     });
   })();
 
+  window._mhPatternWarnings = earlyWarnings.slice(); // read by renderDigestCard so the summary never disagrees with Patterns
   if (!findings.length && !earlyWarnings.length) {
     card.style.display = 'block';
     // Previously just said "not enough history" regardless of why - which
@@ -44145,6 +44168,7 @@ function renderTrends() {
   try { renderBodyCompCard(); } catch (e) { console.warn('[bodycomp]', e); }
   try { renderPeriodCompareCard(); } catch (e) { console.warn('[periodcmp]', e); }
   renderPatternsCard();
+  try { renderDigestCard(); } catch (e) { console.warn('[digest]', e); }
   renderActivityCreditBalance();
   const data = getTrendsData();
   const noData = document.getElementById('trendsNoData');
@@ -58443,7 +58467,7 @@ function mhTrendsGroupDefs() {
     body:    { label: 'Body',           ids: ['mcWeight', 'mcFatPct', 'mcMusclePct', 'mcBoneMass', 'mcHydration', 'dv-weight-wrap'] },
     heart:   { label: 'Heart & sleep',  ids: ['mcHR', 'mcSpO2', 'mcHRV', 'mcSleep', 'mcSteps', 'mcDistance', 'mcWorkouts', 'dv-activity-wrap', 'dv-sleep-wrap'] },
     food:    { label: 'Food',           ids: ['mcCal', 'mcProt', 'mcCarb', 'mcWater', 'mcFast', 'mcMealTime', 'mcGKI', 'dv-meals-wrap'] },
-    patterns:{ label: 'Patterns',       ids: ['wellnessCard', 'patternsCard', 'periodCmpCard'] },
+    patterns:{ label: 'Patterns',       ids: ['digestCard', 'wellnessCard', 'patternsCard', 'periodCmpCard'] },
   };
 }
 function mhTrendsGroupGet() { try { return localStorage.getItem('mh_trends_group') || 'all'; } catch (_) { return 'all'; } }
