@@ -38,7 +38,7 @@ with fresh_server() as root, sync_playwright() as pw:
     chk('meals' not in pl.get('off', []), f'7: off list ignores the tick: {pl.get("off")}')
     t = carer_text(h); note = t.split('Not shown on this page:')[-1].split('.')[0] if 'Not shown on this page' in t else ''
     chk('meal times' not in note, f'8: carer page still lists meals as not shown: {note!r}')
-    for k in ('timing', 'treat', 'supps', 'weight', 'exercise', 'workouts', 'sleep', 'nutrients'): ev(f"mhShareToggle('{k}', true)")
+    for k in ('timing', 'treat', 'supps', 'weight', 'exercise', 'workouts', 'sleep', 'nutrients', 'digest'): ev(f"mhShareToggle('{k}', true)")
     pl, h = link(); chk(pl.get('off') == [], f'9: everything on gives off={pl.get("off")}')
     t = carer_text(h); chk('Not shown on this page' not in t and 'may not be shown' not in t, '10: a note shows although everything is on')
     old = dict(pl); old.pop('off', None)

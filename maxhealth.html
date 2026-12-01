@@ -43328,7 +43328,7 @@ function mhDigestCompute(rows, opts) {
   const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
   const lines = [];
   // Whole-sentence templates so every language gets a complete sentence (never pieces glued together).
-  const _t = typeof mhLangT === 'function' ? mhLangT : x => x;
+  const _t = (opts.english || typeof mhLangT !== 'function') ? (x => x) : mhLangT;
   const TPL = {
     steps_up:   'Steps up to {0} steps a day on average, from {1} steps the week before ({2} and {3} days with a figure).',
     steps_down: 'Steps down to {0} steps a day on average, from {1} steps the week before ({2} and {3} days with a figure).',
@@ -43375,16 +43375,21 @@ function mhDigestGo(id) {
     unit.scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (_) {}
 }
-function renderDigestCard() {
-  const content = document.getElementById('digestContent'); if (!content) return;
+// The digest's lines, one place for the card and the opt-in share: Patterns' early warnings plus steps/sleep week-on-week.
+function mhDigestLines(english) {
   const lines = [];
   (window._mhPatternWarnings || []).forEach(html => {
     const m = /<strong>([^<]*)<\/strong>/.exec(html);
-    if (m) lines.push({ text: m[1].replace(/:$/, '').trim() + '.', link: 'patternsCard', label: mhLangT('See the details') });
+    if (m) lines.push({ text: m[1].replace(/:$/, '').trim() + '.', link: 'patternsCard' });
   });
   let rows = [];
   try { rows = getTrendsData(true); } catch (_) {}
-  mhDigestCompute(rows, { today: todayStr() }).forEach(l => lines.push({ text: l.text, link: l.link, label: mhLangT('See the details') }));
+  mhDigestCompute(rows, { today: todayStr(), english: !!english }).forEach(l => lines.push({ text: l.text, link: l.link }));
+  return lines;
+}
+function renderDigestCard() {
+  const content = document.getElementById('digestContent'); if (!content) return;
+  const lines = mhDigestLines(false).map(l => Object.assign(l, { label: mhLangT('See the details') }));
   const help = helpToggle('digest', mhLangT('Lines appear only when something changed or needs a look. They come from Patterns and from steps and sleep compared with the week before, using your own logged days. Days with no figure are left out, never counted as zero. No AI. Hide this card with the 👁 control or the Filter button; everything it links to stays where it is.'));
   // One-time note (existing users and new): where it is and how to switch it off; the standard tip banner, dismissed once with Got it.
   try { if (!getGenericHidden('trends').includes('trends-digest') && !document.getElementById('tip-banner-digest')) showTabTip('digest'); } catch (_) {}
@@ -57272,7 +57277,7 @@ function closeDemoPersonaPicker() {
 // everything new (grams by time of day, meal times and food names, treatment sessions) is OFF until switched on. Nothing leaves the device until a link is made and sent by the person.
 const MH_SHARE_ITEMS = [
   ['totals', 'Daily totals (calories, protein, carbs, fat)', true, 'always'], ['weight', 'Weight', true], ['exercise', 'Exercise minutes', true], ['workouts', 'Workout sessions (kind, date, minutes and distance, last 30 days)', false], ['sleep', 'Sleep', true],
-  ['timing', 'Grams by time of day (no food names)', false], ['meals', 'Meal times and food names (last 10 days)', false], ['treat', 'Treatment sessions (name, date and time)', false], ['supps', 'Supplements (name, dose and when; not what you took each day)', false], ['nutrients', 'Nutrient cover (average a day of fibre, iron and more; no food names)', false]];
+  ['timing', 'Grams by time of day (no food names)', false], ['meals', 'Meal times and food names (last 10 days)', false], ['treat', 'Treatment sessions (name, date and time)', false], ['supps', 'Supplements (name, dose and when; not what you took each day)', false], ['nutrients', 'Nutrient cover (average a day of fibre, iron and more; no food names)', false], ['digest', 'Summary lines (what changed this week, in words; no food names)', false]];
 const MH_SHARE_ROLES = [
   ['carer', 'Carer or family', ['weight', 'exercise', 'sleep']], ['clin', 'Clinician', ['weight', 'exercise', 'sleep', 'timing']],
   ['diab', 'Diabetes team', ['weight', 'timing', 'meals']], ['onc', 'Oncology team', ['weight', 'sleep', 'treat', 'meals', 'supps']], ['pt', 'PT or coach', ['weight', 'exercise', 'sleep', 'timing']]];
@@ -57357,6 +57362,7 @@ function generateCarerLink() {
   if (sp.items.supps) { try { payload.supps = loadSupplementDefs().filter(x => x && x.active !== false && x.name).slice(0, 40).map(x => [String(x.name).slice(0, 40), String(x.dose || '').slice(0, 30), (Array.isArray(x.periods) ? x.periods : []).slice(0, 4).map(q => String(q).slice(0, 14)).join(', ')]); } catch (_) {} }
   if (sp.items.treat) { try { const defs = loadTreatmentDefs(), lo = last30.length ? last30[last30.length - 1].date : '', dset = new Set(last30.map(d => d.date)); payload.treat = loadTreatmentLog().filter(x => x && dset.has(x.date)).slice(-40).map(x => { const d = defs.find(q => q.id === x.treatmentId); return [x.date, String((d && d.name) || 'Treatment').slice(0, 30), String(x.time || '')]; }); } catch (_) {} }
 
+  if (sp.items.digest) { try { payload.digest = mhDigestLines(true).slice(0, 8).map(l => String(l.text).slice(0, 200)); } catch (_) {} }
   // v3.10.1321: which items were switched off (keys only, no data) so the carer's page can say what it does not show and to ask the person
   payload.off = MH_SHARE_ITEMS.filter(i => !sp.items[i[0]]).map(i => i[0]);
   // Whole payload lives in the URL hash fragment (never sent to any server -
