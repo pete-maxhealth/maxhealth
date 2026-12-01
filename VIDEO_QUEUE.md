@@ -40,5 +40,5 @@ Cleanup rule when a batch is up: set the replaced old clips Private, update pinn
 ## Re-voice status (1 Dec 2026)
 - DONE and live (public, 1 Dec): move, steps_plan, code_transfer, on_your_pc (landscape), compare_periods, shopping_list, stock_move, swap_ingredient, photo_words, ketosis_carbs, coach_summary, day_alex, day_john, insights_tour, fill_gaps. Old copies deleted (views reset). Clips were checked for size, duration and loudness only, not listened to.
 - Playlist re-adds are a GUESS (old memberships were lost with the deletes): stock_move in Your data and Your kitchen; coach_summary in Insights; ketosis_carbs and fill_gaps in Logging your food. Pete to correct.
-- WAITING: use_up. Needs the last 3 Gemini lines (daily limit hit at 77/80). After ~08:00 Pete reruns gemini_narration_make.py and sends the zip; then c_use_up.py, `finish_batch.py final8 26_use_up:use_up:<track_for('use_up')>`, upload, delete old, add to Your kitchen.
+- BUILT 1 Dec: use_up has all 6 Gemini lines (Iapetus) and is built (57.7 s, -16 LUFS, no music yet). Next: add music (`python3 tools/video/music.py <in> <out> --track 2`, needs the 11 tunes), upload, delete old, add to Your kitchen. c_use_up.py now opens the Use soon list first (My cupboards opens closed since v3.10.1559).
 - The full tour (tour4) still has the old-voice clips inside.
