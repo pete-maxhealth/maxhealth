@@ -128,3 +128,9 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 
 - [x] Playlists (1 Dec): cause was ~65 dead [Deleted video] entries across 8 playlists; all removed in Studio 1 Dec. Start here still has 1 hidden = the copyright-Blocked overview (goes when the new overview replaces it). Recheck public pages tomorrow that Play all works on each.
 - [ ] Simple digest ("See the details") build, then one short video + 8 languages. One exercise timeline: sketch done 1 Dec, build not started.
+
+- [x] 1 Dec evening: new overview (v2, new tune) uploaded by Pete, titled, described, Public, first in Start here (video YXVTvLPu44k). use_up clip is live in Your kitchen.
+- [ ] Old blocked overview oUhQOb5IOv8 still on the channel (Blocked, 30 Nov): Pete to say yes to "Delete forever" (the auto-mode check blocked Max from clicking it). Same title as the new one until deleted.
+- [ ] New overview carries a Content ID claim "Encourage" by DIMMYSAD (the new tune, no impact on reach, no strike). Decide: leave, or remix with another tune. Check whether that tune is also in the 15 re-voiced clips.
+- [ ] Possible duplicate in Your kitchen: "Use up food before it goes off: Use soon, Ideas and leftovers" (older) vs the new "Use up food before it goes off, and track leftovers". Pete to say which goes.
+- [ ] Other clips still on the retired tune (day_alex etc.): check Studio Notices column ("A day with Alex" shows an Other notice) and remix.
