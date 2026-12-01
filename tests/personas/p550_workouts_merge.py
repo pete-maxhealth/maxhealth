@@ -42,6 +42,12 @@ with fresh_server() as root, sync_playwright() as pw:
     check('choice stored in state', ev("Object.values(state.workoutChoices)[0].distance_m")=='zepp/file')
     ev("mhWoClose()"); page.wait_for_timeout(200)
     check('list now shows 6.07 km', '6.07 km' in ev("document.getElementById('woList').innerText"))
+    # v3.10.1572 (Pete, 1 Dec): once a number is chosen the row stops warning about it; the sheet still lets you change your mind
+    check('after choosing, the row no longer says Sources differ', 'Sources differ' not in ev("document.getElementById('woList').innerText"), ev("document.getElementById('woList').innerText"))
+    page.locator('.mh-wo-row').first.click(); page.wait_for_timeout(300)
+    sh = ev("document.getElementById('woSheet').innerText")
+    check('sheet says you chose, and still lists both to change', 'You have chosen' in sh and '6.41 km' in sh and 'Sources differ' not in sh, sh)
+    ev("mhWoClose()"); page.wait_for_timeout(200)
     page.reload(); page.wait_for_timeout(1500); ev("switchTabById('move')"); page.wait_for_timeout(1500)
     check('choice survives a reload', '6.07 km' in ev("document.getElementById('woList').innerText"))
     # Undo

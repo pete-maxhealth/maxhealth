@@ -6875,7 +6875,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1571'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1572'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -26757,6 +26757,8 @@ function mhWoTypeName(t) { const x = String(t || 'Workout').replace(/_/g, ' ').t
 function mhWoName(r) { const t = r.title; if (!t) return mhWoTypeName(r.type); return (/_/.test(t) || (t === t.toUpperCase() && /[A-Z]/.test(t))) ? mhWoTypeName(t) : t; }
 function mhWoMiles() { try { const u = localStorage.getItem('mh_distance_unit'); return u === 'mi' || u === 'miles'; } catch (_) { return false; } }
 function mhWoDist(m) { if (!(m > 0)) return ''; return mhWoMiles() ? (m / 1609.344).toFixed(2) + ' mi' : (m / 1000).toFixed(2) + ' km'; }
+// v3.10.1572 (Pete, 1 Dec): a number you have chosen or corrected is settled, so the "Sources differ" badge only names fields still undecided. The sheet keeps listing the chosen ones so you can change your mind.
+function mhWoOpenDiffer(r) { const c = (state.workoutChoices || {})[r.key] || {}; return r && r.differ ? Object.keys(r.differ).filter(f => !c[f]) : []; }
 function mhWoFieldLabel(f) { return { distance_m: 'Distance', hr_avg: 'Average heart rate', kcal: 'Calories' }[f] || f; }
 function mhWoFmtVal(f, v) { return f === 'distance_m' ? mhWoDist(v) : f === 'hr_avg' ? Math.round(v) + ' bpm' : f === 'kcal' ? Math.round(v) + ' kcal' : String(v); }
 function mhWoTime(iso) { try { return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); } catch (_) { return ''; } }
@@ -26810,7 +26812,7 @@ async function mhWoRender() {
       + (r.edited ? '<div style="font-size:10px;color:var(--text3);margin-top:4px;">Corrected by you</div>' : '')
       + (r.times_from ? '<div style="font-size:10px;color:var(--text3);margin-top:4px;">Start and end from ' + esc0(r.times_from) + '</div>' : '')
       + (r.overlaps && r.overlaps.length ? '<div class="mh-wo-overlap" style="font-size:11px;color:var(--yellow);margin-top:5px;">⚠ Overlaps your ' + esc0(String(r.overlaps[0].type).toLowerCase()) + ' at ' + mhWoTime(r.overlaps[0].start) + '–' + mhWoTime(r.overlaps[0].end) + ' · edit one of them</div>' : '')
-      + (r.differ ? '<div class="mh-wo-differ" style="font-size:11px;color:var(--yellow);margin-top:5px;">⚠ Sources differ: ' + Object.keys(r.differ).map(mhWoFieldLabel).join(', ').toLowerCase() + ' · tap to choose</div>' : '')
+      + (mhWoOpenDiffer(r).length ? '<div class="mh-wo-differ" style="font-size:11px;color:var(--yellow);margin-top:5px;">⚠ Sources differ: ' + mhWoOpenDiffer(r).map(mhWoFieldLabel).join(', ').toLowerCase() + ' · tap to choose</div>' : '')
       + '</div>';
   }).join('');
 }
@@ -26908,7 +26910,7 @@ function mhWoOpen(i) {
     + line('From', r.origin === 'manual' ? 'You typed it in' + (r.routes && r.routes.length > 1 ? ', with ' + r.routes.filter(x => x !== 'typed in').join(' + ') : '') : mhWoFrom(r)) + '</div>';
   h += mhWoOther(r);
   if (r.differ) {
-    h += '<div style="font-size:12px;color:var(--yellow);margin-bottom:8px;line-height:1.4;">Sources differ. Tap the one you trust; I remember it for this session.</div>';
+    h += mhWoOpenDiffer(r).length ? '<div style="font-size:12px;color:var(--yellow);margin-bottom:8px;line-height:1.4;">Sources differ. Tap the one you trust; I remember it for this session.</div>' : '<div style="font-size:12px;color:var(--text3);margin-bottom:8px;line-height:1.4;">You have chosen the numbers below. Tap another to change your mind.</div>';
     Object.keys(r.differ).forEach(f => {
       h += '<div style="font-size:11px;color:var(--text3);margin:8px 0 4px;">' + mhWoFieldLabel(f) + '</div>';
       r.differ[f].forEach(o => {
