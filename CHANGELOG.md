@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1588 (2 Dec 2026)
+Reports no longer greets you with a red warning (found while recording the statistics video). Opening Reports, changing the range or picking a column re-ran the query box by itself, and with no value typed yet it showed the red "Enter a value to filter" box before you had done anything. Those automatic runs now stay quiet; pressing Run Query with nothing entered still shows the boxed warning, so the "feedback must be noticed" rule (21 Nov) holds where it matters. Test p616 (new, Alex and Sam: quiet on open, quiet on re-run, still warns on Run, boxed, real value works); p13, p522, p541 re-run and pass.
+Rollback: branch backup/pre-v3.10.1588 (revert the release commit).
+
 ## v3.10.1587 (2 Dec 2026)
 Statistic bar charts read properly (Pete, 2 Dec: polish before the video). The bar labels were cut mid-word ("Chicken s", "Fish & ne", "Jacket po"); they now keep whole words on up to two lines and only end in an ellipsis when still too long, and the values above short bar charts carry their unit (53.1g). Same drawing code on the Statistics card, Today and the clinician view, so all three improve together. Test p615 gains whole-word and unit checks; p180, p183, p185, p452, p541 re-run and pass. Seen rendered in the clinician view.
 Rollback: branch backup/pre-v3.10.1587 (revert the release commit).

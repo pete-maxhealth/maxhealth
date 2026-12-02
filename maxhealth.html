@@ -4601,7 +4601,7 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
       </div>
 
       <!-- Run button -->
-      <button class="run-btn" onclick="runReportQuery()" style="width:100%;margin-bottom:10px;">Run Query →</button>
+      <button class="run-btn" onclick="runReportQuery(true)" style="width:100%;margin-bottom:10px;">Run Query →</button>
 
       <!-- Results -->
       <div id="rpt-query-result" style="font-size:13px;color:var(--text2);line-height:1.7;min-height:20px;padding:2px 0;"></div>
@@ -6893,7 +6893,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1587'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1588'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -52868,7 +52868,9 @@ function toggleColumnRef() {
   if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
 }
 
-function runReportQuery() {
+// 2 Dec 2026: this also runs by itself (opening Reports, changing the range, picking a column). An empty value is then not a mistake yet, so only the Run button (explicit) shows the red warning.
+function mhRptNeed(resultEl, tableEl, explicit, msg) { resultEl.textContent = explicit ? msg : ''; if (tableEl && !explicit) tableEl.style.display = 'none'; }
+function runReportQuery(explicit) {
   const resultEl = document.getElementById('rpt-query-result');
   const tableEl  = document.getElementById('rpt-query-table');
   if (!resultEl) return;
@@ -52927,20 +52929,20 @@ function runReportQuery() {
   } else if (isTextField) {
     // Text contains search
     const needle = val1Str.toLowerCase().trim();
-    if (!needle) { resultEl.textContent = 'Enter a keyword to search.'; return; }
+    if (!needle) { mhRptNeed(resultEl, tableEl, explicit, 'Enter a keyword to search.'); return; }
     matched = rows.filter(r => {
       const v = String(getColValue(r, metric) || '').toLowerCase();
       return v.includes(needle);
     });
   } else if (op === 'between') {
-    if (isNaN(val1) || isNaN(val2)) { resultEl.textContent = 'Enter both values for between.'; return; }
+    if (isNaN(val1) || isNaN(val2)) { mhRptNeed(resultEl, tableEl, explicit, 'Enter both values for between.'); return; }
     matched = rows.filter(r => { const v = getColValue(r, metric); return v !== null && v >= val1 && v <= val2; });
   } else if (metric === 'notes' || metric === 'mode') {
     const needle = val1Str.toLowerCase().trim();
-    if (!needle) { resultEl.textContent = 'Enter a keyword to search.'; return; }
+    if (!needle) { mhRptNeed(resultEl, tableEl, explicit, 'Enter a keyword to search.'); return; }
     matched = rows.filter(r => String(getColValue(r, metric)||'').toLowerCase().includes(needle));
   } else {
-    if (isNaN(val1)) { resultEl.textContent = 'Enter a value to filter.'; if (tableEl) tableEl.style.display='none'; return; }
+    if (isNaN(val1)) { mhRptNeed(resultEl, tableEl, explicit, 'Enter a value to filter.'); if (tableEl) tableEl.style.display='none'; return; }
     const opFn = { gt: (a,b)=>a>b, lt: (a,b)=>a<b, eq: (a,b)=>Math.abs(a-b)<0.01 }[op];
     matched = rows.filter(r => { const v = getColValue(r, metric); return v !== null && opFn(v, val1); });
   }
