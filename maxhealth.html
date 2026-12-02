@@ -6893,7 +6893,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1585'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1586'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -60119,11 +60119,21 @@ function mhStatShareText() {
   const defs = mhStatSharedDefs(); if (!defs.length) return '';
   return '\n\nSAVED STATISTICS\n' + defs.map(d => { try { const x = mhStatRowsText(d); return x.title + ' (' + x.sub + ')\n' + (x.none ? '  nothing logged in this period' : x.rows.map(r => '  ' + r).join('\n')); } catch (_) { return ''; } }).filter(Boolean).join('\n\n');
 }
+// 2 Dec 2026 (Pete): a statistic shown as bars, a donut or a line is drawn as that chart in the report too (clinician view, printable page),
+// with the ranked list under it so it still reads in black and white and when copied. List and table statistics stay text only.
+// The same drawing code as the card, with the theme's CSS variables swapped for fixed colours on the printable (light) page.
+function mhStatChartForReport(d, theme) {
+  const n = mhStatNormalise(d); if (!['bars', 'donut', 'line'].includes(n.output)) return '';
+  const res = mhStatRun(Object.assign({}, n, { compare: false })); if (!res.rows.length) return '';
+  let h = mhStatRenderBody(res);
+  if (theme === 'light') h = h.replace(/var\(--text3\)/g, '#777').replace(/var\(--text2\)/g, '#555').replace(/var\(--text\)/g, '#222').replace(/var\(--border\)/g, '#ddd').replace(/var\(--surface2\)/g, '#eee').replace(/var\(--accent\)/g, '#0e8a64');
+  return '<div class="mh-stat-report-chart" style="max-width:340px;margin:4px 0 6px;">' + h + '</div>';
+}
 function mhStatShareHtml(theme) {
   const defs = mhStatSharedDefs(); if (!defs.length) return '';
   const ink = theme === 'light' ? '#333' : 'var(--text)', soft = theme === 'light' ? '#777' : 'var(--text3)';
   return '<div style="margin:12px 0 16px;"><div style="font-size:11px;font-weight:700;color:' + ink + ';margin-bottom:6px;">SAVED STATISTICS</div>' + defs.map(d => { try { const x = mhStatRowsText(d, 8);
-    return '<div style="margin-bottom:8px;"><div style="font-size:11px;font-weight:700;color:' + ink + ';">' + mhStatEsc(x.title) + '</div><div style="font-size:9px;color:' + soft + ';margin-bottom:2px;">' + mhStatEsc(x.sub) + '</div>' + (x.none ? '<div style="font-size:11px;color:' + soft + ';">nothing logged in this period</div>' : x.rows.map(r => '<div style="font-size:11px;color:' + ink + ';">' + mhStatEsc(r) + '</div>').join('')) + '</div>'; } catch (_) { return ''; } }).join('') + '</div>';
+    return '<div style="margin-bottom:8px;"><div style="font-size:11px;font-weight:700;color:' + ink + ';">' + mhStatEsc(x.title) + '</div><div style="font-size:9px;color:' + soft + ';margin-bottom:2px;">' + mhStatEsc(x.sub) + '</div>' + (x.none ? '' : mhStatChartForReport(d, theme)) + (x.none ? '<div style="font-size:11px;color:' + soft + ';">nothing logged in this period</div>' : x.rows.map(r => '<div style="font-size:11px;color:' + ink + ';">' + mhStatEsc(r) + '</div>').join('')) + '</div>'; } catch (_) { return ''; } }).join('') + '</div>';
 }
 function mhStatsContext() {
   try { const defs = mhStatSharedDefs(); if (!defs.length) return null; return defs.map(d => { const x = mhStatRowsText(d, 10); return x.title + ' (' + x.sub + '): ' + (x.none ? 'nothing logged' : x.rows.join('; ')); }).join('\n  '); } catch (_) { return null; }
