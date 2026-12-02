@@ -91,7 +91,7 @@ def run_clip(name, lines, steps, url, setup=None, viewport=(540, 960), trim_lead
     cmd = ['ffmpeg', '-y'] + (['-ss', f'{lead:.2f}'] if lead else []) + ['-i', vid] + sum([['-i', w] for w in allw], [])
     fc = ''.join(f'[{i+1}:a]adelay={int(allst[i]*1000)}|{int(allst[i]*1000)}[a{i}];' for i in range(len(allw)))
     fc += ''.join(f'[a{i}]' for i in range(len(allw))) + f'amix=inputs={len(allw)}:normalize=0,loudnorm=I=-16:TP=-1.5[aout];[0:v]scale={min(viewport[0]*2,1920)}:{min(viewport[0]*2,1920)*viewport[1]//viewport[0]//2*2}:flags=lanczos[vout]'
-    subprocess.run(cmd + ['-filter_complex', fc, '-map', '[vout]', '-map', '[aout]', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-c:a', 'aac', '-shortest', f'{OUT}/c_{name}.mp4'], check=True, capture_output=True)
+    subprocess.run(cmd + ['-filter_complex', fc, '-map', '[vout]', '-map', '[aout]', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-c:a', 'aac', f'{OUT}/c_{name}.mp4'], check=True, capture_output=True)
     print('DONE', f'{OUT}/c_{name}.mp4', [round(s, 1) for s in starts])
 def sheet(name, times):
     OUT = f'/home/claude/voice/clip/out_{name}'

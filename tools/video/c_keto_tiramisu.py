@@ -6,12 +6,12 @@ Output /home/claude/voice/clip/out_keto_tiramisu/c_keto_tiramisu.mp4"""
 import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
 from clip_lib import run_clip
 LINES = [
- "Keto tiramisu, from an empty page to a portion on the plate. In Library, tap New Recipe, and pick the ingredients from your own foods, a few letters at a time.",
- "Each food brings its own numbers, and the recipe totals update as you go. Need one more? Tap Voice add, and just say it. Raspberries, for the top.",
- "Now the method. Say each step out loud. You can name the recipe and set the servings out loud too, and when you are done, just say save the recipe.",
- "In your library, the recipe shows its numbers per serving, and a stock note: your cupboards cover two batches, and the double cream is what limits it. That is already on your shopping list, so you know before you start.",
+ "Keto tiramisu, from an idea to a portion on the plate. In Library, tap Try Something New, and say what you fancy. Keto tiramisu.",
+ "The whole recipe is laid out, every ingredient, every amount and every step. Tap Create Recipe from this, and it is matched to your own foods, with the method already in.",
+ "Two foods your library did not know are flagged. Search, Try AI, and the amount, and they join the recipe. Then save it.",
+ "In your library, the recipe shows its numbers per serving, and a stock note: your cupboards cover two batches, and the cream cheese is what limits it. The double cream is already on your shopping list, so you know before you start.",
  "Plan it for tonight, and it joins your meal plan with the numbers worked out, on top of what the day already holds.",
- "Time to cook, with floury hands. Tap Cook, and say start. It reads the step out. Say next, back, repeat, or read step three, and it jumps straight there.",
+ "Time to cook, with floury hands. Tap Cook, and say start. The phone reads the step out. Say next, back, repeat, or read step three, and it jumps straight there.",
  "Say ingredients, and it reads them out. Ask how many servings. Say make it for four, and every amount scales to match.",
  "This one needs four hours in the fridge. Say timer for four hours, and the countdown begins. Say pause, tap resume, or say help for the full list of commands.",
  "Finished? Say end cooking. Tap Cooked a batch, and the ingredients come off your stock, and the leftovers get an eat-by date.",
@@ -24,7 +24,7 @@ SEED = """()=>{
  const T=(n,b,pack,serv,shop)=>mhStockTrack(n,{base:b,pack:pack,serving:serv,shop:shop});
  T('Cream cheese','g',300,60,'Asda'); T('Double cream','g',300,50,'Asda'); T('Almonds','g',200,30,'Asda'); T('Dark chocolate, 70%','g',100,20,'Asda'); T('Raspberries','g',150,80,'Asda');
  const L=(n,v,r)=>{mhStockSetLevel(mhShopKey(n),v); if(r) mhStockSetReorder(mhShopKey(n),r)};
- L('Cream cheese',400); L('Double cream',60,150); L('Almonds',300); L('Dark chocolate, 70%',100); L('Raspberries',200);
+ L('Cream cheese',600); L('Double cream',320,350); L('Almonds',300); L('Dark chocolate, 70%',100); L('Raspberries',200);
  mhStockSweep(); }"""
 def xb(label): return 'xpath=(//div[.//div[normalize-space(text())="Keto tiramisu"] and .//button[contains(.,"%s")]])[last()]//button[contains(.,"%s")]' % (label, label)
 def say(h, t, pause=1.4, reply=None):   # persona says it (quiet voice), the stand-in mic hears it, the phone reads the answer aloud (Piper 'device')
@@ -37,18 +37,27 @@ def pick(h, term):
     h.tap('#recipeLibPickerList > * >> nth=0', 1.2)
 def setup(h):
     p = h.page; p.evaluate(STUB); p.evaluate(SEED); h.wait(0.5)
+def add_ai(h, term, chip=None, amt=None):
+    h.tap('#recipeBuilderModal >> text=Search online >> nth=0', 1.2); h.tap('text=Try AI >> nth=0', 2.2); h.tap('text=Use these values >> nth=0', 1.5)
+    if chip: h.tap('button:has-text("%s")' % chip, 0.8)
+    else:
+        h.page.locator('input[type=number]:visible').last.click(); h.page.keyboard.type(amt, delay=120); h.wait(0.6)
+    h.tap('button:has-text("LOG →")', 1.8)
 def s0(h):
-    h.tap('#maintab-log', 0.8); h.tap('#logtab-library', 1.0); h.tap('button:has-text("New Recipe")', 1.5)
-    h.tap('#recipeName', 0.3); h.page.type('#recipeName', 'Keto tiramisu', delay=70); h.wait(0.4)
-    pick(h, 'cream chee'); pick(h, 'double cr')
+    h.tap('#maintab-log', 0.8); h.tap('#logtab-library', 1.0)
+    h.tap('button:has-text("Try something new")', 1.2)
+    h.tap('#recipeDiscoverInput', 0.3); d = h.speak('alan', 'Keto Tiramisu.'); h.page.type('#recipeDiscoverInput', 'Keto Tiramisu', delay=90); h.wait(max(0.5, d - 1.0))
+    h.tap('button:has-text("GET RECIPE IDEA")', 3.5)
 def s1(h):
-    pick(h, 'almonds'); pick(h, 'dark choc')
-    h.tap('#recipeVoiceBtn', 1.0); say(h, 'raspberries', 1.6); say(h, 'done', 1.0)
+    h.wait(1.5); h.tap('button:has-text("Create Recipe from this") >> nth=-1', 2.5)
+    h.page.evaluate("var m=document.querySelector('#recipeBuilderModal > div');m&&m.scrollTo({top:400,behavior:'smooth'})"); h.wait(2.0)
 def s2(h):
-    h.tap('#recipeStepVoiceBtn', 1.0)
-    for t in ['Whisk the cream cheese and double cream until smooth.', 'Fold in the ground almonds and spoon into glasses.', 'Grate the dark chocolate and add the raspberries.', 'Chill for 4 hours.']:
-        say(h, t, 1.3)
-    say(h, 'makes 4 servings', 1.0); h.wait(0.6); say(h, 'save the recipe', 2.0)
+    h.wait_narr()
+    add_ai(h, '', '50g') if False else None
+    h.tap('#recipeBuilderModal >> text=Search online >> nth=0', 1.2); h.tap('text=Try AI >> nth=0', 2.2); h.tap('text=Use these values >> nth=0', 1.5); h.tap('button:has-text("100g")', 0.8); h.tap('button:has-text("LOG →")', 1.8)
+    h.tap('#recipeBuilderModal >> text=Search online >> nth=0', 1.2); h.tap('text=Try AI >> nth=0', 2.2); h.tap('text=Use these values >> nth=0', 1.5)
+    h.page.locator('input[type=number]:visible').last.click(); h.page.keyboard.type('20', delay=120); h.wait(0.6); h.tap('button:has-text("LOG →")', 1.8)
+    h.page.evaluate("[...document.querySelectorAll('button')].find(b=>b.offsetParent&&b.innerText.trim()==='Save Recipe')?.click()"); h.wait(2.0)
 def s3(h):
     h.page.evaluate("var e=[...document.querySelectorAll('#view-library *')].find(x=>x.children.length<3&&x.innerText&&x.innerText.trim()=='Keto tiramisu');e&&e.scrollIntoView({block:'center',behavior:'smooth'})"); h.wait(3.5)
 def s4(h):
@@ -58,11 +67,11 @@ def s4(h):
 def s5(h):
     h.page.evaluate("window.scrollTo({top:0})"); h.tap('#maintab-log', 0.6); h.tap('#logtab-library', 0.8)
     h.tap(xb('Cook'), 1.5)
-    h.wait_narr(); say(h, 'start', 1.0, 'Step 1. Whisk the cream cheese and double cream until smooth.'); say(h, 'next', 1.0, 'Step 2. Fold in the ground almonds and spoon into glasses.'); say(h, 'back', 1.0, 'Step 1.'); say(h, 'repeat', 1.0, 'Whisk the cream cheese and double cream until smooth.'); say(h, 'read step 3', 1.0, 'Step 3. Grate the dark chocolate and add the raspberries.')
+    h.wait_narr(); say(h, 'start', 1.0, 'Step 1. Whisk the cream cheese, double cream and sweetener until smooth.'); say(h, 'next', 1.0, 'Step 2. Dip the ground almonds in the cooled espresso and press into four glasses.'); say(h, 'back', 1.0, 'Step 1.'); say(h, 'repeat', 1.0, 'Whisk the cream cheese, double cream and sweetener until smooth.'); say(h, 'read step 3', 1.0, 'Step 3. Spoon the cream over and grate the dark chocolate on top.')
 def s6(h):
-    h.wait_narr(); say(h, 'ingredients', 1.0, 'Cream cheese, double cream, almonds, dark chocolate, raspberries.'); say(h, 'how many servings', 1.0, 'This makes 4 servings.'); say(h, 'make it for 4', 1.5, 'Scaled to 4 servings.')
+    h.wait_narr(); say(h, 'ingredients', 1.0, 'Cream cheese, double cream, almonds, dark chocolate, raspberries, espresso coffee, sweetener.'); say(h, 'how many servings', 1.0, 'This makes 4 servings.'); say(h, 'make it for 4', 1.5, 'Scaled to 4 servings.')
 def s7(h):
-    h.wait_narr(); say(h, 'go to step 4', 1.0, 'Step 4. Chill for 4 hours.'); say(h, 'timer for 4 hours', 1.2, 'Timer set for 4 hours.'); say(h, 'pause', 1.0, 'Paused.')
+    h.wait_narr(); say(h, 'go to step 5', 1.0, 'Step 5. Chill for 4 hours.'); say(h, 'timer for 4 hours', 1.2, 'Timer set for 4 hours.'); say(h, 'pause', 1.0, 'Paused.')
     h.tap('button:has-text("▶ RESUME")', 1.2); say(h, 'help', 3.0); h.page.evaluate("closeVoiceCommandHelp()"); h.wait(0.5)
 def s8(h):
     h.wait_narr(); say(h, 'end cooking', 1.0, 'Cooking ended.')
