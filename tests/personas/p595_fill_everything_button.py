@@ -41,7 +41,7 @@ with fresh_server() as root, sync_playwright() as pw:
     check('history cannot fill before the library is filled (Zzq has no fibre yet)', ev("mhAfHistPlan().length") == 0)
     # --- audit card
     ev("mhNutrientAudit()"); page.wait_for_timeout(300); t = ev("document.getElementById('mhAuditModal').innerText")
-    check('audit shows the Fill everything card with the three counts', 'Fill everything' in t and '3 library foods' in t and '0 logged item' in t and '2 planned items' in t, t[:400])
+    check('audit shows the Fill everything card with the three counts', 'Fill everything' in t and 'Library foods: 3' in t and 'Logged items: 0' in t and 'Planned items: 2' in t, t[:400])
     # --- run it
     ev("mhAfEverything()"); page.wait_for_timeout(4000)
     L = lib(); P = plan(); d = ev("state.history[0]")
