@@ -4,7 +4,7 @@
 
 ## v3.10.1590 (2 Dec 2026)
 Accessibility, part 3 (light-theme colour contrast, Pete's design call: darken both): in the Light theme (and its Pulse variant) the accent/green moved from #0ea875 (3.05:1 on white) to #067a57 (5.3:1) and the amber/yellow from #d97706 (3.19:1) to #a84a07 (5.8:1, 5.1 on grey cards). Same hues, deeper shade; dark themes unchanged. Theme swatch, demo accent and the accent table follow. Checked: before/after render of Today (light), p191, p229 and p614 pass. Still open: red (#dc2626, 4.8 on white, 4.3 on grey cards) and the light Vital blue (#0284c7, about 4.1); the blue WEIGHT label heading looked pale and was not measured. Not checked: a real phone.
-Rollback: tag pre-v3.10.1590 (revert the release commit).
+Rollback: branch backup/pre-v3.10.1590 (revert the release commit).
 
 ## v3.10.1589 (2 Dec 2026)
 Demo mode: the AI ingredient lookup and "Try something new" now answer properly (found while recording the recipe videos). Under Online Search, "Try AI" in a demo used to show "AI search failed: ... is not valid JSON"; it now returns an estimate card in the right shape: a food from the demo library with its own numbers per 100 g, a couple of sample pantry items (espresso coffee, sweetener), or a plainly labelled "(sample numbers)" entry for anything else, never a real estimate. And asking "Try something new" for a tiramisu in a demo returns a Keto tiramisu (seven ingredients, five steps) instead of the fixed sample traybake; the ingredients the demo library has are matched, and the two it lacks are flagged "add nutrition" with the Search online / Enter manually buttons. Every other demo request is unchanged. Demo mode only: nothing changes for real use. Test p617.
