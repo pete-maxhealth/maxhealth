@@ -9,7 +9,7 @@ LINES = [
  "Pick how many to show and how far back to look, and tick to compare with the period before.",
  "Choose how it displays: a ranked list, bars, a table or a donut. Pick a colour, and tick to include it in your summaries, the clinician view and the AI.",
  "Save it, and it sits at the top as a card. Reorder it, hide it, explain it with the AI, copy it, share it, or export it as a CSV.",
- "Now the payoff. In Reports, make a clinical report, and your own statistic is in it, ready to print or hand to your care team. Sample data shown. Not medical advice.",
+ "Now the payoff. In Reports, make a clinical report, and your own statistic is in it, drawn as the same chart with the numbers underneath, ready to print or send to your care team. Sample data shown. Not medical advice.",
 ]
 def pick(h, i, label):
     sels = [s for s in h.page.query_selector_all('select') if s.is_visible()]
@@ -31,6 +31,6 @@ def s5(h):
     h.tap('#insightstab-reports', 1.0); 
     h.tap('button:has-text("Clinical")', 0.8)
     h.tap('button:has-text("GENERATE CLINICAL")', 2.0)
-    h.page.evaluate("var e=Array.from(document.querySelectorAll('*')).find(x=>x.children.length==0&&/SAVED STATISTICS/.test(x.textContent)); if(e) e.scrollIntoView({behavior:'smooth',block:'center'})"); h.wait(3)
+    h.page.evaluate("var e=Array.from(document.querySelectorAll('*')).find(x=>x.children.length==0&&/SAVED STATISTICS/.test(x.textContent)); if(e){ e.scrollIntoView({behavior:'smooth',block:'start'}); setTimeout(()=>window.scrollBy({top:-150,behavior:'smooth'}),700); }"); h.wait(5)
 run_clip('build_statistic', LINES, [s0, s1, s2, s3, s4, s5], 'http://localhost:5757/?demo=alex')
 sheet('build_statistic', [6, 14, 22, 32, 42, 52])
