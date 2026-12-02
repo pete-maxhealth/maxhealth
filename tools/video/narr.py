@@ -8,7 +8,7 @@ file falls back to Piper (Alba / Alan), so a clip always builds.
 
     synth(clip, role, text, path)   role 'alba' = narrator, 'alan' = persona (the old Piper names are kept)
 """
-import hashlib, os, shutil, wave
+import subprocess, hashlib, os, shutil, wave
 
 CACHE = os.environ.get('MH_NARR_CACHE', '/home/claude/voice/gemini')
 NARRATORS = ['Kore', 'Sulafat', 'Vindemiatrix']
@@ -94,6 +94,10 @@ def synth(clip, role, text, path):
     if role == 'device':     # the app's own spoken reply: the plain, flat device voice, made here (no Gemini), as users hear it on their phone
         with wave.open(path, 'wb') as w:
             _piper_voice('alan').synthesize_wav(text, w)
+        # 2 Dec 2026 (Pete): the read-aloud must not sound like the narrator or the persona: raise the pitch and give it a small-phone-speaker band
+        tmp = path + '.dev.wav'
+        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', path, '-af', 'asetrate=22050*1.18,aresample=22050,atempo=0.92,highpass=f=280,lowpass=f=3600', tmp], check=True)
+        os.replace(tmp, path)
         return 'piper-device'
     c = cached(clip, role, text)
     if c:
