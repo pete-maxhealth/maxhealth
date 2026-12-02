@@ -64,3 +64,6 @@ Examples: "Logging, six ways" (library, voice, photo, chat box, recipe, copy fro
 ### 4. Premium teaser (new, one video)
 List from roadmap.json (public wording only): ring, watch and iPhone sync; automatic encrypted backup, same data on every phone; a live carer or clinician link; AI plans your week; AI reads your week; an AI safety net; monthly report for your care team. Close with "and more is being added all the time".
 Rules (CLAUDE.md): say "coming soon"; point only to the Tally register-interest link in the description; NO link to the Premium page until it is live.
+
+### Premium teaser: list was UNDER-SELLING (Pete, 2 Dec 14:16)
+Add to the teaser: shared shopping list and cupboards across a household (decided 23 Nov: merge for shared household things only; personal data never shared unless ticked); one licence for the whole family (up to 5 devices, decided 19 Nov); a much bigger AI allowance, no key of your own needed; support that answers you first. Drafted in roadmap.json on this branch (premium-household, premium-family, premium-ai-allowance, premium-support), coming-soon page rebuilt on this branch only. Wording awaits Pete's OK; "support" is a promise he must be happy to keep. No prices in the teaser.
