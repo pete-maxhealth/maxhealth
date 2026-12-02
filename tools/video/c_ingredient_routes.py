@@ -23,7 +23,7 @@ def add_ai(h, term, chip=None, amt=None):
     h.tap('text=Try AI >> nth=0', 2.2); h.tap('text=Use these values >> nth=0', 1.5)
     if chip: h.tap('button:has-text("%s")' % chip, 0.8)
     else:
-        h.page.locator('input[type=number]:visible').last.click(); h.page.keyboard.type(amt, delay=120); h.wait(0.6)
+        h.page.locator('input[type=number]:visible').last.click(); h.page.keyboard.press('Control+a'); h.page.keyboard.type(amt, delay=120); h.wait(0.6)
     h.tap('button:has-text("LOG →")', 1.8)
 def js(h, code): h.page.evaluate(code)
 def click_id(h, i):

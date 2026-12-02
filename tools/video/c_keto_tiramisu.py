@@ -6,7 +6,7 @@ Output /home/claude/voice/clip/out_keto_tiramisu/c_keto_tiramisu.mp4"""
 import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
 from clip_lib import run_clip
 LINES = [
- "Keto tiramisu, from an idea to a portion on the plate. In Library, tap Try Something New, and say what you fancy. Keto tiramisu.",
+ "Keto tiramisu, from an idea to a portion on the plate. In Library, tap Try Something New, and say what you fancy.",
  "The whole recipe is laid out, every ingredient, every amount and every step. Tap Create Recipe from this, and it is matched to your own foods, with the method already in.",
  "Two foods your library did not know are flagged. Search, Try AI, and the amount, and they join the recipe. Then save it.",
  "In your library, the recipe shows its numbers per serving, and a stock note: your cupboards cover two batches, and the cream cheese is what limits it. The double cream is already on your shopping list, so you know before you start.",
@@ -46,7 +46,7 @@ def add_ai(h, term, chip=None, amt=None):
 def s0(h):
     h.tap('#maintab-log', 0.8); h.tap('#logtab-library', 1.0)
     h.tap('button:has-text("Try something new")', 1.2)
-    h.tap('#recipeDiscoverInput', 0.3); d = h.speak('alan', 'Keto Tiramisu.'); h.page.type('#recipeDiscoverInput', 'Keto Tiramisu', delay=90); h.wait(max(0.5, d - 1.0))
+    h.wait_narr(); h.tap('#recipeDiscoverInput', 0.3); d = h.speak('alan', 'Keto Tiramisu.'); h.page.type('#recipeDiscoverInput', 'Keto Tiramisu', delay=90); h.wait(max(0.5, d - 1.0))
     h.tap('button:has-text("GET RECIPE IDEA")', 3.5)
 def s1(h):
     h.wait(1.5); h.tap('button:has-text("Create Recipe from this") >> nth=-1', 2.5)
@@ -56,7 +56,7 @@ def s2(h):
     add_ai(h, '', '50g') if False else None
     h.tap('#recipeBuilderModal >> text=Search online >> nth=0', 1.2); h.tap('text=Try AI >> nth=0', 2.2); h.tap('text=Use these values >> nth=0', 1.5); h.tap('button:has-text("100g")', 0.8); h.tap('button:has-text("LOG →")', 1.8)
     h.tap('#recipeBuilderModal >> text=Search online >> nth=0', 1.2); h.tap('text=Try AI >> nth=0', 2.2); h.tap('text=Use these values >> nth=0', 1.5)
-    h.page.locator('input[type=number]:visible').last.click(); h.page.keyboard.type('20', delay=120); h.wait(0.6); h.tap('button:has-text("LOG →")', 1.8)
+    h.page.locator('input[type=number]:visible').last.click(); h.page.keyboard.press('Control+a'); h.page.keyboard.type('20', delay=120); h.wait(0.6); h.tap('button:has-text("LOG →")', 1.8)
     h.page.evaluate("[...document.querySelectorAll('button')].find(b=>b.offsetParent&&b.innerText.trim()==='Save Recipe')?.click()"); h.wait(2.0)
 def s3(h):
     h.page.evaluate("var e=[...document.querySelectorAll('#view-library *')].find(x=>x.children.length<3&&x.innerText&&x.innerText.trim()=='Keto tiramisu');e&&e.scrollIntoView({block:'center',behavior:'smooth'})"); h.wait(3.5)

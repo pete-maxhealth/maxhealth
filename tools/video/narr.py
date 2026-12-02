@@ -94,9 +94,9 @@ def synth(clip, role, text, path):
     if role == 'device':     # the app's own spoken reply: the plain, flat device voice, made here (no Gemini), as users hear it on their phone
         with wave.open(path, 'wb') as w:
             _piper_voice('alba').synthesize_wav(text, w)   # 2 Dec 2026 (Pete): the computerised read-aloud is Alba, not Alan
-        # 2 Dec 2026 (Pete): the read-aloud must not sound like the narrator or the persona: raise the pitch and give it a small-phone-speaker band
+        # 2 Dec 2026 (Pete): the read-aloud must not sound like the narrator or the persona: keep Alba's own pitch (a raised pitch sounded like a child) and give it a small-phone-speaker band and a slight metallic ring
         tmp = path + '.dev.wav'
-        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', path, '-af', 'asetrate=22050*1.18,aresample=22050,atempo=0.92,highpass=f=280,lowpass=f=3600', tmp], check=True)
+        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', path, '-af', 'highpass=f=250,lowpass=f=3400,aecho=0.8:0.85:9:0.35,acompressor=threshold=0.05:ratio=8', tmp], check=True)
         os.replace(tmp, path)
         return 'piper-device'
     c = cached(clip, role, text)
