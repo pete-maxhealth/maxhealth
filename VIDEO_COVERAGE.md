@@ -106,3 +106,9 @@ Demo people (31 exist). Picks below use ones with a known story; check each pers
 7. Needs coaching (Karen): Coach full summary, Plan my week, week at a glance, Timing suggestions, a consistency statistic.
 8. Carb counting (Grace, type 1): foods in Compare Metrics, per-meal carb statistic, sanity checks, report.
 Recommended first five: 1, 3, 4, 2, 5 (widest tile coverage, least overlap). Different food in every chain; no eggs, no peppers.
+
+## Walk log (2 Dec 2026)
+### Chain 1 first leg: build a statistic then the clinician report (built as `c_build_statistic.py`, Alex demo, 58 s, Alba placeholder voice)
+Walked in the real app. The Create form has, in order: ready-made starters, Name, Show me (8: foods, individual days, weeks, months, days of the week, exercises, kinds of exercise, resistance lifts), Measured by (11), Counted as (total or average each time), Order, Group (Food, Over time, Body and wellbeing, Exercise, My own), How many (5 to all), Over (7 days to all time, custom dates), Compare with the period before, Display as (list, bars, table, donut), Include in summaries/clinician view/AI, Colour, Save. After Save the card sits at the top of its group with reorder, hide, colour, Edit, Explain, Copy, CSV, Share, Put back in Library, Delete. The Clinical report (Reports, Make a report) then carries it under SAVED STATISTICS. Verified.
+Not yet in the clip: Explain (AI, needs a key), Compare Metrics, Treatment Analysis, saved-query "days after a session" (that one is Bill-only: needs the PEMF treatment).
+Flags for Pete: (a) the `bill` demo wears the PEMFit brand on screen, so chain 1 proper needs your call on showing a partner brand in a public video; I used Alex for this leg. (b) The Clinical report blurb in the app says "hand this to your oncologist", which shows in the clip; reword to "your clinician" if you don't want it in public videos.
