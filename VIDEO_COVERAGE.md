@@ -38,3 +38,8 @@ Other: read aloud, offline logging, water target and weather, timing suggestions
 3. Set "what's new" Private (reversible).
 4. Record the NEW clips from section C first, then section B in order of how often people use the feature.
 5. Section A needs no recording, only assembling.
+
+## Pete's addition (2 Dec, 14:04): "simple v full" pair
+Two videos, same persona: someone who just wants to lose weight, track exercise and sleep. Video 1 shows the simple view (what that person actually needs). Video 2 shows the same person with the full system switched on, so viewers see how much more there is and that they choose how much to see.
+App support already there: starter pack "Losing weight" (starter_packs/losing_weight_start.json: food, weight, water and plan; symptoms, treatments and advanced cards tucked away) and "Keep it simple"; every card has show/hide, so the full view is the same install with cards switched on. Persona to be picked or added (a weight-loss demo person with exercise and sleep data).
+Open: which persona; whether the full video is the rebuilt full tour or a shorter "everything on" run-through.
