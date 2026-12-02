@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1580 (2 Dec 2026)
+New (Pete, 2 Dec): items sold in more than one shop [roadmap:multi-shop-items]. In the Library editor a food now has **Sold at** (tap the shops that sell it; only shown when you have two or more shops). The item is still one entry on your shopping list, never a duplicate, and its row says "also at Tesco". If you add it to a second shop's list while it is already on another, the app asks "Where will you buy it?": **Keep it at Asda**, **Move it to Tesco**, or **Open the ingredient** (opens it in the Library to change Sold at). No Sold at tag means exactly the old behaviour. All 8 languages. Test p612; neighbouring shopping, library and language tests pass; seen on screen (dark theme). Not yet: Sold at in backup/export checks beyond the library file, demo sample data, user guide screenshot, video. Not checked: a real phone.
+Rollback: branch backup/pre-v3.10.1580 (revert the release commit).
+
 ## v3.10.1579 (2 Dec 2026)
 The two count lines on the nutrient audit screen no longer use plural nouns, so they can be translated: "Library foods: 108 · Logged items: 0 · Planned items: 0. …" and "Logged items missing figures their library food now has: N · Days affected: N. …"; "Fill past days" too. All 8 languages; shown in English and Spanish on screen; p592-p595 and the language tests pass (p595's pinned wording updated). Not checked: a real phone.
 Rollback: branch backup/pre-v3.10.1579 (revert the release commit).

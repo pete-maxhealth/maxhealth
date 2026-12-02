@@ -6893,7 +6893,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1579'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1580'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -9250,6 +9250,7 @@ function buildLibraryEditFormHtml(f, origIdx) {
           oninput="scaleLibraryEditPortion(${origIdx},this)">
       </div>
       <div style="margin-bottom:8px;"><div style="font-size:10px;color:var(--text3);margin-bottom:4px;font-family:Space Mono,monospace;">MEAL TYPE <span style="text-transform:none;">${mhLangT(isMealEntry(f) ? '(used by Plan my week)' : '(Breakfast or Light lunch: Plan my week builds meals from these)')}</span></div>${mhRoleChips('lib-edit-role-' + origIdx, f.role)}</div>
+      ${isMealEntry(f) ? '' : mhSoldAtHtml('lib-edit-sold-' + origIdx, f.shops)}
       <div style="margin-bottom:6px;">
         <div style="font-size:10px;color:var(--text3);margin-bottom:4px;font-family:Space Mono,monospace;">CATEGORIES</div>
         <div id="lib-edit-cats-${origIdx}" style="margin-bottom:6px;">${(Array.isArray(f.categories) && f.categories.length) ? renderCategoryChipsHtml(origIdx, f.categories, false) : renderCategoryChipsHtml(origIdx, getItemCategories(f), true)}</div>
@@ -9994,6 +9995,7 @@ function saveLibraryEdit(index) {
   lib[index].vitd = vitd || null; lib[index].omega3 = omega3 || null;
   lib[index].portion = portion || null;
   if (document.getElementById('lib-edit-role-' + index)) { const rl = mhRoleGet('lib-edit-role-' + index); if (rl) lib[index].role = rl; else delete lib[index].role; }
+  if (document.getElementById('lib-edit-sold-' + index)) { const sh = mhSoldAtGet('lib-edit-sold-' + index); if (sh.length) lib[index].shops = sh; else delete lib[index].shops; }
   saveLibrary(lib);
   renderLibrary();
   showToast(name + ' updated ✓');
@@ -29360,10 +29362,39 @@ function mhShopSameFood(a, b, shops) {
   try { if (mhShopKey(a) === mhShopKey(b)) return true; const sa = mhShopFromTitle(a, shops), sb = mhShopFromTitle(b, shops); if (sa && sb && sa !== sb) return false;
     const wa = mhStockDupeWords({ name: a }, shops), wb = mhStockDupeWords({ name: b }, shops); return wa.length > 0 && wa.length === wb.length && wa.every((w, i) => w === wb[i]); } catch (_) { return false; }
 }
+// Items sold in more than one shop (v3.10.1580). A library food can carry shops: ['Tesco','Asda']. It still has ONE entry on the list; if it is wanted on a second shop's list while
+// it sits on another one, the person is asked where to buy it (nothing is duplicated or removed for them). No tag = exactly the old behaviour.
+function mhSoldAtHtml(id, shops) {
+  let sh = []; try { sh = mhShopLoad().shops || []; } catch (_) {}
+  if (sh.length < 2) return '';
+  const on = Array.isArray(shops) ? shops : [];
+  const one = n => `<button type="button" class="copy-btn" data-v="${mhPlanEsc(n)}" onclick="mhSoldAtPick(this)" style="width:auto;padding:5px 10px;font-size:12px;${on.includes(n) ? 'background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;' : ''}">${mhPlanEsc(n)}</button>`;
+  return `<div style="margin-bottom:8px;"><div style="font-size:10px;color:var(--text3);margin-bottom:4px;font-family:Space Mono,monospace;">${mhLangT('SOLD AT')} <span style="text-transform:none;">${mhLangT('(only if you buy it in more than one shop)')}</span></div><div id="${id}" data-on="${mhPlanEsc(JSON.stringify(on))}" style="display:flex;gap:6px;flex-wrap:wrap;">${sh.map(one).join('')}</div></div>`;
+}
+function mhSoldAtPick(btn) {
+  const box = btn.parentElement, v = btn.dataset.v; let on = []; try { on = JSON.parse(box.dataset.on || '[]'); } catch (_) {}
+  on = on.includes(v) ? on.filter(x => x !== v) : on.concat(v); box.dataset.on = JSON.stringify(on);
+  const a = on.includes(v); btn.style.background = a ? 'var(--accent)' : ''; btn.style.borderColor = a ? 'var(--accent)' : ''; btn.style.color = a ? '#fff' : ''; btn.style.fontWeight = a ? '700' : '';
+}
+function mhSoldAtGet(id) { const el = document.getElementById(id); let on = []; try { on = JSON.parse(el ? el.dataset.on || '[]' : '[]'); } catch (_) {} return Array.isArray(on) ? on : []; }
+function mhShopLibShops(key) { try { const f = loadLibrary().find(x => mhShopKey(x.name) === key); return f && Array.isArray(f.shops) ? f.shops : []; } catch (_) { return []; } }
+function mhShopAlsoAt(i) { const o = mhShopLibShops(i.key).filter(n => n !== i.shop); return o.length ? ' <span data-alsoat="1" style="font-size:12px;color:var(--text3);">· ' + mhLangT('also at {0}').replace('{0}', mhPlanEsc(o.join(', '))) + '</span>' : ''; }
+function mhShopClashAsk(it, toShop) {
+  if (document.getElementById('mhShopClash')) return;
+  const ov = document.createElement('div'); ov.className = 'app-modal-overlay'; ov.id = 'mhShopClash';
+  ov.innerHTML = '<div class="app-modal"><div class="app-modal-title">' + mhLangT('Where will you buy it?') + '</div><div class="app-modal-msg">' + mhLangT('{0} is already on your {1} list, and you buy it at {2} too. It stays on one list so you do not buy it twice.').replace('{0}', mhPlanEsc(it.name)).replace('{1}', mhPlanEsc(it.shop)).replace('{2}', mhPlanEsc(toShop)) + '</div>'
+    + '<div class="app-modal-btns" style="flex-direction:column;"><button class="app-modal-btn confirm" id="mhClashKeep">' + mhLangT('Keep it at {0}').replace('{0}', mhPlanEsc(it.shop)) + '</button><button class="app-modal-btn confirm" id="mhClashMove">' + mhLangT('Move it to {0}').replace('{0}', mhPlanEsc(toShop)) + '</button><button class="app-modal-btn" id="mhClashEdit" style="background:var(--surface2);color:var(--text);border:1px solid var(--border);">' + mhLangT('Open the ingredient') + '</button></div></div>';
+  document.body.appendChild(ov);
+  ov.querySelector('#mhClashKeep').onclick = () => ov.remove();
+  ov.querySelector('#mhClashMove').onclick = () => { ov.remove(); const s = mhShopLoad(), x = s.items.find(y => y.id === it.id); if (x) { x.shop = toShop; mhShopSave(s); } _shopUi.msg = mhLangT('{0} moved to your {1} list').replace('{0}', it.name).replace('{1}', toShop); mhShopRender(); };
+  ov.querySelector('#mhClashEdit').onclick = () => { ov.remove(); try { const L = loadLibrary(), ix = L.findIndex(x => mhShopKey(x.name) === it.key); if (ix >= 0) { switchTab('log'); switchSubTab('log', 'library'); setTimeout(() => { try { openLibraryEdit(ix); const f = document.getElementById('lib-edit-form-' + ix); if (f) f.scrollIntoView({ block: 'center' }); } catch (_) {} }, 400); } } catch (_) {} };
+  ov.onclick = e => { if (e.target === ov) ov.remove(); };
+}
 function mhShopSetAdd(s, name, src, from, cat, opts) {
   const k = mhShopKey(name); if (!k) return false;
   const exist = s.items.find(i => i.key === k) || ((opts && opts.nonFood) || (src !== 'recipe' && src !== 'plan') ? null : s.items.find(i => !i.nonFood && mhShopSameFood(i.name, name, s.shops)));
   if (exist) {
+    try { const to = s.shop; if (to && exist.shop && exist.shop !== to && !(opts && opts.nonFood)) { const ls = mhShopLibShops(k); if (ls.includes(to) && ls.includes(exist.shop)) setTimeout(() => mhShopClashAsk(exist, to), 60); } } catch (_) {}
     // The same ingredient needed by a second planned meal counts twice ("2 x double cream"); counted once per meal, so refreshing again changes nothing (v3.10.1216).
     const pk = opts && opts.planKey;
     if (pk && Array.isArray(exist.qm) && !exist.qm.includes(pk)) { exist.qm.push(pk); if (!exist.qManual) exist.qty = exist.qm.length; }
@@ -32989,7 +33020,7 @@ function mhShopRender(keepFocus) {
     const rowHtml = (i) => '<div data-item="' + esc(i.name) + '" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:14px 4px;border-top:1px solid var(--border);">'
       + '<div onclick="mhShopToggle(\'' + i.id + '\')" style="flex:1 1 190px;min-width:0;display:flex;align-items:center;gap:14px;cursor:pointer;">'
       + '<input type="checkbox" ' + (i.checked ? 'checked' : '') + ' style="width:28px;height:28px;flex:0 0 auto;pointer-events:none;" tabindex="-1">'
-      + '<div style="flex:1;min-width:0;overflow-wrap:anywhere;font-size:18px;line-height:1.25;color:var(--text);' + (i.checked ? 'text-decoration:line-through;color:var(--text3);' : '') + '">' + (i.qty > 1 ? '<span data-qty="1" style="font-weight:700;">' + i.qty + ' × </span>' : '') + esc(i.name) + (i.amount ? ' <span style="font-size:13px;color:var(--text3);">· ' + esc(i.amount) + '</span>' : '') + stkNote(i) + (i.from && i.src === 'recipe' ? ' <span style="font-size:11px;color:var(--text3);">' + esc(i.from) + '</span>' : '') + (i.src === 'stock' && i.from === 'running low' ? ' <span style="font-size:11px;color:var(--red);">running low</span>' : '') + (srcIcon[i.src] ? ' <span style="font-size:12px;">' + srcIcon[i.src] + '</span>' : '') + '</div></div>'
+      + '<div style="flex:1;min-width:0;overflow-wrap:anywhere;font-size:18px;line-height:1.25;color:var(--text);' + (i.checked ? 'text-decoration:line-through;color:var(--text3);' : '') + '">' + (i.qty > 1 ? '<span data-qty="1" style="font-weight:700;">' + i.qty + ' × </span>' : '') + esc(i.name) + (i.amount ? ' <span style="font-size:13px;color:var(--text3);">· ' + esc(i.amount) + '</span>' : '') + stkNote(i) + mhShopAlsoAt(i) + (i.from && i.src === 'recipe' ? ' <span style="font-size:11px;color:var(--text3);">' + esc(i.from) + '</span>' : '') + (i.src === 'stock' && i.from === 'running low' ? ' <span style="font-size:11px;color:var(--red);">running low</span>' : '') + (srcIcon[i.src] ? ' <span style="font-size:12px;">' + srcIcon[i.src] + '</span>' : '') + '</div></div>'
       + '<span style="display:flex;align-items:center;gap:6px;margin-left:auto;flex:0 0 auto;">'
       + ('<span data-qtyctl="1" style="display:inline-flex;align-items:center;gap:2px;font-size:16px;color:var(--text2);"><span title="One fewer" onclick="mhShopQty(\'' + i.id + '\',-1)" style="cursor:pointer;padding:6px 8px;">−</span><span style="min-width:14px;text-align:center;">' + (i.qty || 1) + '</span><span title="One more" onclick="mhShopQty(\'' + i.id + '\',1)" style="cursor:pointer;padding:6px 8px;">+</span></span>')   // the quantity and - / + show on every row, not only in Edit, so you can change it on the spot when there is an offer (v3.10.1266)
       + (edit ? '<button class="copy-btn" data-regid="' + i.id + '" onclick="mhShopRegularRow(this.dataset.regid)" title="A regular stays on your list after every shop" style="width:auto;flex:0 0 auto;font-size:13px;padding:8px 10px;white-space:nowrap;' + (mhShopUsualFind(s, i.key) ? 'background:var(--accent);color:#fff;' : '') + '">' + (mhShopUsualFind(s, i.key) ? '⭐ Regular' : '☆ Regular') + '</button>' : '') + '<span class="mh-x" title="Remove from the list" data-rm="' + i.id + '" onclick="mhShopRemove(this.dataset.rm)" style="cursor:pointer;flex:0 0 auto;">✕</span></span></div>';

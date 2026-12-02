@@ -4,6 +4,9 @@
 
 Raised by Pete Spence while simplifying. Tick off as released (see CHANGELOG.md).
 
+## Multi-shop items (v3.10.1580 shipped)
+- [ ] Demo personas: give one sample food two shops. [ ] User guide paragraph and a short clip. [ ] Quick list / plan routes: confirm the question appears from every add route (tested via the shared add function only).
+
 ## Exercise timeline (parked)
 - [x] v3.10.1574 "Use the watch figures" on Exercise Today (today only, one source per row).
 - [ ] Full single timeline for a day (typed + recorded, no overlaps) and a shown-not-silent merge for past days: parked until Pete asks.

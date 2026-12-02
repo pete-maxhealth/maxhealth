@@ -580,6 +580,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - Choose your own meals in Plan my week (playlist: Planning meals; tour floor: ?)
 - A simple summary with a 'See the details' link (playlist: Insights and reports; tour floor: ?)
 - One timeline for today's exercise (playlist: Move and body; tour floor: ?)
+- Items sold in more than one shop (playlist: Shopping and cupboards; tour floor: ?)
 
 ## User guide still to update
 - Phone setup backup: no guide keyword set
@@ -594,6 +595,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - Preview and edit saved shopping lists: no guide keyword set
 - Choose your own meals in Plan my week: no guide keyword set
 - One timeline for today's exercise: no guide keyword set
+- Items sold in more than one shop: no guide keyword set
 
 ## Translations still to add (lang packs)
 - "Memory & brain health" (Memory and brain health pack) missing in: de, es, fr, it, nl, pl, pt, tr
