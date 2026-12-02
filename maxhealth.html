@@ -6893,7 +6893,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1580'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1581'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -48103,7 +48103,10 @@ function renderDailyView(data) {
   const _mealRows = (d.log || []).filter(e => !mhIsDeviceStub(e));
   if (_mealRows.length) {
     const dayKcalTotal = kcal || _mealRows.reduce((a,e) => a + (e.kcal||0), 0) || 1;
-    const sortedMeals = [..._mealRows].sort((a,b) => (b.kcal||0) - (a.kcal||0));
+    // v3.10.1581 (Pete, 2 Dec: "a select distinct on statistics and queries"): the same food logged more than once in a day is ONE row, "x2", its calories added up and every time shown, so the ranking says what each food contributed.
+    const _mealGroups = {};
+    _mealRows.forEach(e => { const nm = String(e.description || e.items?.[0]?.name || 'Meal'), k = nm.trim().toLowerCase(); const g = _mealGroups[k] || (_mealGroups[k] = { description: nm, kcal: 0, n: 0, times: [] }); g.kcal += (e.kcal || 0); g.n++; if (e.time) g.times.push(e.time); });
+    const sortedMeals = Object.values(_mealGroups).sort((a,b) => (b.kcal||0) - (a.kcal||0));
     const mealsSec = document.createElement('div');
     mealsSec.className = 'card-unit';
     mealsSec.id = 'dv-meals-wrap';
@@ -48111,10 +48114,10 @@ function renderDailyView(data) {
     mealsSec.innerHTML = '<div id="title-dv-meals" style="font-family:\'Syne\',sans-serif;font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px;">Meals \u2014 by calorie contribution</div>'
       + sortedMeals.map(e => {
           const pct = dayKcalTotal > 0 ? Math.round((e.kcal||0) / dayKcalTotal * 100) : 0;
-          const name = (e.description || e.items?.[0]?.name || 'Meal').replace(/</g,'&lt;');
+          const name = String(e.description || 'Meal').replace(/</g,'&lt;') + (e.n > 1 ? ' \u00d7' + e.n : '');
           return '<div style="padding:8px 0;border-bottom:1px solid var(--border);">'
             + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">'
-            + '<span style="font-size:13px;color:var(--text2);">' + name + (e.time ? ' <span style="color:var(--text3);font-size:11px;">' + e.time + '</span>' : '') + '</span>'
+            + '<span style="font-size:13px;color:var(--text2);">' + name + (e.times && e.times.length ? ' <span style="color:var(--text3);font-size:11px;">' + e.times.join(', ') + '</span>' : '') + '</span>'
             + '<span style="font-family:\'Syne\',sans-serif;font-weight:700;font-size:13px;color:var(--text);white-space:nowrap;">' + Math.round(e.kcal||0) + 'kcal <span style="color:var(--text3);font-weight:400;">(' + pct + '%)</span></span>'
             + '</div>'
             + '<div style="height:4px;background:var(--surface2);border-radius:2px;overflow:hidden;"><div style="height:100%;width:' + pct + '%;background:var(--accent);"></div></div>'
