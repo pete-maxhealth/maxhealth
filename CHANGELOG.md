@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1576 (2 Dec 2026)
+Nightly fix: (1) the Meal plan card ended up with two elements called "mealplanDetail" and "mhPlanAuto" after it re-rendered, because the "?" text moved above the card body in v3.10.1571 was left behind when the card drew a fresh copy; the card-fold routine now keeps only the newest copy (tests p406, p407, p408). (2) Three code comments named the developer as bare "Pete"; they now say Pete Spence (test p64, comment text only).
+Rollback: branch backup/pre-v3.10.1576 (revert the release commit).
+
 ## v3.10.1575 (1 Dec 2026)
 Small: when a long walk, run or ride is rated "Hard" only because of its distance (a gentle pace, but over the long-distance mark), the line under Effort now says so: "Auto-calculated from pace & distance · a long distance counts as harder". Rating itself unchanged. All 8 languages; p610 checks it. Not checked: a real phone.
 Rollback: branch backup/pre-v3.10.1575 (revert the release commit).
