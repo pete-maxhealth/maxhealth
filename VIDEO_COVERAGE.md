@@ -78,3 +78,17 @@ New videos and clips needed:
 3. Encryption on transfers (verified in maxhealth.html: send by code seals the data with AES-GCM under a key made from the 8 code characters via PBKDF2, so the server only holds ciphertext; a wrong key or altered data is refused). Show it inside the QR-v-code compare clip. Wording must match the code exactly; no stronger claims.
 4. Tags: what the tag system is and what it is used for (guide: "Tags are data too": treatment, exercise, occasion tags feed Reports, Treatment Analysis and Compare). One clip plus a place in Reports.
 5. Near-live use: why you enter steps, exercise and everything else, and how daily macros recalculate on the fly. Two ways to use the app: enter once a day, or bring in third-party data intermittently (watch, ring, files). Show the macros changing when a workout lands. One clip.
+
+## Master list of missing clips (2 Dec 14:45; Pete: "you should know what I've missed off")
+Pete's new items, checked against the app:
+- Planned meal reaching its time: "Did you eat this?" exists (meal_plan clip); a time-based reminder is NOT found in the code (no plan-reminder function), so VERIFY before scripting; show what actually happens.
+- Cook mode (exists, ~126 code references, NO clip): read aloud, voice commands next / repeat / "read step N" / go to step N, substitute an ingredient mid-cook (_substitutedFrom), live macro change. One new clip, plus one for cooking from a draft before saving.
+- Breakfast / meal-type category for the weekly planner, automatic categorisation (fill-consolidation, 1553-1560), and snacks and the part they play: one clip.
+- Add a new ingredient to the library (all routes: barcode, label, photos, online search, AI), then a shopping list actually going in (Shopping complete adds what you bought), then the tasks afterwards (cupboards, use-by, categories): one story clip.
+- Saved shopping lists that you can share: one clip.
+- Recipe + ingredient set exported by one person and imported by another (two personas, two phones): one clip. Needs the real export/import route (Settings > Data: Move files out / Bring files in).
+Found by me in the app, no clip yet:
+- Voice logging several items in one go ("say the next item, or done"): the existing voice clip shows one meal; add the multi-item case.
+- Lab Results, Report Profiles, Notifications, Idle timeout, Organisation branding, Settings change log, Redo setup wizard, Missing data and coverage, Wearable history, Restore from backup, Health Connect settings, Keep it running, Screen check, Language packs: all belong in the long Settings video.
+- What if, Activity credit balance, Weight vs protocol, Your Journey, Exercise over time, Weekly workouts, Patterns and routine, Macro advice, Dashboard guides.
+Rule for all of them: different food each time (no eggs, no peppers), a visible payoff, real UI only.
