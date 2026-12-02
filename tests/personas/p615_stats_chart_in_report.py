@@ -19,7 +19,7 @@ with fresh_server() as root, sync_playwright() as pw:
     # nothing shared by default: no chart, no section
     check('nothing shared by default: no saved-statistics block', 'SAVED STATISTICS' not in ev("mhStatShareHtml('light')"))
     # one statistic per display type, all shared
-    ev("""(()=>{const base=mhStatLoad().find(d=>d.subject==='foods'&&d.output==='bars'); const mk=(o,name)=>Object.assign({},base,{id:mhStatId(),name,output:o,share:true,hidden:false,pinned:false,color:'#a78bfa'});
+    ev("""(()=>{const base=mhStatLoad().find(d=>d.subject==='foods'&&d.output==='bars'); const mk=(o,name)=>Object.assign({},base,{id:mhStatId(),name,output:o,share:true,hidden:false,pinned:false,color:'#a78bfa',measure:'protein',agg:'avg',top:5});
       mhStatSave([mk('bars','BARS ONE'),mk('donut','DONUT ONE'),mk('list','LIST ONE'),mk('table','TABLE ONE')]);})()""")
     html=ev("mhStatShareHtml('light')")
     blocks={k:html.split(k)[1].split('<div style="margin-bottom:8px;">')[0] if k in html else '' for k in ['BARS ONE','DONUT ONE','LIST ONE','TABLE ONE']}
@@ -30,6 +30,9 @@ with fresh_server() as root, sync_playwright() as pw:
     check('ranked rows still under the chart', '1. ' in blocks['BARS ONE'])
     check('light (printable) page has no theme variables left in the charts', 'var(--' not in ''.join(re.findall(r'<div class="mh-stat-report-chart".*?</svg></div>', html, re.S)))
     check('chosen colour is used', '#a78bfa' in blocks['BARS ONE'])
+    bars=re.findall(r'<text[^>]*>(.*?)</text>', blocks['BARS ONE'])
+    check('bar labels are whole words (never cut mid-word)', not re.search(r'>(Chicken s|Fish & ne|Jacket po)<', blocks['BARS ONE']) and any(('stir-fry' in b or 'Chicken' in b) for b in bars), str(bars[:6]))
+    check('bar values carry the unit', any(b.endswith('g') and b[:-1].replace('.','').isdigit() for b in bars), str(bars[:6]))
     dark=ev("mhStatShareHtml('dark')")
     check('dark (on-screen) version keeps theme variables', 'mh-stat-report-chart' in dark and 'var(--text' in dark)
     # copy text is unchanged: text only
