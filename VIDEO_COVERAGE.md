@@ -92,3 +92,17 @@ Found by me in the app, no clip yet:
 - Lab Results, Report Profiles, Notifications, Idle timeout, Organisation branding, Settings change log, Redo setup wizard, Missing data and coverage, Wearable history, Restore from backup, Health Connect settings, Keep it running, Screen check, Language packs: all belong in the long Settings video.
 - What if, Activity credit balance, Weight vs protocol, Your Journey, Exercise over time, Weekly workouts, Patterns and routine, Macro advice, Dashboard guides.
 Rule for all of them: different food each time (no eggs, no peppers), a visible payoff, real UI only.
+
+## Cross-section chains (Pete, 2 Dec 14:50 and 14:54): sections feeding each other, one persona per chain
+Principle: a clip where one section's output lands in another is worth more than a single-tile clip. Different persona and a different feature mix each time, so the set shows every side of the app. Statistics, Trends and Reports must each feed Compare Metrics (the multi-metric output) and the clinician report.
+Real links in the app (from CHANGELOG, not yet re-walked on screen): Trends has a Compare Metrics button; Compare Metrics and Compare Two Periods point to each other (1480); Statistics and the Query Builder link both ways (1488); a saved Reports query becomes a Statistic with "Only days when..." and a Chart button (1440); Nutrient cover rows chart in Compare Metrics; Reports has "Chart these over time" and Report Profiles for the clinician page. Each chain needs one test run of the clip script on the real UI to prove every hop before it is voiced.
+Demo people (31 exist). Picks below use ones with a known story; check each persona has the data the chain needs:
+1. Question to clinician report (Bill, back pain and PEMF sessions): saved query for the days after a session, statistic with every box (period, colour, group, pin, share, Explain), chart, Compare Metrics, Treatment Analysis, Report Profile, printable page, backup shows it.
+2. Training and sleep (Alex, building muscle): workout file into Workouts, Weekly workouts trend, statistic "days trained", Compare Metrics of protein against weight, Nutrient cover.
+3. Is the diet working (John, type 2, losing weight): This week at a glance, Compare Two Periods (30 against the 30 before), Compare Metrics (weight, carbs, steps), Monthly Summary, share with the GP.
+4. What moves ketosis (Sam or Tom): ketosis badge, Insights and what moves what, Compare Metrics, saved query "days in ketosis", statistic.
+5. Migraine detective (Priya): symptoms and tags, Patterns and routine, tag query, statistic, Treatment Analysis, report.
+6. Month for a carer (Harold): Memory and brain health habits, carer link, monthly report.
+7. Needs coaching (Karen): Coach full summary, Plan my week, week at a glance, Timing suggestions, a consistency statistic.
+8. Carb counting (Grace, type 1): foods in Compare Metrics, per-meal carb statistic, sanity checks, report.
+Recommended first five: 1, 3, 4, 2, 5 (widest tile coverage, least overlap). Different food in every chain; no eggs, no peppers.
