@@ -6893,7 +6893,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1583'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1584'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -34017,6 +34017,35 @@ function tryLocalhostRedirect() {
 }
 
 
+// ─── SPOKEN LABELS (v3.10.1584) ───────────────────────────
+// Icon-only controls (a ✕, +, −, 🔍, ← ... with an onclick and no words) get an accessible name, role="button" and keyboard focus, so a screen reader says what they do.
+// Words already there, an aria-label or a title are never replaced. Runs on a short debounce after the page changes; labels go through mhLangT.
+const MH_A11Y_ICONS = { '\u2715': 'Close', '\u2716': 'Close', '\u00d7': 'Remove', '\u2717': 'Remove', '\u2212': 'Decrease', '-': 'Decrease', '+': 'Increase', '\u2795': 'Add', '\uD83D\uDD0D': 'Search', '\u2190': 'Back', '\u2191': 'Back to top', '\u2193': 'Down to the end', '\u25B2': 'Move up', '\u25BC': 'Move down', '\u2B06': 'Move up', '\u2B07': 'Move down', '\uD83D\uDC41': 'Show or hide', '\u2699': 'Settings', '\u2605': 'Favourite', '\u2606': 'Favourite', '\uD83D\uDEAB': 'Hide', '\u2753': 'Help', '?': 'Help', '\uD83D\uDCCB': 'Copy', '\u270E': 'Edit', '\u270F': 'Edit', '\uD83D\uDDD1': 'Delete' };
+function mhA11yScan(root) {
+  try {
+    (root || document).querySelectorAll('[onclick]:not([aria-label]):not([data-a11y])').forEach(el => {
+      if (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA' || el.tagName === 'A') return;
+      const txt = (el.textContent || '').replace(/[\uFE0F\u200D\s]/g, '');
+      if (!txt || txt.length > 3 || /[A-Za-z0-9\u00C0-\u024F]{2,}/.test(txt)) { el.setAttribute('data-a11y', '0'); return; }   // has real words or is empty: leave alone, and do not look again
+      const title = el.getAttribute('title');
+      const oc = el.getAttribute('onclick') || '';
+      let label = title || '';
+      if (!label) { const m = oc.match(/shiftTrendsDay\((-?\d+)\)/); if (m) label = +m[1] < 0 ? 'Previous day' : 'Next day'; }
+      if (!label) { const m = oc.match(/setSymptomScore\([^)]*,\s*(\d)\)/); if (m) { el.setAttribute('aria-label', mhLangT('Score') + ' ' + m[1]); el.setAttribute('data-a11y', '1'); if (el.tagName !== 'BUTTON') { el.setAttribute('role', 'button'); if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0'); } return; } }
+      if (!label) label = MH_A11Y_ICONS[txt] || MH_A11Y_ICONS[txt.charAt(0)] || '';
+      if (!label) { el.setAttribute('data-a11y', '0'); return; }
+      el.setAttribute('aria-label', mhLangT(label)); el.setAttribute('data-a11y', '1');
+      if (!el.getAttribute('role') && el.tagName !== 'BUTTON') el.setAttribute('role', 'button');
+      if (el.tagName !== 'BUTTON' && !el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+    });
+  } catch (_) {}
+}
+(function () {
+  let t = null; const go = () => { if (t) return; t = setTimeout(() => { t = null; mhA11yScan(document); }, 400); };   // throttled, not debounced: a page that keeps changing is still scanned
+  try { new MutationObserver(go).observe(document.documentElement, { childList: true, subtree: true }); } catch (_) {}
+  document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.getAttribute && e.target.getAttribute('data-a11y') === '1' && e.target.tagName !== 'BUTTON') { e.preventDefault(); e.target.click(); } });
+  go();
+})();
 // ─── TEXT SIZE ────────────────────────────────────────────
 function setTextSize(scale, btn) {
   localStorage.setItem('mh_text_size', String(scale));
