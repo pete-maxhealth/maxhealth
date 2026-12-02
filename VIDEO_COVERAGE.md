@@ -120,3 +120,9 @@ Flags for Pete: (a) the `bill` demo wears the PEMFit brand on screen, so chain 1
 - Note: baseline window has 21 logged days against 14, so the 30 v 30 preset reads as "fewer logged days"; say so rather than hide it.
 - Reports has GENERATE MONTHLY SUMMARY (written for the chosen condition) and the clinical report generator: both present for John. Monthly Summary needs an AI call, so film the button and the copy/share row, not the generated text (check it has demo text first).
 - Still to walk: the Compare Metrics overlay picks (weight, carbs, steps) and what the Monthly Summary shows in demo mode.
+
+## Coverage by the two story clips (2 Dec 2026, 17:45; tiramisu is a plan only, not yet walked)
+Covered: cook mode (tiramisu, planned); variety of foods (rule, no eggs or peppers in either).
+Partial: multi-shop (shop chips and split list in c_shopping_trip, but not Library "Sold at" or the Keep/Move prompt); new ingredient + shopping list (list and Shopping complete yes, ingredient routes no); saved lists (saved, not shared); near-live (macros on adding an ingredient, no workout landing); planned meal at its time (plan shown, reminder unverified); recipes actually cooked with stock counting down (tiramisu plan).
+Open: long Settings video; encryption on transfers (QR v code); tags; two-person recipe export/import; breakfast and snack categories; voice several items; most of section B.
+Cheap closers: Sold at + Keep/Move in the shopping trip; Other phone to share the saved list; new ingredient by AI or barcode and a landing workout in the tiramisu.
