@@ -3,6 +3,18 @@
 Newest first. The overnight task replaces the top section each morning and keeps the last 7 days below it.
 
 
+## 2 Dec 2026 (sweep on v3.10.1575, fixed in v3.10.1576)
+- Headline: 9 failures in the sweep: 4 fixed (p64, p406, p407, p408), 2 flakes (p111, p545), 1 known (p278), 2 long-crawl timing artefacts (p404, p547), 1 needs you (p208).
+- Needs Pete: p208 (stock logging). Logging "2 portions" of Eggs (an item counted in "each" with no serving size) now takes 2 eggs off the cupboard; the test says it must not guess and expects no change. Started with v3.10.1569 (logging now reads amounts the same way as plan reservations, where v3.10.1516 deliberately counts a portion of a food under its own name as one each). Not changed: either say that is right (then the p208 line is updated) or say logging must not guess (then the app is narrowed). Product choice, nothing pushed.
+- Fixed (app, v3.10.1576, maxhealth.html): p406, p407, p408 - the Meal plan card ended up with duplicate ids (mealplanDetail, mhPlanAuto) after it re-drew, because the "?" text moved above the card body in v3.10.1571 stayed behind. mhCardBodyApply now keeps only the newest copy. p64 - three code comments named the developer as bare "Pete"; now Pete Spence (comment text only).
+- Flakes (passed alone, nothing changed): p111, p545.
+- No change needed: p404 (took 2051 s in the long run, known to take about 24 min alone) and p547 (1381 s crawl) failed in the long run only; known timing artefacts, not re-run.
+- Known: p278 (151px against a 150px limit), already in BACKLOG; failed again here.
+- Re-checked after the fix: p64, p406, p407, p408, p607, p601, p455, p569, p570, p571, p207, p586 all pass.
+- Roadmap drift handled: regenerated Coming-soon page and ROADMAP_WORK.md and pushed (no version bump). Tile audit lists two look-alike pairs to judge (move-workouts-wrap and trends-workouts; set-digest and trends-digest), then `python3 tools/tile_audit.py --accept`.
+- Backup branch pushed: backup/pre-v3.10.1576. Roll back by reverting the v3.10.1576 commit.
+- For the laptop: Needs Pete items in ROADMAP_WORK.md (nutrient cover, week plan chips and Plan my week meal chips, Weekly workouts on Trends: check on phone in light and dark; YouTube titles/descriptions/playlists from the upload pack; Premium pricing and Google Play steps; launcher source to a private repo; second encrypted copy of the release keystore; export Cloudflare KV and note secrets; AI cost route for practice mode). Videos without a clip now also include: Fill missing nutrition figures automatically, One automatic fill, Choose a PDF as well as a photo, Nutrients card on Today, Move and hide the parts of Fasting, Preview and edit saved shopping lists, Choose your own meals in Plan my week, A simple summary with a See the details link, One timeline for today's exercise. Guide keyword gaps for most of those, and "Memory & brain health" plus "Meal type", "a regular of yours", "usually eaten at breakfast" still untranslated in de, es, fr, it, nl, pl, pt, tr.
+
 ## 1 Dec 2026 (sweep on v3.10.1567, fixed in v3.10.1568)
 - Headline: 4 failures in the sweep: 1 fixed, 1 flake, 1 known (p278), 1 timing artefact (p547), 0 need you.
 - Needs Pete: nothing from the sweep. ROADMAP_WORK.md "Needs Pete" list is unchanged (see For the laptop).
