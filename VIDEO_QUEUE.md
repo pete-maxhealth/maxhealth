@@ -45,3 +45,9 @@ Cleanup rule when a batch is up: set the replaced old clips Private, update pinn
 
 ## Tune retired (1 Dec 2026, Pete)
 "Science Tech Corporate Full" (SoundGuru48, file 2_science_tech_corporate.mp3) got a copyright claim, "Blocked globally", on the overview video. Moved to /home/claude/voice/music_retired; 10 tunes remain (music.py finds the 30 s loop by name now). Overview re-mixed with a_encouraging_motivational_corporate (final9/overview.mp4), waiting to replace the live one. Every other clip that used that tune needs the same treatment: day_alex (today's batch, old index 1) is one; the 28 Nov batch used tracks 1-5 so about a fifth of those did too. Check Notices in Studio and re-mix each.
+
+## Tunes update (2 Dec 2026)
+- Studio claims on the 30 Nov full tour now: "Science Tech Corporate Full" (SoundGuru48, already retired) and "Tech Corporate Explainer Video" (Birthday PAPA). The Ivan Luzan "Tech" claim has gone.
+- Best guess for the Birthday PAPA claim is 1_corporate_explainer.mp3 (no tags to confirm); moved to /home/claude/voice/music_retired. If the claim survives a re-mix, look at 6_ and b_ next.
+- Added six YouTube Audio Library tunes (c1_static, c2_rain_over_kyoto_station, c3_the_theme, c4_after_sunset, c5_intergalactic, c6_van_life_rager). Survival Mode rejected by Pete. 15 tunes in rotation. Rain over Kyoto is calm: best under the long Settings video.
+- Audio Library licence covering Facebook not yet confirmed.
