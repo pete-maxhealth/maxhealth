@@ -6893,7 +6893,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1586'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1587'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -59815,6 +59815,17 @@ function mhStatRender(res) {
   return mhStatRenderBody(res) + (res.filt ? '<div style="font-size:11px;color:var(--text3);margin-top:6px;">' + res.filt.matched + ' of ' + res.filt.of + ' days matched: ' + mhStatEsc(res.filt.text) + (res.filt.run ? '. Longest run: ' + res.filt.run + ' days in a row, ending ' + mhStatEsc(res.filt.runEnd) : '') + '</div>' +
     (res.filt.inAvg != null ? '<div style="font-size:11px;color:var(--text2);margin-top:4px;line-height:1.5;">Average ' + mhStatEsc(res.filt.label) + ': <b>' + mhStatEsc(mhStatFmt(res.def.measure, res.filt.inAvg, res.filt.unit)) + '</b> on those days (' + res.filt.inN + '), <b>' + mhStatEsc(mhStatFmt(res.def.measure, res.filt.outAvg, res.filt.unit)) + '</b> on the other days (' + res.filt.outN + '). A comparison, not a cause.</div>' : '') : '');
 }
+// Bar labels: whole words, up to two lines (one when the bars are turned on their side), an ellipsis only if it still does not fit. Never cut mid-word.
+function mhStatBarLabel(label, tilted, cx, y) {
+  const t = String(label).replace(/^[^\w(]*/, '').trim(), max = tilted ? 12 : 11;
+  if (tilted) return mhStatEsc(t.length > max ? t.slice(0, max - 1).trimEnd() + '…' : t);
+  const words = t.split(/\s+/); let l1 = '', l2 = '', i = 0;
+  while (i < words.length && (l1 ? l1 + ' ' + words[i] : words[i]).length <= max) { l1 = l1 ? l1 + ' ' + words[i] : words[i]; i++; }
+  if (!l1) { l1 = words[0].slice(0, max - 1) + '…'; return mhStatEsc(l1); }
+  const rest = words.slice(i).join(' ');
+  if (rest) l2 = rest.length > max ? rest.slice(0, max - 1).trimEnd() + '…' : rest;
+  return mhStatEsc(l1) + (l2 ? '<tspan x="' + cx.toFixed(1) + '" y="' + (y + 10) + '">' + mhStatEsc(l2) + '</tspan>' : '');
+}
 function mhStatRenderBody(res) {
   const def = res.def, rows = res.rows, u = res.unit, f = v => mhStatFmt(def.measure, v, u);
   if (!rows.length) return '<div style="color:var(--text3);font-size:12px;padding:8px 0;">' + (res.filt ? 'No days matched in this period.' : 'Nothing logged in this period for this question yet.') + '</div>';
@@ -59837,8 +59848,8 @@ function mhStatRenderBody(res) {
     return '<svg viewBox="0 0 ' + W + ' ' + (H + 34) + '" style="width:100%;height:auto;display:block;">' + rows.map((r, i) => {
       const h = Math.max(2, Math.round(Math.abs(r.value) / max * (H - pad))), x = 10 + i * (bw + gap), y = H - h;
       return '<rect x="' + x.toFixed(1) + '" y="' + y + '" width="' + bw + '" height="' + h + '" rx="3" fill="' + hue + '"><title>' + mhStatEsc(r.label) + ': ' + f(r.value) + '</title></rect>' +
-        (n <= 12 ? '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (y - 4) + '" text-anchor="middle" font-size="8" fill="var(--text2)">' + mhStatEsc(Math.abs(r.value) >= 1000 ? (Math.round(r.value / 100) / 10) + 'k' : Math.round(r.value * 10) / 10) + '</text>' : '') +
-        '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H + 12) + '" text-anchor="middle" font-size="8" fill="var(--text3)" transform="rotate(' + (n > 7 ? 40 : 0) + ' ' + (x + bw / 2).toFixed(1) + ' ' + (H + 12) + ')">' + mhStatEsc(String(r.label).replace(/^[^\w]*/, '').slice(0, 9)) + '</text>';
+        (n <= 12 ? '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (y - 4) + '" text-anchor="middle" font-size="8" fill="var(--text2)">' + mhStatEsc((Math.abs(r.value) >= 1000 ? (Math.round(r.value / 100) / 10) + 'k' : Math.round(r.value * 10) / 10) + (n <= 6 && ['g', 'kg', 'mg', 'h'].includes(u) ? (u === 'h' ? ' h' : u) : '')) + '</text>' : '') +
+        '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H + 12) + '" text-anchor="middle" font-size="8" fill="var(--text3)" transform="rotate(' + (n > 7 ? 40 : 0) + ' ' + (x + bw / 2).toFixed(1) + ' ' + (H + 12) + ')">' + mhStatBarLabel(r.label, n > 7, x + bw / 2, H + 12) + '</text>';
     }).join('') + (thr > 0 ? (() => { const ty = H - thr / max * (H - pad); return '<line x1="6" x2="' + (W - 6) + '" y1="' + ty.toFixed(1) + '" y2="' + ty.toFixed(1) + '" stroke="var(--text2)" stroke-width="1" stroke-dasharray="4 3"/><text x="' + (W - 8) + '" y="' + (ty - 3).toFixed(1) + '" text-anchor="end" font-size="8" fill="var(--text2)">' + mhStatEsc((def.filter.op === 'gt' ? 'above ' : 'below ') + (thr >= 1000 ? (Math.round(thr / 100) / 10) + 'k' : thr)) + '</text>'; })() : '') + '</svg>';
   }
   if (def.output === 'line') {
