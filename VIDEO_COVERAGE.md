@@ -43,3 +43,24 @@ Other: read aloud, offline logging, water target and weather, timing suggestions
 Two videos, same persona: someone who just wants to lose weight, track exercise and sleep. Video 1 shows the simple view (what that person actually needs). Video 2 shows the same person with the full system switched on, so viewers see how much more there is and that they choose how much to see.
 App support already there: starter pack "Losing weight" (starter_packs/losing_weight_start.json: food, weight, water and plan; symptoms, treatments and advanced cards tucked away) and "Keep it simple"; every card has show/hide, so the full view is the same install with cards switched on. Persona to be picked or added (a weight-loss demo person with exercise and sleep data).
 Open: which persona; whether the full video is the rebuilt full tour or a shorter "everything on" run-through.
+
+## Pete's correction (2 Dec, 14:12): this is a Shorts library first, not just a tour
+Principle: each Short shows a DIFFERENT way to use the same tiles and data, depending on goal and circumstances, including extremes as well as run-of-the-mill people (conditions, diets, exercise, logged workouts). Related snippets get stitched into longer themed videos. The channel must also advertise the things people expect from an app like this, not only the clever extras.
+
+### 1. Tile x circumstance matrix (to build next)
+Rows: the tiles (Log, Library, Shopping, Cupboards, Plan, Move, Workouts, Sleep, Trends, Compare, Statistics, Reports, Share).
+Columns: goal and circumstance (lose weight, build muscle, strict low carb, type 2 diabetes, type 1, older person with a carer, endurance athlete, shift worker, vegetarian, budget family shop, heavy-lifting extreme, long-distance extreme, very low intake extreme...). Each cell is either an existing clip, a new clip, or "same as another cell, skip" (Pete's repeat rule). Existing demo people (Doris, Alex, John, Raj, Sam, Maria, Harold, Carol, Bill) cover some columns; extremes need new demo data. No personal health details in any clip.
+
+### 2. Stitched videos from existing snippets (no new recording)
+Examples: "Logging, six ways" (library, voice, photo, chat box, recipe, copy from History); "The kitchen that counts itself" (cupboards, shopping, use up, receipts, move to a new phone); "Know your numbers" (Trends, Compare, Statistics, Nutrient cover); "Setup and settings"; "Share and protect your data". Plus the simple v full pair.
+
+### 3. Expected baseline videos (missing, all new)
+- Import a workout FIT file (app already reads Zepp, TCX and FIT files; also Health Connect, Garmin, Withings, RingConn) and see it merge into Workouts
+- Back up your data, then restore it on a new phone (backup and restore exist and are tested, p25)
+- Share: carer, coach and clinician view; PDF report; send by QR and by code (compare the two)
+- Bring data in: CSV, receipts, wearables; take data out: your file, your data
+- Install on a phone; languages; works offline
+
+### 4. Premium teaser (new, one video)
+List from roadmap.json (public wording only): ring, watch and iPhone sync; automatic encrypted backup, same data on every phone; a live carer or clinician link; AI plans your week; AI reads your week; an AI safety net; monthly report for your care team. Close with "and more is being added all the time".
+Rules (CLAUDE.md): say "coming soon"; point only to the Tally register-interest link in the description; NO link to the Premium page until it is live.
