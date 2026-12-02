@@ -126,3 +126,15 @@ Covered: cook mode (tiramisu, planned); variety of foods (rule, no eggs or peppe
 Partial: multi-shop (shop chips and split list in c_shopping_trip, but not Library "Sold at" or the Keep/Move prompt); new ingredient + shopping list (list and Shopping complete yes, ingredient routes no); saved lists (saved, not shared); near-live (macros on adding an ingredient, no workout landing); planned meal at its time (plan shown, reminder unverified); recipes actually cooked with stock counting down (tiramisu plan).
 Open: long Settings video; encryption on transfers (QR v code); tags; two-person recipe export/import; breakfast and snack categories; voice several items; most of section B.
 Cheap closers: Sold at + Keep/Move in the shopping trip; Other phone to share the saved list; new ingredient by AI or barcode and a landing workout in the tiramisu.
+
+## Shorts duplication review (2 Dec 2026, from Studio: 49 titles read, all Public)
+Overlap clusters (no change made in Studio; proposals only):
+1. Shopping and stock (5): Use up food; Move your cupboards and list; Shopping list per shop; Cupboards count themselves; Photograph a receipt. The shopping-trip story reuses use-by, list, receipt and stock; keep these as Shorts, link them in the trip's description, and cut the trip scenes that only repeat one Short (receipt) if length needs it.
+2. Photo logging (2): "Two photos, no typing" and "A meal photo plus a few words": near-twins. Keep one (the one with the better payoff), set the other Private.
+3. Move, Workouts and One walk three answers: Move overview and Workouts list overlap; keep "One walk, three answers" (distinct) and merge Move + Workouts into one if watch time shows no difference.
+4. Recipes (3): Build a recipe; Recipe steps that follow your ingredients; Recipe ideas. The tiramisu story contains the first two end to end; keep Ideas, retire or link the other two.
+5. Settings (3): Find anything by topic; Make it yours; Health setup. The long Settings video will supersede the first two as a chapter list.
+6. Insights (3): Statistics; Insights tour; Reports and sharing; plus the new build-a-statistic clip. Statistics Short is the shallow version of build-a-statistic; keep both but retitle ("Statistics: ask your own question" for the new).
+7. Brain health x2: habits and prevention; probably fine, check the two do not repeat a middle section.
+8. Carer view and Reports and sharing share the clinician-view scene; fine as long as each opens differently.
+Page 1 order shows the overview at the top and "Use up food" second; the playlists look right.
