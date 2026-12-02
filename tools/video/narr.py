@@ -21,13 +21,13 @@ STYLE = {
 
 
 # Clips where the person talking to the app is a woman (Doris, "Logging by voice"): she gets the clip's female voice and the narrator is the man (Pete, 26 Nov 2026).
-SWAP = {'swap_ingredient', 'photo_words', 'voice_logging', 'workouts', 'sleep', 'statistics', 'nutrient_cover', 'plan_my_week', 'flagship', 'on_your_pc', 'guided_start', 'day_alex', 'day_john', 'ketosis_carbs', 'coach_summary', 'insights_tour', 'fill_gaps', 'overview', 'build_statistic'}   # 26 Nov 2026 (Pete): the male voice narrates these; any woman speaking to the app gets the clip's female voice
+SWAP = {'swap_ingredient', 'photo_words', 'voice_logging', 'workouts', 'sleep', 'statistics', 'nutrient_cover', 'plan_my_week', 'flagship', 'on_your_pc', 'guided_start', 'day_alex', 'day_john', 'ketosis_carbs', 'coach_summary', 'insights_tour', 'fill_gaps', 'overview', 'build_statistic', 'recipe_two_ways', 'keto_tiramisu'}   # 26 Nov 2026 (Pete): the male voice narrates these; any woman speaking to the app gets the clip's female voice
 
 
 # 30 Nov 2026 (Pete picked Charon and Iapetus): six voices, about the same number of clips each (50 clips: Achird 8, Charon 8, Iapetus 8, Kore 8, Sulafat 9, Vindemiatrix 9).
 # Achird keeps the eight clips already approved and in the full tour. Sixteen clips move to the two new male voices; seven of those were
 # female-narrated, so they join SWAP (the clip's own female voice then speaks to the app and the man narrates).
-MALE_NARRATOR = {'build_statistic': 'Iapetus', 'coach_summary': 'Charon', 'day_alex': 'Iapetus', 'day_john': 'Charon', 'fill_gaps': 'Iapetus', 'insights_tour': 'Charon', 'ketosis_carbs': 'Iapetus',
+MALE_NARRATOR = {'build_statistic': 'Iapetus', 'recipe_two_ways': 'Charon', 'keto_tiramisu': 'Iapetus', 'coach_summary': 'Charon', 'day_alex': 'Iapetus', 'day_john': 'Charon', 'fill_gaps': 'Iapetus', 'insights_tour': 'Charon', 'ketosis_carbs': 'Iapetus',
                  'on_your_pc': 'Charon', 'photo_words': 'Iapetus', 'swap_ingredient': 'Charon', 'code_transfer': 'Iapetus', 'compare_periods': 'Charon',
                  'shopping_list': 'Iapetus', 'stock_move': 'Charon', 'use_up': 'Iapetus', 'move': 'Charon', 'steps_plan': 'Iapetus'}
 SWAP |= {'code_transfer', 'compare_periods', 'shopping_list', 'stock_move', 'use_up', 'move', 'steps_plan'}

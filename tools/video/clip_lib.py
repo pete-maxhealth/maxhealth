@@ -46,11 +46,22 @@ def run_clip(name, lines, steps, url, setup=None, viewport=(540, 960), trim_lead
         CAP = "(t)=>{let d=document.getElementById('clipCap');if(!t){if(d)d.remove();return;}if(!d){d=document.createElement('div');d.id='clipCap';d.style.cssText='position:fixed;left:16px;right:16px;bottom:22px;z-index:99998;pointer-events:none;text-align:center;padding:12px 14px;border-radius:12px;background:rgba(14,168,117,.96);color:#fff;font:700 17px/1.3 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.45)';document.body.appendChild(d);}d.textContent=t;}"
         h.caption = lambda t='': page.evaluate(CAP, t)
         h.tap = tap; h.smooth = smooth; h.wait = lambda s: page.wait_for_timeout(int(s * 1000))
+        extras = []   # [(wav, seconds since t0)] spoken by the persona ('alan', quieter) or the phone's read-aloud ('device'), mixed over the narration (2 Dec 2026)
+        def speak(role, text):
+            p = f'{OUT}/e{len(extras)}.wav'; narr.synth(name, role, text, p)
+            g = {'alan': 0.68, 'device': 0.85}.get(role)
+            if g:
+                tmp = p + '.tmp'; narr._scale(p, tmp, g); os.replace(tmp, p)
+            with wave.open(p) as w: d = w.getnframes() / w.getframerate()
+            extras.append((p, time.time() - t0)); return d
+        h.speak = speak
+        cur = {'t': 0.0, 'd': 0.0}
+        h.wait_narr = lambda: page.wait_for_timeout(int(max(0.0, cur['d'] - (time.time() - cur['t'])) * 1000))   # hold until this step's narration line has finished
         page.goto(url); page.wait_for_timeout(3500)
         page.evaluate("var o=document.getElementById('onboardingOverlay'); if(o) o.style.display='none'")
         if setup: setup(h)
         for i, st in enumerate(steps):
-            starts.append(time.time() - t0); st(h)
+            starts.append(time.time() - t0); cur['t'] = time.time(); cur['d'] = segs[i][1] + 0.5; st(h)
             left = segs[i][1] + 0.5 - (time.time() - t0 - starts[-1])
             if left > 0: page.wait_for_timeout(int(left * 1000))
         page.wait_for_timeout(600)
@@ -75,9 +86,11 @@ def run_clip(name, lines, steps, url, setup=None, viewport=(540, 960), trim_lead
     if hires and frames: starts = [x - (frames[0][0] - t0) for x in starts]   # the video starts at its first frame, not at t0 (CDP timestamps are epoch seconds)
     lead = max(0.0, starts[0] - 0.4) if trim_lead else 0.0   # drop the page-load / setup seconds before the first line
     starts = [x - lead for x in starts]
-    cmd = ['ffmpeg', '-y'] + (['-ss', f'{lead:.2f}'] if lead else []) + ['-i', vid] + sum([['-i', s[0]] for s in segs], [])
-    fc = ''.join(f'[{i+1}:a]adelay={int(starts[i]*1000)}|{int(starts[i]*1000)}[a{i}];' for i in range(len(segs)))
-    fc += ''.join(f'[a{i}]' for i in range(len(segs))) + f'amix=inputs={len(segs)}:normalize=0,loudnorm=I=-16:TP=-1.5[aout];[0:v]scale={min(viewport[0]*2,1920)}:{min(viewport[0]*2,1920)*viewport[1]//viewport[0]//2*2}:flags=lanczos[vout]'
+    shift = (frames[0][0] - t0 if hires and frames else 0.0) + lead
+    ex_st = [max(0.0, e[1] - shift) for e in extras]; allw = [s[0] for s in segs] + [e[0] for e in extras]; allst = starts + ex_st
+    cmd = ['ffmpeg', '-y'] + (['-ss', f'{lead:.2f}'] if lead else []) + ['-i', vid] + sum([['-i', w] for w in allw], [])
+    fc = ''.join(f'[{i+1}:a]adelay={int(allst[i]*1000)}|{int(allst[i]*1000)}[a{i}];' for i in range(len(allw)))
+    fc += ''.join(f'[a{i}]' for i in range(len(allw))) + f'amix=inputs={len(allw)}:normalize=0,loudnorm=I=-16:TP=-1.5[aout];[0:v]scale={min(viewport[0]*2,1920)}:{min(viewport[0]*2,1920)*viewport[1]//viewport[0]//2*2}:flags=lanczos[vout]'
     subprocess.run(cmd + ['-filter_complex', fc, '-map', '[vout]', '-map', '[aout]', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-c:a', 'aac', '-shortest', f'{OUT}/c_{name}.mp4'], check=True, capture_output=True)
     print('DONE', f'{OUT}/c_{name}.mp4', [round(s, 1) for s in starts])
 def sheet(name, times):

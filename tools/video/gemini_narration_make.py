@@ -71,6 +71,13 @@ def lines_of(path):
             try: texts = ast.literal_eval(n.value)
             except Exception: print('  !! could not read LINES in', fn); continue
             out += [(clip, 'alba', t) for t in texts]
+    # h.speak('alan', 'words') calls inside a clip's steps (2 Dec 2026): the persona's own spoken lines and extra narrator lines; 'device' (the phone's read-aloud voice) is made locally, not here
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Call) and getattr(n.func, 'attr', '') == 'speak' and len(n.args) >= 2:
+            try:
+                role, text = ast.literal_eval(n.args[0]), ast.literal_eval(n.args[1])
+                if role in ('alan', 'alba') and clip: out.append((clip, role, text))
+            except Exception: pass
     if out and not clip: print('  !! no clip name found for', fn)
     return out
 
