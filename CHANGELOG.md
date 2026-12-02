@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1577 (2 Dec 2026)
+New (Pete, 2 Dec, asking how to delete the Hidden suggestions completely): in Shopping → Quick list → Hidden suggestions, an entry whose food is no longer in your library (the leftover "pot", "boost", "baby" kind: nothing can suggest it again) now has a red **delete** beside **show again**; it removes the entry for good. A hidden food that is still in your library only offers "show again", because deleting it from that list would just bring it back as a suggestion. p208's eggs line now expects what you chose (a portion of an item counted in "each" is one each); the tile audit accepts the two deliberate pairs (Settings tile and card for the digest; workouts). Test p611 (delete shows only for leftovers, a library food is protected, still gone after a reload); seen on screen in the dark theme only. Not checked: a real phone.
+Rollback: branch backup/pre-v3.10.1577 (revert the release commit).
+
 ## v3.10.1576 (2 Dec 2026)
 Nightly fix: (1) the Meal plan card ended up with two elements called "mealplanDetail" and "mhPlanAuto" after it re-rendered, because the "?" text moved above the card body in v3.10.1571 was left behind when the card drew a fresh copy; the card-fold routine now keeps only the newest copy (tests p406, p407, p408). (2) Three code comments named the developer as bare "Pete"; they now say Pete Spence (test p64, comment text only).
 Rollback: branch backup/pre-v3.10.1576 (revert the release commit).

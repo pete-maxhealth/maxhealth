@@ -39,7 +39,8 @@ with fresh_server() as root, sync_playwright() as pw:
     if lv(wk) != before: f.add('BUG', 'an amount that cannot be read must leave stock alone (never guess)')
     if 'could not read' not in ev("document.body.innerText"): f.add('BUG', 'an unreadable amount should be said out loud')
     log([food('Eggs', '2 portions')])
-    if lv(ek) != 4: f.add('BUG', 'portions on an item with no serving size must not guess')
+    # Pete 2 Dec 2026: leave as is - a portion of an item counted in 'each' with no serving size is one each (same rule as plan reservations, v3.10.1516)
+    if lv(ek) != 2: f.add('BUG', 'a portion of an item counted in each is one each (4 eggs, 2 portions -> 2 left)')
     # delete one, clear all
     reset(); log([food('Whey protein', '100g')]); eid = ev("state.todayLog[0].id")
     ev("id=>_doDeleteLogEntry(id)", eid)
