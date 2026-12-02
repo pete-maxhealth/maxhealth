@@ -90,7 +90,7 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 
 ## Fill missing figures (v3.10.1551/1552, 28 Nov)
 - [ ] Video 'fill_gaps' (c_fill_gaps.py, male narrator): visuals recorded and checked; needs Pete to run on the phone: `bash ~/mh_autoupdate.sh` then `python3 tools/video/gemini_narration_make.py fill_gaps`, zip and send. Then Max builds with music, Pete reviews, Max uploads.
-- [ ] Translations: new/changed strings (audit screen wording, verify badge, toasts, 'Fill and check missing nutrient figures...') are English-only in lang/*.json until a translation sweep.
+- [ ] Translations (2 Dec, v3.10.1578): audit screen done in 8 languages. STILL English: plural-count lines on the audit screen, the long Settings help paragraphs, toasts, 'Margin of error...', 'Use N as my TDEE', '90 Days'. Next: a plural-aware key, then the Settings paragraphs.
 - [ ] Phone check: audit screen fill, Library verify badge, toasts on log/shop/import.
 - [x] Channel trailer set to the new flagship (28 Nov, done). Playlists done 28 Nov (all new clips added: Start here, Logging your food, Your kitchen, Move and body, Insights, Health and sharing, Your health data, Your data, Make it yours, Recipes and cooking). Still: tour floors, pinned comments; the stale playlist counts on the channel page include deleted videos and will settle by themselves.
 
@@ -98,7 +98,6 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - [ ] Pete to push the patch from Termux, then check on the phone: Library > Auto-Categorize, a card's "category set from" badge, Settings > Fill and check missing nutrient figures (Past days card, Left for you list), Shopping > Check the cupboards count.
 - [x] Cupboards: decided with Pete 28 Nov, no list and no question: the Check the cupboards tile is gone (v3.10.1554); uncounted foods are just not counted.
 - [ ] Clips to re-check for old layouts (footage not yet inspected frame by frame): fill_gaps (audit screen gained the Past days card and Left for you list), cupboards, dup_check, stock_move, swap_ingredient, use_up (stock screens; the need-details count is now smaller). Then a short new clip "fill everything" (c_fill_everything.py named in roadmap.json, not yet written).
-- [ ] Translations: new audit strings are English only until the next translation sweep.
 - [ ] Library "category set from" badge not yet seen rendered in light and dark (text confirmed by test p594).
 
 ## Pete's notes and screenshots, 30 Nov 2026 (triaged; tick or remove as cleared)
