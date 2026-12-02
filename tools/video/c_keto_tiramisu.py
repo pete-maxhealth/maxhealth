@@ -1,0 +1,69 @@
+"""Clip (2 Dec 2026, Pete's brief): Keto tiramisu, from an empty recipe to a portion on the plate. Sam demo persona (keto pool), sample data only.
+Build from My Foods (real library numbers, nothing typed but a few letters), Voice add of one more ingredient and of the method (a stand-in microphone says the phrases),
+the recipe card with its per-serving macros and stock note, a planned meal, Cook mode run entirely by voice (every command), a 4 hour timer, Cooked a batch off stock, Log 1 serving.
+Nothing nutritional is guessed: mascarpone, coffee and sweetener are not in Sam's library, so they are not used.
+Output /home/claude/voice/clip/out_keto_tiramisu/c_keto_tiramisu.mp4"""
+import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+from clip_lib import run_clip
+LINES = [
+ "Keto tiramisu, from an empty page to a portion on the plate. In Library, tap New Recipe, and pick the ingredients from your own foods, a few letters at a time.",
+ "Each food brings its own numbers, and the recipe totals update as you go. Need one more? Tap Voice add, and just say it. Raspberries, for the top.",
+ "Now the method. Say each step out loud. You can name the recipe and set the servings out loud too, and when you are done, just say save the recipe.",
+ "In your library, the recipe shows its numbers per serving, and a stock note: your cupboards cover two batches, and the double cream is what limits it. That is already on your shopping list, so you know before you start.",
+ "Plan it for tonight, and it joins your meal plan with the numbers worked out, on top of what the day already holds.",
+ "Time to cook, with floury hands. Tap Cook, and say start. It reads the step out. Say next, back, repeat, or read step three, and it jumps straight there.",
+ "Say ingredients, and it reads them out. Ask how many servings. Say make it for four, and every amount scales to match.",
+ "This one needs four hours in the fridge. Say timer for four hours, and the countdown begins. Say pause, tap resume, or say help for the full list of commands.",
+ "Finished? Say end cooking. Tap Cooked a batch, and the ingredients come off your stock, and the leftovers get an eat-by date.",
+ "Then log a serving in one tap, and the day's numbers update. Sample data shown. Not medical advice.",
+]
+STUB = """window.SpeechRecognition = window.webkitSpeechRecognition = class { constructor(){ window.__sr = this; this.lang='en-GB'; }
+  start(){ setTimeout(()=>this.onstart && this.onstart(), 50); } stop(){ setTimeout(()=>this.onend && this.onend(), 20); } abort(){} };
+window.__say = (t)=>{ const r=[{transcript:t}]; r.isFinal=true; window.__sr.onresult({resultIndex:0, results:[r]}); }; 0;"""
+SEED = """()=>{
+ const T=(n,b,pack,serv,shop)=>mhStockTrack(n,{base:b,pack:pack,serving:serv,shop:shop});
+ T('Cream cheese','g',300,60,'Asda'); T('Double cream','g',300,50,'Asda'); T('Almonds','g',200,30,'Asda'); T('Dark chocolate, 70%','g',100,20,'Asda'); T('Raspberries','g',150,80,'Asda');
+ const L=(n,v,r)=>{mhStockSetLevel(mhShopKey(n),v); if(r) mhStockSetReorder(mhShopKey(n),r)};
+ L('Cream cheese',400); L('Double cream',60,150); L('Almonds',300); L('Dark chocolate, 70%',100); L('Raspberries',200);
+ mhStockSweep(); }"""
+def xb(label): return 'xpath=(//div[.//div[normalize-space(text())="Keto tiramisu"] and .//button[contains(.,"%s")]])[last()]//button[contains(.,"%s")]' % (label, label)
+def say(h, t, pause=1.4): h.page.evaluate("t=>window.__say(t)", t); h.wait(pause)
+def pick(h, term):
+    h.tap('#recipeBuilderModal button:has-text("My Foods")', 0.9)
+    h.page.type('#recipeLibSearch', term, delay=220); h.wait(0.9)
+    h.tap('#recipeLibPickerList > * >> nth=0', 1.2)
+def setup(h):
+    p = h.page; p.evaluate(STUB); p.evaluate(SEED); h.wait(0.5)
+def s0(h):
+    h.tap('#maintab-log', 0.8); h.tap('#logtab-library', 1.0); h.tap('button:has-text("New Recipe")', 1.5)
+    h.tap('#recipeName', 0.3); h.page.type('#recipeName', 'Keto tiramisu', delay=70); h.wait(0.4)
+    pick(h, 'cream chee'); pick(h, 'double cr')
+def s1(h):
+    pick(h, 'almonds'); pick(h, 'dark choc')
+    h.tap('#recipeVoiceBtn', 1.0); say(h, 'raspberries', 2.0); say(h, 'done', 1.2)
+def s2(h):
+    h.tap('#recipeStepVoiceBtn', 1.0)
+    for t in ['Whisk the cream cheese and double cream until smooth.', 'Fold in the ground almonds and spoon into glasses.', 'Grate the dark chocolate and add the raspberries.', 'Chill for 4 hours.']:
+        say(h, t, 1.3)
+    say(h, 'makes 4 servings', 1.0); h.wait(0.6); say(h, 'save the recipe', 2.0)
+def s3(h):
+    h.page.evaluate("var e=[...document.querySelectorAll('#view-library *')].find(x=>x.children.length<3&&x.innerText&&x.innerText.trim()=='Keto tiramisu');e&&e.scrollIntoView({block:'center',behavior:'smooth'})"); h.wait(3.5)
+def s4(h):
+    h.page.evaluate("var r=loadRecipes().find(x=>x.name==='Keto tiramisu'),n=r.servings||1,t=r.total||{};var d=localISODate();mhPlanSave((typeof mhPlanLoad==='function'?mhPlanLoad():[]).concat([{id:'pt1',date:d,time:'20:00',text:'keto tiramisu',foods:[{name:'Keto tiramisu',amount:'1 serving',kcal:Math.round(t.kcal/n),protein:Math.round(t.protein/n*10)/10,fat:Math.round((t.fat||0)/n*10)/10,carbs:Math.round(t.carbs/n*10)/10}]}]))"); h.wait(0.3)
+    h.tap('#maintab-today', 1.2); h.page.evaluate("mhPlanRender()"); h.wait(0.5)
+    h.page.evaluate("var e=document.getElementById('mealplanBodyIcon');e&&e.scrollIntoView({block:'center',behavior:'smooth'})"); h.wait(3.0)
+def s5(h):
+    h.page.evaluate("window.scrollTo({top:0})"); h.tap('#maintab-log', 0.6); h.tap('#logtab-library', 0.8)
+    h.tap(xb('Cook'), 1.5)
+    say(h, 'start', 1.5); say(h, 'next', 1.5); say(h, 'back', 1.2); say(h, 'repeat', 1.2); say(h, 'read step 3', 1.5)
+def s6(h):
+    say(h, 'ingredients', 1.5); say(h, 'how many servings', 1.5); say(h, 'make it for 4', 2.0)
+def s7(h):
+    say(h, 'go to step 4', 1.5); say(h, 'timer for 4 hours', 2.0); say(h, 'pause', 1.5)
+    h.tap('button:has-text("▶ RESUME")', 1.2); say(h, 'help', 3.0); h.page.evaluate("closeVoiceCommandHelp()"); h.wait(0.5)
+def s8(h):
+    say(h, 'end cooking', 1.5)
+    h.tap(xb('Cooked a batch'), 1.0); h.page.fill('#appPromptInput', '4'); h.wait(0.4); h.tap('#appModalConfirm', 2.0)
+def s9(h):
+    h.tap(xb('Log 1 serving'), 2.5); h.tap('button:has-text("Log this meal")', 2.5)
+run_clip('keto_tiramisu', LINES, [s0, s1, s2, s3, s4, s5, s6, s7, s8, s9], 'http://localhost:5757/?demo=sam', setup=setup, trim_lead=True)

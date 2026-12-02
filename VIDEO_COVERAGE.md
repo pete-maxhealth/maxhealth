@@ -143,3 +143,12 @@ Page 1 order shows the overview at the top and "Use up food" second; the playlis
 - No tiramisu recipe exists in the app. Sam's keto pool has Cream cheese, Double cream, Greek yoghurt, Almonds, Dark chocolate 70%, Butter, Almond milk, Whey protein; NO mascarpone, coffee or sweetener (those become the new-ingredient / voice-add moments).
 - Recipe builder "Voice add" works with a stand-in microphone (window.__say), but the demo's on-device AI answer is weak: every amount comes back as 30 g or the food's default (said "150 grams of cream cheese" -> 30 g), "almonds" matched Almond milk, "mascarpone" came back as "Sample grilled chicken". Filming it as-is would look broken. Decision: the clip stages the AI reply for the one voice-added ingredient (as the stock is staged), says so in the notes, and the narration never claims the demo AI is real. Real AI behaviour is unverified here (no key in the sandbox).
 - Candidate app fix (not made): the demo AI path ignores spoken amounts. Low priority, demo only.
+
+## Tiramisu walk, part 2 and first takes (2 Dec 2026, 18:00)
+- c_keto_tiramisu.py and c_shopping_trip.py recorded end to end (108 s and 84 s), placeholder voice (Alba), music mixed. Gemini narration not made yet: finalise the lines first (the audio file is keyed on the text), then Pete's phone.
+- Real behaviour found: cook mode voice commands all work (start, next, back, repeat, read step N, go to step N, ingredients, how many servings, make it for N, timer for X, pause, help, end cooking). Help text says "resume only works by tap" while the mic is paused; the clip taps resume to match. A 4 hour timer shows as 239:56 (minutes:seconds, no hours), a display nit worth a later fix.
+- "Cooked a batch" leaves an ingredient alone when the stock is counted in ml but the recipe amount is in grams (it never guesses a density). Double cream is counted in grams in the clip for that reason.
+- Voice add only matches foods that are in the library (raspberries, ricotta, strawberries matched; mascarpone came back as "Sample grilled chicken"; spoken amounts are ignored by the demo AI, default 30 g or the food's portion).
+- Quick list is empty for the demo people until meals are logged; the shopping clip logs three foods first.
+- Recipe card stock note reads "Stock covers 2 batches (limited by Double cream)".
+- Still not in either clip: Sold at prompt, Other phone for the saved list, adding a new ingredient by AI/barcode, a workout landing (near-live). Simple v full pair is queued.
