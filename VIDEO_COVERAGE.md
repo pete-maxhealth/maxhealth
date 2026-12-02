@@ -138,3 +138,8 @@ Overlap clusters (no change made in Studio; proposals only):
 7. Brain health x2: habits and prevention; probably fine, check the two do not repeat a middle section.
 8. Carer view and Reports and sharing share the clinician-view scene; fine as long as each opens differently.
 Page 1 order shows the overview at the top and "Use up food" second; the playlists look right.
+
+## Tiramisu walk, part 1 (2 Dec 2026, Sam demo, real app)
+- No tiramisu recipe exists in the app. Sam's keto pool has Cream cheese, Double cream, Greek yoghurt, Almonds, Dark chocolate 70%, Butter, Almond milk, Whey protein; NO mascarpone, coffee or sweetener (those become the new-ingredient / voice-add moments).
+- Recipe builder "Voice add" works with a stand-in microphone (window.__say), but the demo's on-device AI answer is weak: every amount comes back as 30 g or the food's default (said "150 grams of cream cheese" -> 30 g), "almonds" matched Almond milk, "mascarpone" came back as "Sample grilled chicken". Filming it as-is would look broken. Decision: the clip stages the AI reply for the one voice-added ingredient (as the stock is staged), says so in the notes, and the narration never claims the demo AI is real. Real AI behaviour is unverified here (no key in the sandbox).
+- Candidate app fix (not made): the demo AI path ignores spoken amounts. Low priority, demo only.
