@@ -93,7 +93,7 @@ def synth(clip, role, text, path):
     """Write the WAV for this line to `path`; return which engine made it ('gemini' or 'piper')."""
     if role == 'device':     # the app's own spoken reply: the plain, flat device voice, made here (no Gemini), as users hear it on their phone
         with wave.open(path, 'wb') as w:
-            _piper_voice('alan').synthesize_wav(text, w)
+            _piper_voice('alba').synthesize_wav(text, w)   # 2 Dec 2026 (Pete): the computerised read-aloud is Alba, not Alan
         # 2 Dec 2026 (Pete): the read-aloud must not sound like the narrator or the persona: raise the pitch and give it a small-phone-speaker band
         tmp = path + '.dev.wav'
         subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', path, '-af', 'asetrate=22050*1.18,aresample=22050,atempo=0.92,highpass=f=280,lowpass=f=3600', tmp], check=True)
