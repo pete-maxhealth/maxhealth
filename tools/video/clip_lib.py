@@ -1,14 +1,14 @@
 """Shared recorder for the demo clips (19 Nov 2026). run_clip(name, lines, steps, url, setup=None):
  lines = narration (Alba, Piper en_GB-alba-medium); steps = one function(h) per line, h has .page .tap .smooth .wait.
  Output /home/claude/voice/clip/out_<name>/c_<name>.mp4 (1080x1920). Sample data only (demo persona in url)."""
-import sys, re, time, wave, os, json, subprocess, glob
+import sys, re, time, wave, os, json, subprocess, glob, base64
 sys.path.insert(0, '/home/claude/maxhealth/tests/personas')
 from harness import fresh_server
 from playwright.sync_api import sync_playwright
 import narr
 RING = """(xy)=>{const d=document.createElement('div');d.style.cssText='position:fixed;z-index:99999;pointer-events:none;width:46px;height:46px;border-radius:50%;border:4px solid #0ea875;background:rgba(14,168,117,.25);left:'+(xy[0]-23)+'px;top:'+(xy[1]-23)+'px;transition:all .45s ease-out;opacity:1';document.body.appendChild(d);requestAnimationFrame(()=>{d.style.transform='scale(1.7)';d.style.opacity='0'});setTimeout(()=>d.remove(),600)}"""
 class H: pass
-def run_clip(name, lines, steps, url, setup=None, viewport=(540, 960), trim_lead=False):
+def run_clip(name, lines, steps, url, setup=None, viewport=(540, 960), trim_lead=False, hires=True, hide_demo_banner=True):
     assert len(lines) == len(steps)
     OUT = f'/home/claude/voice/clip/out_{name}'; os.makedirs(OUT, exist_ok=True)
     segs = []; engines = []
@@ -19,9 +19,23 @@ def run_clip(name, lines, steps, url, setup=None, viewport=(540, 960), trim_lead
     print('narration:', engines.count('gemini'), 'gemini,', engines.count('piper'), 'piper (Alba) lines', flush=True)
     with fresh_server() as root, sync_playwright() as pw:
         br = pw.chromium.launch()
-        ctx = br.new_context(viewport={'width': viewport[0], 'height': viewport[1]}, service_workers='block', record_video_dir=f'{OUT}/vid', record_video_size={'width': viewport[0], 'height': viewport[1]})
+        k = 2 if hires else 1   # 2 Dec 2026: record at double pixel density so text is sharp on a large screen, not a 540-wide recording stretched
+        if hires:   # Playwright's own recorder ignores device_scale_factor (page drawn 1x in a corner), so record the screencast ourselves at 2x
+            ctx = br.new_context(viewport={'width': viewport[0], 'height': viewport[1]}, device_scale_factor=2, service_workers='block')
+        else:
+            ctx = br.new_context(viewport={'width': viewport[0], 'height': viewport[1]}, service_workers='block', record_video_dir=f'{OUT}/vid', record_video_size={'width': viewport[0], 'height': viewport[1]})
         ctx.add_init_script("Object.defineProperty(navigator,'onLine',{get:()=>true})")
-        t0 = time.time(); page = ctx.new_page()
+        if hide_demo_banner:   # 2 Dec 2026 (Pete): the yellow DEMO strip (and its Premium link) does not belong in a public video; sample data is still stated in the narration
+            ctx.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='#demoBanner{display:none!important}';document.head.appendChild(s)})")
+        t0 = time.time(); page = ctx.new_page(); frames = []
+        if hires:
+            cdp = ctx.new_cdp_session(page)
+            def _frame(ev):
+                frames.append((ev['metadata']['timestamp'], base64.b64decode(ev['data'])))
+                try: cdp.send('Page.screencastFrameAck', {'sessionId': ev['sessionId']})
+                except Exception: pass
+            cdp.on('Page.screencastFrame', _frame)
+            cdp.send('Page.startScreencast', {'format': 'jpeg', 'quality': 92, 'maxWidth': viewport[0] * 2, 'maxHeight': viewport[1] * 2, 'everyNthFrame': 1})
         ctx.route(re.compile(r'^https?://(?!localhost)'), lambda r: r.fulfill(status=200, content_type='application/json', body='{"products":[],"count":0}'))
         h = H(); h.page = page; h.root = root; starts = []
         def tap(sel, pause=0.5):
@@ -39,8 +53,26 @@ def run_clip(name, lines, steps, url, setup=None, viewport=(540, 960), trim_lead
             starts.append(time.time() - t0); st(h)
             left = segs[i][1] + 0.5 - (time.time() - t0 - starts[-1])
             if left > 0: page.wait_for_timeout(int(left * 1000))
-        page.wait_for_timeout(600); ctx.close(); br.close()
-    vid = sorted(glob.glob(f'{OUT}/vid/*.webm'), key=os.path.getmtime)[-1]
+        page.wait_for_timeout(600)
+        if hires:
+            t_end = time.time()   # the screencast sends nothing while the page is still, so the last frame must be held until the end
+            try: cdp.send('Page.stopScreencast')
+            except Exception: pass
+        ctx.close(); br.close()
+    if hires:
+        import shutil; fd = f'{OUT}/frames'; shutil.rmtree(fd, ignore_errors=True); os.makedirs(fd); lst = []
+        for i, (ts, data) in enumerate(frames):
+            open(f'{fd}/{i:06d}.jpg', 'wb').write(data)
+            dur = (frames[i + 1][0] - ts) if i + 1 < len(frames) else max(0.6, t_end - ts)
+            lst.append(f"file '{fd}/{i:06d}.jpg'\nduration {max(dur, 0.01):.4f}")
+        lst.append(f"file '{fd}/{len(frames) - 1:06d}.jpg'")
+        open(f'{OUT}/frames.txt', 'w').write('\n'.join(lst))
+        os.makedirs(f'{OUT}/vid', exist_ok=True); vid = f'{OUT}/vid/hires.mp4'
+        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', f'{OUT}/frames.txt', '-vf', 'fps=30,format=yuv420p', '-c:v', 'libx264', '-crf', '17', vid], check=True)
+        t_first = frames[0][0]; print('frames:', len(frames), 'span', round(frames[-1][0] - t_first, 1), 's', flush=True)
+    else:
+        vid = sorted(glob.glob(f'{OUT}/vid/*.webm'), key=os.path.getmtime)[-1]
+    if hires and frames: starts = [x - (frames[0][0] - t0) for x in starts]   # the video starts at its first frame, not at t0 (CDP timestamps are epoch seconds)
     lead = max(0.0, starts[0] - 0.4) if trim_lead else 0.0   # drop the page-load / setup seconds before the first line
     starts = [x - lead for x in starts]
     cmd = ['ffmpeg', '-y'] + (['-ss', f'{lead:.2f}'] if lead else []) + ['-i', vid] + sum([['-i', s[0]] for s in segs], [])
