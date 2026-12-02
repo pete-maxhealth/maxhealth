@@ -27,7 +27,10 @@ SEED = """()=>{
  L('Cream cheese',400); L('Double cream',60,150); L('Almonds',300); L('Dark chocolate, 70%',100); L('Raspberries',200);
  mhStockSweep(); }"""
 def xb(label): return 'xpath=(//div[.//div[normalize-space(text())="Keto tiramisu"] and .//button[contains(.,"%s")]])[last()]//button[contains(.,"%s")]' % (label, label)
-def say(h, t, pause=1.4): h.page.evaluate("t=>window.__say(t)", t); h.wait(pause)
+def say(h, t, pause=1.4, reply=None):   # persona says it (quiet voice), the stand-in mic hears it, the phone reads the answer aloud (Piper 'device')
+    d = h.speak('alan', t); h.wait(d + 0.2); h.page.evaluate("t=>window.__say(t)", t)
+    if reply: h.wait(0.4); d2 = h.speak('device', reply); h.wait(max(pause, d2 + 0.3))
+    else: h.wait(pause)
 def pick(h, term):
     h.tap('#recipeBuilderModal button:has-text("My Foods")', 0.9)
     h.page.type('#recipeLibSearch', term, delay=220); h.wait(0.9)
@@ -40,7 +43,7 @@ def s0(h):
     pick(h, 'cream chee'); pick(h, 'double cr')
 def s1(h):
     pick(h, 'almonds'); pick(h, 'dark choc')
-    h.tap('#recipeVoiceBtn', 1.0); say(h, 'raspberries', 2.0); say(h, 'done', 1.2)
+    h.tap('#recipeVoiceBtn', 1.0); say(h, 'raspberries', 1.6); say(h, 'done', 1.0)
 def s2(h):
     h.tap('#recipeStepVoiceBtn', 1.0)
     for t in ['Whisk the cream cheese and double cream until smooth.', 'Fold in the ground almonds and spoon into glasses.', 'Grate the dark chocolate and add the raspberries.', 'Chill for 4 hours.']:
@@ -55,14 +58,14 @@ def s4(h):
 def s5(h):
     h.page.evaluate("window.scrollTo({top:0})"); h.tap('#maintab-log', 0.6); h.tap('#logtab-library', 0.8)
     h.tap(xb('Cook'), 1.5)
-    say(h, 'start', 1.5); say(h, 'next', 1.5); say(h, 'back', 1.2); say(h, 'repeat', 1.2); say(h, 'read step 3', 1.5)
+    h.wait_narr(); say(h, 'start', 1.0, 'Step 1. Whisk the cream cheese and double cream until smooth.'); say(h, 'next', 1.0, 'Step 2. Fold in the ground almonds and spoon into glasses.'); say(h, 'back', 1.0, 'Step 1.'); say(h, 'repeat', 1.0, 'Whisk the cream cheese and double cream until smooth.'); say(h, 'read step 3', 1.0, 'Step 3. Grate the dark chocolate and add the raspberries.')
 def s6(h):
-    say(h, 'ingredients', 1.5); say(h, 'how many servings', 1.5); say(h, 'make it for 4', 2.0)
+    h.wait_narr(); say(h, 'ingredients', 1.0, 'Cream cheese, double cream, almonds, dark chocolate, raspberries.'); say(h, 'how many servings', 1.0, 'This makes 4 servings.'); say(h, 'make it for 4', 1.5, 'Scaled to 4 servings.')
 def s7(h):
-    say(h, 'go to step 4', 1.5); say(h, 'timer for 4 hours', 2.0); say(h, 'pause', 1.5)
+    h.wait_narr(); say(h, 'go to step 4', 1.0, 'Step 4. Chill for 4 hours.'); say(h, 'timer for 4 hours', 1.2, 'Timer set for 4 hours.'); say(h, 'pause', 1.0, 'Paused.')
     h.tap('button:has-text("▶ RESUME")', 1.2); say(h, 'help', 3.0); h.page.evaluate("closeVoiceCommandHelp()"); h.wait(0.5)
 def s8(h):
-    say(h, 'end cooking', 1.5)
+    h.wait_narr(); say(h, 'end cooking', 1.0, 'Cooking ended.')
     h.tap(xb('Cooked a batch'), 1.0); h.page.fill('#appPromptInput', '4'); h.wait(0.4); h.tap('#appModalConfirm', 2.0)
 def s9(h):
     h.tap(xb('Log 1 serving'), 2.5); h.tap('button:has-text("Log this meal")', 2.5)

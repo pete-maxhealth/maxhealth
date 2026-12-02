@@ -49,12 +49,18 @@ def s4(h):
     h.tap('button:has-text("GET RECIPE IDEA")', 3.5)
 def s5(h):
     h.wait(2.0); h.tap('button:has-text("Create Recipe from this") >> nth=-1', 2.5)
+def fix_flag(h, chip, amt=None):
+    h.tap('#recipeBuilderModal >> text=Search online >> nth=0', 1.2); h.tap('text=Try AI >> nth=0', 2.2); h.tap('text=Use these values >> nth=0', 1.5)
+    if chip: h.tap('button:has-text("%s")' % chip, 0.8)
+    else:
+        h.page.locator('input[type=number]:visible').last.click(); h.page.keyboard.type(amt, delay=120); h.wait(0.6)
+    h.tap('button:has-text("LOG →")', 1.8)
 def s6(h):
     h.wait_narr()
-    h.page.evaluate("var m=document.querySelector('#recipeBuilderModal > div');m&&m.scrollTo({top:420,behavior:'smooth'})"); h.wait(1.5)
-    h.tap('#recipeBuilderModal >> text=Search online >> nth=0', 1.2); h.tap('text=Try AI >> nth=0', 2.5); h.tap('text=Use these values >> nth=0', 1.5)
-    h.tap('button:has-text("LOG →")', 2.0)
+    h.page.evaluate("var m=document.querySelector('#recipeBuilderModal > div');m&&m.scrollTo({top:420,behavior:'smooth'})"); h.wait(1.2)
+    fix_flag(h, '100g'); fix_flag(h, None, '20')
 def s7(h):
-    h.tap('#saveRecipeBtn', 2.0)
-    h.page.evaluate("var e=[...document.querySelectorAll('#view-library *')].find(x=>x.children.length<3&&x.innerText&&x.innerText.trim()=='Keto tiramisu');e&&e.scrollIntoView({block:'center',behavior:'smooth'})"); h.wait(3.0)
+    h.tap('#saveRecipeBtn', 2.0) if False else h.tap('button:has-text("Save Recipe")', 2.2)
+    h.tap('#logtab-library', 1.2)
+    h.page.evaluate("var e=[...document.querySelectorAll('#view-library *')].find(x=>x.children.length<3&&x.innerText&&/^Keto tiramisu/.test(x.innerText.trim()));e&&e.scrollIntoView({block:'center',behavior:'smooth'})"); h.wait(3.0)
 run_clip('recipe_two_ways', LINES, [s0, s1, s2, s3, s4, s5, s6, s7], 'http://localhost:5757/?demo=maria', setup=setup, trim_lead=True)
