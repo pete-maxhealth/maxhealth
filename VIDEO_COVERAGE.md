@@ -151,4 +151,4 @@ Page 1 order shows the overview at the top and "Use up food" second; the playlis
 - Voice add only matches foods that are in the library (raspberries, ricotta, strawberries matched; mascarpone came back as "Sample grilled chicken"; spoken amounts are ignored by the demo AI, default 30 g or the food's portion).
 - Quick list is empty for the demo people until meals are logged; the shopping clip logs three foods first.
 - Recipe card stock note reads "Stock covers 2 batches (limited by Double cream)".
-- Still not in either clip: Sold at prompt, Other phone for the saved list, adding a new ingredient by AI/barcode, a workout landing (near-live). Simple v full pair is queued.
+- Still not in either clip: Sold at prompt, Other phone for the saved list, adding a new ingredient by AI/barcode, a workout landing (near-live). Simple v full pair is recorded (c_simple_doris.py and c_full_doris.py, Doris, silent-cut check done; voices to be made on the phone, then upload).

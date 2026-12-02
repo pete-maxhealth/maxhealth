@@ -3,25 +3,20 @@ The page applies the 'Losing weight' start layout (the same hidden lists the fir
 Output /home/claude/voice/clip/out_simple_doris/c_simple_doris.mp4"""
 import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
 from clip_lib import run_clip, sheet
-LOSS_H = '["daymode","ketosis","macroratio","goalcheck","fasting","symptoms","treatment"]'
+LOSS_H = '["daymode","ketosis","macros","macroratio","fibre","goalcheck","fasting","symptoms","treatment","weather","stats","mealplan","guides"]'
 LOSS_T = '["mcFast","mcGKI","mcFatPct","mcMusclePct","mcBoneMass","mcHydration","mcDistance"]'
-def pin_weights(h):
-    """Recording only: a clean, steady fall for Doris's last two weeks, so the Weight card says Losing on every take."""
-    h.page.evaluate("""(()=>{const hs=(state.history||[]).filter(x=>x.weight!=null); const n=Math.min(15,hs.length); const last=hs.slice(-n);
-      last.forEach((x,i)=>{x.weight=Math.round((85.9-(1.4*i/(n-1)))*10)/10}); state.weight=84.5; saveState(); updateDashboard();})()"""); h.wait(0.8)
 
 SCR = "(t)=>{const els=[...document.querySelectorAll('*')].filter(e=>e.offsetParent&&e.scrollHeight>e.clientHeight+50&&['auto','scroll'].includes(getComputedStyle(e).overflowY)); const e=els.sort((a,b)=>b.clientHeight-a.clientHeight)[0]||document.scrollingElement; e.scrollTo({top:t,behavior:'smooth'});}"
 def scr(h, top, wait=3.0): h.page.evaluate(SCR, top); h.wait(wait)
 
 LINES = [
  "Doris wants to lose weight, and keep an eye on her walking and her sleep. That is all. So this is the simple way to use MaxedHealth.",
- "Today keeps to her weight against her target, and what she has left to eat. The cards she does not need are tucked away.",
+ "Today keeps to her weight against her target, and what she has left to eat. Everything else she has hidden with Filter, one tap each.",
  "Logging a regular breakfast is two taps from her library, and the day updates at once.",
  "Move is her walk. Tick it, put in the minutes, and the calories are worked out for her.",
  "And Insights shows her weight over time, with her sleep alongside it. Simple, and it is all she needs. Sample data shown. Not medical advice.",
 ]
 def setup(h):
-    pin_weights(h)
     h.page.evaluate("localStorage.setItem('mh_dashboard_hidden', %r); localStorage.setItem('mh_trend_cards_hidden', %r); applyDashboardOrder()" % (LOSS_H, LOSS_T)); h.wait(0.8)
 def s0(h): h.wait(3.0)
 def s1(h):

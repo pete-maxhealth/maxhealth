@@ -14,11 +14,6 @@ LINES = [
  "Settings holds the rest, from how it looks to what is shared. Start simple, grow when she wants to, and hide it all again whenever she likes. Sample data shown. Not medical advice.",
 ]
 
-def pin_weights(h):
-    """Recording only: a clean, steady fall for Doris's last two weeks, so the Weight card says Losing on every take."""
-    h.page.evaluate("""(()=>{const hs=(state.history||[]).filter(x=>x.weight!=null); const n=Math.min(15,hs.length); const last=hs.slice(-n);
-      last.forEach((x,i)=>{x.weight=Math.round((85.9-(1.4*i/(n-1)))*10)/10}); state.weight=84.5; saveState(); updateDashboard();})()"""); h.wait(0.8)
-def setup0(h): pin_weights(h)
 def s0(h): h.wait(3.0)
 def s1(h):
     scr(h, 350, 3.0)
@@ -33,5 +28,5 @@ def s3(h):
     h.tap('#maintab-insights', 1.2); h.tap('#insightstab-stats', 3.0); h.tap('#insightstab-reports', 3.5)
 def s4(h):
     h.tap('#maintab-settings', 1.0); h.tap('#settingstab-customise', 2.5); h.tap('#settingstab-manage', 3.0)
-run_clip('full_doris', LINES, [s0, s1, s2, s3, s4], 'http://localhost:5757/?demo=doris', setup=setup0)
+run_clip('full_doris', LINES, [s0, s1, s2, s3, s4], 'http://localhost:5757/?demo=doris')
 sheet('full_doris', [3, 8, 14, 22, 30, 38])
