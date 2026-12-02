@@ -6893,7 +6893,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1588'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1589'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -6955,6 +6955,22 @@ const MH_HOME = {
   }
   function sampleFor(body) {
     const t = typeof body === 'string' ? body : '';
+    // v3.10.1589: the AI ingredient lookup ("Try AI" under Online Search) used to get the generic sample text back and show "AI search failed ... not valid JSON".
+    // In a demo it now answers in the right shape: a food from the demo library (its own numbers, per 100 g) or one of a few sample pantry items, and anything else
+    // is a plainly labelled sample, never a real estimate.
+    if (/Give typical nutrition values per 100g for:/i.test(t)) {
+      const qm = t.match(/Give typical nutrition values per 100g for: \\?"([^"\\]+)\\?"/i), q = (qm ? qm[1] : 'food').trim(), ql = q.toLowerCase();
+      const PANTRY = [[/espresso|coffee/, 'Espresso coffee', 2, 0.1, 0.2, 0], [/sweeten|erythritol|stevia/, 'Sweetener, erythritol', 0, 0, 0, 0]];
+      let out = null; const pm = PANTRY.find(x => x[0].test(ql));
+      if (pm) out = { name: pm[1], kcal: pm[2], protein: pm[3], fat: pm[4], carbs: pm[5] };
+      if (!out) { try {
+        const words = ql.split(/[^a-z]+/).filter(w => w.length > 2); let best = null, score = 0;
+        generateDemoLibrary().forEach(f => { const toks = f.name.toLowerCase().replace(/,/g, '').split(' ').filter(w => w.length > 2); let h = 0; toks.forEach(tk => { if (words.some(w => w === tk || w + 's' === tk || w === tk + 's')) h++; }); if (h > score) { score = h; best = f; } });
+        if (best) { const g = parseInt(best.portion, 10) || 100, k = 100 / g, r1 = v => Math.round((v || 0) * k * 10) / 10; out = { name: best.name, kcal: Math.round((best.kcal || 0) * k), protein: r1(best.protein), fat: r1(best.fat), carbs: r1(best.carbs) }; }
+      } catch (e) {} }
+      if (!out) out = { name: q + ' (sample numbers)', kcal: 100, protein: 5, fat: 5, carbs: 10 };
+      return { content: [{ type: 'text', text: JSON.stringify(out) }] };
+    }
     if (/multiCheck/.test(t)) {
       const txt = 'KCAL: 420\nPROTEIN: 30\nFAT: 22\nCARBS: 25\nNOTE: ' + NOTE;
       return { claude: { ok: true, text: txt }, gemini: { ok: true, text: txt }, openai: { ok: true, text: txt } };
@@ -6969,6 +6985,10 @@ const MH_HOME = {
       ], message: NOTE + ' Real estimates come from your own AI key, or Premium.' }) }] };
     }
     if (/recipe assistant/i.test(t)) {
+      // v3.10.1589: asking for a tiramisu in a demo gets a tiramisu (every other request still gets the sample traybake), so "Try something new" shows a recipe that matches the request.
+      if (/a recipe for [^.]*tiramisu/i.test(t)) return { content: [{ type: 'text', text: JSON.stringify({ title: 'Keto tiramisu', intro: NOTE,
+        servings: 4, ingredients: [ { name: 'cream cheese', amount: 250, unit: 'g' }, { name: 'double cream', amount: 150, unit: 'g' }, { name: 'almonds', amount: 60, unit: 'g' }, { name: 'dark chocolate, 70%', amount: 20, unit: 'g' }, { name: 'raspberries', amount: 80, unit: 'g' }, { name: 'espresso coffee', amount: 100, unit: 'g' }, { name: 'sweetener, erythritol', amount: 20, unit: 'g' } ],
+        method: ['Whisk the cream cheese, double cream and sweetener until smooth.', 'Dip the ground almonds in the cooled espresso and press into four glasses.', 'Spoon the cream over and grate the dark chocolate on top.', 'Add the raspberries.', 'Chill for 4 hours.'] }) }] };
       return { content: [{ type: 'text', text: JSON.stringify({ title: 'Sample: lemon chicken traybake', intro: NOTE,
         servings: 2, ingredients: [ { name: 'chicken thighs', amount: 400, unit: 'g' }, { name: 'lemon', amount: 1, unit: 'whole' }, { name: 'garlic', amount: 2, unit: 'clove' }, { name: 'olive oil', amount: 1, unit: 'tbsp' } ],
         method: ['Heat the oven to 200C.', 'Toss everything in a tray.', 'Roast for 35 minutes.'] }) }] };
