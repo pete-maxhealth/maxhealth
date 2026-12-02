@@ -67,3 +67,14 @@ Rules (CLAUDE.md): say "coming soon"; point only to the Tally register-interest 
 
 ### Premium teaser: list was UNDER-SELLING (Pete, 2 Dec 14:16)
 Add to the teaser: shared shopping list and cupboards across a household (decided 23 Nov: merge for shared household things only; personal data never shared unless ticked); one licence for the whole family (up to 5 devices, decided 19 Nov); a much bigger AI allowance, no key of your own needed; support that answers you first. Drafted in roadmap.json on this branch (premium-household, premium-family, premium-ai-allowance, premium-support), coming-soon page rebuilt on this branch only. Wording awaits Pete's OK; "support" is a promise he must be happy to keep. No prices in the teaser.
+
+## Pete's notes, 2 Dec 14:34 (more gaps and rules)
+Rules for every clip from now on:
+- VARIETY OF FOODS: eggs appear in 7 clips (21 mentions: cupboards, day_raj, flagship, ketosis_carbs, overview, stock_move, voice_logging). Use a different food per clip across cuisines, diets and budgets; no repeats.
+- Show-off examples only: no "adding peppers as a meal" (peppers are in on_your_pc and pep_logging; replace with something with a visible payoff, e.g. a real dinner, a recipe, a big shop, a stress-test day).
+New videos and clips needed:
+1. Sold at / more than one shop (v3.10.1580-1583): the Library "Sold at" chips, and what happens when the same food is wanted on two active shops of one outing (asks Keep it at / Move it to / Open the ingredient; a hidden shop is never asked). Missing from my "what's new" summary; must be in the next What's new edition and a Short.
+2. Settings: a separate, LONG video for serious users, one chapter per Settings group, what every setting does (Me and targets, AI and alerts, Health tracking, About and setup, Advanced, Data, Tableware, Carer and clinician, Premium...). Not a Short.
+3. Encryption on transfers (verified in maxhealth.html: send by code seals the data with AES-GCM under a key made from the 8 code characters via PBKDF2, so the server only holds ciphertext; a wrong key or altered data is refused). Show it inside the QR-v-code compare clip. Wording must match the code exactly; no stronger claims.
+4. Tags: what the tag system is and what it is used for (guide: "Tags are data too": treatment, exercise, occasion tags feed Reports, Treatment Analysis and Compare). One clip plus a place in Reports.
+5. Near-live use: why you enter steps, exercise and everything else, and how daily macros recalculate on the fly. Two ways to use the app: enter once a day, or bring in third-party data intermittently (watch, ring, files). Show the macros changing when a workout lands. One clip.
