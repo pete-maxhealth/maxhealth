@@ -4,10 +4,10 @@ import sys, re, json, base64; sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from clip_lib import run_clip, sheet
 LINES = [
  "Moving your data to a new phone? There are two ways, and you choose. Open Settings, then Phone to phone, and pick what to share. Here it is the food library.",
- "The first is free, and needs no internet. Show codes puts a stream of QR codes on this screen, and the other phone simply scans them.",
+ "The first is free to send, and needs no internet. Show codes puts a stream of QR codes on this screen, and the other phone simply scans them.",
  "You see a preview before anything changes, so nothing is replaced by surprise, and the whole transfer can be undone.",
  "The second is Send by code. The app locks your data on the phone, then shows a short code. The first half finds the transfer. The second half is the key, and it never leaves your devices.",
- "So QR is the no-internet, no-account way, and code is the one that works across the internet, on any phone or PC. Sending by code is a Premium feature, and receiving is free for anyone. Sample data shown. Not medical advice.",
+ "So QR is the no-internet, no-account way, and sending by QR is free. Code is the one that works across the internet, on any phone or PC. Sending by code is a Premium feature, and receiving is free for anyone. Sample data shown. Not medical advice.",
 ]
 tok = base64.urlsafe_b64encode(json.dumps({'id': 'x', 'tier': 'premium', 'exp': 4102444800}).encode()).decode().rstrip('=') + '.sig'
 STORE = {}

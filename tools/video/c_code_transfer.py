@@ -6,7 +6,7 @@ LINES = [
  "On the first device, tap Send by code. The app locks your data on the phone, then shows a code of sixteen letters and numbers.",
  "On the other device, open Receive by code and type it in. The first half finds the transfer. The second half is the key, and it never leaves your devices, so nobody else can read what was sent.",
  "You see a preview first. Nothing is replaced, and you can undo the whole transfer.",
- "No internet? Save a locked file with your own passphrase and send it any way you like. Receiving is free for anyone. Sending is a Premium feature. Sample data shown. Not medical advice.",
+ "No internet? Save a locked file with your own passphrase and send it any way you like. Sending by QR is free, and receiving is free for anyone. Sending by code is a Premium feature. Sample data shown. Not medical advice.",
 ]
 tok = base64.urlsafe_b64encode(json.dumps({'id': 'x', 'tier': 'premium', 'exp': 4102444800}).encode()).decode().rstrip('=') + '.sig'
 STORE = {}

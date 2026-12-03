@@ -4,7 +4,7 @@ import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
 from clip_lib import run_clip, sheet
 LINES = [
  "Some days are different. A trip, a bad day, an event, a treatment. Tags let you say so, in one tap, so the numbers get the context they need.",
- "On Today, Day mode has an Occasion button. Tap it, and the tags are right there. Travel, social event, illness, hospital day, fasting. Pick what applies.",
+ "On Today, Day mode has an Occasion button. Tap it, and the tags are right there. Travel, social event, illness, hospital day, treatment. Pick what applies.",
  "That tag stays on the day. Later, when a chart or a report looks odd, you can see why, and compare the tagged days with the rest.",
  "And the tags are yours to look after. Manage tags lets you rename one everywhere it was used, merge two into one, or remove one, without touching anything else you logged. Sample data shown. Not medical advice.",
 ]
