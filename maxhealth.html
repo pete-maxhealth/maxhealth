@@ -6893,7 +6893,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1592'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1593'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -9269,6 +9269,7 @@ function buildLibraryEditFormHtml(f, origIdx) {
           data-orig-carb="${f.carbs||0}" data-orig-fibre="${f.fibre||0}" data-orig-polyols="${f.polyols||0}"
           oninput="scaleLibraryEditPortion(${origIdx},this)">
       </div>
+      ${isMealEntry(f) ? '' : mhUsualEditHtml(f, origIdx)}
       <div style="margin-bottom:8px;"><div style="font-size:10px;color:var(--text3);margin-bottom:4px;font-family:Space Mono,monospace;">MEAL TYPE <span style="text-transform:none;">${mhLangT(isMealEntry(f) ? '(used by Plan my week)' : '(Breakfast or Light lunch: Plan my week builds meals from these)')}</span></div>${mhRoleChips('lib-edit-role-' + origIdx, f.role)}</div>
       ${isMealEntry(f) ? '' : mhSoldAtHtml('lib-edit-sold-' + origIdx, f.shops)}
       <div style="margin-bottom:6px;">
@@ -9630,7 +9631,7 @@ function showLibraryPortionSelector(f, index) {
   modal.id = 'libraryPortionModal';
   modal.style.cssText = 'position:fixed;inset:0;z-index:500;background:rgba(0,0,0,0.6);display:flex;align-items:flex-end;';
   modal.innerHTML = `
-    <div style="background:var(--surface);border-radius:16px 16px 0 0;width:100%;padding:20px 16px 32px;">
+    <div style="background:var(--surface);border-radius:16px 16px 0 0;width:100%;padding:20px 16px 32px;max-height:92vh;max-height:92dvh;overflow-y:auto;box-sizing:border-box;">
       <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;">Log from Library</div>
       <div style="font-size:17px;font-weight:600;color:var(--text);margin-bottom:12px;">${f.name}</div>
 
@@ -9642,6 +9643,7 @@ function showLibraryPortionSelector(f, index) {
             oninput="scaleLibraryPortion(${index}, this.value)">
           <div style="font-size:13px;color:var(--text3);">g / ml</div>
         </div>
+        <div id="libUsualPills" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">${mhUsualPillsHtml(index, f, basePortion)}</div>
         <div style="display:flex;gap:10px;margin-top:10px;font-size:12px;font-family:Space Mono,monospace;flex-wrap:wrap;" id="libPortionMacros">
           <span style="color:var(--blue);" id="libKcal">${f.kcal}kcal</span>
           <span style="color:var(--green);" id="libProt">${f.protein}g P</span>
@@ -9665,6 +9667,58 @@ function showLibraryPortionSelector(f, index) {
   modal.onclick = e => { if (e.target === modal) modal.remove(); };
 }
 
+// ── Usual portions (v3.10.1593, Pete Spence 3 Dec 2026) ─────────────────────────────────────────
+// A library food keeps ONE base portion (the Portion box, macros are per that) plus a short list of usual amounts,
+// f.portions = [45, 60, 120] (g or ml, ascending). They show as tappable pills when you log it from the Library, so
+// nothing needs typing; "+ Save 45g" under the amount adds the amount you just used. Adding never replaces the others.
+// Numbers only, nothing is estimated: the macros are the food's own, scaled the same way as a typed amount.
+const MH_USUAL_MAX = 8;
+function mhUsualUnit(f) { return /\d\s*ml\b/i.test(String((f && f.portion) || '')) ? 'ml' : 'g'; }
+function mhUsualGet(f) {
+  const a = Array.isArray(f && f.portions) ? f.portions : [];
+  return [...new Set(a.map(Number).filter(n => n > 0 && n <= 5000).map(n => Math.round(n * 10) / 10))].sort((x, y) => x - y).slice(0, MH_USUAL_MAX);
+}
+function mhUsualPillsHtml(index, f, current) {
+  const u = mhUsualUnit(f), base = _parsePortionGrams(f.portion) || 100, list = mhUsualGet(f), cur = Math.round((parseFloat(current) || 0) * 10) / 10;
+  const amounts = [...new Set([base].concat(list))].sort((x, y) => x - y);
+  const pill = g => `<button class="btn-neutral" onclick="mhUsualPick(${index},${g})" style="padding:5px 11px;border-radius:20px;font-size:12px;white-space:nowrap;${g === cur ? 'border-color:var(--accent);color:var(--accent);' : ''}">${g}${u} <span style="color:var(--text3);font-size:11px;">${Math.round((f.kcal || 0) * g / base)}kcal</span></button>`;
+  const canSave = cur > 0 && !amounts.includes(cur) && list.length < MH_USUAL_MAX;
+  return amounts.map(pill).join('') + (canSave ? `<button class="btn-neutral" onclick="mhUsualSave(${index})" style="padding:5px 11px;border-radius:20px;font-size:12px;white-space:nowrap;border-style:dashed;">＋ Save ${cur}${u}</button>` : '');
+}
+function mhUsualPillsRefresh(index, grams) {
+  const host = document.getElementById('libUsualPills'), f = loadLibrary()[index];
+  if (host && f) host.innerHTML = mhUsualPillsHtml(index, f, grams);
+}
+function mhUsualPick(index, g) {
+  const inp = document.getElementById('libPortionInput'); if (!inp) return;
+  inp.value = g; scaleLibraryPortion(index, g);
+}
+function mhUsualSave(index) {
+  const lib = loadLibrary(), f = lib[index], inp = document.getElementById('libPortionInput'); if (!f || !inp) return;
+  const g = Math.round((parseFloat(inp.value) || 0) * 10) / 10; if (!(g > 0)) return;
+  const before = mhUsualGet(f);
+  if (before.includes(g) || before.length >= MH_USUAL_MAX) return;
+  f.portions = before.concat(g).sort((x, y) => x - y); saveLibrary(lib);
+  mhUsualPillsRefresh(index, g);
+  showToast(`${g}${mhUsualUnit(f)} saved as a usual portion ✓`, 'Undo', () => { const l2 = loadLibrary(); if (l2[index]) { l2[index].portions = before; if (!before.length) delete l2[index].portions; saveLibrary(l2); mhUsualPillsRefresh(index, parseFloat((document.getElementById('libPortionInput') || {}).value) || g); mhUsualEditRefresh(index); } }, 5000);
+}
+// Library edit form: the same list as chips with a cross each, plus a number box as the last resort.
+function mhUsualEditHtml(f, idx) {
+  const u = mhUsualUnit(f), list = mhUsualGet(f);
+  const chips = list.length ? list.map(g => `<span class="occasion-tag" style="margin:2px;">${g}${u}<span class="mh-x" onclick="mhUsualRemove(${idx},${g})" title="Remove" style="margin-left:6px;cursor:pointer;">✕</span></span>`).join('') : `<span style="font-size:12px;color:var(--text3);">None yet. Log it from the Library and tap ＋ Save under the amount.</span>`;
+  return `<div id="lib-edit-usual-${idx}" style="margin-bottom:8px;"><div style="font-size:10px;color:var(--text3);margin-bottom:4px;font-family:Space Mono,monospace;">USUAL PORTIONS <span class="mh-q" title="Details" onclick="var x=document.getElementById('lib-edit-usual-help-${idx}');x.style.display=x.style.display==='none'?'block':'none'">?</span></div>`
+    + `<div id="lib-edit-usual-help-${idx}" style="display:none;font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:6px;">Amounts you often eat of this food. They appear as tap-to-use pills when you log it from the Library, so you do not have to type the amount. Adding one never replaces another. Up to ${MH_USUAL_MAX}. The food's numbers are unchanged: they are scaled from its Portion.</div>`
+    + `<div style="display:flex;flex-wrap:wrap;align-items:center;">${chips}</div></div>`;
+}
+function mhUsualEditRefresh(idx) { const host = document.getElementById('lib-edit-usual-' + idx), f = loadLibrary()[idx]; if (host && f) host.outerHTML = mhUsualEditHtml(f, idx); }
+function mhUsualRemove(idx, g) {
+  const lib = loadLibrary(), f = lib[idx]; if (!f) return;
+  const before = mhUsualGet(f), after = before.filter(x => x !== g);
+  if (after.length) f.portions = after; else delete f.portions;
+  saveLibrary(lib); mhUsualEditRefresh(idx);
+  showToast(`${g}${mhUsualUnit(f)} removed`, 'Undo', () => { const l2 = loadLibrary(); if (l2[idx]) { l2[idx].portions = before; saveLibrary(l2); mhUsualEditRefresh(idx); } }, 5000);
+}
+
 function scaleLibraryPortion(index, gramsStr) {
   const lib = loadLibrary();
   const f = lib[index];
@@ -9682,6 +9736,7 @@ function scaleLibraryPortion(index, gramsStr) {
   if (el('libFibre'))   { el('libFibre').style.display   = fibre   ? '' : 'none'; el('libFibre').textContent   = fibre + 'g fibre'; }
   if (el('libPolyols')) { el('libPolyols').style.display = polyols ? '' : 'none'; el('libPolyols').textContent = '🍬 ' + polyols + 'g polyols'; }
   if (el('libRemainingToday')) el('libRemainingToday').innerHTML = _remainingTodayLine(kcal, prot, fat, carb, polyols);
+  mhUsualPillsRefresh(index, grams);
 }
 
 function logLibraryWithPortion(index) {
