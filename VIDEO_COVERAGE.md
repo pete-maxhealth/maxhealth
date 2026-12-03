@@ -158,3 +158,5 @@ c_simple_doris, c_full_doris (simple v full, Doris), c_qr_or_code (QR v code, Sa
 Recorded 3 Dec (morning): c_tags (Priya), c_settings_tour (Tom, the long Settings video), voices pending. Still open: Sold at, Other phone, two-person recipe export, breakfast/snack categories, voice several items, chains 3 to 5, FIT import (needs fitdecode), most of section B.
 
 - 3 Dec 2026 (afternoon): tags and settings_tour voiced (Iapetus etc.), music 8_tech_explainer_background_loop / c2_rain_over_kyoto_station, published public. simple_doris re-uploaded with b_corporate_music (old copy with 3_tech claim still public, to go Private).
+
+- 3 Dec 2026 (late): c_gpx_import.py recorded (Alex; invented GPX imported via the real helper; route coloured by heart rate and per-km splits). Narration still Piper until Gemini lines are made on the phone. Note: imported GPX shows "From Zepp" on the numbers card, check why.
