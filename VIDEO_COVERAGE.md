@@ -90,7 +90,10 @@ Pete's new items, checked against the app:
 Found by me in the app, no clip yet:
 - Voice logging several items in one go ("say the next item, or done"): the existing voice clip shows one meal; add the multi-item case.
 - Lab Results, Report Profiles, Notifications, Idle timeout, Organisation branding, Settings change log, Redo setup wizard, Missing data and coverage, Wearable history, Restore from backup, Health Connect settings, Keep it running, Screen check, Language packs: all belong in the long Settings video.
-- What if, Activity credit balance, Weight vs protocol, Your Journey, Exercise over time, Weekly workouts, Patterns and routine, Macro advice, Dashboard guides.
+- (3 Dec 2026, overnight batch: scripts written and rendered with the Alba placeholder voice, NOT yet voiced, uploaded or filed.)
+  - Done as scripts: usual_portions; move_insights (What if, Exercise over time, Your Journey); insights_more (Weekly workouts, Patterns and routine, Weight vs protocol, Activity credit balance); help_and_macros (Dashboard guides, Something confused me, Macro advice); settings_records (Lab results, Report profiles, Settings change log, Missing data and coverage, Wearable history); settings_setup (Notifications, Idle timeout, Organisation branding, Keep running, Screen check, Redo setup wizard).
+  - Still to build: Restore from backup, Health Connect settings, Language packs (Settings); multi-shop Sold at with Keep/Move; saved lists shared to another phone; two-person recipe export/import; breakfast/snack categories; voice multi-item logging; planned-meal reminder; chains 1-8; FIT import; the cook-for-4 beat (needs Pete to say what it means).
+  - Next steps for the six: Gemini voices, an unused music track each (4_explainer_buzz, 5_technology_news, 6_corporate_marimba_explainer; avoid 3_tech and 7_tech_circuit), copyright check at upload, then playlists.
 Rule for all of them: different food each time (no eggs, no peppers), a visible payoff, real UI only.
 
 ## Cross-section chains (Pete, 2 Dec 14:50 and 14:54): sections feeding each other, one persona per chain
