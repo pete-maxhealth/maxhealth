@@ -152,3 +152,7 @@ Page 1 order shows the overview at the top and "Use up food" second; the playlis
 - Quick list is empty for the demo people until meals are logged; the shopping clip logs three foods first.
 - Recipe card stock note reads "Stock covers 2 batches (limited by Double cream)".
 - Still not in either clip: Sold at prompt, Other phone for the saved list, adding a new ingredient by AI/barcode, a workout landing (near-live). Simple v full pair is recorded (c_simple_doris.py and c_full_doris.py, Doris, silent-cut check done; voices to be made on the phone, then upload).
+
+## 3 Dec 2026 (night): clips recorded, waiting for Gemini voices
+c_simple_doris, c_full_doris (simple v full, Doris), c_qr_or_code (QR v code, Sam), c_your_data (Data tab: bring in, move or back up, check), c_premium_teaser (HOLD until Pete approves the Premium wording). All recorded with the Alba draft voice; the first Gemini zip Pete sent held other clips' lines, not these five, so the phone fetch was probably stale (use the explicit refspec in the command). FIT import is NOT recorded: FIT parsing needs `fitdecode`, which the demo does not have, so a truthful clip is not possible yet.
+Still open after this batch: Sold at, Other phone, tags, two-person recipe export, breakfast/snack categories, voice several items, long Settings video, chains 3 to 5, most of section B.
