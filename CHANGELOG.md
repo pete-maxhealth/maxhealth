@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1592 (3 Dec 2026)
+Code comments only (nothing the app does changed): three comments added on 2 Dec named the developer as bare "Pete"; they now say Pete Spence (p64 guards this). Found by the nightly sweep. Also the p610 test no longer races the app's own background workout loads (test only).
+Rollback: branch backup/pre-v3.10.1592 (revert the release commit).
+
 ## v3.10.1591 (2 Dec 2026)
 Demo data: the sample history is now kept newest first, the same order the real app uses (it was built oldest first). Because of that the Weight card's 14-day trend compared today's weight with today's own entry, so for a weight-loss persona such as Doris the verdict flipped between "Losing", "Flat, not progressing toward loss target" and "Gaining, moving away from loss target" from one demo load to the next. Found while recording the simple v full videos. The random scatter on each persona's sample weights is also scaled to that persona's own slope now (it was a flat plus or minus 0.2 kg). Demo only; the real app's own history order and verdict logic are untouched. Checked: 30 demo loads of Doris, then the demo, theme and library persona tests. Rollback: branch backup/pre-v3.10.1591.
 

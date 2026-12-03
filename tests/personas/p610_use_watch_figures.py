@@ -16,6 +16,9 @@ with fresh_server() as root, sync_playwright() as pw:
     ev = page.evaluate
     ev("startDemoMode('alex')"); page.wait_for_timeout(3800)   # past the 2.5 s workouts load, so nothing overwrites what the test sets
     ev("document.getElementById('maintab-today').click()"); page.wait_for_timeout(400); ev("switchSubTab('today','move')"); page.wait_for_timeout(600)
+    # the app's own workout loads (startup timer, demo start, Move tab) finish at slightly different times and each one resets the session list to the stored rows;
+    # let the ones already started land, then stop new ones, so only the rows this test sets are ever in the list
+    page.wait_for_timeout(3000); ev("window.mhWoLoad = async () => _woAll")
     ev("""(() => { const a = getActivities(); a.forEach(x => { if (x.type === 'walking') { x.enabled = true; x.duration = '60'; x.distance = '5'; x.distanceUnit = 'miles'; } else if (x.type !== 'resistance') { x.enabled = false; x.duration = ''; } }); saveActivities(a); })()""")
     sess = lambda key, hh, mm, mins, m, typ='Walking', origin='file', src='Zepp': {'key': key, 'start': f"{{D}}T{hh}:{mm}:00", 'end': f"{{D}}T{hh}:{mm}:00", 'type': typ, 'duration_min': mins, 'distance_m': m, 'origin': origin, 'source': src}
     def setrows(rows):
