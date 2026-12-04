@@ -33,12 +33,13 @@ with fresh_server() as root, sync_playwright() as pw:
     import json, glob
     for lp in sorted(glob.glob('lang/*.json')):
         d = json.load(open(lp, encoding='utf-8'))
-        for k in ('Try it first', 'Try it in the demo', 'Watch it on video', 'Read how it works'):
+        for k in ('Try it first', 'Try it in the demo', 'Watch it on video', 'Read how it works', 'More videos on YouTube'):
             if not d.get(k): f.add('BUG', '9: ' + lp + ' has no translation for ' + k)
     # 5 (v3.10.1602): every tile entry with a clip links to it online, and only to it
     for k, vid in {'carerclinician':'GH2FIpg9S2Y','tableware':'H_VuCBParPs','statsintro':'fY2eo6Wta5E','xfer':'SeZhkDB8ol4','impqr':'SeZhkDB8ol4','xfercode':'M0t8QjvM83U','langnote':'opGG-3lMYHU','hcopen':'FuIRddFKg3U','stepsplan':'78NvyX4psrA','nutrientcover':'ZMMc59sKg1A','recipesexplainer':'UxdrxP2huFw'}.items():
         b = ev("mhTryItBox('%s')" % k)
         if 'watch?v=' + vid not in b: f.add('BUG', '10: ' + k + ' does not link to its clip')
+        if 'youtube.com/@petespence8577' not in b or 'More videos on YouTube' not in b: f.add('BUG', '13: ' + k + ' has no channel link')
         if ('Try it in the demo' in b) != (k in ('statsintro','carerclinician','hcopen','stepsplan')): f.add('BUG', '11: ' + k + ' offers a demo that is not set up')
     # the box really shows inside a live help (Settings > Data > Move files out)
     ev("switchTab('settings')"); page.wait_for_timeout(600); ev("document.getElementById('settingstab-import') && document.getElementById('settingstab-import').click()"); page.wait_for_timeout(800)
