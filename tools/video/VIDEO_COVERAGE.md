@@ -1,3 +1,4 @@
 - sold_at: rendered 4 Dec (Library Sold at chips, clash dialog Keep then Move, toast). Awaiting Gemini voices from Pete.
 - Published public 4 Dec 2026: language_packs opGG-3lMYHU (Make it yours), recipe_variation _sL8hM6sL8U (Logging your food), sold_at kd9qi5DmdH8 (Logging your food). Channel check after: 70 Shorts + 3 videos, all Public, no private/draft left.
 - shop_other_phone: built 4 Dec (Shopping > Other phone > Phone to phone QR with list + cupboards). Needs Gemini voices. NOTE: Shopping 'Add to the list' card must be opened first when the list has items.
+- breakfast_tags: built 4 Dec (Plan my week > Breakfast & lunch foods, Tom). Needs Gemini voices. two-person recipe export/import: no separate feature found (recipes travel via the Phone to phone QR scope); treated as covered by qr_or_code / stock_move / shop_other_phone.
