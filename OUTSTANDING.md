@@ -8,7 +8,9 @@
 - [x] 4 Dec: v3.10.1598 recipe variation wording + guide released; copyright claim sorted by Pete; Insights playlist confirmed; cook-for-4 beat covered by the Plan my week clip; Restore and Health Connect clips voiced and published.
 - [x] 4 Dec: recipe variation, Language packs and Sold at clips published (public).
 - [ ] Put published video ids into MH_TRY_IT where a tile has a matching clip; translations for the three Try it first labels; Settings search entry.
-- [ ] Built, waiting for Pete's Gemini voices (then music, upload): shop_other_phone (Shopping > Other phone), breakfast_tags (Plan my week > Breakfast & lunch foods).
+- [ ] Voiced and mixed, waiting for Pete's OK to upload: shop_other_phone, breakfast_tags (in /home/claude/voice/final_dec4f).
+- [ ] digest clip (This week at a glance) is rendered but never voiced: needs Gemini voices, then upload, then its id into MH_TRY_IT.digest.video.
+- [x] 4 Dec: v3.10.1599 (3rd photo label) and v3.10.1600 (Try it first translations) released.
 - [ ] Clips still to decide/build: voice multi-item logging (c_voice_logging already exists; check it covers several foods in one sentence), planned-meal reminder (feature not found in the app yet), chains 1-8 (Max lost the definition in a context reset: Pete to say what they are). Covered already, dropped: two-person recipe export/import (travels via the Phone to phone clips), FIT import (the GPS workout file clip).
 - [ ] Tour hub description lines, pinned comments, playlists, channel trailer check.
 - [ ] Switch device (Premium): last in the queue; groundwork first (stable ids, edited-times, remembered deletions).
