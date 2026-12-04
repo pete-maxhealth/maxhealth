@@ -29,6 +29,11 @@ with fresh_server() as root, sync_playwright() as pw:
     if ev("document.getElementById('zr').getAttribute('aria-label')") != 'Close': f.add('BUG', 'x label should be Close')
     ev("document.getElementById('zr').focus()"); page.keyboard.press('Enter'); page.wait_for_timeout(100)
     if ev("window._zr") != 1: f.add('BUG', 'Enter should click a labelled icon control')
+    # a search box's ✕ empties the box, so it must not be read out as Close
+    ev("openFoodSearch()"); page.wait_for_timeout(900)
+    names = ev("[...document.querySelectorAll('#foodSearchOverlay .mh-x, #foodSearchOverlay .mh-x-close')].filter(e => e.offsetParent !== null).map(e => e.getAttribute('aria-label'))")
+    if names != ['Clear', 'Close']: f.add('BUG', f'food search clear/close names wrong: {names}')
+    ev("closeFoodSearch()")
     # Spanish
     ev("mhLangSet('es')"); page.wait_for_timeout(3500); ev("localStorage.setItem('mh_onboarded','1')")
     ev("document.body.insertAdjacentHTML('beforeend', '<span id=\"zs\" onclick=\"0\">✕</span>')"); page.wait_for_timeout(900)
