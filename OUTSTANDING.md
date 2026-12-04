@@ -25,7 +25,7 @@
 - Files for the three clips are already in Pete's laptop Videos folder (workouts_v2, two_photos_v2, compare_foods_v2). The browser file picker cannot be driven from here: Pete drags them into Studio, then Max sets titles, descriptions, playlists.
 - Playlist check: the three new clips went into Move and body / Logging your food / Insights; confirm each playlist shows them once.
 
-## Videos: all 49 clips uploaded by Pete (28 Nov 2026 13:42) as drafts; ALL 49 PUBLISHED with titles/descriptions (28 Nov); 59 old versions deleted at Pete's OK (replaced Shorts + old private PC clip). Still to do: channel trailer (old flagship RLXgY6jHeEY was deleted: set the new 'One walk, three answers' as trailer), playlists, tour floors, pinned comments; 20-min tour private, 70-min tour private and 3:07 Stats private left in place
+## Videos: all 49 clips uploaded by Pete (28 Nov 2026 13:42) as drafts; ALL 49 PUBLISHED with titles/descriptions (28 Nov); 59 old versions deleted at Pete's OK (replaced Shorts + old private PC clip). Still to do: channel trailer (old flagship D1fopFiKPcs was deleted: set the new 'One walk, three answers' as trailer), playlists, tour floors, pinned comments; 20-min tour private, 70-min tour private and 3:07 Stats private left in place
 - 17 new clips (33-49, /home/claude/voice/final6, Gemini voices + music, ~1 min each) sent to Pete: build_recipe recipe_ideas meal_plan daily_habits ketosis_carbs coach_summary verify_foods settings_topics make_it_yours data_tour day_alex day_doris day_john day_raj insights_tour reports_share health_setup. Next: Pete reviews; then Max uploads them as drafts in Studio (titles/descriptions "... | MaxedHealth"), adds tour floors, playlists, pinned comments, and sets replaced old videos Private.
 - Not made: Bill's "A day with" (PEMFit-branded persona, partner branding not agreed), read aloud, offline logging, weather, Which device wins, What is coming, What shall I eat (covered in part by the clips above).
 
@@ -76,7 +76,7 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 
 ## Voices batch (done 26 Nov 2026)
 - 39 male-narrator lines made on the phone and merged. Rebuilt with music: sleep, statistics, workouts, nutrient cover, plan my week, flagship draft (1:56) and the full tour (14:57, tour v9). Files are in the laptop Videos folder (MaxedHealth_*_v3 / _v1 / _draft / tour_v9_malevoice). Waiting for Pete to watch and approve; then upload and set the old versions Private (Alba 1:10 tour, 3:07 Stats, 0:50 PC).
-- [x] Flagship v2 "One walk, three answers" (RLXgY6jHeEY) Public 26 Nov: first in "Start here", set as the channel trailer (replaced the whiteboard-recipe clip as trailer; it is still on the channel). Leftover "[Deleted video]" placeholders in Start here are cosmetic (viewers do not see them).
+- [x] Flagship v2 "One walk, three answers" (D1fopFiKPcs, https://youtu.be/D1fopFiKPcs; Pete confirmed 4 Dec) Public 26 Nov: first in "Start here", set as the channel trailer (replaced the whiteboard-recipe clip as trailer; it is still on the channel). Leftover "[Deleted video]" placeholders in Start here are cosmetic (viewers do not see them).
 - Not decided: whether the flagship should include a canned AI answer (would be sample data, must say so) or only show the saved prompts list.
 
 - [ ] Pete's walk (26 Nov): recorded on Amazfit (Zepp) and RingConn. After it syncs, import both (originals needed for track/analysis); they should merge into one Workouts entry, with Sources differ if more than 5% apart. Check it appears and the route/analysis show.
