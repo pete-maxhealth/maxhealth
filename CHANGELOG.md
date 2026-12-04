@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1596 (4 Dec 2026)
+Fix (Pete, with a screenshot): in Manage devices, Zepp/Amazfit showed no "Built in:" file-pattern line while RingConn, Withings, Garmin and Health Connect did. The built-in rules were filed under "Zepp" and "Amazfit", and the device is listed as "Zepp/Amazfit", so nothing matched. The rule is now found by a word in the device name. Test p620.
+Rollback: branch backup/pre-v3.10.1596 (revert the release commit).
+
 ## v3.10.1595 (4 Dec 2026)
 Fix (Pete, with a screenshot): duplicate lines in Weight Phase History. When the goal changed by itself (or from the Goal buttons), two lines for the same day could appear, "lose" and "loss", because the Goal button wrote "lose" while the automatic switch then added "loss" as well. The history reader only counts "loss" as losing weight, so a "lose" line was being read as maintain. Now one spelling ("loss") is written, "lose" is read as "loss", the automatic switch adds nothing extra, and two lines for one date count once (the last wins), so existing duplicates need no editing. Test p619 (fails on v3.10.1594, passes now); p457 neighbour passes.
 Rollback: tag pre-v3.10.1595 (revert the release commit).
