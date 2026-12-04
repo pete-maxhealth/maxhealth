@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1598 (4 Dec 2026)
+Docs and wording (Pete, 4 Dec): the review screen shown before a recipe is logged can be used as a base for a one-off variation (change amounts, swap, add or remove ingredients; only that log entry changes, the saved recipe stays as it is). The prompt above the review now says so, and the user guide says so and points to Edit for a permanent change. Test p622 walks it. Still to do: a short clip (Max, queued).
+Rollback: branch backup/pre-v3.10.1598 (revert the release commit).
+
 ## v3.10.1597 (4 Dec 2026)
 New, first slice: "Try it first" [roadmap:see-it-in-use] (Pete, 4 Dec). Inside a tile's "?" help there can now be a separately coloured box with a short button, "Try it first", that opens up to three pointers: "Try it in the demo" (opens the demo on the matching screen; your own data is kept aside and Exit demo brings it back), "Watch it on video" (only when the clip is public and you are online) and "Read how it works" (the matching part of the guide). One list in the app (MH_TRY_IT) holds every pointer, so replacing a video changes one entry. First tile: the "This week at a glance" summary on Trends. The YouTube channel icon beside the guide link is not added yet (waiting for the channel address to be confirmed). Not done yet: more tiles, language strings for the three labels, a Settings search entry. Test p621 (neighbour p608 passes); checked in light and dark.
 Rollback: branch backup/pre-v3.10.1597 (revert the release commit).
