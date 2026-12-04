@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1599 (4 Dec 2026)
+Fix (Pete, 4 Dec: "I don't think it comes with a third prompt?"): in the Log box the extra-photo buttons said "2nd photo" / "2nd image or PDF" even after a 2nd photo was queued, though a 3rd could still be added. They now say "3rd" once a 2nd photo is in, and go back to "2nd" for a new first photo; they still hide at 3 photos. Test p564 extended (neighbour p597 passes). Checked by test text, not by a rendered screenshot, and the two labels are not in the language packs.
+Rollback: branch backup/pre-v3.10.1599 (revert the release commit).
+
 ## v3.10.1598 (4 Dec 2026)
 Docs and wording (Pete, 4 Dec): the review screen shown before a recipe is logged can be used as a base for a one-off variation (change amounts, swap, add or remove ingredients; only that log entry changes, the saved recipe stays as it is). The prompt above the review now says so, and the user guide says so and points to Edit for a permanent change. Test p622 walks it. Still to do: a short clip (Max, queued).
 Rollback: branch backup/pre-v3.10.1598 (revert the release commit).
