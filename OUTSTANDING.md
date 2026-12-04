@@ -2,16 +2,11 @@
 
 ## Current list (4 Dec 2026, supersedes the older notes below where they clash)
 ### Needs Pete
-- [ ] Phone: run the Gemini voices command for restore_backup and health_connect, send the zip.
-- [ ] YouTube copyright claim (new, about 13:55 on 4 Dec): tell Max which video and the song named, so the tune can be retired and clips re-mixed.
-- [ ] Check More Insights (XPy3YoIti1c) is in the Insights playlist.
-- [ ] Approve publishing restore_backup and health_connect once voiced (upload approval given for the first six only).
 - [ ] Own backup to-dos: phone_backup.sh, Cloudflare KV export, Tally export, keystore copies, ACCOUNTS_CHECKLIST.md.
 - [ ] Confirm the YouTube channel address and that Google Play allows the link (for the channel icon in Try it first).
-- [ ] Cook-for-4 beat: say what was meant.
 ### Max, in progress or next
-- [ ] One-off recipe variation via the Log review screen: guide note, "?" line, short clip (confirm the saved recipe stays untouched first); release with tests and rollback branch.
-- [ ] Voice, mix, upload restore_backup and health_connect.
+- [x] 4 Dec: v3.10.1598 recipe variation wording + guide released; copyright claim sorted by Pete; Insights playlist confirmed; cook-for-4 beat covered by the Plan my week clip; Restore and Health Connect clips voiced and published.
+- [ ] Short clip for the one-off recipe variation (review screen).
 - [ ] Put published video ids into MH_TRY_IT where a tile has a matching clip; translations for the three Try it first labels; Settings search entry.
 - [ ] Clips still to build: Language packs, multi-shop Sold at, saved lists to another phone, two-person recipe export/import, breakfast/snack categories, voice multi-item logging, planned-meal reminder, chains 1-8, FIT import.
 - [ ] Tour hub description lines, pinned comments, playlists, channel trailer check.
