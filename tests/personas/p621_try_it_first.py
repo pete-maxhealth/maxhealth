@@ -39,7 +39,7 @@ with fresh_server() as root, sync_playwright() as pw:
     for k, vid in {'carerclinician':'GH2FIpg9S2Y','tableware':'H_VuCBParPs','statsintro':'fY2eo6Wta5E','xfer':'SeZhkDB8ol4','impqr':'SeZhkDB8ol4','xfercode':'M0t8QjvM83U','langnote':'opGG-3lMYHU','hcopen':'FuIRddFKg3U','stepsplan':'78NvyX4psrA','nutrientcover':'ZMMc59sKg1A','recipesexplainer':'UxdrxP2huFw'}.items():
         b = ev("mhTryItBox('%s')" % k)
         if 'watch?v=' + vid not in b: f.add('BUG', '10: ' + k + ' does not link to its clip')
-        if ('Try it in the demo' in b) != (k == 'statsintro'): f.add('BUG', '11: ' + k + ' offers a demo that is not set up')
+        if ('Try it in the demo' in b) != (k in ('statsintro','carerclinician','hcopen','stepsplan')): f.add('BUG', '11: ' + k + ' offers a demo that is not set up')
     # the box really shows inside a live help (Settings > Data > Move files out)
     ev("switchTab('settings')"); page.wait_for_timeout(600); ev("document.getElementById('settingstab-import') && document.getElementById('settingstab-import').click()"); page.wait_for_timeout(800)
     if 'mh-tryit' not in ev("(document.getElementById('help-impqr')||{}).innerHTML || ''"): f.add('BUG', '12: Move files out help has no Try it first box')
