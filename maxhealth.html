@@ -6893,7 +6893,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1594'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1595'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -12823,9 +12823,11 @@ function getPhaseHistory() {
     .filter(Boolean)
     .map(line => {
       const parts = line.split(/\s+/);
-      return { date: parts[0], goal: (parts[1] || 'gain').toLowerCase() };
+      const g = (parts[1] || 'gain').toLowerCase();
+      return { date: parts[0], goal: g === 'lose' ? 'loss' : g };   // v3.10.1595: "lose" and "loss" are the same phase (the Goal buttons said lose, the history reader expects loss)
     })
-    .sort((a, b) => a.date.localeCompare(b.date));
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .filter((p, i, arr) => i === arr.length - 1 || arr[i + 1].date !== p.date);   // v3.10.1595: two lines for one date count once, the last one wins
 }
 
 // Returns the weight phase (loss/maintain/gain) for a given ISO date string
@@ -13655,9 +13657,10 @@ function setGoal(goal) {
   const existing = getPhaseHistoryRaw();
   const lines = existing.split('\n').map(l => l.trim()).filter(Boolean);
   const lastLine = lines[lines.length - 1] || '';
-  const lastGoal = lastLine.split(/\s+/)[1] || '';
-  if (lastGoal !== goal) {
-    const newLine = `${today} ${goal}`;
+  const lastGoal = (lastLine.split(/\s+/)[1] || '').toLowerCase().replace(/^lose$/, 'loss');
+  const goalWord = goal === 'lose' ? 'loss' : goal;   // v3.10.1595: one spelling ("loss") is written everywhere
+  if (lastGoal !== goalWord) {
+    const newLine = `${today} ${goalWord}`;
     const updated = [...lines, newLine].join('\n');
     savePhaseHistoryRaw(updated);
     const phaseEl = document.getElementById('settingsPhaseHistory');
@@ -27848,15 +27851,10 @@ function checkWeightPhaseAutoSwitch() {
 
   // Append to Weight Phase History in the same format savePhaseHistory()
   // itself uses - "loss" (not "lose") is the word that system expects.
-  const phaseWord = newGoal === 'lose' ? 'loss' : newGoal;
-  const isoToday = localISODate(new Date());
-  const existing = getPhaseHistoryRaw().trim();
-  const newLine = `${isoToday} ${phaseWord}`;
-  if (!existing.endsWith(newLine)) { // avoid a duplicate line if this somehow runs twice for the same day
-    savePhaseHistoryRaw(existing ? `${existing}\n${newLine}` : newLine);
-    const el = document.getElementById('settingsPhaseHistory');
-    if (el) el.value = getPhaseHistoryRaw();
-  }
+  // v3.10.1595: setGoal() above already wrote the dated line, so this no longer adds a second one (it used to, which left
+  // two lines for the same day, "lose" and "loss"). It only refreshes the Settings box.
+  const el = document.getElementById('settingsPhaseHistory');
+  if (el) el.value = getPhaseHistoryRaw();
 
   // Toggleable in Settings > Notifications, matching the existing
   // notif-eod/notif-carb/notif-weekly pattern - defaults to on, since this
