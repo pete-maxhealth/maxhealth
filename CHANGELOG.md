@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1603 — Try it first: the Statistics tile also offers the demo [roadmap:see-it-in-use]
+
+- The Statistics "?" now has "Try it in the demo" (opens Doris on Statistics) beside the video link. Rollback: branch backup/pre-v3.10.1603.
+
 ## v3.10.1602 (4 Dec 2026)
 "Try it first" [roadmap:see-it-in-use]: eleven more tiles now offer "Watch it on video", linking to the public clip that matches them (online only): carer share, tableware, statistics, Move files out / phone to phone (QR), send by code, language, Health Connect open, steps plan, nutrient cover, recipes. They are video-only for now: a demo screen and guide section for each are still to be chosen. Test p621 checks every link (and that none offers a demo that is not set up); the Move files out help was also looked at in a rendered screenshot (dark theme; light theme not compared).
 Rollback: branch backup/pre-v3.10.1602 (revert the release commit).

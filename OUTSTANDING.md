@@ -10,7 +10,7 @@
 - [ ] Try it first: only the digest tile has an entry so far (id and translations done); more tiles and a Settings search entry later.
 - [x] 4 Dec evening: shop_other_phone (nsiDQzUSZIA, Your kitchen), breakfast_tags (VtYcotOjV7w, Logging your food), digest (C79jy2aBk3w, Insights) published public; digest id in MH_TRY_IT (v3.10.1601).
 - [x] 4 Dec: v3.10.1599 (3rd photo label) and v3.10.1600 (Try it first translations) released.
-- [ ] Clips still to decide/build: voice multi-item logging (c_voice_logging already exists; check it covers several foods in one sentence), planned-meal reminder (feature not found in the app yet), chains 1-8 (Max lost the definition in a context reset: Pete to say what they are). Covered already, dropped: two-person recipe export/import (travels via the Phone to phone clips), FIT import (the GPS workout file clip).
+- [ ] Clips still to decide/build: voice multi-item logging (checked 4 Dec: the app takes items one at a time or in one sentence and the existing clip already says 'say each item, then done'; no new clip needed), planned-meal reminder (feature not found in the app yet), chains 1-8 (Max lost the definition in a context reset: Pete to say what they are). Covered already, dropped: two-person recipe export/import (travels via the Phone to phone clips), FIT import (the GPS workout file clip).
 - [ ] Tour hub description lines, pinned comments, playlists, channel trailer check.
 - [ ] Switch device (Premium): last in the queue; groundwork first (stable ids, edited-times, remembered deletions).
 - [ ] Held: Premium teaser wording, possible Extended fast tag rename, recipe-builder usual-portion pills, From Zepp label.
