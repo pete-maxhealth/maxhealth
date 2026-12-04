@@ -1,1 +1,2 @@
 - sold_at: rendered 4 Dec (Library Sold at chips, clash dialog Keep then Move, toast). Awaiting Gemini voices from Pete.
+- Published public 4 Dec 2026: language_packs opGG-3lMYHU (Make it yours), recipe_variation _sL8hM6sL8U (Logging your food), sold_at kd9qi5DmdH8 (Logging your food). Channel check after: 70 Shorts + 3 videos, all Public, no private/draft left.
