@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1602 (4 Dec 2026)
+"Try it first" [roadmap:see-it-in-use]: eleven more tiles now offer "Watch it on video", linking to the public clip that matches them (online only): carer share, tableware, statistics, Move files out / phone to phone (QR), send by code, language, Health Connect open, steps plan, nutrient cover, recipes. They are video-only for now: a demo screen and guide section for each are still to be chosen. Test p621 checks every link (and that none offers a demo that is not set up); the Move files out help was also looked at in a rendered screenshot (dark theme; light theme not compared).
+Rollback: branch backup/pre-v3.10.1602 (revert the release commit).
+
 ## v3.10.1601 (4 Dec 2026)
 "Try it first" [roadmap:see-it-in-use]: the "This week at a glance" tile now offers "Watch it on video", linking to its public clip (shown only when you are online). Test p621 checks the link online and its absence offline (neighbour p608 passes). Same day, three clips went public: This week at a glance (Insights), Breakfast and lunch foods (Logging your food), Shopping Other phone (Your kitchen).
 Rollback: branch backup/pre-v3.10.1601 (revert the release commit).
