@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1597 (4 Dec 2026)
+New, first slice: "Try it first" [roadmap:see-it-in-use] (Pete, 4 Dec). Inside a tile's "?" help there can now be a separately coloured box with a short button, "Try it first", that opens up to three pointers: "Try it in the demo" (opens the demo on the matching screen; your own data is kept aside and Exit demo brings it back), "Watch it on video" (only when the clip is public and you are online) and "Read how it works" (the matching part of the guide). One list in the app (MH_TRY_IT) holds every pointer, so replacing a video changes one entry. First tile: the "This week at a glance" summary on Trends. The YouTube channel icon beside the guide link is not added yet (waiting for the channel address to be confirmed). Not done yet: more tiles, language strings for the three labels, a Settings search entry. Test p621 (neighbour p608 passes); checked in light and dark.
+Rollback: branch backup/pre-v3.10.1597 (revert the release commit).
+
 ## v3.10.1596 (4 Dec 2026)
 Fix (Pete, with a screenshot): in Manage devices, Zepp/Amazfit showed no "Built in:" file-pattern line while RingConn, Withings, Garmin and Health Connect did. The built-in rules were filed under "Zepp" and "Amazfit", and the device is listed as "Zepp/Amazfit", so nothing matched. The rule is now found by a word in the device name. Test p620.
 Rollback: branch backup/pre-v3.10.1596 (revert the release commit).

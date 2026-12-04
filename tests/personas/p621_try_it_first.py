@@ -1,0 +1,31 @@
+"""Persona 621: "Try it first" box inside a tile's "?" (Pete, 4 Dec 2026). The digest tile's help ends with a separately coloured box: demo + guide (no video link while the clip id is empty);
+the demo link opens the demo on Trends and Exit demo brings the real data back untouched. Demo persona + a real-looking test profile with invented data."""
+import sys; sys.path.insert(0, __file__.rsplit('/', 1)[0])
+from harness import *
+from playwright.sync_api import sync_playwright
+f = Findings()
+with fresh_server() as root, sync_playwright() as pw:
+    page = pw.chromium.launch().new_context(viewport={'width': 390, 'height': 900}, service_workers='block').new_page(); ev = page.evaluate
+    page.on('pageerror', lambda e: f.add('JS-exception', str(e)[:300])); page.on('dialog', lambda d: d.dismiss())
+    page.goto('http://localhost:5757/'); page.wait_for_timeout(1500)
+    ev("localStorage.setItem('mh_name','Test Person'); localStorage.setItem('mh_target_kcal','1850')")
+    ev("document.getElementById('onboardingOverlay') && (document.getElementById('onboardingOverlay').style.display='none')")
+    # 1: box present in the digest help; contains demo and guide, not a video (id empty)
+    h = ev("mhTryItBox('digest')")
+    if 'Try it first' not in h or 'Try it in the demo' not in h or 'Read how it works' not in h: f.add('BUG', f'1: box missing parts: {h[:200]}')
+    if 'youtube' in h.lower(): f.add('BUG', '2: a YouTube link appears while the video id is empty')
+    if ev("mhTryItBox('nosuchtile')") != '': f.add('BUG', '3: a tile with no entry shows a box')
+    # 2: the help text really contains it (digest card renders on Trends)
+    ev("switchTabById('trends')"); page.wait_for_timeout(1200)
+    help_html = ev("(document.getElementById('help-digest')||{}).innerHTML || ''")
+    if help_html and 'mh-tryit' not in help_html: f.add('BUG', '4: digest help has no Try it first box')
+    # 3: open the demo from the box, land on Trends, then exit and get the real data back
+    ev("mhTryItDemo('doris','trends')"); page.wait_for_timeout(3500)
+    if not ev("_demoMode"): f.add('BUG', '5: demo did not open')
+    if ev("document.getElementById('maintab-insights').classList.contains('active')") is False: f.add('BUG', '6: did not land on Insights')
+    ev("exitDemoMode()"); page.wait_for_timeout(1500)
+    if ev("_demoMode"): f.add('BUG', '7: still in demo after Exit')
+    if ev("localStorage.getItem('mh_name')") != 'Test Person' or ev("localStorage.getItem('mh_target_kcal')") != '1850': f.add('BUG', '8: real data not restored after the demo')
+print('findings', len(f))
+for x in f: print(x)
+sys.exit(1 if f else 0)
