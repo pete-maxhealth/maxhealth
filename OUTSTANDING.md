@@ -2,7 +2,7 @@
 
 ## Current list (4 Dec 2026, supersedes the older notes below where they clash)
 ### Needs Pete
-- [ ] Own backup to-dos: phone_backup.sh, Cloudflare KV export, Tally export, keystore copies, ACCOUNTS_CHECKLIST.md.
+- [ ] Own backup to-dos (the 3 Dec DR kit mh_backup_kit_2026-12-03.zip already holds the scripts and checklist): run scripts/phone_backup.sh (yours and Jill's), run scripts/export_cloudflare_kv.py with the namespace id, export Tally submissions by hand, fill in the blanks in ACCOUNTS_CHECKLIST.md (backup dates, renewal dates), confirm two keystore copies, then keep two copies of the kit on separate offline media.
 - [x] 4 Dec: channel address confirmed by Pete: https://www.youtube.com/@petespence8577 (set in MH_YT_CHANNEL, ships with the next release; nothing reads it yet, the channel icon is still to build). Google Play wording on outbound links still to check.
 ### Max, in progress or next
 - [x] 4 Dec: v3.10.1598 recipe variation wording + guide released; copyright claim sorted by Pete; Insights playlist confirmed; cook-for-4 beat covered by the Plan my week clip; Restore and Health Connect clips voiced and published.
