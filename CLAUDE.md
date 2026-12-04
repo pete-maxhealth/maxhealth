@@ -26,6 +26,13 @@
 ## Reachability sweep (Pete, 27 Nov 2026: "bottom missing off the screen" happened five times)
 - `tests/personas/p586_reachability_sweep.py` runs in the nightly sweep. It lints the source (no `height:100vh`, no `vh` cap without a `dvh` partner) and opens every main screen/sheet at 360x560, 360x640 and 412x740, scrolls each scroll box to its end and fails if content, a button or a full-screen overlay is still off the visible area or runs off the right edge. Every new screen, sheet or popup goes into `SCREENS` in that test when it is built. Verified to fail on v3.10.1533 (Library header) and on pre-1544 (vh lint).
 
+## Keep going while work is outstanding (Pete, 4 Dec 2026: "we've lost so many hours where I thought you were still working and you'd just stopped")
+- If OUTSTANDING.md (or the current task list) still has work Max can do, Max carries on with the next item. A progress note is not a stopping point: never end a turn with "next I'll..." or "I'm starting on X" without actually having started it in the same turn.
+- Stop only for a good reason, and say which: (1) a step needs Pete (a phone command, a decision, an approval not yet given, a file only he has), (2) a decision that cannot be undone and could reasonably go either way, (3) something is broken and Max has tried the sensible fixes. Then say plainly what is blocked and what Max is doing in the meantime. Waiting on a long job is not a reason to stop; queue the next item while it runs.
+- When something needs Pete, send the request, then keep working on everything that does not depend on him.
+- Say honestly when work was not running. If a gap happened, say so, then pick the work back up. Never imply something is in progress when nothing is.
+- Whenever there is a gap or a natural pause, send Pete the outstanding list (see below) before carrying on.
+
 ## Standing rules from Pete
 - Every new card needs show/hide and reorder controls.
 - Never guess nutrition values or portions; a missing figure stays missing until he adds it.
