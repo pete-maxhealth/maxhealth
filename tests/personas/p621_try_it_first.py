@@ -26,6 +26,12 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("exitDemoMode()"); page.wait_for_timeout(1500)
     if ev("_demoMode"): f.add('BUG', '7: still in demo after Exit')
     if ev("localStorage.getItem('mh_name')") != 'Test Person' or ev("localStorage.getItem('mh_target_kcal')") != '1850': f.add('BUG', '8: real data not restored after the demo')
+    # 4 (v3.10.1600): the four labels are in every language pack
+    import json, glob
+    for lp in sorted(glob.glob('lang/*.json')):
+        d = json.load(open(lp, encoding='utf-8'))
+        for k in ('Try it first', 'Try it in the demo', 'Watch it on video', 'Read how it works'):
+            if not d.get(k): f.add('BUG', '9: ' + lp + ' has no translation for ' + k)
 print('findings', len(f))
 for x in f: print(x)
 sys.exit(1 if f else 0)
