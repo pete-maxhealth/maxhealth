@@ -157,9 +157,17 @@ Page 1 order shows the overview at the top and "Use up food" second; the playlis
 - Still not in either clip: Sold at prompt, Other phone for the saved list, adding a new ingredient by AI/barcode, a workout landing (near-live). Simple v full pair is recorded (c_simple_doris.py and c_full_doris.py, Doris, silent-cut check done; voices to be made on the phone, then upload).
 
 ## 3 Dec 2026 (night): clips recorded, waiting for Gemini voices
-c_simple_doris, c_full_doris (simple v full, Doris), c_qr_or_code (QR v code, Sam), c_your_data (Data tab: bring in, move or back up, check), c_premium_teaser (HOLD until Pete approves the Premium wording). All recorded with the Alba draft voice; the first Gemini zip Pete sent held other clips' lines, not these five, so the phone fetch was probably stale (use the explicit refspec in the command). FIT import is NOT recorded: FIT parsing needs `fitdecode`, which the demo does not have, so a truthful clip is not possible yet.
-Recorded 3 Dec (morning): c_tags (Priya), c_settings_tour (Tom, the long Settings video), voices pending. Still open: Sold at, Other phone, two-person recipe export, breakfast/snack categories, voice several items, chains 3 to 5, FIT import (needs fitdecode), most of section B.
+c_simple_doris, c_full_doris (simple v full, Doris), c_qr_or_code (QR v code, Sam), c_your_data (Data tab: bring in, move or back up, check), c_premium_teaser (HOLD until Pete approves the Premium wording). All recorded with the Alba draft voice; the first Gemini zip Pete sent held other clips' lines, not these five, so the phone fetch was probably stale (use the explicit refspec in the command). FIT import is NOT recorded: FIT parsing needs `fitdecode (already shipped in lib/py, not needed)`, which the demo does not have, so a truthful clip is not possible yet.
+Recorded 3 Dec (morning): c_tags (Priya), c_settings_tour (Tom, the long Settings video), voices pending. Still open: Sold at, Other phone, two-person recipe export, breakfast/snack categories, voice several items, chains 3 to 5, FIT import (needs fitdecode (already shipped in lib/py, not needed)), most of section B.
 
 - 3 Dec 2026 (afternoon): tags and settings_tour voiced (Iapetus etc.), music 8_tech_explainer_background_loop / c2_rain_over_kyoto_station, published public. simple_doris re-uploaded with b_corporate_music (old copy with 3_tech claim still public, to go Private).
 
 - 3 Dec 2026 (late): c_gpx_import.py recorded (Alex; invented GPX imported via the real helper; route coloured by heart rate and per-km splits). Narration still Piper until Gemini lines are made on the phone. Note: imported GPX shows "From Zepp" on the numbers card, check why.
+
+## Published 4 Dec 2026 (YouTube Shorts, all public)
+- usual_portions: eh8Qe9i0qr8 (Logging your food)
+- move_insights: qZ626fXBh2U (Move and body)
+- insights_more: XPy3YoIti1c (Insights)
+- help_and_macros: OYXKpxvZv10 (Start here)
+- settings_records: 5Tj_ww9ZSH8 (Your data)
+- settings_setup: X9vQZWC4YYo (Make it yours); remixed with track 5 because the marimba tune drew a Content ID claim. A private draft with the same title (claimed marimba version) is left for Pete to delete.
