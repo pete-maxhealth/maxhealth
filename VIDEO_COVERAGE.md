@@ -175,3 +175,7 @@ Recorded 3 Dec (morning): c_tags (Priya), c_settings_tour (Tom, the long Setting
 ## Built 4 Dec 2026, awaiting voices (placeholder Alba, nothing published)
 - restore_backup (c_restore_backup.py): Data tab search, Move files out / Bring files in, Restore from backup card (Check the daily backups, restore from a file).
 - health_connect (c_health_connect.py): Sync Wearable Data, Pipeline and Health Connect log buttons, About > Keep it running help and the Health Connect settings Open button.
+
+## Published 4 Dec 2026 (second batch, public, copyright check clear at upload)
+- restore_backup: OZ4h1ajW7no (Your data); tune 9_app_explainer_tech_minimal
+- health_connect: FuIRddFKg3U (Start here); tune a_encouraging_motivational_corporate
