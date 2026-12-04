@@ -171,3 +171,7 @@ Recorded 3 Dec (morning): c_tags (Priya), c_settings_tour (Tom, the long Setting
 - help_and_macros: OYXKpxvZv10 (Start here)
 - settings_records: 5Tj_ww9ZSH8 (Your data)
 - settings_setup: X9vQZWC4YYo (Make it yours); remixed with track 5 because the marimba tune drew a Content ID claim. A private draft with the same title (claimed marimba version) is left for Pete to delete.
+
+## Built 4 Dec 2026, awaiting voices (placeholder Alba, nothing published)
+- restore_backup (c_restore_backup.py): Data tab search, Move files out / Bring files in, Restore from backup card (Check the daily backups, restore from a file).
+- health_connect (c_health_connect.py): Sync Wearable Data, Pipeline and Health Connect log buttons, About > Keep it running help and the Health Connect settings Open button.
