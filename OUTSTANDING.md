@@ -3,7 +3,7 @@
 ## Current list (4 Dec 2026, supersedes the older notes below where they clash)
 ### Needs Pete
 - [ ] Own backup to-dos: phone_backup.sh, Cloudflare KV export, Tally export, keystore copies, ACCOUNTS_CHECKLIST.md.
-- [ ] Confirm the YouTube channel address and that Google Play allows the link (for the channel icon in Try it first).
+- [x] 4 Dec: channel address confirmed by Pete: https://www.youtube.com/@petespence8577 (set in MH_YT_CHANNEL, ships with the next release; nothing reads it yet, the channel icon is still to build). Google Play wording on outbound links still to check.
 ### Max, in progress or next
 - [x] 4 Dec: v3.10.1598 recipe variation wording + guide released; copyright claim sorted by Pete; Insights playlist confirmed; cook-for-4 beat covered by the Plan my week clip; Restore and Health Connect clips voiced and published.
 - [x] 4 Dec: recipe variation, Language packs and Sold at clips published (public).
