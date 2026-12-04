@@ -182,3 +182,4 @@ Recorded 3 Dec (morning): c_tags (Priya), c_settings_tour (Tom, the long Setting
 
 ## Built 4 Dec 2026, awaiting voices (placeholder Alba, nothing published)
 - language_packs (c_language_packs.py): Settings Language card, switch to Spanish (demo resumes), Today in Spanish, back to English.
+- recipe_variation (c_recipe_variation.py, built 4 Dec, awaiting voice): Library recipe, Log 1 serving review, change an amount, leave one ingredient out, log; saved recipe untouched; Edit for a permanent change.
