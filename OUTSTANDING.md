@@ -7,7 +7,7 @@
 ### Max, in progress or next
 - [x] 4 Dec: v3.10.1598 recipe variation wording + guide released; copyright claim sorted by Pete; Insights playlist confirmed; cook-for-4 beat covered by the Plan my week clip; Restore and Health Connect clips voiced and published.
 - [x] 4 Dec: recipe variation, Language packs and Sold at clips published (public).
-- [ ] Try it first: only the digest tile has an entry so far (id and translations done); more tiles and a Settings search entry later.
+- [x] Try it first: 12 tiles have entries; demo links on Statistics, Carer/clinician, Health Connect, Steps, Tableware, Language, Recipes (v3.10.1603-1606); channel link added (v3.10.1605). Dropped: Settings search entry (Try it first is a box inside '?' helps, not a tile). Left video-only: xfer, impqr, xfercode (pop-up sheets), nutrientcover (built screen). Guide sections for the video-only tiles still optional.
 - [x] 4 Dec evening: shop_other_phone (nsiDQzUSZIA, Your kitchen), breakfast_tags (VtYcotOjV7w, Logging your food), digest (C79jy2aBk3w, Insights) published public; digest id in MH_TRY_IT (v3.10.1601).
 - [x] 4 Dec: v3.10.1599 (3rd photo label) and v3.10.1600 (Try it first translations) released.
 - [ ] Clips still to decide/build: voice multi-item logging (checked 4 Dec: the app takes items one at a time or in one sentence and the existing clip already says 'say each item, then done'; no new clip needed), planned-meal reminder (feature not found in the app yet), chains 1-8 (Max lost the definition in a context reset: Pete to say what they are). Covered already, dropped: two-person recipe export/import (travels via the Phone to phone clips), FIT import (the GPS workout file clip).

@@ -40,7 +40,7 @@ with fresh_server() as root, sync_playwright() as pw:
         b = ev("mhTryItBox('%s')" % k)
         if 'watch?v=' + vid not in b: f.add('BUG', '10: ' + k + ' does not link to its clip')
         if 'youtube.com/@petespence8577' not in b or 'More videos on YouTube' not in b: f.add('BUG', '13: ' + k + ' has no channel link')
-        if ('Try it in the demo' in b) != (k in ('statsintro','carerclinician','hcopen','stepsplan')): f.add('BUG', '11: ' + k + ' offers a demo that is not set up')
+        if ('Try it in the demo' in b) != (k in ('statsintro','carerclinician','hcopen','stepsplan','tableware','langnote','recipesexplainer')): f.add('BUG', '11: ' + k + ' offers a demo that is not set up')
     # the box really shows inside a live help (Settings > Data > Move files out)
     ev("switchTab('settings')"); page.wait_for_timeout(600); ev("document.getElementById('settingstab-import') && document.getElementById('settingstab-import').click()"); page.wait_for_timeout(800)
     if 'mh-tryit' not in ev("(document.getElementById('help-impqr')||{}).innerHTML || ''"): f.add('BUG', '12: Move files out help has no Try it first box')
