@@ -2,6 +2,21 @@
 
 Newest first. The overnight task replaces the top section each morning and keeps the last 7 days below it.
 
+## 4 Dec 2026 (sweep on v3.10.1593, fixed in v3.10.1594)
+- Headline: 2 new failures, 2 fixed, 0 need you. (617 tests, 5 failed: p404, p547, p104, p545, p278.)
+- Needs Pete: nothing from the sweep. ROADMAP_WORK.md "Needs Pete" list is unchanged (see For the laptop).
+- Fixed (app, v3.10.1594, maxhealth.html): p547 - deleting a log entry soon after logging could lose its Undo: the background "missing figures filled in" message took its place, so tapping Undo reversed the fill and the entry stayed deleted. That message now waits until any Undo on screen has gone.
+- Fixed (app, v3.10.1594, maxhealth.html): p404 - since v3.10.1584 the ✕ that empties a search box was read out to screen readers as "Close". It is now "Clear". The visible app looks the same.
+- Note: these two long tests also failed on earlier nights and were put down to timing without being re-run. Tonight they were re-run and showed real faults, so some of those earlier failures may have been these.
+- Tests added: p593 (Undo is kept) and p614 (Clear and Close names); both checks fail on v3.10.1593.
+- Flakes (passed alone, nothing changed): p104 (could not find a starter_packs file during the parallel run), p545 (its temporary git commit failed during the parallel run).
+- No change needed: p547's "↺ Default" Cancel finding on Import does not appear when the Import screens are run alone (known timing artefact).
+- Known: p278 (151px against a 150px limit), already in BACKLOG.
+- Re-checked after the fix: p593, p614, p64, p73, p131, p369, p501, p502, p503, p505, p546, p569, p585, p586, p592, p594, p595, p618, p404 (suggestion cards and search-from-import parts), p547 (part A, the usual week). Not checked: a real phone or a real screen reader.
+- Roadmap drift handled: regenerated Coming-soon page and ROADMAP_WORK.md and pushed (no version bump). Tile audit: no new look-alike pairs.
+- Backup branch pushed: backup/pre-v3.10.1594. Roll back by reverting the v3.10.1594 commit.
+- For the laptop: Needs Pete items in ROADMAP_WORK.md (nutrient cover, week plan chips and Plan my week meal chips, Weekly workouts on Trends: check on phone in light and dark; YouTube titles/descriptions/playlists from the upload pack; Premium pricing and Google Play steps; launcher source to a private repo; second encrypted copy of the release keystore; export Cloudflare KV and note secrets; AI cost route for practice mode). New since yesterday: video and guide entry for "Items sold in more than one shop" and "Usual portions for a food". Other videos and guide gaps as before. Translations still missing in de, es, fr, it, nl, pl, pt, tr: "Memory & brain health", "Meal type", "a regular of yours", "usually eaten at breakfast" (not done overnight).
+
 ## 3 Dec 2026 (sweep on v3.10.1591, fixed in v3.10.1592)
 - Headline: 12 failures in the sweep: 2 fixed (p64, p610), 7 flakes, 1 known (p278), 2 long-crawl timing artefacts (p404, p547), 0 need you.
 - Needs Pete: nothing from the sweep. Yesterday's p208 question did not fail tonight. ROADMAP_WORK.md "Needs Pete" list is unchanged (see For the laptop).
@@ -76,10 +91,3 @@ Newest first. The overnight task replaces the top section each morning and keeps
 - Roadmap check: no drift. Tile audit reports one new look-alike pair (move-workouts-wrap and trends-workouts) to judge, then `python3 tools/tile_audit.py --accept`.
 - App not changed, so no backup branch and no `mh_autoupdate`.
 - For the laptop: Needs Pete items in ROADMAP_WORK.md (nutrient cover, week plan chips, Weekly workouts on Trends: check on phone in light and dark; YouTube titles/descriptions/playlists from the upload pack; Premium pricing decision and Google Play steps; launcher source to a private repo; second encrypted copy of the release keystore; export Cloudflare KV and note secrets; AI cost route for practice mode). Videos still without a clip: What you really burn, Phone setup backup, More languages, Workouts, Week plan sources, Guided start, Practice mode, Weekly workouts on Trends, Workout days on History calendar. User guide gaps: Phone setup backup, More languages, "practice mode". Translations: "Memory & brain health" pack missing in de, es, fr, it, nl, pl, pt, tr.
-
-## 26 Nov 2026 (sweep on v3.10.1509)
-- Needs Pete: p547 (23-minute press-everything crawl) flagged the device-import screen: after Cancel on "↺ Default" the stored device settings still changed. Looked at 26 Nov (v3.10.1513): run alone on the Import screens it gives 0 findings; recorded in BACKLOG as the known timing artefact. Nothing to do unless it also fails on the Import screens alone (`python3 tests/personas/p547_usual_week.py C import`).
-- Flakes (passed alone, nothing changed): p03, p114, p133, p545.
-- Known: p278 (151px against a 150px limit), already in BACKLOG.
-- Roadmap check found drift: regenerated Coming-soon page and ROADMAP_WORK.md and pushed (no version bump).
-- Backup branch pushed: backup/pre-v3.10.1509.
