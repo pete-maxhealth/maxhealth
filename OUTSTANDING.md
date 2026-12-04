@@ -1,4 +1,25 @@
-# Outstanding work (kept by Max; tick and delete as cleared). Last updated 26 Nov 2026.
+# Outstanding work (kept by Max; tick and delete as cleared). Last updated 4 Dec 2026.
+
+## Current list (4 Dec 2026, supersedes the older notes below where they clash)
+### Needs Pete
+- [ ] Phone: run the Gemini voices command for restore_backup and health_connect, send the zip.
+- [ ] YouTube copyright claim (new, about 13:55 on 4 Dec): tell Max which video and the song named, so the tune can be retired and clips re-mixed.
+- [ ] Check More Insights (XPy3YoIti1c) is in the Insights playlist.
+- [ ] Approve publishing restore_backup and health_connect once voiced (upload approval given for the first six only).
+- [ ] Own backup to-dos: phone_backup.sh, Cloudflare KV export, Tally export, keystore copies, ACCOUNTS_CHECKLIST.md.
+- [ ] Confirm the YouTube channel address and that Google Play allows the link (for the channel icon in Try it first).
+- [ ] Cook-for-4 beat: say what was meant.
+### Max, in progress or next
+- [ ] One-off recipe variation via the Log review screen: guide note, "?" line, short clip (confirm the saved recipe stays untouched first); release with tests and rollback branch.
+- [ ] Voice, mix, upload restore_backup and health_connect.
+- [ ] Put published video ids into MH_TRY_IT where a tile has a matching clip; translations for the three Try it first labels; Settings search entry.
+- [ ] Clips still to build: Language packs, multi-shop Sold at, saved lists to another phone, two-person recipe export/import, breakfast/snack categories, voice multi-item logging, planned-meal reminder, chains 1-8, FIT import.
+- [ ] Tour hub description lines, pinned comments, playlists, channel trailer check.
+- [ ] Switch device (Premium): last in the queue; groundwork first (stable ids, edited-times, remembered deletions).
+- [ ] Held: Premium teaser wording, possible Extended fast tag rename, recipe-builder usual-portion pills, From Zepp label.
+- [x] 4 Dec: six clips published (usual portions, move deep-dive, more insights, help and macros, settings records, settings setup); v3.10.1595-1597 released; restore_backup and health_connect built (unvoiced).
+
+## Older notes (26 Nov, partly stale)
 
 ## Videos to upload (need the laptop or Pete dragging files in)
 - [x] Tour v8 titled, described and in quick tours; old v6 duplicate set Private (26 Nov, Max via Studio).
