@@ -35,3 +35,10 @@ Logging (library search, recipes, cupboards, shopping list, 27 starter packs, vo
 
 ## Rules for every frame
 No price on screen unless Pete says (working prices exist in BACKLOG). No link to the Premium page: Register interest only. "Coming soon", never "available". Backup and recovery gets its own beat (chain 8).
+
+## What other paid trackers charge (checked 5 Dec 2026, from third-party comparison pages, US dollars a year; verify on each company's own page before anything is published)
+YAZIO Pro 29.99 (promos from 23.90) | Carb Manager 39.99 to 49.99 | Cronometer Gold 49.99 to 59.99 | Lose It Premium 69.99 to 79.99 | MacroFactor 71.99 | MyFitnessPal Premium 79.99 (Premium+ with meal plans and grocery lists 99.99) | Noom about 209 (coaching).
+Typical range for the mainstream paid food trackers: roughly $30 to $80 a year, most near $50 to $80. Monthly plans are $7 to $20.
+Sources: nutrola.app pricing breakdown (10 Mar 2026), nutriscan.app cheapest-app table (verified 30 Oct 2026), truecal.com MyFitnessPal page (18 Oct 2026).
+Not verified: the claim that these apps "cover less" than Premium. None of them was checked feature by feature (MyFitnessPal Premium+ does include meal plans and grocery lists). On screen say "most paid food trackers" and give the range, no brand names, dated, "US prices".
+Pete's working prices (BACKLOG, 19 Nov): GBP 4 a month, GBP 35 a year, founding member GBP 24 a year kept while subscribed. Pricing decision still open; no price on screen until Pete sets it.
