@@ -33,6 +33,12 @@ MALE_NARRATOR = {'coach_summary': 'Charon', 'day_alex': 'Iapetus', 'day_john': '
 SWAP |= {'code_transfer', 'compare_periods', 'shopping_list', 'stock_move', 'use_up', 'move', 'steps_plan'}
 
 
+# 5 Dec 2026 (Pete: new videos use a male narrator; every voice about the same number of clips): the eight sales-pitch chain clips alternate Charon and Iapetus (4 each).
+CHAINS = {'chain1_idea_to_plate': 'Charon', 'chain2_receipt_to_nutrition': 'Iapetus', 'chain3_photo_to_trends': 'Charon', 'chain4_voice_to_insight': 'Iapetus',
+          'chain5_watch_to_today': 'Charon', 'chain6_cook_once_eat_twice': 'Iapetus', 'chain7_week_to_conversation': 'Charon', 'chain8_safe_in_your_pocket': 'Iapetus'}
+MALE_NARRATOR.update(CHAINS); SWAP |= set(CHAINS)
+
+
 def swapped(clip):
     return clip in SWAP
 
