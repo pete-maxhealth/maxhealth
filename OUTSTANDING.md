@@ -3,7 +3,7 @@
 ## Current list (4 Dec 2026, supersedes the older notes below where they clash)
 ### Needs Pete
 - [ ] Own backup to-dos, remaining: fill in the blanks in ACCOUNTS_CHECKLIST.md (backup dates, renewal dates, next refresh), confirm two keystore copies, Jill's phone backup if wanted. DONE 5 Dec 00:36 (Pete): phone_backup.sh run, KV export of both namespaces (6 and 34 keys, 0 failures), Cloudflare token deleted, Termux token cleared, files copied to laptop/offline. Kit copy also on Drive. Tally export is by hand.
-- [x] 4 Dec: channel address confirmed by Pete: https://www.youtube.com/@petespence8577 (set in MH_YT_CHANNEL, ships with the next release; nothing reads it yet, the channel icon is still to build). Google Play wording on outbound links still to check.
+- [x] 4 Dec: channel address confirmed by Pete: https://www.youtube.com/@petespence8577 (set in MH_YT_CHANNEL, ships with the next release; nothing reads it yet, the channel icon is still to build). Google Play check DONE 5 Dec: the Health apps policy page has no rule against links to a YouTube channel or videos; it does require a public privacy-policy link (in Play Console and in the app), a store description saying the app is not a medical device and does not diagnose, treat, cure or prevent any condition, and a reminder to consult a healthcare professional. Worth confirming the Play listing text has these (Pete, when he does the listing).
 ### Max, in progress or next
 - [x] 4 Dec: v3.10.1598 recipe variation wording + guide released; copyright claim sorted by Pete; Insights playlist confirmed; cook-for-4 beat covered by the Plan my week clip; Restore and Health Connect clips voiced and published.
 - [x] 4 Dec: recipe variation, Language packs and Sold at clips published (public).
