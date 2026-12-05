@@ -2,6 +2,19 @@
 
 Newest first. The overnight task replaces the top section each morning and keeps the last 7 days below it.
 
+## 5 Dec 2026 (sweep on v3.10.1608, fixed in v3.10.1609)
+- Headline: 2 new failures, 2 fixed, 0 need you. (622 tests, 5 failed: p64, p131, p545, p278, p547.)
+- Needs Pete: nothing from the sweep. ROADMAP_WORK.md "Needs Pete" items are still open (see For the laptop).
+- Fixed (app, v3.10.1609, maxhealth.html): p64 - one code comment added on 4 Dec named the developer as bare "Pete"; now Pete Spence (comment text only, nothing the app does changed).
+- Fixed (tools only, tools/split_premium.py): p131 - the new SWITCH_DEVICE_AUDIT.md had no publish rule; it is now marked private.
+- Flakes (passed alone, nothing changed): p545.
+- No change needed: p547 failed in the long run (the known Import "↺ Default" Cancel finding); run alone on the Import screens it gives 0 findings.
+- Known: p278 (151px against a 150px limit), already in BACKLOG; still fails alone here.
+- Re-checked after the fixes: p64, p131, p621, p546, p545, p346, p374, p43, p585, p586 all pass. Not checked: a real phone.
+- Roadmap drift handled: regenerated Coming-soon page and ROADMAP_WORK.md and pushed (no version bump). Tile audit: no new look-alike pairs.
+- Backup branch pushed: backup/pre-v3.10.1609. Roll back by reverting the v3.10.1609 commit.
+- For the laptop: Needs Pete items in ROADMAP_WORK.md (check on phone in light and dark: nutrient cover, week plan chips, Plan my week meal chips, Weekly workouts on Trends; YouTube titles/descriptions/playlists from the upload pack; Premium pricing and Google Play steps; launcher source to a private repo; second encrypted copy of the release keystore; export Cloudflare KV and note secrets; AI cost route for practice mode; Try it first button wording and the Play Store YouTube link question). The approved try_it_first video is also waiting to be uploaded (OUTSTANDING.md). Video and guide lists now include "Try it first" and "Keep my devices in step". Translations still missing in de, es, fr, it, nl, pl, pt, tr: "Memory & brain health", "Meal type", "a regular of yours", "usually eaten at breakfast" (not done overnight).
+
 ## 4 Dec 2026 (sweep on v3.10.1593, fixed in v3.10.1594)
 - Headline: 2 new failures, 2 fixed, 0 need you. (617 tests, 5 failed: p404, p547, p104, p545, p278.)
 - Needs Pete: nothing from the sweep. ROADMAP_WORK.md "Needs Pete" list is unchanged (see For the laptop).
