@@ -117,7 +117,7 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 ## v3.10.1553-1555 (28-30 Nov): one automatic fill (1553 and 1554 live on Pete's phone; 1555 Fill everything built and tested here, patch for Pete to push)
 - [ ] Pete to push the patch from Termux, then check on the phone: Library > Auto-Categorize, a card's "category set from" badge, Settings > Fill and check missing nutrient figures (Past days card, Left for you list), Shopping > Check the cupboards count.
 - [x] Cupboards: decided with Pete 28 Nov, no list and no question: the Check the cupboards tile is gone (v3.10.1554); uncounted foods are just not counted.
-- [ ] Clips to re-check for old layouts (footage not yet inspected frame by frame): fill_gaps (audit screen gained the Past days card and Left for you list), cupboards, dup_check, stock_move, swap_ingredient, use_up (stock screens; the need-details count is now smaller). Then a short new clip "fill everything" (c_fill_everything.py named in roadmap.json, not yet written).
+- [ ] Clips re-checked 5 Dec against v3.10.1608 (re-rendered, contact sheets looked at): cupboards, dup_check, stock_move, swap_ingredient, use_up all show the current layouts, no old-version screens (the double image at 22.9 s in use_up is just the cross-fade between screens). fill_gaps was checked earlier. STILL TO DO: a short new clip "fill everything" (c_fill_everything.py named in roadmap.json, not yet written).
 
 ## Pete's notes and screenshots, 30 Nov 2026 (triaged; tick or remove as cleared)
 - [x] v3.10.1556: Save-food warning (Dijon mustard screenshot): button said Delete for "Save anyway?", and "1 tablespoon (15g)" was read as 1 g. Fixed, test p596.
