@@ -2,6 +2,14 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1614 — Switch a Library item to Non-nutritional
+
+- The Library edit form has a new TYPE switch, Food / Non-nutritional (with a "?"), styled like the Meal type chips. Non-nutritional is for soap, bin bags, foil: it hides the calorie, macro, usual-portion and meal-type boxes, and the item saves with no figures at all (a Food still needs calories, protein and carbs). Nothing is wiped: the old numbers stay stored, so switching back to Food brings them back.
+- On the Library list a non-nutritional item shows a "Non-nutritional" badge instead of its macros and has no LOG button; the 📦 button puts it in My cupboards as non-nutritional. New Library filter entry "Non-nutritional only".
+- Non-nutritional items are skipped by meal and text matching (so "Dove" is never matched to something you ate), meal suggestions, the nutrient audit, Fill the gaps and the bulk no-fibre rule, so they are never nagged about missing figures. If the item is already in My cupboards its non-nutritional flag is kept in step.
+- Uses the existing `nonFood` flag that My cupboards and the shopping list already had; the library CSV backup already carries extra fields, so nothing else changes. Strings added for the 8 languages (`tools/lang_add_nonfood.py`). Test: p627. [roadmap:non-nutritional-library]
+- Rollback: branch `backup/pre-v3.10.1614`.
+
 ## v3.10.1613 — Trends distance follows the km/miles setting
 
 - The Trends distance card ("mi avg"), its chart label, the Distance drill-down chart and the Activity & Vitals day row now use the distance unit in Settings instead of always km. Stored distances stay in metres, so switching the setting changes only what is shown. No new text. Test p626. Rollback: branch backup/pre-v3.10.1613.

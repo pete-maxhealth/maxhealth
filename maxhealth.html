@@ -3487,6 +3487,7 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
           <option value="all">All items</option>
           <option value="ingredients">Ingredients only</option>
           <option value="recipes">Recipes only</option>
+          <option value="nonfood">Non-nutritional only</option>
         </select>
         <select id="librarySort" onchange="renderLibrary()"
           style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:12px;padding:6px 10px;font-family:Space Mono,monospace;flex:1;">
@@ -6895,7 +6896,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1613'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1614'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -8046,6 +8047,7 @@ function findInLibrary(name) {
   const stripApos = s => s.replace(/['’]/g, '');
   const lower = stripApos(name.toLowerCase().trim());
   return lib.find(f => {
+    if (mhLibNonFood(f)) return false;   // v3.10.1614: soap is never a match for something you ate
     const fname = stripApos(f.name.toLowerCase());
     return fname.includes(lower) || lower.includes(fname.split(' ').slice(0,3).join(' '));
   });
@@ -8067,6 +8069,7 @@ function findAllInLibrary(name) {
   const stripApos = s => s.replace(/['’]/g, '');
   const lower = stripApos(name.toLowerCase().trim());
   return lib.filter(f => {
+    if (mhLibNonFood(f)) return false;   // v3.10.1614
     const fname = stripApos(f.name.toLowerCase());
     return fname.includes(lower) || lower.includes(fname.split(' ').slice(0,3).join(' '));
   });
@@ -8471,7 +8474,7 @@ function getItemCategories(item) {
 // specific-type list so the two purposes can't interfere with each other.
 const MEAT_TYPE_WORDS = ['chicken','beef','pork','lamb','turkey','duck','venison','salmon','tuna','cod','haddock','prawn','prawns','bacon','ham','gammon','steak','salami','chorizo','kebab','pate','kabanos','anchovy','anchovies'];
 function fuzzyFindInLibrary(name) {
-  const lib = loadLibrary();
+  const lib = loadLibrary().filter(f => !mhLibNonFood(f));   // v3.10.1614
   const lowerName = name.toLowerCase();
   const queryBrand = canonicalBrand(LIBRARY_KNOWN_BRANDS.find(b => lowerName.includes(b)) || '') || null;
   // Same class of bug as the brand fix — "Chicken Mince" and "Beef Mince" share
@@ -8640,7 +8643,7 @@ function mhLibAlphaBuild() {
   const nav = document.getElementById('libraryAlphaNav'); if (!nav) return;
   const rec = (typeof mhLibTopicGet === 'function' ? mhLibTopicGet() : 'all') === 'recipes';
   let names = [];
-  try { names = rec ? (loadRecipes() || []).map(r => r && r.name) : loadLibrary().filter(f => f && f.name && !isMealEntry(f)).map(f => f.name); } catch (_) {}
+  try { names = rec ? (loadRecipes() || []).map(r => r && r.name) : loadLibrary().filter(f => f && f.name && !isMealEntry(f) && !mhLibNonFood(f)).map(f => f.name); } catch (_) {}
   const letters = [...new Set(names.map(n => String(n || '').trim()[0]?.toUpperCase()).filter(Boolean))].sort();
   const html = letters.map(l => `<button onclick="jumpToLibraryLetter('${l}')" class="btn-neutral" style="min-width:32px;min-height:32px;padding:6px 8px;border-radius:6px;font-size:13px;font-weight:600;font-family:Space Mono,monospace;touch-action:manipulation;">${l}</button>`).join('');
   if (nav.dataset.sig !== (rec ? 'r' : 'i') + html) { nav.innerHTML = html; nav.dataset.sig = (rec ? 'r' : 'i') + html; }
@@ -9256,6 +9259,26 @@ function resetLibrarySectionOrder() {
 // below) so it can be built lazily, on first EDIT tap, rather than for every
 // item on every render. See the comment at renderItems' edit-form shell for
 // the real DOM-size bug this fixes.
+// ── Non-nutritional library items (v3.10.1614, Pete Spence 5 Dec 2026) ───────────────────────────────────────────────────────────────
+// Soap, bin bags, foil: things that live in the Library (so the shopping list and cupboards know them) but are not food. f.nonFood === true.
+// Nothing is deleted when it is switched on: the old numbers stay stored, so switching back restores them. A non-nutritional item is skipped by
+// log search, meal matching, the nutrient checks and Fill the gaps, and it has no LOG button.
+function mhLibNonFood(f) { return !!f && f.nonFood === true; }
+// The cupboards hold the same flag (nonFood) for the same thing: keep the two in step when the Library one is changed (only if it is already in My cupboards).
+function mhLibNfStockSync(f) {
+  if (!f || !f.name || typeof mhStockLoad !== 'function') return;
+  const k = mhShopKey(f.name), o = mhStockLoad(), it = o && o.items && o.items[k]; if (!it) return;
+  if (mhLibNonFood(f)) { if (!it.nonFood) { it.nonFood = true; mhStockSave(o); } } else if (it.nonFood) { delete it.nonFood; mhStockSave(o); }
+}
+function mhLibNfChips(idx, on) {
+  const one = (v, l) => `<button type="button" class="copy-btn" data-v="${v}" onclick="mhLibNfPick(${idx},${v})" style="width:auto;padding:5px 10px;font-size:12px;${(v === 1) === !!on ? 'background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;' : ''}">${mhLangT(l)}</button>`;
+  return `<div id="lib-edit-nf-${idx}" data-nf="${on ? 1 : 0}" style="display:flex;gap:6px;flex-wrap:wrap;">${one(0, 'Food')}${one(1, 'Non-nutritional')}</div>`;
+}
+function mhLibNfPick(idx, v) {
+  const el = document.getElementById('lib-edit-nf-' + idx); if (!el) return; el.dataset.nf = v ? '1' : '0';
+  el.querySelectorAll('button').forEach(b => { const on = (b.dataset.v === '1') === !!v; b.style.background = on ? 'var(--accent)' : ''; b.style.borderColor = on ? 'var(--accent)' : ''; b.style.color = on ? '#fff' : ''; b.style.fontWeight = on ? '700' : ''; });
+  document.querySelectorAll('#lib-edit-form-' + idx + ' .mh-nf-hide').forEach(x => { x.style.display = v ? 'none' : ''; });
+}
 function buildLibraryEditFormHtml(f, origIdx) {
   const deleteBtn = `<button class="library-edit-cancel" style="color:var(--red);border-color:rgba(255,94,94,0.3);margin-right:auto;" onclick="deleteFromLibrary(${origIdx})">Delete</button>`;
   return `
@@ -9271,8 +9294,9 @@ function buildLibraryEditFormHtml(f, origIdx) {
           data-orig-carb="${f.carbs||0}" data-orig-fibre="${f.fibre||0}" data-orig-polyols="${f.polyols||0}"
           oninput="scaleLibraryEditPortion(${origIdx},this)">
       </div>
-      ${isMealEntry(f) ? '' : mhUsualEditHtml(f, origIdx)}
-      <div style="margin-bottom:8px;"><div style="font-size:10px;color:var(--text3);margin-bottom:4px;font-family:Space Mono,monospace;">MEAL TYPE <span style="text-transform:none;">${mhLangT(isMealEntry(f) ? '(used by Plan my week)' : '(Breakfast or Light lunch: Plan my week builds meals from these)')}</span></div>${mhRoleChips('lib-edit-role-' + origIdx, f.role)}</div>
+      ${isMealEntry(f) ? '' : `<div style="margin-bottom:8px;"><div style="font-size:10px;color:var(--text3);margin-bottom:4px;font-family:Space Mono,monospace;">TYPE <span class="mh-q" title="Details" onclick="var x=document.getElementById('lib-edit-nf-help-${origIdx}');x.style.display=x.style.display==='none'?'block':'none'">?</span></div><div id="lib-edit-nf-help-${origIdx}" style="display:none;font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:6px;">${mhLangT('Non-nutritional is for things that are not food: soap, bin bags, foil. They stay in your Library, cupboards and shopping list, but are never logged, never counted in your nutrition and never nagged about missing figures. Your old numbers are kept, so switching back to Food brings them back.')}</div>${mhLibNfChips(origIdx, mhLibNonFood(f))}</div>`}
+      <div class="mh-nf-hide" style="${mhLibNonFood(f) ? 'display:none;' : ''}">${isMealEntry(f) ? '' : mhUsualEditHtml(f, origIdx)}</div>
+      <div class="mh-nf-hide" style="margin-bottom:8px;${mhLibNonFood(f) ? 'display:none;' : ''}"><div style="font-size:10px;color:var(--text3);margin-bottom:4px;font-family:Space Mono,monospace;">MEAL TYPE <span style="text-transform:none;">${mhLangT(isMealEntry(f) ? '(used by Plan my week)' : '(Breakfast or Light lunch: Plan my week builds meals from these)')}</span></div>${mhRoleChips('lib-edit-role-' + origIdx, f.role)}</div>
       ${isMealEntry(f) ? '' : mhSoldAtHtml('lib-edit-sold-' + origIdx, f.shops)}
       <div style="margin-bottom:6px;">
         <div style="font-size:10px;color:var(--text3);margin-bottom:4px;font-family:Space Mono,monospace;">CATEGORIES</div>
@@ -9282,6 +9306,7 @@ function buildLibraryEditFormHtml(f, origIdx) {
           <button onclick="addItemCategory(${origIdx})" style="padding:6px 10px;background:transparent;border:1px solid var(--accent);color:var(--accent);border-radius:8px;font-size:12px;cursor:pointer;">+ Add</button>
         </div>
       </div>
+      <div class="mh-nf-hide" style="${mhLibNonFood(f) ? 'display:none;' : ''}">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
         <div>
           <div style="font-size:10px;color:var(--text3);margin-bottom:3px;font-family:Space Mono,monospace;">KCAL</div>
@@ -9346,6 +9371,7 @@ function buildLibraryEditFormHtml(f, origIdx) {
             <input class="library-edit-input" id="lib-edit-omega3-${origIdx}" type="number" step="0.01" value="${f.omega3||0}" style="width:100%;">
           </div>
         </div>
+      </div>
       </div>
       <div class="library-edit-actions">
         ${deleteBtn}
@@ -9439,7 +9465,7 @@ function renderLibrary() {
   // exists (which would make them silently disappear from the UI).
   const categoryFilter = document.getElementById('libraryFilter')?.value || 'all';
   localStorage.setItem('mh_library_filter', categoryFilter);
-  const filteredLib = searchedLib;
+  const filteredLib = categoryFilter === 'nonfood' ? searchedLib.filter(mhLibNonFood) : searchedLib;   // v3.10.1614
   const ingredients = filteredLib;
   // categoryFilter was read here but never actually applied to anything -
   // the dropdown itself only ever had one static "All items" option, so
@@ -9452,7 +9478,7 @@ function renderLibrary() {
   const recipesSectionEl = document.getElementById('dashSection-libRecipes');
   const azSectionEl = document.getElementById('dashSection-libAZ');
   const ingredientsSectionEl = document.getElementById('dashSection-libIngredients');
-  if (recipesSectionEl) recipesSectionEl.style.display = categoryFilter === 'ingredients' ? 'none' : '';
+  if (recipesSectionEl) recipesSectionEl.style.display = (categoryFilter === 'ingredients' || categoryFilter === 'nonfood') ? 'none' : '';
   [azSectionEl, ingredientsSectionEl].forEach(el => { if (el) el.style.display = categoryFilter === 'recipes' ? 'none' : ''; });
   // Defense-in-depth alongside no-longer-persisting this filter across
   // reloads: even a deliberate mid-session "Recipes only" choice hid entire
@@ -9469,7 +9495,7 @@ function renderLibrary() {
       filterBannerEl.style.display = 'none';
     } else {
       filterBannerEl.style.display = '';
-      filterBannerEl.innerHTML = `⚠ Showing ${categoryFilter} only — nothing else is missing. <span onclick="document.getElementById('libraryFilter').value='all';renderLibrary();" style="text-decoration:underline;cursor:pointer;">Show everything</span>`;
+      filterBannerEl.innerHTML = `⚠ Showing ${categoryFilter === 'nonfood' ? 'non-nutritional items' : categoryFilter} only — nothing else is missing. <span onclick="document.getElementById('libraryFilter').value='all';renderLibrary();" style="text-decoration:underline;cursor:pointer;">Show everything</span>`;
     }
   }
 
@@ -9483,7 +9509,7 @@ function renderLibrary() {
   const renderItems = (items) => items.filter(f => f && f.name).map((f, i) => {
     const origIdx = f._origIdx;
     const portionLabel = f.portion ? `${f.portion}${f.per100g ? ' · per 100g' : ''}` : f.per100g ? 'per 100g' : '';
-    const macrosLine = `${f.kcal||0}kcal · ${f.protein||0}g P · ${f.carbs||0}g C${f.fat ? ' · ' + f.fat + 'g F' : ''}${portionLabel ? ' <span style="color:var(--text3);font-size:10px;">(' + portionLabel + ')</span>' : ''}`;
+    const macrosLine = mhLibNonFood(f) ? `<span style="color:var(--accent);font-weight:700;">${mhLangT('Non-nutritional')}</span>${portionLabel ? ' <span style="color:var(--text3);font-size:10px;">(' + portionLabel + ')</span>' : ''}` : `${f.kcal||0}kcal · ${f.protein||0}g P · ${f.carbs||0}g C${f.fat ? ' · ' + f.fat + 'g F' : ''}${portionLabel ? ' <span style="color:var(--text3);font-size:10px;">(' + portionLabel + ')</span>' : ''}`;
     // For meals, show ingredient list if stored
     const ingredientsList = (isMealEntry(f) && f.items && f.items.length > 0)
       ? '<div style="font-size:11px;color:var(--text3);margin-top:5px;line-height:1.7;border-top:1px solid var(--border);padding-top:5px;">' +
@@ -9511,10 +9537,10 @@ function renderLibrary() {
       ${ingredientsList}
       </div>
       <span class="${f.locked ? 'library-item-locked' : 'library-item-ai'}">${f.locked ? '🔒' : 'AI ✓'}</span>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:1px;">
+      ${mhLibNonFood(f) ? '' : `<div style="display:flex;flex-direction:column;align-items:center;gap:1px;">
         <div class="library-add-btn" onclick="quickLogFromLibrary(${origIdx})">LOG</div>
         <div style="font-size:8px;color:var(--text3);font-family:Space Mono,monospace;">hold card</div>
-      </div>
+      </div>`}
       <div class="library-edit-btn" onclick="openLibraryEdit(${origIdx})">EDIT</div>
       ${isMealEntry(f) ? '' : `<div class="library-edit-btn" title="Add to my cupboards" onclick="mhLibToCupboards(${origIdx})">📦</div>`}
     </div>
@@ -10053,10 +10079,14 @@ function saveLibraryEdit(index) {
   const vitd = parseFloat(document.getElementById('lib-edit-vitd-' + index)?.value || 0), omega3 = parseFloat(document.getElementById('lib-edit-omega3-' + index)?.value || 0);
   const portionEl = document.getElementById('lib-edit-portion-' + index);
   const portion = portionEl ? portionEl.value.trim() : lib[index].portion;
-  if (!name || isNaN(kcal) || isNaN(prot) || isNaN(carbs)) {
+  const nf = (document.getElementById('lib-edit-nf-' + index) || {}).dataset ? document.getElementById('lib-edit-nf-' + index).dataset.nf === '1' : mhLibNonFood(lib[index]);   // v3.10.1614: Non-nutritional needs no figures
+  if (!name || (!nf && (isNaN(kcal) || isNaN(prot) || isNaN(carbs)))) {
+    if (btn) btn.disabled = false;
     showToast('Please fill in all fields'); return;
   }
   lib[index].name    = name;
+  if (nf) { lib[index].nonFood = true; delete lib[index].role; }   // old figures are left as they were, so switching back to Food restores them
+  else { delete lib[index].nonFood;
   lib[index].kcal    = Math.round(kcal);
   lib[index].protein = Math.round(prot * 10) / 10;
   lib[index].fat     = isNaN(fat) ? null : Math.round(fat * 10) / 10;
@@ -10070,12 +10100,14 @@ function saveLibraryEdit(index) {
   lib[index].potassium = potassium || null;
   lib[index].magnesium = magnesium || null;
   lib[index].vitd = vitd || null; lib[index].omega3 = omega3 || null;
+  }
   lib[index].portion = portion || null;
-  if (document.getElementById('lib-edit-role-' + index)) { const rl = mhRoleGet('lib-edit-role-' + index); if (rl) lib[index].role = rl; else delete lib[index].role; }
+  if (!nf && document.getElementById('lib-edit-role-' + index)) { const rl = mhRoleGet('lib-edit-role-' + index); if (rl) lib[index].role = rl; else delete lib[index].role; }
   if (document.getElementById('lib-edit-sold-' + index)) { const sh = mhSoldAtGet('lib-edit-sold-' + index); if (sh.length) lib[index].shops = sh; else delete lib[index].shops; }
   saveLibrary(lib);
+  try { mhLibNfStockSync(lib[index]); } catch (_) {}
   renderLibrary();
-  showToast(name + ' updated ✓');
+  showToast(nf ? name + ' saved as non-nutritional ✓' : name + ' updated ✓');
   // Same return-to-category fix as cancelLibraryEdit - saving from within
   // Browse Categories had the identical gap, always landing back on the
   // main Library list instead of returning to the category being worked
@@ -19364,7 +19396,7 @@ CRITICAL JSON VALIDITY: no trailing commas before ] or }. If any ingredient name
 // generate/parse/retry/addRecipeBubble pipeline as submitRecipeDiscover —
 // only the prompt differs.
 async function submitRecipeFromLibrary(kind, paired) {
-  const _libAll = loadLibrary().filter(f => f && f.name && !isMealEntry(f) && f.kcal > 0), _sfL = mhSuggestFilter(_libAll, []), lib = _sfL.lib;
+  const _libAll = loadLibrary().filter(f => f && f.name && !isMealEntry(f) && !mhLibNonFood(f) && f.kcal > 0), _sfL = mhSuggestFilter(_libAll, []), lib = _sfL.lib;
   if (!lib.length) { if (paired) { addBubble('🏠 Nothing in your cupboards to build a ' + kind + ' recipe from right now.', 'system'); return; } addBubble(_libAll.length && _sfL.active ? '📦 Nothing in your cupboards to build a recipe from right now. Count what you have in Shopping, or switch the stock filter off.' : 'Your library is empty — nothing to build a recipe from yet.', 'system', 'warn'); return; }
   closeRecipeDiscoverModal();
 
@@ -19557,7 +19589,7 @@ function getEatingHabitsSummary(allow) {
 }
 
 async function suggestMealFromLibrary(kind = 'both', explicitComposition = null, focusText = '') {
-  const _allLib = loadLibrary(), _allRecipes = loadRecipes();
+  const _allLib = loadLibrary().filter(f => !mhLibNonFood(f)), _allRecipes = loadRecipes();
   if (!_allLib.length && !_allRecipes.length) { addBubble('Your library is empty — nothing to check against yet.', 'system', 'warn'); return; }
   // Only what can be made: foods and recipes are filtered by stock before anything else sees them (see mhSuggestFilter).
   const _sf = mhSuggestFilter(_allLib, _allRecipes); window._stockSuggestNotes = _sf.notes;
@@ -22980,7 +23012,7 @@ function _libNormaliseName(n) {
 }
 
 function applyLibraryMatches(foods) {
-  const lib = loadLibrary().filter(f => !isMealEntry(f));
+  const lib = loadLibrary().filter(f => !isMealEntry(f) && !mhLibNonFood(f));
   return foods.map(f => {
     // Label/barcode reads are already Pete Spence's own real numbers - leave as-is.
     if (f.per100g || f._per100gBase) return f;
@@ -29044,7 +29076,7 @@ function mhAuditBulkNoFibre() {
   const lib = loadLibrary();
   let n = 0;
   lib.forEach(f => {
-    if (isMealEntry(f) || parseFloat(f.fibre) > 0 || f.fibreChecked) return;
+    if (isMealEntry(f) || mhLibNonFood(f) || parseFloat(f.fibre) > 0 || f.fibreChecked) return;
     const cats = getItemCategories(f);
     if (cats.some(c => MH_FIBRE_NEGLIGIBLE_CATS.includes(c))) { f.fibre = 0; f.fibreChecked = true; n++; }
   });
@@ -29053,9 +29085,9 @@ function mhAuditBulkNoFibre() {
   mhNutrientAudit();
 }
 function mhNutrientAudit() {
-  const lib = loadLibrary(), esc = x => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const lib = loadLibrary().filter(f => !mhLibNonFood(f)), esc = x => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const cov = MH_AUDIT_NUTS.map(([k, label, u]) => { const n = lib.filter(f => parseFloat(f[k]) > 0).length; return '<tr><td style="padding:3px 8px 3px 0;color:var(--text2);">' + label + '</td><td style="padding:3px 0;color:var(--text);">' + n + ' of ' + lib.length + '</td></tr>'; }).join('');
-  const todo = lib.filter(f => !isMealEntry(f) && !(parseFloat(f.fibre) > 0) && !f.fibreChecked && !mhAfRuleFibre(f) && (!mhAfGrams(f) || f.afTry)).sort((a, b) => (b.useCount || b.uses || 0) - (a.useCount || a.uses || 0));
+  const todo = lib.filter(f => !isMealEntry(f) && !mhLibNonFood(f) && !(parseFloat(f.fibre) > 0) && !f.fibreChecked && !mhAfRuleFibre(f) && (!mhAfGrams(f) || f.afTry)).sort((a, b) => (b.useCount || b.uses || 0) - (a.useCount || a.uses || 0));
   const afList = lib.filter(f => !isMealEntry(f) && (mhAfNeedsCat(f) || mhAfRuleFibre(f) || (mhAfMissing(f).length && mhAfGrams(f)))), afNoPortion = lib.filter(f => !isMealEntry(f) && mhAfMissing(f).length && !mhAfGrams(f)).length;
   const afHtml = '<div style="background:var(--surface2);border-radius:10px;padding:10px 12px;margin-bottom:12px;"><div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px;">Fill the gaps automatically</div>'
     + '<div style="font-size:11px;color:var(--text3);line-height:1.5;margin-bottom:6px;">Looks each food up in Open Food Facts and fills only missing figures, and only from a product whose calories, protein and carbs agree with yours. Anything it is unsure of is left alone. Every fill is marked <strong>verify</strong> on the food and can be undone here or on the food.</div>'
@@ -29124,7 +29156,7 @@ function mhAuditSave(id, none) {
 const MH_AF_FIELDS = [['fibre', 'fiber_100g', 1, 10], ['satFat', 'saturated-fat_100g', 1, 10], ['sugars', 'sugars_100g', 1, 10], ['salt', 'salt_100g', 1, 100], ['iron', 'iron_100g', 1000, 10], ['potassium', 'potassium_100g', 1000, 10], ['magnesium', 'magnesium_100g', 1000, 10], ['vitd', 'vitamin-d_100g', 1e6, 10], ['omega3', 'omega-3-fat_100g', 1, 100]];
 function mhAfGrams(f) { if (f.per100g) return 100; const m = /^\s*(\d+(?:\.\d+)?)\s*(g|ml)\b/i.exec(f.portion || ''); return m ? parseFloat(m[1]) : 0; }
 function mhAfTokens(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !['the', 'and', 'with', 'fresh', 'raw', 'pack'].includes(w)); }
-function mhAfMissing(f) { return MH_AF_FIELDS.filter(([k]) => !(parseFloat(f[k]) > 0) && !(k === 'fibre' && f.fibreChecked)).map(x => x[0]); }
+function mhAfMissing(f) { if (mhLibNonFood(f)) return []; return MH_AF_FIELDS.filter(([k]) => !(parseFloat(f[k]) > 0) && !(k === 'fibre' && f.fibreChecked)).map(x => x[0]); }
 // Categories and the no-fibre rule (v3.10.1553): the same routine also tags a food with its category (the food's own name first, then the database product's category
 // tags, then a clear calorie profile) and records meat, fish, dairy, fat and herbs and spices as carrying no fibre worth tracking. Both are flagged verify with Undo.
 const MH_AF_CAT_TAGS = [['alcoholic-beverages', ['alcohol']], ['breakfast-cereals', ['breakfast cereal']], ['breads', ['bread', 'grain']], ['herbs', ['herbs and spices']], ['spices', ['herbs and spices']],
@@ -29133,8 +29165,8 @@ const MH_AF_CAT_TAGS = [['alcoholic-beverages', ['alcohol']], ['breakfast-cereal
   ['pastas', ['grain']], ['rices', ['grain']], ['cereals-and-their-products', ['grain']], ['oils', ['fat']], ['fats', ['fat']], ['spreads', ['spreads']],
   ['chocolates', ['sweet']], ['confectioneries', ['sweet']], ['biscuits', ['sweet']], ['sweet-snacks', ['sweet']], ['salty-snacks', ['savoury']]];
 function mhAfCatsFromTags(tags) { const t = (tags || []).map(x => String(x).replace(/^[a-z]{2}:/, '')); for (const [k, c] of MH_AF_CAT_TAGS) if (t.some(x => x === k || x.endsWith('-' + k))) return c.slice(); return []; }
-function mhAfNeedsCat(f) { return !!f && !isMealEntry(f) && !(Array.isArray(f.categories) && f.categories.length) && getItemCategories(f).length === 0; }
-function mhAfRuleFibre(f) { return !!f && !isMealEntry(f) && !(parseFloat(f.fibre) > 0) && !f.fibreChecked && getItemCategories(f).some(c => MH_FIBRE_NEGLIGIBLE_CATS.includes(c)); }
+function mhAfNeedsCat(f) { return !!f && !isMealEntry(f) && !mhLibNonFood(f) && !(Array.isArray(f.categories) && f.categories.length) && getItemCategories(f).length === 0; }
+function mhAfRuleFibre(f) { return !!f && !isMealEntry(f) && !mhLibNonFood(f) && !(parseFloat(f.fibre) > 0) && !f.fibreChecked && getItemCategories(f).some(c => MH_FIBRE_NEGLIGIBLE_CATS.includes(c)); }
 function mhAfApplyCat(f, cats, from) { f.autoCat = { from: from, at: new Date().toISOString().slice(0, 10), prev: Array.isArray(f.categories) ? f.categories.slice() : null, ok: false }; f.categories = cats.slice(); }
 function mhAfUndoCat(f) { const a = f && f.autoCat; if (!a || a.ok) return false; if (a.prev) f.categories = a.prev; else delete f.categories; delete f.autoCat; return true; }
 // Pure: given a library food and a list of Open Food Facts products, returns {fill:{key:value}, from:'Name (Brand)'} or {why:'portion'|'name'|'nomatch'|'nothing'}.
@@ -32493,7 +32525,8 @@ function mhStkShopPick(v) {
   appPrompt('What is the new shop called?', 'e.g. Lidl', n => { n = String(n || '').trim().slice(0, 24); if (n) { const s = mhShopLoad(); let m = s.shops.find(x => x.toLowerCase() === n.toLowerCase()); if (!m) { m = n; s.shops.push(m); mhShopSave(s); } if (_shopUi.stk) { _shopUi.stk.shop = m; _shopUi.stk.shopAsk = false; mhStkCommit('shop'); } } mhShopRender(); });
   mhShopRender();
 }
-function mhLibToCupboards(i) { const f = loadLibrary()[i]; if (!f || !f.name) return; const tab = (document.getElementById('logtab-library') || {}), y = window.scrollY; mhStockAddFood({ name: f.name, origin: 'library', ret: () => { try { switchTab('log', document.getElementById('maintab-log')); switchSubTab('log', 'library', document.getElementById('logtab-library')); setTimeout(() => window.scrollTo(0, y), 80); } catch (_) {} } }); }
+function mhLibToCupboards(i) { const f = loadLibrary()[i]; if (!f || !f.name) return; if (mhLibNonFood(f) && mhStockOn()) { mhStockAddNonFood(f.name); return; }   // v3.10.1614: non-nutritional goes in as non-nutritional
+  const tab = (document.getElementById('logtab-library') || {}), y = window.scrollY; mhStockAddFood({ name: f.name, origin: 'library', ret: () => { try { switchTab('log', document.getElementById('maintab-log')); switchSubTab('log', 'library', document.getElementById('logtab-library')); setTimeout(() => window.scrollTo(0, y), 80); } catch (_) {} } }); }
 function mhSlNewName() { const q = String(mhSlState().q || '').trim(); if (!q) return ''; const lq = q.toLowerCase(); return mhSlRows().some(r => String(r.name).toLowerCase() === lq) ? '' : q.charAt(0).toUpperCase() + q.slice(1); }
 function mhSlNewFood() {
   const nm = mhSlNewName(); if (!nm) return; const sh = mhShopLoad(), low = nm.toLowerCase();
