@@ -2,6 +2,12 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1616 — Last Settings help sentences translated
+
+- The step baseline help, the "Gentle nudges" heading and the shared-account AI limit sentence (with its daily number kept) are now in all eight language packs. Everything else in the Settings help was already translated by earlier releases, so the old "Settings paragraphs still English" note was out of date.
+- Deliberately still English: the long "what each feature sends to the AI" privacy paragraph (Pete, 5 Dec 2026: privacy wording should not be machine-translated). "Easy effort" stays as the app's own English label.
+- Rollback: branch `backup/pre-v3.10.1616`.
+
 ## v3.10.1615 — Save a usual portion from the Log tab
 
 - When you log a library food from the Log tab (typed name, fuzzy match, or picked from a list), the preview now shows the same usual-portion pills as the Library's "Log from Library" sheet, plus the dashed "＋ Save 25g" button when the amount in the box is not already a portion. Tap a pill to use it; tap Save to keep the amount. Undo is in the toast. Same functions and look as the Library sheet, so nothing new to learn.

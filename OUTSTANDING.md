@@ -156,6 +156,6 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - [x] v3.10.1614: switch a Library item to Non-nutritional (Library edit form, filter, no LOG button). Not done: roadmap.json entry, soap item in demo personas, light-theme check; recipe builder picker still offers non-nutritional items (Pete to say).
 - [x] v3.10.1615: Log tab preview of a library food now has usual-portion pills + "Save 40g" (test p628).
 - [x] YouTube-logo link on the guide card: @petespence8577 opens Pete's channel (checked 5 Dec).
-- [ ] Settings help translations: about 11 long help paragraphs (about 5,300 characters, the biggest is the AI privacy text at 2,400) still English in the 8 packs. Held: machine-translating privacy wording is a quality call; Pete to say go (all, or all except the AI privacy one).
+- [x] v3.10.1616: Settings help translations: only 3 sentences were still missing (the rest were done by earlier releases); added in all 8 languages (test p629). The long AI-privacy paragraph is deliberately left English (Pete's call, 5 Dec).
 - [ ] Log by voice rebuilt and uploaded by Pete (draft xxJlsEtTmlc, private, details filled, playlist Logging your food). Waiting on copyright check, then publish, pin comment, old tZnCfYPD0Wk to Private.
 
