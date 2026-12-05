@@ -65,3 +65,5 @@ Worst case AI per year: 15 calls x 365 x $0.006 = about $33 = about GBP 25. Marg
 GBP 52 is about $67: between Cronometer Gold ($60) and MacroFactor ($72), under MyFitnessPal ($80), far under the bought-separately stack (about $155). First 50 at GBP 35 matches the go-live trigger (50 registered). Forgone revenue about GBP 850 a year.
 
 ## LOCKED 5 Dec by Pete: GBP 52 a year, GBP 5.99 a month, first 50 about GBP 35 in year one, year two a reduction from full price (figure to set). Still say only 'priced competitively' on screen until launch.
+
+## Comparison tone (Pete, 5 Dec): never rubbish another product. Where we do not know, show "?"; otherwise state only what our research found, with source and date ("not listed on their page, checked Dec 2026"). Say where the big paid food libraries are bigger than ours. Layer 1 on screen: categories and price ranges, no brand names; layer 2 in the description or a web page: named, sourced, dated table; check with CAP Copy Advice (free) before publishing named comparisons.
