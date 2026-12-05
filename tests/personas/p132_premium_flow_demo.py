@@ -24,8 +24,11 @@ with fresh_server() as root, sync_playwright() as pw:
     if 'See a day of synced data' not in ev("document.getElementById('mhPremiumPrev').textContent"): f.add('BUG', 'preview lacks the flow button')
     if 'iPhone' not in ev("document.getElementById('mhPremiumPrev').textContent"): f.add('BUG', 'preview lacks the iPhone / backup note')
     pv = ev("document.getElementById('mhPremiumPrev').textContent")
-    for need in ('coming soon', 'External data imports', 'Support', 'Register interest'):
+    for need in ('coming soon', 'More automation', 'Deeper analysis', 'AI included', 'step-by-step wizard', 'Support', 'Register interest'):
         if need.lower() not in pv.lower(): f.add('BUG', f'preview missing "{need}"')
+    for bad in ('allowance', 'token', 'no key'):
+        if bad in pv.lower(): f.add('BUG', f'preview mentions "{bad}"')
+    if 'more of it, done for you' not in ev("document.getElementById('demoPremiumCard').textContent"): f.add('BUG', 'card lacks the new headline')
     ev("document.querySelector('#mhPremiumPrev button').click()"); page.wait_for_timeout(300)
     if not ev("!!document.getElementById('mhPremiumFlow')") or ev("!!document.getElementById('mhPremiumPrev')"): f.add('BUG', 'preview button did not swap to the flow')
     ev("document.getElementById('mhPremiumFlow').remove(); exitDemoMode()"); page.wait_for_timeout(1800)

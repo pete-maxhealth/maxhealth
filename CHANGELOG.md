@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1617 (5 Dec 2026)
+Premium wording rewritten with Pete (5 Dec): the demo's Today card now reads "Premium: more of it, done for you" and leads with meal idea to plate and the analysis that joins food, sleep, exercise and weight; watch, ring and scales sync is optional and no longer a brand list that makes people without a device feel it is not for them. The preview now lists More automation, Deeper analysis, AI included, then sync ("a step-by-step wizard connects it"), support and privacy. Nothing says "allowance", "tokens" or "no key", since a free own key exists. Card headline and body translated into all 8 languages (`tools/lang_add_premium2.py`); the preview rows are English only, as before. Test p132 extended (new rows present, no allowance or key wording, new headline). Looked at in a rendered screenshot, dark and light. Not checked: a real phone, and the preview rows in other languages.
+Rollback: branch backup/pre-v3.10.1617 (revert the release commit).
+
 ## v3.10.1616 — Last Settings help sentences translated
 
 - The step baseline help, the "Gentle nudges" heading and the shared-account AI limit sentence (with its daily number kept) are now in all eight language packs. Everything else in the Settings help was already translated by earlier releases, so the old "Settings paragraphs still English" note was out of date.
