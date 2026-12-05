@@ -20,6 +20,8 @@ Logging (library search, recipes, cupboards, shopping list, 27 starter packs, vo
 | Family licence | n/a | Up to 5 devices per key (configurable on Pete's side) | |
 | Support, updates, setup help | Community and guide | Real help | |
 
+## THREE TIERS in the closing segment (Pete 5 Dec): Working now / Coming soon (planned) / Under investigation (exploring, 'direction and intention, not a promise'). Keep in step is EXPLORING in roadmap.json (switch-device), so it goes under Under investigation, not Coming soon. Public wording for the third tier is new: roadmap.json 'exploring' items are not public today, so choose which ones to name with Pete.
+
 ## Premium, CONCEPT ("Coming soon" closing segment, animated, tagged "Concept")
 | Feature | Idea | Honest detail to keep |
 |---|---|---|
