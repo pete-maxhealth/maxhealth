@@ -2,7 +2,7 @@
  lines = narration (Alba, Piper en_GB-alba-medium); steps = one function(h) per line, h has .page .tap .smooth .wait.
  Output /home/claude/voice/clip/out_<name>/c_<name>.mp4 (1080x1920). Sample data only (demo persona in url)."""
 import sys, re, time, wave, os, json, subprocess, glob
-sys.path.insert(0, '/home/claude/maxhealth/tests/personas')
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tests', 'personas'))  # the checkout this file lives in, so a clip records the current app (5 Dec 2026: /home/claude/maxhealth was 93 commits behind)
 from harness import fresh_server
 from playwright.sync_api import sync_playwright
 import narr
