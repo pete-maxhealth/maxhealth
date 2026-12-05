@@ -2,6 +2,12 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1615 — Save a usual portion from the Log tab
+
+- When you log a library food from the Log tab (typed name, fuzzy match, or picked from a list), the preview now shows the same usual-portion pills as the Library's "Log from Library" sheet, plus the dashed "＋ Save 25g" button when the amount in the box is not already a portion. Tap a pill to use it; tap Save to keep the amount. Undo is in the toast. Same functions and look as the Library sheet, so nothing new to learn.
+- Only for a food that matches a library item by exact name and has a gram or ml portion (a saved meal's "1 serving" and non-nutritional items get none), same rule as the Library sheet.
+- Rollback: branch `backup/pre-v3.10.1615`.
+
 ## v3.10.1614 — Switch a Library item to Non-nutritional
 
 - The Library edit form has a new TYPE switch, Food / Non-nutritional (with a "?"), styled like the Meal type chips. Non-nutritional is for soap, bin bags, foil: it hides the calorie, macro, usual-portion and meal-type boxes, and the item saves with no figures at all (a Food still needs calories, protein and carbs). Nothing is wiped: the old numbers stay stored, so switching back to Food brings them back.
