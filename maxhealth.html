@@ -6893,7 +6893,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1606'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1607'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -31187,6 +31187,22 @@ function mhxReceiver() {
     }
   };
 }
+// v3.10.1607 "Keep in step" groundwork (roadmap: switch-device; audit in SWITCH_DEVICE_AUDIT.md). NOTHING calls these yet: no screen, setting or saved data changes.
+// They are the shared pieces a later two-way sync needs: an id and an edited-time on an item, a remembered-deletions list per store (so a deleted item does not come back),
+// and a repeatable id for entries made before ids existed (two devices working it out from the same entry get the same answer).
+const MH_TOMB_PREFIX = 'mh_tombs_', MH_TOMB_MAX = 2000, MH_TOMB_KEEP_MS = 400 * 86400000;
+function mhSyncNewId(pre) { return (pre || '') + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function mhSyncStamp(o, now) { if (!o || typeof o !== 'object') return o; if (!o.id) o.id = mhSyncNewId('i'); o.edited = now || Date.now(); return o; }
+function mhSyncHash(str) { let h = 0x811c9dc5; str = String(str); for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); }
+function mhSyncLegacyId(e) { if (!e || typeof e !== 'object') return ''; return 'l' + mhSyncHash([e.date || '', e.time || '', e.description || e.name || '', e.kcal == null ? '' : e.kcal, e.source || ''].join('|')); }
+function mhTombList(store) { try { const a = JSON.parse(localStorage.getItem(MH_TOMB_PREFIX + store) || '[]'); return Array.isArray(a) ? a.filter(x => x && x.id && x.at) : []; } catch (_) { return []; } }
+function mhTombAdd(store, id, at) {
+  if (!store || !id) return false; const now = at || Date.now();
+  let a = mhTombList(store).filter(x => x.id !== id && now - x.at < MH_TOMB_KEEP_MS); a.push({ id: String(id), at: now }); if (a.length > MH_TOMB_MAX) a = a.slice(-MH_TOMB_MAX);
+  try { localStorage.setItem(MH_TOMB_PREFIX + store, JSON.stringify(a)); return true; } catch (_) { return false; }
+}
+function mhTombHas(store, id) { return mhTombList(store).some(x => x.id === String(id)); }
+function mhTombClear(store, id) { const a = mhTombList(store).filter(x => x.id !== String(id)); try { localStorage.setItem(MH_TOMB_PREFIX + store, JSON.stringify(a)); return true; } catch (_) { return false; } }
 // Everything that arrives is untrusted: only plain values are kept, strings are capped, and nothing is ever run.
 function mhxClean(v, d) {
   d = d || 0; if (v == null) return null; const t = typeof v;
