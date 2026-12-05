@@ -42,3 +42,6 @@ Typical range for the mainstream paid food trackers: roughly $30 to $80 a year, 
 Sources: nutrola.app pricing breakdown (10 Mar 2026), nutriscan.app cheapest-app table (verified 30 Oct 2026), truecal.com MyFitnessPal page (18 Oct 2026).
 Not verified: the claim that these apps "cover less" than Premium. None of them was checked feature by feature (MyFitnessPal Premium+ does include meal plans and grocery lists). On screen say "most paid food trackers" and give the range, no brand names, dated, "US prices".
 Pete's working prices (BACKLOG, 19 Nov): GBP 4 a month, GBP 35 a year, founding member GBP 24 a year kept while subscribed. Pricing decision still open; no price on screen until Pete sets it.
+
+## On-screen pricing rules (Pete, 5 Dec)
+Say only that Premium "will be priced competitively"; no Premium price. Competitor range shown in GBP first with the dollar figure in brackets, converted from the GBP. Rate used: 1 GBP = 1.2963 USD (OFX, 3 Dec 2026). Line: "Most paid food trackers charge around £40 to £60 a year ($52 to $78)" with "approximate, converted December 2026" underneath (US prices of $50 to $80 are about £39 to £62). Language-pack versions show their own currency in the brackets instead of $ (rates to be fetched per currency when those versions are made, kept in one place and refreshed with the monthly competitor sweep). No brand names.
