@@ -41,6 +41,12 @@ with fresh_server() as root, sync_playwright() as pw:
         if 'watch?v=' + vid not in b: f.add('BUG', '10: ' + k + ' does not link to its clip')
         if 'youtube.com/@petespence8577' not in b or 'More videos on YouTube' not in b: f.add('BUG', '13: ' + k + ' has no channel link')
         if ('Try it in the demo' in b) != (k in ('statsintro','carerclinician','hcopen','stepsplan','tableware','langnote','recipesexplainer')): f.add('BUG', '11: ' + k + ' offers a demo that is not set up')
+    # 6 (v3.10.1608): guide links on the send/receive and nutrient-cover tiles point at anchors that exist in the guide
+    guide = open('docs/user-guide.html', encoding='utf-8').read()
+    for k, g in {'xfer':'g-xfer','impqr':'g-xfer','xfercode':'g-xfercode','nutrientcover':'g-nutrientcover','digest':'g-digest'}.items():
+        b = ev("mhTryItBox('%s')" % k)
+        if 'user-guide.html#' + g not in b or 'Read how it works' not in b: f.add('BUG', '14: ' + k + ' has no guide link to ' + g)
+        if 'id="' + g + '"' not in guide: f.add('BUG', '15: guide has no anchor ' + g)
     # the box really shows inside a live help (Settings > Data > Move files out)
     ev("switchTab('settings')"); page.wait_for_timeout(600); ev("document.getElementById('settingstab-import') && document.getElementById('settingstab-import').click()"); page.wait_for_timeout(800)
     if 'mh-tryit' not in ev("(document.getElementById('help-impqr')||{}).innerHTML || ''"): f.add('BUG', '12: Move files out help has no Try it first box')

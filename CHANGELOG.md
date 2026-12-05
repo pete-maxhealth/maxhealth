@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1608 — Try it first: "Read how it works" on the send/receive and nutrient-cover tiles [roadmap:see-it-in-use]
+
+- Those tiles' Try it first box now also links to their section in the user guide (send and receive, send by code, nutrient cover). Rollback: branch backup/pre-v3.10.1608.
+
 ## v3.10.1607 — Keep in step: groundwork helpers (no visible change) [roadmap:switch-device]
 
 - Adds the shared building blocks a future two-way "Keep in step" between devices needs: an id and edited-time stamp, a remembered-deletions list per store, and a repeatable id for older entries. Nothing calls them yet; no screen, setting or saved data changes. Test p623. Rollback: branch backup/pre-v3.10.1607.
