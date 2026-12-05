@@ -604,6 +604,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - One timeline for today's exercise (playlist: Move and body; tour floor: ?)
 - Items sold in more than one shop (playlist: Shopping and cupboards; tour floor: ?)
 - Usual portions for a food (playlist: Logging; tour floor: ?)
+- Reminders: a nudge to log, drink, take supplements or confirm a planned meal (playlist: Getting started; tour floor: ?)
 
 ## User guide still to update
 - Phone setup backup: no guide keyword set
@@ -622,6 +623,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - One timeline for today's exercise: no guide keyword set
 - Items sold in more than one shop: no guide keyword set
 - Usual portions for a food: no guide keyword set
+- Reminders: a nudge to log, drink, take supplements or confirm a planned meal: no guide keyword set
 
 ## Translations still to add (lang packs)
 - "Memory & brain health" (Memory and brain health pack) missing in: de, es, fr, it, nl, pl, pt, tr
