@@ -18,7 +18,12 @@ LINES = [
  "Scroll down, and the same photo meal feeds each chart and each comparison. Sample data shown. Not medical advice.",
 ]
 def setup(h):
-    h.page.evaluate("window.callHealthAI=async()=>{await new Promise(r=>setTimeout(r,2200)); return {ok:true,text:JSON.stringify({type:'food',items:[{name:'Chicken breast, grilled',amount:'150g',kcal:248,protein:46,fat:5.4,carbs:0},{name:'Basmati rice, cooked',amount:'180g',kcal:234,protein:4.9,fat:0.5,carbs:51},{name:'Mixed salad leaves',amount:'40g',kcal:8,protein:0.6,fat:0.1,carbs:1.2}],message:'Chicken, rice and greens. Portions judged from the plate and your words.'})}};0")
+    h.page.evaluate("""(()=>{const rf=window.fetch.bind(window);window.fetch=async(u,o)=>{const b=(o&&o.body)||'';
+      if(/maxhealth-ai\.[\w-]+\.workers\.dev|api\.anthropic\.com/.test(String(u))&&/"type":"image"|image\/(jpeg|png)/.test(b)&&/precise nutrition assistant/i.test(b)){
+        await new Promise(r=>setTimeout(r,2200));
+        const t=JSON.stringify({type:'food',items:[{name:'Chicken breast, grilled',amount:'150g',kcal:248,protein:46,fat:5.4,carbs:0},{name:'Cauliflower rice',amount:'180g',kcal:45,protein:3.5,fat:0.5,carbs:8},{name:'Green beans',amount:'80g',kcal:25,protein:1.5,fat:0.2,carbs:4}],message:'Sample plate reading (demo).'});
+        return new Response(JSON.stringify({content:[{type:'text',text:t}]}),{status:200,headers:{'Content-Type':'application/json'}});}
+      return rf(u,o);};})();""")
 def s0(h):
     h.tap('#maintab-log', 1.0); h.tap('#logtab-log', 0.8); h.tap('#galleryBtn', 0.5)
     h.page.set_input_files('#photoInput', OUT + '/plate.jpg'); h.wait(2.0)
@@ -28,8 +33,9 @@ def s2(h):
     h.wait(1.5); h.tap("button:has-text('LOG IT')", 2.5); h.tap('#maintab-today', 1.0); h.wait(3.0)
 def s3(h):
     h.tap('#maintab-insights', 1.0); h.tap('#insightstab-trends', 1.5)
-    h.page.evaluate("var c=document.getElementById('demoPremiumTrends');c&&c.remove();setTrendsFilter(7,document.getElementById('trendsBtn7'))"); h.wait(3.0)
+    h.page.evaluate("var c=document.getElementById('demoPremiumTrends');c&&c.remove();setTrendsFilter(7,document.getElementById('trendsBtn7'))"); h.wait(2.0)
+    h.page.evaluate("[...document.querySelectorAll('#view-trends *')].filter(e=>e.children.length===0&&e.textContent.trim()==='Food'&&e.offsetParent).slice(0,1).forEach(e=>e.click())"); h.wait(3.0)
 def s4(h):
-    for _ in range(4): h.page.evaluate("window.scrollBy({top:420,behavior:'smooth'})"); h.wait(2.2)
+    for _ in range(5): h.page.mouse.move(180,400); h.page.mouse.wheel(0,420); h.wait(2.2)
 run_clip('chain3_photo_to_trends', LINES, [s0, s1, s2, s3, s4], 'http://localhost:5757/?demo=doris', setup=setup, trim_lead=True)
-sheet('chain3_photo_to_trends', [3, 12, 22, 30, 38, 46])
+sheet('chain3_photo_to_trends', [3, 12, 22, 32, 44, 56])
