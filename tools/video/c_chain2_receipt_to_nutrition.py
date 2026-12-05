@@ -3,7 +3,7 @@ Maria demo persona, sample data only. Open Food Facts is stubbed with fake produ
 import sys, os, json, re; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from clip_lib import run_clip, sheet
 LINES = [
- "From a shop receipt to complete nutrition, without typing a food. Open Log, Shopping, My cupboards, and tap Import.",
+ "From a shop receipt to complete nutrition, without typing a food. These foods start with no nutrient figures beyond the basics. Open Log, Shopping, My cupboards, and tap Import.",
  "Paste the receipt text from a supermarket email or order page, and tap Read it. Prices, codes and tax letters are ignored.",
  "Each line is matched to a food in your own library. Check a guess with one tap, then add everything in one go. Anything bought comes off your shopping list.",
  "Foods arrive with gaps in their nutrient figures. Open the nutrient audit and tap Fill everything. It tags the category, then fills fibre, saturated fat, sugars, salt, iron, potassium, magnesium, vitamin D and omega-3 from a matching public product, and only trusts one whose calories, protein and carbs agree with yours.",
@@ -30,6 +30,8 @@ def setup(h):
       {id:'r4',name:'Spinach',kcal:23,protein:2.9,carbs:3.6,fat:0.4,portion:'100g',per100g:true},
       {id:'r5',name:'Whey protein',kcal:400,protein:80,carbs:8,fat:6,portion:'100g',per100g:true}]); try{renderLibrary()}catch(e){}"""); h.wait(0.8)
 def s0(h):
+    h.page.evaluate("mhNutrientAudit()"); h.wait(4.0)
+    h.page.evaluate("var m=document.getElementById('mhAuditModal');m&&m.remove()"); h.wait(0.6)
     h.tap('#maintab-log', 0.8); h.tap('#logtab-shop', 0.8); h.tap("button:has-text('My cupboards')", 0.8); h.tap("button:has-text('Turn cupboards')", 1.0)
     h.tap('#view-shop button:has-text("Import")', 1.5)
 def s1(h):
