@@ -160,3 +160,5 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - [x] v3.10.1616: Settings help translations: only 3 sentences were still missing (the rest were done by earlier releases); added in all 8 languages (test p629). The long AI-privacy paragraph is deliberately left English (Pete's call, 5 Dec).
 
 - CHAIN 2 draft built (tools/video/c_chain2_receipt_to_nutrition.py, 5 Dec): receipt import (maria) -> add to cupboards -> Fill everything -> verify -> audit again. Weakness: Fill everything works on the whole library (108 foods), not just the receipt's five; fix by seeding blank receipt foods or showing them in the audit. Awaiting Pete's verdict.
+- CHAIN 3 draft (tools/video/c_chain3_photo_to_trends.py, 5 Dec). Known gaps: demo mode answers the photo with its own sample reply (callHealthAI mock not used, so the photo thumbnail and chicken/rice breakdown are not shown); Trends shows weight/sleep for 7 days but the logged meal is not visibly in a food chart. Fix before final: show the Food section in Trends, or log via a route that works in demo.
+- CHAIN 2 approved by Pete 5 Dec (v3 with 0-of-5 opening). CHAIN 1 approved.
