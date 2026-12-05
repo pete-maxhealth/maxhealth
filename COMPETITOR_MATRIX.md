@@ -9,7 +9,8 @@ Method: each company's own page or store listing where I could open it (Cronomet
 | Fitia | not checked | YES, generated from plan | not listed | YES (AI weekly plans) | custom foods and recipes | nutrient charts, PDF export | Apple Health, Health Connect, Garmin | not listed |
 | Carb Manager | 39.99 to 49.99 | not listed | not listed | Premium | recipe library | not listed | "multiple platforms" | no |
 | Bearable | free + paid (price not on page) | no | no | no | no | YES: reports and timelines to share with doctors | "sync health data" (unnamed) | symptoms, mood, medication, correlations; FOOD not listed |
-| Eat This Much / Mealime | 60 / not checked | YES | no | YES | recipes, not a builder | not listed | not listed | no |
+| Eat This Much | 60 (Premium 5 a month billed yearly; free tier has food tracking and custom recipes) | YES (Premium, automatic) | pantry listed as a feature (tier not stated) | YES | recipes, custom recipes | not listed | not listed | no |
+| Mealime | not checked | YES | no | YES | recipes, not a builder | not listed | not listed | no |
 | MaxedHealth free | 0 | YES (from plan, by shop and aisle, saved lists) | YES (cupboards and stock, counted down as you log, low items back on the list) | YES (Plan my week) | YES (recipes, variations, usual portions) | YES (reports, PDF, share, statistics, trends, compare periods) | files by hand | YES (symptoms, treatments, labs, supplements, fasting) |
 | MaxedHealth Premium | coming | same | same | + AI plan (coming) | same | + digest, monthly report (coming) | automatic sync, device ranking, self-checks | same |
 
@@ -20,3 +21,24 @@ Method: each company's own page or store listing where I could open it (Cronomet
 4. We are behind on: adaptive expenditure (MacroFactor), AI meal plans (Fitia, Nutrola), photo-to-food from two photos. Already in the roadmap; say so in the Coming soon / Under investigation tiers.
 5. Pricing: Premium bundles what others sell as separate products. Cronometer Gold $60 + a meal planner such as Eat This Much $60 + a symptom app (Bearable paid, price not found) is over $120 a year before wearables. Working price GBP 35 (about $45) is below every food tracker listed here except YAZIO and Carb Manager. Decision is Pete's; considerations are in the reply of 5 Dec.
 Sources: cronometer.com/gold; apps.apple.com/gb/app/id1553503471; play.google.com/store/apps/details?id=com.bearable; fitia.app/en/learn/article/top-12-nutrition-tracking-apps-2026; nutrola.app, nutriscan.app, truecal.com (prices).
+
+
+## Second pass (5 Dec, evening): clinical and oncology apps, read from their own store listings
+| App | Price | Food | Symptoms / side effects | Treatments | Labs / records | Clinician report | Wearables | Shopping / plan |
+|---|---|---|---|---|---|---|---|---|
+| DietSensor Oncology | subscription required; listing shows 1 month $39.99, 1 year $99.99 (entries inconsistent) | logging, portions | about 15 side effects with food strategies | no | no | not listed | Apple Health weight and exercise | recipes, menus, shopping lists; dietitian chat |
+| NutriLiv | $79.99 a year, $19.99 a month | logging | not listed | no | no | not listed | not listed | meal plan from diagnosis and treatment, shopping list, 4,000+ recipes |
+| Cancer Tracker | in-app, about $35 to $40 a year (listing unlabelled) | meals and fluids | YES, sliders | chemo, radiation, meds, supplements | symptoms, test results in one record | PDF or CSV | Apple Health | no |
+| My Chemo Diary | free | meals with appetite, photo analysis | YES | schedule timeline | lab and document storage, OCR | 7 or 30 day PDF | not listed | no |
+| OncoTrack (+ CareGiver app) | free | not listed | YES, plus caregiver alerts | appointments, chemo cycle tags | no | text, CSV, PDF | not listed | no |
+| Enna Health | free, Pro free after 30 days | nutrition, hydration | YES | treatment dates | no | PDF (Pro) | not listed | no |
+| Bearable | free, optional $6.99 a month or $34.99 a year (often 18.99) | not listed | YES | medication | no | YES | unnamed | no; has a sponsorship scheme for people who cannot afford it |
+| MaxedHealth | free; Premium TBC | YES | YES | YES | YES | YES | files (free), automatic (Premium) | YES |
+
+Reading: clinical apps are narrow (symptoms, or nutrition, rarely both) and cheap or free (about $0 to $40 a year); the nutrition-led cancer apps charge about $80 to $100 a year; none seen combines food, stock, plan, symptoms, treatments, labs and wearables.
+Other prices: Fitia Premium $59.99 a year ($89.99 family); Eat This Much Premium about $60 a year; Bearable $34.99.
+
+## Price thinking (estimate, Pete decides)
+Stack a user would otherwise buy: Cronometer Gold $60 + Fitia or Eat This Much $60 + Bearable $35 = about $155 a year (about GBP 120), without wearable sync or self-checks. Single products sit at $30 to $100.
+Cost floor: worker comments price a call at about $0.006; at the Premium cap of 15 calls a day, worst case is about $2.70 a month, about $32 a year, about GBP 25. Google takes 15% of the subscription. At GBP 35 a year that leaves about GBP 30, so a heavy AI user would take most of it. Typical users use far less, but the worst case is why the allowance sits at 15.
+Working estimate: GBP 45 to 70 a year for one person (about $58 to $91), roughly GBP 4.50 to 7 a month, with a limited founding price below it, and family up to 5 devices at about 1.5 times. That sits inside the range of single competitors while being well under the stack. Needs Pete's judgement of his audience (many ill or retired) and of how he wants to be seen.
