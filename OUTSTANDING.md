@@ -159,3 +159,4 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - [x] YouTube-logo link on the guide card: @petespence8577 opens Pete's channel (checked 5 Dec).
 - [x] v3.10.1616: Settings help translations: only 3 sentences were still missing (the rest were done by earlier releases); added in all 8 languages (test p629). The long AI-privacy paragraph is deliberately left English (Pete's call, 5 Dec).
 
+- CHAIN 2 draft built (tools/video/c_chain2_receipt_to_nutrition.py, 5 Dec): receipt import (maria) -> add to cupboards -> Fill everything -> verify -> audit again. Weakness: Fill everything works on the whole library (108 foods), not just the receipt's five; fix by seeding blank receipt foods or showing them in the audit. Awaiting Pete's verdict.
