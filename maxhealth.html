@@ -6895,7 +6895,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1612'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1613'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -26932,6 +26932,9 @@ function mhWoTypeName(t) { const x = String(t || 'Workout').replace(/_/g, ' ').t
 // A title from a device can arrive as STRENGTH_TRAINING or OTHER; tidy those, leave ones that are already readable ("Morning walk") alone.
 function mhWoName(r) { const t = r.title; if (!t) return mhWoTypeName(r.type); return (/_/.test(t) || (t === t.toUpperCase() && /[A-Z]/.test(t))) ? mhWoTypeName(t) : t; }
 function mhWoMiles() { try { const u = localStorage.getItem('mh_distance_unit'); return u === 'mi' || u === 'miles'; } catch (_) { return false; } }
+// v3.10.1613: Trends distance follows the km/miles setting too (stored values stay in metres)
+function mhDistUnit() { return mhWoMiles() ? 'mi' : 'km'; }
+function mhDistVal(m) { return Math.round(m / (mhWoMiles() ? 160.9344 : 100)) / 10; }
 function mhWoDist(m) { if (!(m > 0)) return ''; return mhWoMiles() ? (m / 1609.344).toFixed(2) + ' mi' : (m / 1000).toFixed(2) + ' km'; }
 // v3.10.1572 (Pete Spence, 1 Dec): a number you have chosen or corrected is settled, so the "Sources differ" badge only names fields still undecided. The sheet keeps listing the chosen ones so you can change your mind.
 function mhWoOpenDiffer(r) { const c = (state.workoutChoices || {})[r.key] || {}; return r && r.differ ? Object.keys(r.differ).filter(f => !c[f]) : []; }
@@ -45326,18 +45329,19 @@ function renderTrends() {
   }
 
   // Distance
-  const distVals = data.map(d => d.distance_m ? Math.round(d.distance_m / 100) / 10 : null);
+  const distVals = data.map(d => d.distance_m ? mhDistVal(d.distance_m) : null);
   const distClean = clean(distVals);
   const distStyle = getChartStyle(CHART_STYLE_KEY, 'distance', 'bar');
   destroyChart('chartDistance');
   if (document.getElementById('chartDistance') && distVals.some(v => v)) {
     showCard('mcDistance');
     document.getElementById('mcDistanceVal').textContent = distClean.length ? (Math.round(avg(distClean)*10)/10) : '—';
+    try { const u = document.getElementById('mcDistanceVal').parentNode.querySelector('.metric-unit'); if (u) { if (!u.dataset.kmTxt) u.dataset.kmTxt = u.textContent; u.textContent = mhWoMiles() ? u.dataset.kmTxt.replace(/\bkm\b/, 'mi') : u.dataset.kmTxt; } } catch (_) {}
     document.getElementById('statDistanceAvg').textContent = distClean.length ? (Math.round(avg(distClean)*10)/10) + 'km' : '—';
     document.getElementById('statDistanceMax').textContent = distClean.length ? Math.max(...distClean) + 'km' : '—';
     chartInstances['chartDistance'] = new Chart(document.getElementById('chartDistance'), {
       type: 'bar',
-      data: { labels, datasets: [applyChartStyle({ label: 'Distance (km)', data: distVals, backgroundColor: 'rgba(167,139,250,0.5)', borderColor: '#a78bfa', fill: distStyle==='line', tension:0.3, borderRadius: 3 }, distStyle)]},
+      data: { labels, datasets: [applyChartStyle({ label: 'Distance (' + mhDistUnit() + ')', data: distVals, backgroundColor: 'rgba(167,139,250,0.5)', borderColor: '#a78bfa', fill: distStyle==='line', tension:0.3, borderRadius: 3 }, distStyle)]},
       options: { ...CHART_DEFAULTS, scales: { ...CHART_DEFAULTS.scales, y: { ...CHART_DEFAULTS.scales.y, min: 0 }}}
     });
     const stDist = document.getElementById('chartStyleToggle_mcDistance');
@@ -45433,7 +45437,7 @@ const DRILL_CONFIG = {
   muscle_pct: { title: 'Muscle %',    unit: '%',  color: '#14b8a6', icon: '💪', field: 'muscle_pct',   ref: null, refLabel: '' },
   bone_mass:  { title: 'Bone Mass',   unit: 'kg', color: '#e2e8f0', icon: '🦴', field: 'bone_mass_kg', ref: null, refLabel: '' },
   hydration:  { title: 'Hydration',   unit: 'kg', color: '#38bdf8', icon: '💧', field: 'hydration_kg', ref: null, refLabel: '' },
-  distance:   { title: 'Distance',    unit: 'km', color: '#ec4899', icon: '📍', field: 'distance_m',   ref: null, refLabel: '' },
+  distance:   { title: 'Distance',    get unit() { return mhDistUnit(); }, color: '#ec4899', icon: '📍', field: 'distance_m',   ref: null, refLabel: '' },
   // Added alongside the other 5 above - water had a card and a chart but,
   // like they did before this fix, no DRILL_CONFIG entry, so tapping it
   // did nothing and it never appeared as an option in Compare Metrics
@@ -45871,7 +45875,7 @@ function getDrillData(metric, period) {
     if (metric === 'sleep' && val) val = Math.round(val / 60 * 10) / 10;
     // Convert distance from metres to km — matches the exact rounding the
     // trend-card chart already uses (Math.round(d.distance_m / 100) / 10)
-    if (metric === 'distance' && val) val = Math.round(val / 100) / 10;
+    if (metric === 'distance' && val) val = mhDistVal(val);
     return { date: d.date, val: (val && !isNaN(val) && val > 0) ? val : null, raw: d };
   }).filter(d => d.val !== null);
 }
@@ -48263,11 +48267,11 @@ function renderDailyView(data) {
   }
 
   // Activity & Vitals
-  const distKm = d.distance_m ? (d.distance_m / 1000).toFixed(1) : null;
+  const distKm = d.distance_m ? (mhWoMiles() ? (d.distance_m / 1609.344) : (d.distance_m / 1000)).toFixed(1) : null;
   const elevM = d.elevation_m ? d.elevation_m : null;
   el.appendChild(makeSection('Activity & Vitals', [
     ['\uD83D\uDEB6', 'Steps', d.steps ? d.steps.toLocaleString() : '\u2014', col(d.steps, 10000, 7500), 'steps'],
-    ['\uD83D\uDCCD', 'Distance', distKm ? distKm + ' km' : '\u2014', 'var(--text)'],
+    ['\uD83D\uDCCD', 'Distance', distKm ? distKm + ' ' + mhDistUnit() : '\u2014', 'var(--text)'],
     ['\u26F0\uFE0F', 'Elevation', elevM ? elevM + ' m' : '\u2014', 'var(--text)'],
     ['\u2764\uFE0F', 'Heart Rate', fmt(d.hr_avg, ' bpm'), 'var(--text)', 'hr'],
     ['\uD83D\uDECC', 'Resting HR', fmt(d.hr_resting, ' bpm'), 'var(--text)'],

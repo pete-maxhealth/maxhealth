@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1613 — Trends distance follows the km/miles setting
+
+- The Trends distance card ("mi avg"), its chart label, the Distance drill-down chart and the Activity & Vitals day row now use the distance unit in Settings instead of always km. Stored distances stay in metres, so switching the setting changes only what is shown. No new text. Test p626. Rollback: branch backup/pre-v3.10.1613.
+
 ## v3.10.1612 — GPS workout splits follow the km/miles setting
 
 - On an imported GPS workout (TCX/FIT/GPX), the per-split breakdown was always per kilometre. It now follows the distance unit in Settings: each mile, pace per mile, and a last partial split in miles. The file import itself stores metres, so nothing stored changes. New text: "Each mile: ..." (8 languages). Test p561 extended. Rollback: branch backup/pre-v3.10.1612.
