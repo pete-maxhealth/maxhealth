@@ -1,0 +1,33 @@
+# Keep in step (Switch device): read-only audit of what the data lets us merge (5 Dec 2026, Max)
+
+Purpose: before any sync is built, record for every kind of data what identifies one item, whether it has an edited-time, and whether a deletion is remembered. No app code was changed. Source: the current add-only transfer (`mhxPlanMore`, `mhxApplyCore`) plus the stores it touches (`mhxKeysFor`) and the 212 `mh_*` settings keys.
+
+| Data | Identity today | Edited-time | Remembered deletion | Gap for two-way sync |
+|---|---|---|---|---|
+| Daily log entries (`state.todayLog`, history `log`) | none per entry (a day is keyed by its `dd/mm/yy` date) | none | none | Needs a per-entry id and edited-time; a day cannot be merged whole without losing one side's entries |
+| History days | date | none | none | Day-level merge is only safe once entries have ids |
+| Strength log | `id` | none | none | Has ids; add edited-time and deletions |
+| Recipes | `id` (collisions re-issued `xr...`) | none | none | Add edited-time and deletions |
+| Food library | normalised name (`mhxLow(normalizeFoodName)`) | none | none (a "locked" flag exists for the transfer) | Name is the id, so a rename looks like delete + add; needs a stable id |
+| Stock (cupboards) | `key` | `since`, ledger | removed list `mh_stock_removed` (with time, used for Undo) | Closest to ready: needs edited-time on changes and the removed list promoted to a durable tombstone list |
+| Shopping list items and shops | none per item (matched by shop + name) | none | `mh_shop_undo` (last removal only) | Needs item ids and tombstones |
+| Routines, supplements, symptoms, treatment defs | `_pkKey` (a derived key) | none | none | Stable ids needed; renames must not look like new items |
+| Treatment log | signature (treatmentId, date, time, note) | none | none | Ids and edited-time |
+| Lab results | date + values JSON | none | none | An edited value looks like a second result; needs ids |
+| Settings (`mh_*`) | the key | none (only `mh_layout_base_at`) | n/a | Per-key edited-time, and a decision on which settings are per-device and never travel |
+| Planned meals, tableware, week options | key or per set | none | none | Same pattern |
+
+## What this means
+1. Nothing has a general edited-time or durable tombstone, so every two-way merge today would resurrect deleted items or overwrite edits. The current transfer is safe only because it is add-only and shows a preview with Undo.
+2. The first piece of groundwork is one shared helper: stamp `{id, edited}` on create and edit, and keep a `deleted: [{id, at}]` list per store. It can ship ahead of any sync and is invisible to users.
+3. Daily log entries are the hard one: they have no id at all. Old entries need ids assigned once on load (deterministic from date + time + description so two devices agree), then new ones get random ids.
+4. Per-device settings (theme, text size, notification times, device label) must be listed and excluded.
+5. Everything above feeds the existing design in `roadmap.json` (id `switch-device`, status exploring, Premium). Decisions still open there are Pete's.
+
+## Proposed order (nothing started)
+1. Shared stamp-and-tombstone helper plus tests (no behaviour change).
+2. Stable ids on stock, recipes, shopping items, definitions (retro-fit on load).
+3. Log-entry ids with the deterministic retro-fit.
+4. Per-key settings stamps and the per-device exclusion list.
+5. Merge engine over change logs, preview first, Undo kept.
+6. Pairing (short-lived code), the "Keep in step" switch, the mailbox. Premium gate last.
