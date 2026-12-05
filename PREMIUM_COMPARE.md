@@ -58,3 +58,8 @@ Checked against README.md, CHANGELOG.md and the code. The roadmap premium-* entr
 | Backup | Export, import and backup by file, Restore, phone-to-phone QR carrying all your data | Automatic daily backup on the phone (built in the launcher); a backup that follows you to a new phone (planned) |
 | Keep in step | QR and manual backup | Under investigation |
 So the film shows each free version for real, then the Premium step as "and it does this for you". That is a stronger and more honest story than a coming-soon list.
+
+## Pete's price idea (5 Dec): GBP 52 a year ("a pound a week"); first 50 Premium users about GBP 35 (replaces the older GBP 35 / 24 working prices; not yet decided or public)
+Checked: the AI cap is per LICENCE (worker.js key lic:<id>:<day>), not per device, so a 5-device family shares one 15-calls-a-day pool and costs the same worst case as one person.
+Worst case AI per year: 15 calls x 365 x $0.006 = about $33 = about GBP 25. Margin after Google's 15% fee: GBP 52 -> 44.20 -> 19; GBP 35 -> 29.75 -> 5. If the Play price is VAT-inclusive (20%) and VAT comes off first (confirm in Play Console): GBP 52 -> 43.33 -> 36.83 -> about 12; GBP 35 -> 29.17 -> 24.79 -> about 0 at the absolute worst case. Typical use is a fraction of the cap.
+GBP 52 is about $67: between Cronometer Gold ($60) and MacroFactor ($72), under MyFitnessPal ($80), far under the bought-separately stack (about $155). First 50 at GBP 35 matches the go-live trigger (50 registered). Forgone revenue about GBP 850 a year.
