@@ -63,3 +63,5 @@ So the film shows each free version for real, then the Premium step as "and it d
 Checked: the AI cap is per LICENCE (worker.js key lic:<id>:<day>), not per device, so a 5-device family shares one 15-calls-a-day pool and costs the same worst case as one person.
 Worst case AI per year: 15 calls x 365 x $0.006 = about $33 = about GBP 25. Margin after Google's 15% fee: GBP 52 -> 44.20 -> 19; GBP 35 -> 29.75 -> 5. If the Play price is VAT-inclusive (20%) and VAT comes off first (confirm in Play Console): GBP 52 -> 43.33 -> 36.83 -> about 12; GBP 35 -> 29.17 -> 24.79 -> about 0 at the absolute worst case. Typical use is a fraction of the cap.
 GBP 52 is about $67: between Cronometer Gold ($60) and MacroFactor ($72), under MyFitnessPal ($80), far under the bought-separately stack (about $155). First 50 at GBP 35 matches the go-live trigger (50 registered). Forgone revenue about GBP 850 a year.
+
+## LOCKED 5 Dec by Pete: GBP 52 a year, GBP 5.99 a month, first 50 about GBP 35 in year one, year two a reduction from full price (figure to set). Still say only 'priced competitively' on screen until launch.
