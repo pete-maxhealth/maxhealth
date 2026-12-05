@@ -45,3 +45,16 @@ Pete's working prices (BACKLOG, 19 Nov): GBP 4 a month, GBP 35 a year, founding 
 
 ## On-screen pricing rules (Pete, 5 Dec)
 Say only that Premium "will be priced competitively"; no Premium price. Competitor range shown in GBP first with the dollar figure in brackets, converted from the GBP. Rate used: 1 GBP = 1.2963 USD (OFX, 3 Dec 2026). Line: "Most paid food trackers charge around £40 to £60 a year ($52 to $78)" with "approximate, converted December 2026" underneath (US prices of $50 to $80 are about £39 to £62). Language-pack versions show their own currency in the brackets instead of $ (rates to be fetched per currency when those versions are made, kept in one place and refreshed with the monthly competitor sweep). No brand names.
+
+## CORRECTION 5 Dec (Pete: "the app uses these already ... you might need a refresher"): the 'coming soon' items already exist in the app in some form
+Checked against README.md, CHANGELOG.md and the code. The roadmap premium-* entries were the NEXT-LEVEL versions, not the first versions. Proposed split (Pete to confirm): free = you open it and press the button; Premium = it happens by itself, the AI writes it, bigger allowance.
+| Item | Already in the app (free) | Premium would add (to confirm with Pete) |
+|---|---|---|
+| Digest | Simple digest (what changed, what needs a look), weekly summary, Monthly Summary, "What does this mean for me?" | Arrives by itself, joins sleep, steps, meals, symptoms, treatments in plain words with the larger AI allowance |
+| Monthly report | Monthly Summary, Clinical report, Full Report Package with clinical narrative, PDF | Prepared automatically each month, ready to send when you choose |
+| AI planning | Plan my week (rule-based, swaps, Another idea), Next meal idea, Balance my macros, chat meal ideas, Ask AI (my foods) | AI writes the whole week from cupboards, targets and preferences |
+| Safety net | Impossible device values (5,000 kg, negative sleep, 300 bpm) blanked before History; one de-duplicate rule on every merge; Missing Data card; "if the app knows the fix, offer it" rule | Checks every entry as you make it (missed meals, odd portions) and offers the likely fix in one tap |
+| Carer link | You choose what a carer or clinician sees, nothing shared by default, preview before sending, carer page | A link that expires |
+| Backup | Export, import and backup by file, Restore, phone-to-phone QR carrying all your data | Automatic daily backup on the phone (built in the launcher); a backup that follows you to a new phone (planned) |
+| Keep in step | QR and manual backup | Under investigation |
+So the film shows each free version for real, then the Premium step as "and it does this for you". That is a stronger and more honest story than a coming-soon list.
