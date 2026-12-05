@@ -33,6 +33,15 @@ with fresh_server() as root, sync_playwright() as pw:
     check('large heart-rate coloured route (220 px) with its colour key', ev("!!document.querySelector('#woSheet svg[viewBox=\"0 0 300 220\"]')") and '120–160 bpm' in t and 'Line colour shows your heart rate' in t, t[-600:])
     check('the existing zones bar is still there', 'Time in heart-rate zones' in t)
     check('footnote says the distance is worked out from GPS', 'worked out from the recorded gps points' in t.lower())
+    # v3.10.1612: splits follow the distance unit in Settings (miles), not always km
+    ev("mhWoClose()"); ev("localStorage.setItem('mh_distance_unit','miles')"); ev("mhWoOpen ? 0 : 0") if False else None
+    page.locator('.mh-wo-row', has_text='Running').first.click(); page.wait_for_timeout(400)
+    tm = ev("document.getElementById('woSheet').innerText")
+    check('miles setting: splits heading and last partial split in miles', 'Each mile' in tm and 'Each kilometre' not in tm and ' mi' in tm and ' km' not in tm.split('Each mile')[1].split('Worked out')[0], tm[-500:])
+    spm = ev("mhWoSplits(_woRows.find(r=>r.type==='Running').track).map(x=>[x.label, Math.round(x.sec/(x.m/1609.344))])")
+    check('miles setting: even pace of about 10:04 per mile (604 s)', len(spm) == 2 and all(abs(x[1] - 604) <= 3 for x in spm), str(spm))
+    ev("mhWoClose()"); ev("localStorage.removeItem('mh_distance_unit')")
+    page.locator('.mh-wo-row', has_text='Running').first.click(); page.wait_for_timeout(400)
     page.screenshot(path='/tmp/p561_dark.png')
     ev("mhWoClose()")
     page.reload(); page.wait_for_timeout(2500); ev("switchTabById('move')"); page.wait_for_timeout(1500)

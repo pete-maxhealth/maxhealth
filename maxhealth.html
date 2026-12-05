@@ -6895,7 +6895,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1611'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1612'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -27044,21 +27044,22 @@ function mhWoRouteSvg(route, track) {
 }
 // Per-kilometre splits from the recorded track: [seconds, heart rate|null, metres][]. Only what the file recorded; a figure with no data behind it is left out.
 function mhWoSplits(track) {
+  const U = mhWoMiles() ? 1609.344 : 1000, uN = mhWoMiles() ? 'mi' : 'km'; // v3.10.1612: splits follow the distance unit in Settings, not always km
   const pts = (Array.isArray(track) ? track : []).filter(t => t && t[2] != null); if (pts.length < 3) return [];
   const total = pts[pts.length - 1][2], at = d => { for (let i = 1; i < pts.length; i++) if (pts[i][2] >= d) { const a = pts[i - 1], b = pts[i], f = b[2] > a[2] ? (d - a[2]) / (b[2] - a[2]) : 0; return a[0] + (b[0] - a[0]) * f; } return pts[pts.length - 1][0]; };
   const out = [], hrIn = (d0, d1) => { const v = pts.filter(t => t[2] > d0 && t[2] <= d1 && t[1]).map(t => t[1]); return v.length ? Math.round(v.reduce((x, y) => x + y, 0) / v.length) : null; };
   let prev = 0, tPrev = pts[0][0];
-  for (let d = 1000; d <= total; d += 1000) { const t = at(d); out.push({ label: String(d / 1000), m: 1000, sec: t - tPrev, hr: hrIn(prev, d) }); prev = d; tPrev = t; }
-  if (total - prev >= 100) out.push({ label: ((total - prev) / 1000).toFixed(2) + ' km', m: total - prev, sec: pts[pts.length - 1][0] - tPrev, hr: hrIn(prev, total + 1) });
+  for (let d = U; d <= total; d += U) { const t = at(d); out.push({ label: String(Math.round(d / U)), m: U, sec: t - tPrev, hr: hrIn(prev, d) }); prev = d; tPrev = t; }
+  if (total - prev >= U / 10) out.push({ label: ((total - prev) / U).toFixed(2) + ' ' + uN, m: total - prev, sec: pts[pts.length - 1][0] - tPrev, hr: hrIn(prev, total + 1) });
   return out.filter(x => x.sec > 0);
 }
-function mhWoPace(sec, m) { const s = Math.round(sec / (m / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function mhWoPace(sec, m) { const s = Math.round(sec / (m / (mhWoMiles() ? 1609.344 : 1000))); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 function mhWoSplitsHtml(r) {
   const sp = mhWoSplits(r.track); if (sp.length < 2) return '';
-  const paces = sp.map(x => x.sec / (x.m / 1000)), fast = Math.min(...paces), slow = Math.max(...paces);
+  const paces = sp.map(x => x.sec / (x.m / (mhWoMiles() ? 1609.344 : 1000))), fast = Math.min(...paces), slow = Math.max(...paces);
   const rows = sp.map((x, i) => { const pc = paces[i], wd = slow > fast ? 100 - 55 * (pc - fast) / (slow - fast) : 100;
     return '<div style="display:flex;align-items:center;gap:8px;font-size:12px;padding:3px 0;"><span style="width:56px;white-space:nowrap;color:var(--text3);">' + esc0(x.label) + '</span><span style="flex:1;"><span style="display:block;height:8px;width:' + wd.toFixed(0) + '%;background:var(--accent);border-radius:4px;opacity:' + (pc === fast ? 1 : 0.55) + ';"></span></span><span style="width:46px;text-align:right;color:var(--text);">' + mhWoPace(x.sec, x.m) + '</span><span style="width:62px;text-align:right;color:var(--text3);">' + (x.hr ? x.hr + ' bpm' : '') + '</span></div>'; }).join('');
-  return '<div style="font-size:11px;color:var(--text3);margin:12px 0 4px;">Each kilometre: pace per km (longer bar = faster) and average heart rate</div>' + rows
+  return '<div style="font-size:11px;color:var(--text3);margin:12px 0 4px;">' + (mhWoMiles() ? 'Each mile: pace per mile (longer bar = faster) and average heart rate' : 'Each kilometre: pace per km (longer bar = faster) and average heart rate') + '</div>' + rows
     + '<div style="font-size:10px;color:var(--text3);margin-top:4px;line-height:1.4;">Worked out from the recorded GPS points and clock time, so the distance can differ a little from the watch\'s own figure. Time includes any pauses.</div>';
 }
 function mhWoOther(r) {

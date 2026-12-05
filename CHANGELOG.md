@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1612 — GPS workout splits follow the km/miles setting
+
+- On an imported GPS workout (TCX/FIT/GPX), the per-split breakdown was always per kilometre. It now follows the distance unit in Settings: each mile, pace per mile, and a last partial split in miles. The file import itself stores metres, so nothing stored changes. New text: "Each mile: ..." (8 languages). Test p561 extended. Rollback: branch backup/pre-v3.10.1612.
+
 ## v3.10.1611 — "Try it in the demo" opens the closest demo person; Try it first links work in the guided tour [roadmap:see-it-in-use]
 
 - "Try it in the demo" now opens the demo person closest to your own condition, goal, low-carb or not, sex and age (read from this device only). With no profile yet it opens the tile's default person. The box names who it will open.
