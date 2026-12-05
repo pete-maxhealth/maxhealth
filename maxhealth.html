@@ -6895,7 +6895,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1610'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1611'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -41672,10 +41672,11 @@ function mhGuideTiles() {
     else if ((m = /mhCardInfo\('([^']+)'\)/.exec(oc))) { key = 'c:' + m[1]; h = document.getElementById(m[1] + 'Detail'); }
     else if ((m = /mhQtog\('([^']+)'\)/.exec(oc))) { key = 'q:' + m[1]; h = document.getElementById(m[1]); }
     if (!key || seen.has(key)) return;
-    const txt = h ? (h.textContent || '').replace(/\s+/g, ' ').replace(/([.!?:])(?=[A-Z0-9])/g, '$1 ').trim() : ''; if (txt.length < 30) return;
+    let hc = h; if (h && h.querySelector('.mh-tryit')) { hc = h.cloneNode(true); hc.querySelectorAll('.mh-tryit').forEach(n => n.remove()); }
+    const txt = hc ? (hc.textContent || '').replace(/\s+/g, ' ').replace(/([.!?:])(?=[A-Z0-9])/g, '$1 ').trim() : ''; if (txt.length < 30) return;
     const r = b.getBoundingClientRect(); if (r.width < 2) return; seen.add(key);
     let title = mhGuideTitleFor(b); if (!title && key[0] === 'c') { try { const c = MH_DASH_CARDS.find(x => x[0] === m[1]); if (c) title = c[2].replace(/^[^A-Za-z]+/, ''); } catch (_) {} }
-    out.push({ id: key, el: b, text: txt, title });
+    out.push({ id: key, el: b, text: txt, title, tryKey: key[0] === 'h' ? key.slice(2) : '' });
   });
   return out;
 }
@@ -41697,8 +41698,14 @@ function mhGuideShowTour() {
   mhGuideClear(); try { it.el.scrollIntoView({ block: 'center' }); } catch (_) {} it.el.classList.add('mh-guide-ring');
   const last = t.i === t.items.length - 1, b = document.createElement('div'); b.id = 'mhGuide'; b.className = 'mh-guide mh-guide-tile';
   const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const tryItems = it.tryKey ? mhTryItItems(it.tryKey, true) : [];
+  if (!tryItems.length) { // tiles without their own clip or demo screen still get the general guide and the channel
+    tryItems.push(`<a href="docs/user-guide.html" onclick="window.open(this.href,'_blank');return false;" style="color:var(--accent);text-decoration:none;">📖 ${T('Read how it works')}</a>`);
+    if (MH_YT_CHANNEL && navigator.onLine !== false) tryItems.push(`<a href="${MH_YT_CHANNEL}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;display:inline-flex;align-items:center;gap:6px;">${MH_YT_LOGO} ${T('More videos on YouTube')}</a>`);
+  }
   b.innerHTML = '<span class="mh-guide-x" onclick="mhGuideTourEnd()" title="' + T('Back to the guide') + '" aria-label="' + T('Back to the guide') + '">✕</span>'
     + (it.title ? '<div class="mh-guide-title">' + esc(it.title) + '</div>' : '') + '<div class="mh-guide-body">' + esc(it.text) + '</div>'
+    + (tryItems.length ? '<div class="mh-tryit" style="margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--accent-dim);border:1px solid var(--accent-glow);"><div style="font-weight:700;color:var(--accent);">🧭 ' + T('Try it first') + '</div><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">' + tryItems.join('') + '</div></div>' : '')
     + '<div class="mh-guide-row"><span class="mh-guide-step">' + T('Tile {0} of {1}').replace('{0}', t.i + 1).replace('{1}', t.items.length) + '</span>'
     + (t.i > 0 ? '<button class="copy-btn" onclick="mhGuideTourStep(-1)">' + T('← Back') + '</button>' : '')
     + '<button class="copy-btn" id="mhGuideNext" onclick="mhGuideTourStep(1)">' + (last ? T('Done ✓') : T('Next →')) + '</button></div>'
@@ -42041,20 +42048,45 @@ const MH_TRY_IT = {
   langnote: { demo: { persona: 'doris', go: 'manage' }, video: 'opGG-3lMYHU' }, hcopen: { demo: { persona: 'doris', go: 'manage' }, video: 'FuIRddFKg3U' }, stepsplan: { demo: { persona: 'doris', go: 'manage' }, video: '78NvyX4psrA' },
   nutrientcover: { video: 'ZMMc59sKg1A', guide: 'g-nutrientcover' }, recipesexplainer: { demo: { persona: 'doris', go: 'library' }, video: 'UxdrxP2huFw' },
 };
-function mhTryItBox(key) {
-  const t = MH_TRY_IT[key]; if (!t) return '';
+function mhTryItItems(key, inTour) {
+  const t = MH_TRY_IT[key]; if (!t) return [];
+  const dm = inTour ? 'mhGuideTourEnd();' : '';
   const online = (typeof navigator === 'undefined') || navigator.onLine !== false;
   const items = [];
-  if (t.demo) items.push(`<a href="#" onclick="event.preventDefault();mhTryItDemo('${t.demo.persona}','${t.demo.go}')" style="color:var(--accent);text-decoration:none;">🧪 ${mhLangT('Try it in the demo')}</a>`);
+  if (t.demo) {
+    const pid = mhDemoPersonaFor(t.demo.persona), pp = (typeof DEMO_PERSONAS !== 'undefined') && DEMO_PERSONAS.find(x => x.id === pid);
+    items.push(`<a href="#" onclick="event.preventDefault();${dm}mhTryItDemo('${pid}','${t.demo.go}')" style="color:var(--accent);text-decoration:none;">🧪 ${mhLangT('Try it in the demo')}</a>`
+      + (pp ? `<span style="font-size:11px;color:var(--text3);margin-top:-3px;">${mhLangT('Demo person closest to you: {0}').replace('{0}', pp.name + ', ' + pp.age)}</span>` : ''));
+  }
   if (t.video && online) items.push(`<a href="https://www.youtube.com/watch?v=${t.video}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;">▶ ${mhLangT('Watch it on video')}</a>`);
   if (t.guide) items.push(`<a href="docs/user-guide.html#${t.guide}" onclick="window.open(this.href,'_blank');return false;" style="color:var(--accent);text-decoration:none;">📖 ${mhLangT('Read how it works')}</a>`);
   if (t.video && online && MH_YT_CHANNEL) items.push(`<a href="${MH_YT_CHANNEL}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;display:inline-flex;align-items:center;gap:6px;">${MH_YT_LOGO} ${mhLangT('More videos on YouTube')}</a>`);
+  return items;
+}
+function mhTryItBox(key) {
+  const items = mhTryItItems(key, false);
   if (!items.length) return '';
   return `<div class="mh-tryit" style="margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--accent-dim);border:1px solid var(--accent-glow);">`
     + `<span style="cursor:pointer;font-weight:700;color:var(--accent);" onclick="const d=this.nextElementSibling;d.style.display=d.style.display==='none'?'flex':'none';">🧭 ${mhLangT('Try it first')} ›</span>`
     + `<div style="display:none;flex-direction:column;gap:6px;margin-top:8px;">${items.join('')}</div></div>`;
 }
 // Opens the demo on the right screen. Real data is untouched (startDemoMode keeps it aside); the yellow Exit demo bar is the way back.
+// v3.10.1611 (Pete, 5 Dec): "Try it in the demo" opens the demo person closest to the user's own circumstances and goals (condition, goal, low-carb or not, sex, age). Only the on-device profile is read; nothing is sent anywhere. With no profile yet, or already inside a demo, the tile's own default person is used.
+function mhDemoPersonaFor(fallback) {
+  try {
+    if (typeof _demoMode !== 'undefined' && _demoMode) return fallback;
+    const cond = localStorage.getItem('mh_condition'), goal = localStorage.getItem('mh_goal'), sex = localStorage.getItem('mh_sex'), age = parseInt(localStorage.getItem('mh_age'));
+    if (!cond && !goal) return fallback;
+    const keto = typeof isKetogenicCondition === 'function' && isKetogenicCondition();
+    let best = null, bs = -1;
+    DEMO_PERSONAS.forEach(p => {
+      let sc = 0; if (cond && p.condition === cond) sc += 6; if (goal && p.goal === goal) sc += 3; if (keto === (p.carbStyle === 'low')) sc += 2;
+      if (sex && p.sex === sex) sc += 1; if (age) sc += Math.max(0, 2 - Math.abs(p.age - age) / 10); if (p.id === fallback) sc += 0.01;
+      if (sc > bs) { bs = sc; best = p; }
+    });
+    return best ? best.id : fallback;
+  } catch (_) { return fallback; }
+}
 function mhTryItDemo(persona, go) {
   try {
     if (!_demoMode || _demoPersonaId !== persona) startDemoMode(persona);
