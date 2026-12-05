@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1610 — YouTube channel link with the guide links [roadmap:see-it-in-use]
+
+- A YouTube-logo link to the MaxedHealth channel now sits with the other guide links: the welcome card and the Guides row on Today (same pill style as "How it works"). The Try it first box uses the same logo. Shown only online. No new text, so no new translations. Rollback: branch backup/pre-v3.10.1610.
+
 ## v3.10.1609 — Code comment naming (nothing the app does changed)
 
 - Nightly sweep 5 Dec: one code comment added on 4 Dec named the developer without the full name; now Pete Spence (p64). Rollback: branch backup/pre-v3.10.1609.
