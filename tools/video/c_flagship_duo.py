@@ -50,6 +50,29 @@ def chain_scene(n, title, steps, lines, chapter=None, first=False):
     return d
 
 
+def _coach_nav(h):
+    h.page.evaluate("switchTab('insights'); switchSubTab('insights','trends')"); h.wait(1.2)
+    h.page.evaluate("document.getElementById('coachCard').scrollIntoView({behavior:'smooth',block:'start'})"); h.wait(1.4)
+
+
+def _coach_free(h):
+    _coach_nav(h); h.wait(7); h.page.evaluate("document.querySelector('#coachCard a').scrollIntoView({behavior:'smooth',block:'center'})")
+
+
+def _coach_prem(h):
+    _coach_nav(h); h.wait(9); h.tap('#coachGo', 1.0); h.wait(5)
+    h.page.evaluate("document.getElementById('coachOut').scrollIntoView({behavior:'smooth',block:'start'})"); h.wait(6)
+    h.page.evaluate("document.getElementById('coachOut').lastElementChild.scrollIntoView({behavior:'smooth',block:'end'})")
+
+
+COACH = dict(title='The Coach: your week, read for you', chapter='Coach: your week, read for you', free=_coach_free, prem=_coach_prem, lines=[
+   (P, "Now the one that shows you something new: the Coach. It reads everything you log, what you eat and when, the gaps between meals, sleep, steps, weight, symptoms and treatments, and writes you a short note."),
+   (F, "On the free side you can see what it would read, with an example. And you can still copy your own data into any AI chat by hand."),
+   (P, "True, and that works. The difference is that the Coach does it for you, with every figure in place. A missing one is named, never guessed."),
+   (F, "Tap Generate, and you get four parts: what went well, what drifted, a pattern worth knowing, and one thing to try this week. Each links to the chart behind it."),
+   (P, "In this video the note is a labelled sample, because the demo makes no AI calls. It is a coach for people who cannot afford a human one, and it does not replace your clinician or dietitian.")])
+
+
 EVERYONE = "MaxedHealth is for everyone. Whether you want to eat better, lose weight, build muscle, or manage a health condition, you choose what to track."
 SCENES = [
  dict(title='For everyone', chapter='Start', url=C[1]['URL'], setup=C[1]['setup'], both=lambda h: h.wait(2.0), lines=[
@@ -106,6 +129,7 @@ SCENES = [
  chain_scene(7, 'You choose what is shared', ('s3', 's4'), [
    (F, "Then share it your way: choose who it is for, tick exactly what they see, and preview the link first. Nothing is shared unless you send it."),
    (P, "Sharing is free, and nothing is shared by default.")]),
+ COACH,
  chain_scene(8, '8. Safe in your pocket: the free way', ('s0', 's1', 's2', 's3', 's4'), [
    (F, "Journey eight: keeping your data safe. Share with another phone shows animated QR codes, free and with no internet. The other phone previews before anything is added. Backups are saved as files, and restore asks before it replaces anything."),
    (P, "That is everything free gives you, and it is a lot. Premium takes the effort out of it.")],
@@ -137,15 +161,15 @@ SCENES = [
     "Quietly working for you", 'HOW IT WORKS',
     [('✔️', 'Daily self-check', 'A plain-words result: all well, or what stopped'), ('📈', 'Your routine', 'This week against your own usual pattern'), ('⬆️', 'Updates arrive', 'Nothing to download by hand'), ('🙋', 'Real help', 'From a person, not just a guide')],
     foot='Shown as a diagram.'),
- pn('now_list', [(F, "That is what works today. Everything free, and on top of it, Premium: syncing by itself, daily backups, send by code, locked files, a family licence and a bigger AI allowance."),
+ pn('now_list', [(F, "That is what works today. Everything free, and on top of it, Premium: the Coach, syncing by itself, daily backups, send by code, locked files, a family licence and a bigger AI allowance."),
                  (P, "Now, what is coming, and what we are only exploring. Everything from here on is labelled, because none of it is built yet.")],
     "Working now", 'WORKING NOW',
-    [('✅', 'Free', 'Logging, Plan my week, shopping, cupboards, Trends, reports, sharing'), ('⭐', 'Premium: syncing', 'By itself, with the most trustworthy device chosen'),
+    [('✅', 'Free', 'Logging, Plan my week, shopping, cupboards, Trends, reports, sharing'), ('⭐', 'Premium: the Coach', 'A plain-words note from everything you log'), ('⭐', 'Premium: syncing', 'By itself, with the most trustworthy device chosen'),
      ('⭐', 'Premium: keeping safe', 'Daily backup, send by code, locked files'), ('⭐', 'Premium: more', 'Family licence, bigger AI allowance, real help')], kind='now'),
- pn('soon', [(P, "Coming soon, and clearly a concept: the AI writes your week from your cupboards and targets, adjustable before you add it. A plain-words digest joins your sleep, steps, meals and symptoms."),
-             (F, "An AI safety net offers the likely fix in one tap. A one-page monthly report for your clinician is sent when you choose, and carer links expire when you decide.")],
+ pn('soon', [(P, "Coming soon, and clearly a concept: the AI writes your week from your cupboards and targets, adjustable before you add it. An AI safety net offers the likely fix in one tap."),
+             (F, "A one-page monthly report for your clinician is sent when you choose, and carer links expire when you decide.")],
     "Coming soon", 'CONCEPT: COMING SOON',
-    [('🗓️', 'AI writes your week', 'Adjustable before you add it, with Undo'), ('📝', 'A plain-words digest', 'Patterns in your own data only'), ('🛟', 'A safety net', 'Catches odd values and offers the fix in one tap'), ('📄', 'Monthly report', 'One page for your clinician, sent when you choose')], kind='concept',
+    [('🗓️', 'AI writes your week', 'Adjustable before you add it, with Undo'), ('🛟', 'A safety net', 'Catches odd values and offers the fix in one tap'), ('📄', 'Monthly report', 'One page for your clinician, sent when you choose')], kind='concept',
     foot='Concept: not built yet. Shown to explain the idea.'),
  pn('explore', [(F, "And one idea we are only investigating, with no promise attached: keeping your devices in step. Change something on a laptop, and your phone and tablet follow."),
                 (P, "Local first, with no cloud in the middle. A device that is switched off queues the change and catches up when it returns.")],
