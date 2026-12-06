@@ -105,6 +105,8 @@ def build_duo(name, scenes, OUT, vf, vp, mf, mp, wavs):
     """Scene by scene (one small ffmpeg each, so memory stays low), then join, then lay the voices on."""
     need = [0.25 + sum(d + GAP for (_, d, _, _) in ws) + 0.4 for ws in wavs]   # the voices always fit: a scene is never shorter than its lines
     dur = [max(mf[i][1] - mf[i][0], mp[i][1] - mp[i][0], scenes[i].get('hold', 0), need[i]) for i in range(len(scenes))]
+    for i, sc in enumerate(scenes):      # an explainer card does not wait for its full estimated length: voices done + a short breath, and the last card fully in view (Pete, 6 Dec: shorten the gaps between sequences)
+        if sc.get('reveal'): dur[i] = max(need[i] + 0.3, sc['reveal'] + 1.2)
     starts = [sum(dur[:i]) for i in range(len(scenes))]; total = sum(dur)
     PW, PH, X1, X2, Y = 529, 940, 361, 1030, 62
     segdir = f'{OUT}/seg'; os.makedirs(segdir, exist_ok=True); segs = []

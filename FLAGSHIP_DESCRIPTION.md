@@ -15,10 +15,10 @@ Chapters
 2:24 3. Photo to Trends
 3:11 4. Voice to insight
 3:49 5. Watch to Today
-4:45 6. Cook once, eat twice
-5:21 7. A week to a conversation
-6:06 Coach: your week, read for you
-7:07 8. Safe in your pocket
+4:41 6. Cook once, eat twice
+5:18 7. A week to a conversation
+6:02 Coach: your week, read for you
+7:03 8. Safe in your pocket
 
 Price: Premium will be priced competitively. For comparison, most paid food trackers charge around £40 to £60 a year ($52 to $78). Approximate, converted December 2026 (1 GBP = 1.2963 USD, OFX, 3 Dec 2026). Sources: nutrola.app pricing breakdown (10 Mar 2026), nutriscan.app app price table (30 Oct 2026), truecal.com (18 Oct 2026).
 

@@ -40,7 +40,8 @@ def words(lines): return sum(len(t.split()) for _, t in lines)
 def pn(name, lines, title, tag, steps, kind='how', foot=''):
     """A full-width explainer scene: the panel is sized to its narration (2.4 words a second, plus a breath), and the scene holds that long."""
     secs = round(words(lines) / 2.4 + 2.5 + 0.35 * len(lines), 1)
-    return dict(title=title, lines=lines, panel=panel(name, title, tag, steps, secs, kind, foot), hold=secs, both=lambda h: h.wait(1))
+    n = len(steps); step_t = max(0.8, (secs - 1.2) / (n + 0.3)); reveal = 0.6 + (n - 1) * step_t + 0.7     # when the last card has finished appearing
+    return dict(title=title, lines=lines, panel=panel(name, title, tag, steps, secs, kind, foot), hold=secs, reveal=reveal, both=lambda h: h.wait(1))
 
 
 def chain_scene(n, title, steps, lines, chapter=None, first=False):
