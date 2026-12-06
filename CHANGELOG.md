@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1620 (6 Dec 2026)
+Translations: 24 more Settings help texts (weight and body-composition notes, BMR/TDEE help, step and pace notes, water target and best-time-outdoors rules, CSV template and import help, recipe idea notes) now show in all 8 other languages. Formula lines stay in English. New checker: tools/lang_missing.py lists long English texts with no entry.
+Rollback: branch backup/pre-v3.10.1620 (revert the release commit).
+
 ## v3.10.1619 (6 Dec 2026)
 The very first welcome screen now says first that MaxedHealth is for everyone: "Whether you want to eat better, lose weight, build muscle or manage a health condition, you choose what to track." (Pete, 6 Dec: people were being lost at the first hurdle.) Translated into the 8 other languages.
 Rollback: branch backup/pre-v3.10.1619 (revert the release commit).
