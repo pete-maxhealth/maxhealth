@@ -44,6 +44,7 @@ def swapped(clip):
 
 
 def style_for(clip, role):
+    if clip == DUO_CLIP and role in DUO_VOICE: return STYLE['persona' if role == 'free' else 'narrator']
     """Which STYLE line a role uses in this clip: 'persona' = the man's, 'narrator' = the woman's."""
     return STYLE['persona' if ((role == 'alan') != swapped(clip)) else 'narrator']
 
@@ -59,7 +60,14 @@ def narrator_for(clip):
     return NARRATORS[int(hashlib.sha1(clip.encode()).hexdigest(), 16) % len(NARRATORS)]
 
 
+# 6 Dec 2026 (Pete: different voices for Free and Premium, handing over to each other in the flagship film; voices left to Max):
+# the two-phone film 'flagship_duo' has two speakers, role 'free' = Charon (man) and role 'prem' = Kore (woman).
+DUO_CLIP = 'flagship_duo'
+DUO_VOICE = {'free': 'Charon', 'prem': 'Kore'}
+
+
 def voice_for(clip, role):
+    if clip == DUO_CLIP and role in DUO_VOICE: return DUO_VOICE[role]
     if swapped(clip): return narrator_for(clip) if role == 'alan' else MALE_NARRATOR.get(clip, PERSONA)
     return PERSONA if role == 'alan' else narrator_for(clip)
 
@@ -106,5 +114,5 @@ def synth(clip, role, text, path):
         shutil.copyfile(c, path)      # the persona's 68% level is applied by the clip's own mixer, not here
         return 'gemini'
     with wave.open(path, 'wb') as w:
-        _piper_voice(('alba' if role == 'alan' else 'alan') if swapped(clip) else role).synthesize_wav(text, w)
+        _piper_voice({'free': 'alan', 'prem': 'alba'}.get(role) or (('alba' if role == 'alan' else 'alan') if swapped(clip) else role)).synthesize_wav(text, w)
     return 'piper'

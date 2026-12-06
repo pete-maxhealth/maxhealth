@@ -70,7 +70,7 @@ def lines_of(path):
         if isinstance(n, ast.Assign) and any(getattr(t, 'id', '') == 'LINES' for t in n.targets):
             try: texts = ast.literal_eval(n.value)
             except Exception: print('  !! could not read LINES in', fn); continue
-            out += [(clip, 'alba', t) for t in texts]
+            out += [(clip, *t) if isinstance(t, tuple) else (clip, 'alba', t) for t in texts]   # (role, text) pairs for the two-voice flagship_duo
     if out and not clip: print('  !! no clip name found for', fn)
     return out
 
