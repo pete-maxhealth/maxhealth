@@ -2,6 +2,21 @@
 
 Newest first. The overnight task replaces the top section each morning and keeps the last 7 days below it.
 
+## 6 Dec 2026 (sweep on v3.10.1617, fixed in v3.10.1618)
+- Headline: 4 new failures, 4 fixed, 0 need you. (628 tests, 9 failed: p64, p125, p131, p248, p278, p408, p545, p595, p547.)
+- Needs Pete: nothing from the sweep. ROADMAP_WORK.md "Needs Pete" items are still open (see For the laptop).
+- Fixed (app, v3.10.1618, maxhealth.html): p64 - two code comments added on 5 Dec named the developer as bare "Pete"; now Pete Spence (comment text only, nothing the app does changed).
+- Fixed (test only, p125): the Premium preview test looked for the word "wearable", which v3.10.1617 removed on purpose (sync is now optional). It now looks for the "watch, ring or scales" row. The app was right.
+- Fixed (test only, p595): the Fill everything test used fixed planned-meal dates of 2-4 Dec; the app drops planned meals older than a few days, so one vanished today. Dates are now relative to today. The app was right.
+- Fixed (tools only, tools/split_premium.py, p131): four new internal notes (CHAIN_DESCRIPTIONS, COMPETITOR_MATRIX, FLAGSHIP_STORYBOARD, PREMIUM_COMPARE) had no publish rule; they are now private (not published).
+- Flakes (passed alone, nothing changed): p248, p408, p545.
+- No change needed: p547 failed in the long run (1462 s) with the known Import "↺ Default" Cancel finding; run alone on the Import screens it gives 0 findings.
+- Known: p278 (151px against a 150px limit), already in BACKLOG; still fails alone here.
+- Re-checked after the fixes: p64, p125, p131, p595, p585, p586 all pass. Not checked: a real phone.
+- Roadmap drift handled: regenerated Coming-soon page and ROADMAP_WORK.md and pushed (no version bump). Tile audit: no new look-alike pairs.
+- Backup branch pushed: backup/pre-v3.10.1618. Roll back by reverting the v3.10.1618 commit.
+- For the laptop: Needs Pete items in ROADMAP_WORK.md (nutrient cover, week plan chips and Plan my week meal chips, Weekly workouts on Trends: check on phone in light and dark; YouTube titles/descriptions/playlists from the upload pack; Premium pricing and Google Play steps; launcher source to a private repo; second encrypted copy of the release keystore; export Cloudflare KV and note secrets; AI cost route for practice mode; final "Try it first" wording and Play Store YouTube-link check). Videos still without a clip: about 23 items (list in ROADMAP_WORK.md). Guide keyword gaps on 17 items. Translations missing in de, es, fr, it, nl, pl, pt, tr: "Memory & brain health", "Meal type", "a regular of yours", "usually eaten at breakfast" (not done overnight).
+
 ## 5 Dec 2026 (sweep on v3.10.1608, fixed in v3.10.1609)
 - Headline: 2 new failures, 2 fixed, 0 need you. (622 tests, 5 failed: p64, p131, p545, p278, p547.)
 - Needs Pete: nothing from the sweep. ROADMAP_WORK.md "Needs Pete" items are still open (see For the laptop).
@@ -81,26 +96,3 @@ Newest first. The overnight task replaces the top section each morning and keeps
 - Backup branch pushed: backup/pre-v3.10.1566. Roll back by reverting the v3.10.1566 commit.
 - For the laptop: Needs Pete items in ROADMAP_WORK.md (nutrient cover, week plan chips and Plan my week meal chips, Weekly workouts on Trends: check on phone in light and dark; YouTube titles/descriptions/playlists from the upload pack; Premium pricing and Google Play steps; launcher source to a private repo; second encrypted copy of the release keystore; export Cloudflare KV and note secrets; AI cost route for practice mode). The reload-versus-folds question above.
 
-## 28 Nov 2026 (sweep on v3.10.1547, fixed in v3.10.1548)
-- Headline: 4 new failures, 3 fixed, 0 need you.
-- Needs Pete: nothing from the sweep. ROADMAP_WORK.md "Needs Pete" list is unchanged (see For the laptop).
-- Fixed (app, v3.10.1548, in maxhealth.html): p73 - collapsed Settings cards with long bare titles (Formulas & Technical Reference, Tableware & Portion Sizes, Premium) were 72 px tall instead of one line. Cause: the v3.10.1530 wrap precaution sets an inline flex-wrap on every title row, which beat the collapsed-row rule. The collapsed rule now wins (flex-wrap: nowrap !important). p64 - five code comments named the developer as bare "Pete"; they now say Pete Spence.
-- Fixed (tools only): p131 - tools/split_premium.py had no rule for VIDEO_QUEUE.md (now PRIVATE, not published).
-- Re-checked after the fixes: p73, p64, p131, p569, p119, p586 all pass; no other test uses the collapsed-row class.
-- Flakes (passed alone, nothing changed): p545.
-- No change needed: p547 failed in the long run; run alone on the Import screens it gives 0 findings (known timing artefact).
-- Known: p278 (row stays small, 151px against 150px), already in BACKLOG.
-- Roadmap drift handled: regenerated Coming-soon page and ROADMAP_WORK.md and pushed (no version bump). Tile audit still lists one new look-alike pair (move-workouts-wrap and trends-workouts) to judge, then `python3 tools/tile_audit.py --accept`.
-- Backup branch pushed: backup/pre-v3.10.1548. Roll back by reverting the v3.10.1548 commit.
-- For the laptop: Needs Pete items in ROADMAP_WORK.md (nutrient cover, week plan chips, Weekly workouts on Trends: check on phone in light and dark; YouTube titles/playlists from the upload pack; Premium pricing and Google Play steps; launcher source to a private repo; second encrypted copy of the release keystore; export Cloudflare KV and note secrets; AI cost route for practice mode). New since yesterday: video for "Week plan: knows breakfasts and your regulars"; translations missing in de, es, fr, it, nl, pl, pt, tr for "Meal type", "a regular of yours", "usually eaten at breakfast". Other videos and guide gaps as before (What you really burn, Phone setup backup, More languages, Workouts, Week plan sources, Guided start, Practice mode, Weekly workouts on Trends, Workout days on History calendar; guide: Phone setup backup, More languages, practice mode). Memory & brain health pack still untranslated.
-
-## 27 Nov 2026 (sweep on v3.10.1526)
-- Headline: 4 new failures, 2 fixed, 1 needs you.
-- Needs Pete: p419 (scroll up/down buttons clear of text) fails at 400px wide on Today, scrolled to 1400px: the right-edge up button sits over a card's "▾ hide" label. It started with v3.10.1523 (Today title rows with "?"; v3.10.1522 passes, 1523 fails). Not fixed: moving the floating buttons or the card title rows is a design call. Not pushed.
-- Fixed (tests/tools only, no version bump): p131 (tools/split_premium.py had no rule for NIGHTLY_DIGEST.md and OUTSTANDING.md; both now PRIVATE, nothing published); p555 (test looked up an old variable name and read a hard-coded old checkout; now uses SITE_SEARCH_SETTINGS and the repo's own maxhealth.html; the app was right).
-- Flakes (passed alone, nothing changed): p545.
-- No change needed: p547 repeats the Import "↺ Default" Cancel finding in the long run; alone on the Import screens it gives 0 findings (known timing artefact).
-- Known: p278 (151px against a 150px limit), already in BACKLOG.
-- Roadmap check: no drift. Tile audit reports one new look-alike pair (move-workouts-wrap and trends-workouts) to judge, then `python3 tools/tile_audit.py --accept`.
-- App not changed, so no backup branch and no `mh_autoupdate`.
-- For the laptop: Needs Pete items in ROADMAP_WORK.md (nutrient cover, week plan chips, Weekly workouts on Trends: check on phone in light and dark; YouTube titles/descriptions/playlists from the upload pack; Premium pricing decision and Google Play steps; launcher source to a private repo; second encrypted copy of the release keystore; export Cloudflare KV and note secrets; AI cost route for practice mode). Videos still without a clip: What you really burn, Phone setup backup, More languages, Workouts, Week plan sources, Guided start, Practice mode, Weekly workouts on Trends, Workout days on History calendar. User guide gaps: Phone setup backup, More languages, "practice mode". Translations: "Memory & brain health" pack missing in de, es, fr, it, nl, pl, pt, tr.
