@@ -15,6 +15,7 @@ COL = {'how': ('#d4a017', '#1a1a1a'), 'concept': ('#8b5cf6', '#ffffff'), 'now': 
 
 def panel(name, title, tag, steps, seconds, kind='how', foot=''):
     os.makedirs(OUTDIR, exist_ok=True)
+    if os.environ.get('FLAGSHIP_REUSE') and os.path.isfile(f'{OUTDIR}/{name}.mp4'): return f'{OUTDIR}/{name}.mp4'   # a rebuild keeps the panels already rendered
     acc, ink = COL[kind]
     n = len(steps); step_t = max(0.8, (seconds - 1.2) / (n + 0.3))
     cards = ''

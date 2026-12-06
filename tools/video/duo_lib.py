@@ -96,58 +96,52 @@ def run_duo(name, scenes, url, setup=None):
     return build_duo(name, scenes, OUT, vf, vp, mf, mp, wavs)
 
 
+def _run(cmd, what):
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode: print('FFMPEG FAILED (%s) rc=%s: %s' % (what, r.returncode, r.stderr[-1200:])); raise SystemExit(1)
+
+
 def build_duo(name, scenes, OUT, vf, vp, mf, mp, wavs):
-    # 3. one duration per scene, the longer of the two sides
-    dur = [max(mf[i][1] - mf[i][0], mp[i][1] - mp[i][0]) for i in range(len(scenes))]
+    """Scene by scene (one small ffmpeg each, so memory stays low), then join, then lay the voices on."""
+    dur = [max(mf[i][1] - mf[i][0], mp[i][1] - mp[i][0], scenes[i].get('hold', 0)) for i in range(len(scenes))]
     starts = [sum(dur[:i]) for i in range(len(scenes))]; total = sum(dur)
-    # 4. video: trim each scene from each side, hold the shorter one, join, lay side by side
-    fc = []
-    for tag, marks in (('f', mf), ('p', mp)):
-        idx = 0 if tag == 'f' else 1
-        for i, (a, b) in enumerate(marks):
-            pad = max(0.0, dur[i] - (b - a))
-            fc.append(f'[{idx}:v]trim=start={a:.3f}:end={b:.3f},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration={pad:.3f},fps=25[{tag}{i}]')
-    n = len(scenes)
-    fc.append(''.join(f'[f{i}]' for i in range(n)) + f'concat=n={n}:v=1:a=0[F]')
-    fc.append(''.join(f'[p{i}]' for i in range(n)) + f'concat=n={n}:v=1:a=0[P]')
     PW, PH, X1, X2, Y = 529, 940, 361, 1030, 62
-    cap = ''
+    segdir = f'{OUT}/seg'; os.makedirs(segdir, exist_ok=True); segs = []
     for i, sc in enumerate(scenes):
-        t = (sc.get('title') or '').replace("'", '’').replace(':', '\\:').replace(',', '\\,')
-        if t and not sc.get('panel'): cap += f",drawtext=fontfile={FONT}:text='{t}':fontcolor=white:fontsize=34:x=(w-text_w)/2:y=1032:enable='between(t,{starts[i]:.2f},{starts[i]+dur[i]:.2f})'"
-    fc.append(f'color=c=0x0f172a:s=1920x1080:r=25:d={total:.2f}[bg]')
-    fc.append(f'[F]scale={PW}:{PH}:flags=lanczos[Fs];[P]scale={PW}:{PH}:flags=lanczos[Ps]')
-    fc.append(f'[bg][Fs]overlay={X1}:{Y}[o1];[o1][Ps]overlay={X2}:{Y}[o2]')
-    fc.append(f"[o2]drawbox=x={X1}:y=14:w={PW}:h=40:color=0x0ea875@1:t=fill,drawbox=x={X2}:y=14:w={PW}:h=40:color=0xd4a017@1:t=fill,"
+        seg = f'{segdir}/s{i:02d}.mp4'; segs.append(seg)
+        if sc.get('panel'):
+            _run(['ffmpeg', '-y', '-v', 'error', '-i', sc['panel'], '-vf', f'scale=1920:1080,fps=25,tpad=stop_mode=clone:stop_duration=30', '-t', f'{dur[i]:.2f}',
+                  '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '21', '-preset', 'veryfast', '-an', seg], f'panel {i}'); continue
+        t = (sc.get('title') or '').replace("'", '\u2019').replace(':', '\\:').replace(',', '\\,')
+        cap = f",drawtext=fontfile={FONT}:text='{t}':fontcolor=white:fontsize=34:x=(w-text_w)/2:y=1032" if t else ''
+        fg = (f"color=c=0x0f172a:s=1920x1080:r=25:d={dur[i]:.2f}[bg];"
+              f"[0:v]setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=30,scale={PW}:{PH}:flags=lanczos,fps=25[F];"
+              f"[1:v]setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=30,scale={PW}:{PH}:flags=lanczos,fps=25[P];"
+              f"[bg][F]overlay={X1}:{Y}:shortest=0[o1];[o1][P]overlay={X2}:{Y}:shortest=0[o2];"
+              f"[o2]drawbox=x={X1}:y=14:w={PW}:h=40:color=0x0ea875@1:t=fill,drawbox=x={X2}:y=14:w={PW}:h=40:color=0xd4a017@1:t=fill,"
               f"drawtext=fontfile={FONT}:text='FREE':fontcolor=white:fontsize=30:x={X1}+({PW}-text_w)/2:y=20,"
-              f"drawtext=fontfile={FONT}:text='PREMIUM':fontcolor=0x1a1a1a:fontsize=30:x={X2}+({PW}-text_w)/2:y=20{cap}[V0]")
-    # 5. audio: every line at its place on the scene timeline
-    ain, k = [], 2
-    afc = []; alabels = []
+              f"drawtext=fontfile={FONT}:text='PREMIUM':fontcolor=0x1a1a1a:fontsize=30:x={X2}+({PW}-text_w)/2:y=20{cap}[V]")
+        _run(['ffmpeg', '-y', '-v', 'error', '-ss', f'{mf[i][0]:.3f}', '-t', f'{mf[i][1]-mf[i][0]:.3f}', '-i', vf, '-ss', f'{mp[i][0]:.3f}', '-t', f'{mp[i][1]-mp[i][0]:.3f}', '-i', vp,
+              '-filter_complex', fg, '-map', '[V]', '-t', f'{dur[i]:.2f}', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '21', '-preset', 'veryfast', '-an', seg], f'scene {i}')
+        print('scene', i, 'ok', round(dur[i], 1), flush=True)
+    lst = f'{segdir}/list.txt'; open(lst, 'w').write(''.join(f"file '{p}'\n" for p in segs))
+    vid = f'{OUT}/{name}_video.mp4'
+    _run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', vid], 'join')
+    # audio: every line at its place on the scene timeline (mixed in small groups so the filter stays small)
+    ain, afc, labels, k = [], [], [], 1
     for i, ws in enumerate(wavs):
         t = starts[i] + 0.25
         for (p, d, role, _) in ws:
             ain += ['-i', p]; ms = int(t * 1000)
-            gain = 1.0
-            afc.append(f'[{k}:a]adelay={ms}|{ms},volume={gain}[a{k}]'); alabels.append(f'[a{k}]'); k += 1; t += d + GAP
-    # full-width panels (explainers, mock-ups, real phone footage): laid over the whole frame for their scene
-    last = 'V0'
-    for i, sc in enumerate(scenes):
-        if not sc.get('panel'): continue
-        ain += ['-i', sc['panel']]
-        afc.append(f"[{k}:v]setpts=PTS-STARTPTS+{starts[i]:.3f}/TB,scale=1920:1080,fps=25,tpad=stop_mode=clone:stop_duration=30[pn{i}];[{last}][pn{i}]overlay=0:0:enable='between(t,{starts[i]:.2f},{starts[i]+dur[i]:.2f})':eof_action=pass[V{i+1}]")
-        last = f'V{i+1}'; k += 1
-    afc.append(f'[{last}]null[V]')
-    amix = ''.join(alabels) + f'amix=inputs={len(alabels)}:normalize=0,loudnorm=I=-16:TP=-1.5[A]'
+            afc.append(f'[{k}:a]adelay={ms}|{ms}[a{k}]'); labels.append(f'[a{k}]'); k += 1; t += d + GAP
     raw = f'{OUT}/{name}_nomusic.mp4'
-    r = subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', vf, '-i', vp] + ain + ['-filter_complex', ';'.join(fc + afc + [amix]), '-map', '[V]', '-map', '[A]',
-                    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '21', '-preset', 'veryfast', '-c:a', 'aac', '-t', f'{total:.2f}', raw], capture_output=True, text=True)
-    if r.returncode: print('FFMPEG FAILED:', r.stderr[-1500:]); raise SystemExit(1)
+    _run(['ffmpeg', '-y', '-v', 'error', '-i', vid] + ain + ['-filter_complex', ';'.join(afc + [''.join(labels) + f'amix=inputs={len(labels)}:normalize=0,loudnorm=I=-16:TP=-1.5[A]']),
+          '-map', '0:v', '-map', '[A]', '-c:v', 'copy', '-c:a', 'aac', '-t', f'{total:.2f}', raw], 'audio')
     with open(f'{OUT}/chapters.txt', 'w') as f:
         for i, sc in enumerate(scenes):
             if sc.get('chapter'):
-                s = int(starts[i]); f.write(f"{s//60}:{s%60:02d} {sc['chapter']}\n")
-    print('DONE', raw, round(total, 1), 's', [round(s, 1) for s in starts])
+                s0 = int(starts[i]); f.write(f"{s0//60}:{s0%60:02d} {sc['chapter']}\n")
+    print('DONE', raw, round(total, 1), 's', [round(x, 1) for x in starts])
     return raw
 
 
