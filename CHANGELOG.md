@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1619 (6 Dec 2026)
+The very first welcome screen now says first that MaxedHealth is for everyone: "Whether you want to eat better, lose weight, build muscle or manage a health condition, you choose what to track." (Pete, 6 Dec: people were being lost at the first hurdle.) Translated into the 8 other languages.
+Rollback: branch backup/pre-v3.10.1619 (revert the release commit).
+
 ## v3.10.1618 (6 Dec 2026)
 Overnight fix, no change to what the app does: two code comments added on 5 Dec named the developer as bare "Pete"; now Pete Spence (p64). The Premium preview test (p125) now looks for the optional "watch, ring or scales" sync row that v3.10.1617 introduced, instead of the word "wearable". Test p595 now dates its planned meals relative to today, because the app drops planned meals older than a few days. tools/split_premium.py marks CHAIN_DESCRIPTIONS.md, COMPETITOR_MATRIX.md, FLAGSHIP_STORYBOARD.md and PREMIUM_COMPARE.md as private (p131).
 Rollback: branch backup/pre-v3.10.1618 (revert the release commit).
