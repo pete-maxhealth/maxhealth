@@ -59,7 +59,7 @@ def _record(side, name, scenes, url, setup, narr_len, OUT):
         marks = []
         for i, sc in enumerate(scenes):
             if sc.get('url'):      # a scene may switch to another demo person (same person on both phones)
-                page.goto(sc['url']); page.wait_for_timeout(3000)
+                page.evaluate("try{localStorage.clear();sessionStorage.clear()}catch(e){}"); page.goto(sc['url']); page.wait_for_timeout(3000)
                 page.evaluate("var o=document.getElementById('onboardingOverlay'); if(o) o.style.display='none'")
                 if setup: setup(h)
             if sc.get('setup'): sc['setup'](h)
