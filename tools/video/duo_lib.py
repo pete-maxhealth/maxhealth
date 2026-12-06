@@ -90,6 +90,11 @@ def run_duo(name, scenes, url, setup=None):
     # 2. record both phones
     vf, mf = _record('free', name, scenes, url, setup, narr_len, OUT)
     vp, mp = _record('prem', name, scenes, url, setup, narr_len, OUT)
+    json.dump({'vf': vf, 'vp': vp, 'mf': mf, 'mp': mp, 'wavs': wavs}, open(f'{OUT}/state.json', 'w'))   # so a failed build can be redone without re-recording
+    return build_duo(name, scenes, OUT, vf, vp, mf, mp, wavs)
+
+
+def build_duo(name, scenes, OUT, vf, vp, mf, mp, wavs):
     # 3. one duration per scene, the longer of the two sides
     dur = [max(mf[i][1] - mf[i][0], mp[i][1] - mp[i][0]) for i in range(len(scenes))]
     starts = [sum(dur[:i]) for i in range(len(scenes))]; total = sum(dur)
@@ -125,11 +130,18 @@ def run_duo(name, scenes, url, setup=None):
             afc.append(f'[{k}:a]adelay={ms}|{ms},volume={gain}[a{k}]'); k += 1; t += d + GAP
     amix = ''.join(f'[a{j}]' for j in range(2, k)) + f'amix=inputs={k-2}:normalize=0,loudnorm=I=-16:TP=-1.5[A]'
     raw = f'{OUT}/{name}_nomusic.mp4'
-    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', vf, '-i', vp] + ain + ['-filter_complex', ';'.join(fc + afc + [amix]), '-map', '[V]', '-map', '[A]',
-                    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '21', '-preset', 'veryfast', '-c:a', 'aac', '-t', f'{total:.2f}', raw], check=True)
+    r = subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', vf, '-i', vp] + ain + ['-filter_complex', ';'.join(fc + afc + [amix]), '-map', '[V]', '-map', '[A]',
+                    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '21', '-preset', 'veryfast', '-c:a', 'aac', '-t', f'{total:.2f}', raw], capture_output=True, text=True)
+    if r.returncode: print('FFMPEG FAILED:', r.stderr[-1500:]); raise SystemExit(1)
     with open(f'{OUT}/chapters.txt', 'w') as f:
         for i, sc in enumerate(scenes):
             if sc.get('chapter'):
                 s = int(starts[i]); f.write(f"{s//60}:{s%60:02d} {sc['chapter']}\n")
     print('DONE', raw, round(total, 1), 's', [round(s, 1) for s in starts])
     return raw
+
+
+def rebuild(name, scenes):
+    """Redo only the final assembly from the saved recording (after fixing the filter graph or the narration)."""
+    OUT = f'/home/claude/voice/clip/out_{name}'; st = json.load(open(f'{OUT}/state.json'))
+    return build_duo(name, scenes, OUT, st['vf'], st['vp'], st['mf'], st['mp'], [[tuple(w) for w in ws] for ws in st['wavs']])
