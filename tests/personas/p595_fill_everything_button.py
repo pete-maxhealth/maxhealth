@@ -27,9 +27,9 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("""state.history = [{date:'2026-11-20', mode:'standard', totals:{kcal:0,protein:0,carbs:0,fat:0,fibre:0}, log:[
         {id:111, time:'08:00', description:'Zzq sourdough', kcal:500, protein:16, carbs:98, fat:3, fibre:0, items:[{name:'Zzq sourdough', kcal:500, protein:16, carbs:98, fat:3}]}]}]; saveState()""")
     ev("""mhPlanSave([
-      {id:'pp1', date:'2026-12-02', time:'12:00', text:'Bread', createdAt:1, foods:[{name:'Bread', kcal:180, protein:7, carbs:34, fat:2}]},
-      {id:'pp2', date:'2026-12-03', time:'12:00', text:'Bread odd', createdAt:2, foods:[{name:'Bread', kcal:90, protein:3.5, carbs:60, fat:1}]},
-      {id:'pp3', date:'2026-12-04', time:'12:00', text:'Kept', createdAt:3, foods:[{name:'Bread', kcal:90, protein:3.5, carbs:17, fat:1, fibre:1.1}]}])""")
+      {id:'pp1', date:localISODate(new Date(Date.now()+864e5)), time:'12:00', text:'Bread', createdAt:1, foods:[{name:'Bread', kcal:180, protein:7, carbs:34, fat:2}]},
+      {id:'pp2', date:localISODate(new Date(Date.now()+2*864e5)), time:'12:00', text:'Bread odd', createdAt:2, foods:[{name:'Bread', kcal:90, protein:3.5, carbs:60, fat:1}]},
+      {id:'pp3', date:localISODate(new Date(Date.now()+3*864e5)), time:'12:00', text:'Kept', createdAt:3, foods:[{name:'Bread', kcal:90, protein:3.5, carbs:17, fat:1, fibre:1.1}]}])""")
     page.reload(); page.wait_for_timeout(1500)
     lib = lambda: {f['id']: f for f in ev("loadLibrary()")}
     plan = lambda: {p['id']: p for p in ev("mhPlanLoad()")}

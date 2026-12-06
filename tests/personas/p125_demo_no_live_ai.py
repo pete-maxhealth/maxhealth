@@ -29,7 +29,7 @@ with fresh_server() as root, sync_playwright() as pw:
     # premium preview
     ev("mhPremiumPreview()"); page.wait_for_timeout(400)
     t = ev("(document.getElementById('mhPremiumPrev')||{}).textContent||''")
-    if 'wearable' not in t.lower() or 'Register interest' not in t: f.add('BUG', 'premium preview missing content')
+    if 'watch, ring or scales' not in t.lower() or 'Register interest' not in t: f.add('BUG', 'premium preview missing content')
     if ev("document.querySelector('#mhPremiumPrev a').href") != 'https://tally.so/r/Dq2AQ5': f.add('BUG', 'premium link wrong')
     ev("document.getElementById('mhPremiumPrev').remove(); exitDemoMode()"); page.wait_for_timeout(1500)
     hits.clear()
