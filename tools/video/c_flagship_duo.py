@@ -51,6 +51,7 @@ def chain_scene(n, title, steps, lines, chapter=None, first=False):
 
 
 def _coach_nav(h):
+    h.page.evaluate("document.getElementById('carerPreviewModal')?.remove(); document.querySelectorAll('.modal-overlay.show').forEach(e=>e.classList.remove('show'))")   # the share preview from the scene before must not cover the card
     h.page.evaluate("switchTab('insights'); switchSubTab('insights','trends')"); h.wait(1.2)
     h.page.evaluate("document.getElementById('coachCard').scrollIntoView({behavior:'smooth',block:'start'})"); h.wait(1.4)
 
