@@ -5,7 +5,11 @@ Voices:  python3 tools/video/gemini_narration_make.py flagship_duo --list   (Pet
 import sys, os, re
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from duo_lib import run_duo
-from panel_lib import panel
+from panel_lib import panel as _panel
+LINES_ONLY = bool(os.environ.get('FLAGSHIP_LINES_ONLY'))   # list the spoken lines without rendering anything
+
+
+def panel(*a, **k): return None if LINES_ONLY else _panel(*a, **k)
 
 
 def chain(fname):
@@ -109,7 +113,7 @@ SCENES = [
  pn('prem_backup', [(P, "Premium makes the daily backup for you, on your phone, so there is nothing to remember. If you ever need it, restore from backup finds it."),
                     (F, "Free backs up by file whenever you choose, and that is fine too.")],
     "Premium backs up every day, for you", 'HOW IT WORKS',
-    [('📱', 'On your phone', 'A copy of your data is saved automatically each day'), ('🗂️', 'Kept as dated backups', 'Restore from backup lists them, newest first'),
+    [('📱', 'On your phone', 'A copy of your data is saved automatically each day'), ('🗂️', 'Kept as dated backups', 'Restore from backup lists the ones on your phone'),
      ('❓', 'Asks before it replaces', 'You confirm every restore, so nothing is lost by accident'), ('🔁', 'Back to normal', 'Pick a day, restore, and carry on')],
     foot='A diagram of how it works.'),
  pn('prem_code', [(P, "Premium can send over the internet by code, to any phone or PC. It is end to end encrypted: the key comes from the second half of the code and is never sent."),
@@ -155,4 +159,6 @@ SCENES = [
     foot='Sample data shown. Not medical advice.'),
 ]
 if __name__ == '__main__':
-    run_duo('flagship_duo', SCENES, C[1]['URL'])
+    if LINES_ONLY:
+        import json; json.dump([[r, t] for sc in SCENES for r, t in sc['lines']], open(os.path.join(HERE, 'flagship_duo_lines.json'), 'w'), indent=1, ensure_ascii=False); print(sum(len(sc['lines']) for sc in SCENES), 'lines written')
+    else: run_duo('flagship_duo', SCENES, C[1]['URL'])

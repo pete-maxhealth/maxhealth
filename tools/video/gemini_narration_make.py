@@ -47,6 +47,9 @@ def lines_of(path):
     """[(clip, role, text)] for one clip script, read by AST (nothing is run)."""
     src = open(path, encoding='utf-8').read(); tree = ast.parse(src); fn = os.path.basename(path)
     out, clip = [], STANDALONE.get(fn)
+    if fn == 'c_flagship_duo.py':     # the two-voice film: its lines are written to flagship_duo_lines.json by `FLAGSHIP_LINES_ONLY=1 python3 c_flagship_duo.py`
+        j = os.path.join(os.path.dirname(path), 'flagship_duo_lines.json')
+        return [('flagship_duo', r, t) for r, t in json.load(open(j))] if os.path.isfile(j) else []
     if fn == 'c_voice_logging.py':
         looped = set()       # speak('alan', words) inside `for words in [..literal..]:`
         for n in ast.walk(tree):
