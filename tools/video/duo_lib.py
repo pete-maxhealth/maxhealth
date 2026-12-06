@@ -40,7 +40,9 @@ def _record(side, name, scenes, url, setup, narr_len, OUT):
         br = pw.chromium.launch()
         ctx = br.new_context(viewport={'width': W, 'height': HT}, service_workers='block', record_video_dir=f'{OUT}/vid_{side}', record_video_size={'width': W, 'height': HT})
         ctx.add_init_script("Object.defineProperty(navigator,'onLine',{get:()=>true})")
-        if side == 'prem': ctx.add_init_script(fake_licence_js())
+        if side == 'prem':
+            ctx.add_init_script(fake_licence_js())
+            ctx.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='#demoPremiumCard,#demoPremiumTrends,#demoPremiumLink{display:none!important}';document.head.appendChild(st)})")   # a phone that HAS Premium must not show the 'Premium, coming soon' teasers
         t0 = time.time(); page = ctx.new_page()
         ctx.route(re.compile(r'^https?://(?!localhost)'), lambda r: r.fulfill(status=200, content_type='application/json', body='{"products":[],"count":0}'))
         h = _H(); h.page = page; h.root = root; h.side = side
@@ -112,23 +114,31 @@ def build_duo(name, scenes, OUT, vf, vp, mf, mp, wavs):
     cap = ''
     for i, sc in enumerate(scenes):
         t = (sc.get('title') or '').replace("'", '’').replace(':', '\\:').replace(',', '\\,')
-        if t: cap += f",drawtext=fontfile={FONT}:text='{t}':fontcolor=white:fontsize=34:x=(w-text_w)/2:y=1032:enable='between(t,{starts[i]:.2f},{starts[i]+dur[i]:.2f})'"
+        if t and not sc.get('panel'): cap += f",drawtext=fontfile={FONT}:text='{t}':fontcolor=white:fontsize=34:x=(w-text_w)/2:y=1032:enable='between(t,{starts[i]:.2f},{starts[i]+dur[i]:.2f})'"
     fc.append(f'color=c=0x0f172a:s=1920x1080:r=25:d={total:.2f}[bg]')
     fc.append(f'[F]scale={PW}:{PH}:flags=lanczos[Fs];[P]scale={PW}:{PH}:flags=lanczos[Ps]')
     fc.append(f'[bg][Fs]overlay={X1}:{Y}[o1];[o1][Ps]overlay={X2}:{Y}[o2]')
     fc.append(f"[o2]drawbox=x={X1}:y=14:w={PW}:h=40:color=0x0ea875@1:t=fill,drawbox=x={X2}:y=14:w={PW}:h=40:color=0xd4a017@1:t=fill,"
               f"drawtext=fontfile={FONT}:text='FREE':fontcolor=white:fontsize=30:x={X1}+({PW}-text_w)/2:y=20,"
-              f"drawtext=fontfile={FONT}:text='PREMIUM':fontcolor=0x1a1a1a:fontsize=30:x={X2}+({PW}-text_w)/2:y=20{cap}[V]")
+              f"drawtext=fontfile={FONT}:text='PREMIUM':fontcolor=0x1a1a1a:fontsize=30:x={X2}+({PW}-text_w)/2:y=20{cap}[V0]")
     # 5. audio: every line at its place on the scene timeline
     ain, k = [], 2
-    afc = []
+    afc = []; alabels = []
     for i, ws in enumerate(wavs):
         t = starts[i] + 0.25
         for (p, d, role, _) in ws:
             ain += ['-i', p]; ms = int(t * 1000)
             gain = 1.0
-            afc.append(f'[{k}:a]adelay={ms}|{ms},volume={gain}[a{k}]'); k += 1; t += d + GAP
-    amix = ''.join(f'[a{j}]' for j in range(2, k)) + f'amix=inputs={k-2}:normalize=0,loudnorm=I=-16:TP=-1.5[A]'
+            afc.append(f'[{k}:a]adelay={ms}|{ms},volume={gain}[a{k}]'); alabels.append(f'[a{k}]'); k += 1; t += d + GAP
+    # full-width panels (explainers, mock-ups, real phone footage): laid over the whole frame for their scene
+    last = 'V0'
+    for i, sc in enumerate(scenes):
+        if not sc.get('panel'): continue
+        ain += ['-i', sc['panel']]
+        afc.append(f"[{k}:v]setpts=PTS-STARTPTS+{starts[i]:.3f}/TB,scale=1920:1080,fps=25,tpad=stop_mode=clone:stop_duration=30[pn{i}];[{last}][pn{i}]overlay=0:0:enable='between(t,{starts[i]:.2f},{starts[i]+dur[i]:.2f})':eof_action=pass[V{i+1}]")
+        last = f'V{i+1}'; k += 1
+    afc.append(f'[{last}]null[V]')
+    amix = ''.join(alabels) + f'amix=inputs={len(alabels)}:normalize=0,loudnorm=I=-16:TP=-1.5[A]'
     raw = f'{OUT}/{name}_nomusic.mp4'
     r = subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', vf, '-i', vp] + ain + ['-filter_complex', ';'.join(fc + afc + [amix]), '-map', '[V]', '-map', '[A]',
                     '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '21', '-preset', 'veryfast', '-c:a', 'aac', '-t', f'{total:.2f}', raw], capture_output=True, text=True)
