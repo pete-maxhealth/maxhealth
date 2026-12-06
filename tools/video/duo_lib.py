@@ -103,7 +103,8 @@ def _run(cmd, what):
 
 def build_duo(name, scenes, OUT, vf, vp, mf, mp, wavs):
     """Scene by scene (one small ffmpeg each, so memory stays low), then join, then lay the voices on."""
-    dur = [max(mf[i][1] - mf[i][0], mp[i][1] - mp[i][0], scenes[i].get('hold', 0)) for i in range(len(scenes))]
+    need = [0.25 + sum(d + GAP for (_, d, _, _) in ws) + 0.4 for ws in wavs]   # the voices always fit: a scene is never shorter than its lines
+    dur = [max(mf[i][1] - mf[i][0], mp[i][1] - mp[i][0], scenes[i].get('hold', 0), need[i]) for i in range(len(scenes))]
     starts = [sum(dur[:i]) for i in range(len(scenes))]; total = sum(dur)
     PW, PH, X1, X2, Y = 529, 940, 361, 1030, 62
     segdir = f'{OUT}/seg'; os.makedirs(segdir, exist_ok=True); segs = []
@@ -146,6 +147,15 @@ def build_duo(name, scenes, OUT, vf, vp, mf, mp, wavs):
 
 
 def rebuild(name, scenes):
-    """Redo only the final assembly from the saved recording (after fixing the filter graph or the narration)."""
+    """Redo only the final assembly from the saved recording; the narration is made again from the cache (so new voices are picked up)."""
     OUT = f'/home/claude/voice/clip/out_{name}'; st = json.load(open(f'{OUT}/state.json'))
-    return build_duo(name, scenes, OUT, st['vf'], st['vp'], st['mf'], st['mp'], [[tuple(w) for w in ws] for ws in st['wavs']])
+    wavs = []
+    for i, sc in enumerate(scenes):
+        ws = []
+        for j, (role, text) in enumerate(sc['lines']):
+            p = f'{OUT}/n{i}_{j}.wav'; eng = narr.synth(narr.DUO_CLIP, role, text, p)
+            with wave.open(p) as w: d = w.getnframes() / w.getframerate()
+            ws.append((p, d, role, eng))
+        wavs.append(ws)
+    print('narration:', sum(e == 'gemini' for ws in wavs for (_, _, _, e) in ws), 'gemini,', sum(e == 'piper' for ws in wavs for (_, _, _, e) in ws), 'piper lines', flush=True)
+    return build_duo(name, scenes, OUT, st['vf'], st['vp'], st['mf'], st['mp'], wavs)
