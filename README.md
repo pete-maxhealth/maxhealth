@@ -1,6 +1,6 @@
 # MaxedHealth
 
-**Personal health intelligence PWA** — AI-powered nutrition tracking, wearable data integration, and metabolic analytics. Built for a strict therapeutic ketogenic protocol post-GBM diagnosis.
+**MaxedHealth is for everyone.** Whether you want to eat better, lose weight, build muscle, or manage a health condition, you choose what to track. A free, private health and nutrition tracker that runs on your own device: AI-assisted food logging, wearable data in one place, and clear trends. No account needed.
 
 **Coming soon (public roadmap, builds itself from `roadmap.json`):** [docs/coming-soon.html](https://pete-maxhealth.github.io/maxhealth/docs/coming-soon.html)
 **Live:** [pete-maxhealth.github.io/maxhealth/maxhealth.html](https://pete-maxhealth.github.io/maxhealth/maxhealth.html)
