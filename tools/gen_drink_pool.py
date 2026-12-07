@@ -6,9 +6,9 @@ ABV is the typical UK label strength for the brand. Carbs/protein are typical fo
 Cocktails are exactly the recipe in their name. Items are marked source:'starter' so one tap removes them. Run: python3 tools/gen_drink_pool.py"""
 import json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# type -> (carbs g/100ml, protein g/100ml)
+# type -> (carbs g/100ml, protein g/100ml[, fat g/100ml])
 T = {'spirit': (0, 0), 'lager': (2.3, 0.4), 'stout': (1.8, 0.4), 'afl': (5.0, 0.3), 'dry white': (1.5, 0.1), 'red': (1.2, 0.1), 'rose': (2.5, 0.1), 'fizz': (1.8, 0.1),
-     'cola': (10.6, 0), 'pepsi': (10.9, 0), 'zero': (0, 0), 'fanta': (4.6, 0), 'redbull': (11, 0), 'oj': (8.5, 0.7), 'apple': (11, 0.1), 'tonic': (8.5, 0), 'slim': (0, 0), 'soda': (0, 0), 'tomato': (3.5, 0.8)}
+     'cola': (10.6, 0), 'pepsi': (10.9, 0), 'zero': (0, 0), 'fanta': (4.6, 0), 'redbull': (11, 0), 'oj': (8.5, 0.7), 'apple': (11, 0.1), 'tonic': (8.5, 0), 'slim': (0, 0), 'soda': (0, 0), 'tomato': (3.5, 0.8), 'tea': (0, 0), 'milk': (4.7, 3.5, 1.8)}   # milk: semi-skimmed, carbs, protein, fat per 100ml
 # name, ml, abv, type          (portion = ml)
 D = [
  # spirits, one UK single (25ml)
@@ -49,9 +49,18 @@ CAT = {'spirit': 'shorts', 'lager': 'beer', 'stout': 'beer', 'afl': '0%', 'dry w
 def item(name, parts, extra=0, cat=None):
     ml = sum(p[0] for p in parts); alc = sum(p[0]*p[1]/100*0.789 for p in parts)
     c = sum(p[0]/100*T[p[2]][0] for p in parts) + extra; pr = sum(p[0]/100*T[p[2]][1] for p in parts)
-    k = alc*7 + 4*(c+pr); abv = round(sum(p[0]*p[1]/100 for p in parts)/ml*100, 1)
-    return {'n': name, 'ml': ml, 'abv': abv, 'k': int(round(k)), 'p': round(pr, 1), 'c': round(c, 1), 'cat': cat or CAT.get(parts[0][2], 'soft')}
-drinks = [item(n, [(ml, abv, t)]) for n, ml, abv, t in D] + [item(n, p, e, 'cocktails') for n, p, e in C]
+    fat = sum(p[0]/100*(T[p[2]][2] if len(T[p[2]]) > 2 else 0) for p in parts)
+    k = alc*7 + 4*(c+pr) + 9*fat; abv = round(sum(p[0]*p[1]/100 for p in parts)/ml*100, 1)
+    return {'n': name, 'ml': ml, 'abv': abv, 'k': int(round(k)), 'p': round(pr, 1), 'c': round(c, 1), 'f': round(fat, 1), 'w': 1 if alc == 0 else 0, 'cat': cat or CAT.get(parts[0][2], 'soft')}
+H = [  # hot drinks, each exactly its recipe
+ ('Tea, black (250ml)',[(250,0,'tea')],0),
+ ('Tea, herbal or green (250ml)',[(250,0,'tea')],0),
+ ('Tea with semi-skimmed milk (225ml tea, 25ml milk)',[(225,0,'tea'),(25,0,'milk')],0),
+ ('Coffee, black (250ml)',[(250,0,'tea')],0),
+ ('Coffee with semi-skimmed milk (225ml coffee, 25ml milk)',[(225,0,'tea'),(25,0,'milk')],0),
+ ('Latte or flat white (30ml espresso, 200ml semi-skimmed milk)',[(30,0,'tea'),(200,0,'milk')],0),
+]
+drinks = [item(n, [(ml, abv, t)]) for n, ml, abv, t in D] + [item(n, p, e, 'hot') for n, p, e in H] + [item(n, p, e, 'cocktails') for n, p, e in C]
 pool = {'v': 1, 'note': 'Typical figures per portion, worked out from the label strength (% ABV) and typical carbohydrate for the type of drink (alcohol 7 kcal per g, carbohydrate and protein 4 kcal per g). Brand strengths are typical UK label values. Check against your own labels.', 'drinks': drinks}
 p = os.path.join(ROOT, 'maxhealth.html'); s = open(p, encoding='utf-8').read()
 line = 'const MH_DRINK_POOL = ' + json.dumps(pool, ensure_ascii=False, separators=(',', ':')) + ';\n'
