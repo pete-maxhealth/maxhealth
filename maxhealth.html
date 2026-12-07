@@ -6974,7 +6974,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1636'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1637'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -9799,7 +9799,9 @@ function mhUsualPillsHtml(index, f, current) {
   const amounts = [...new Set([base].concat(list))].sort((x, y) => x - y);
   const pill = g => `<button class="btn-neutral" onclick="mhUsualPick(${index},${g})" style="padding:5px 11px;border-radius:20px;font-size:12px;white-space:nowrap;${g === cur ? 'border-color:var(--accent);color:var(--accent);' : ''}">${g}${u} <span style="color:var(--text3);font-size:11px;">${Math.round((f.kcal || 0) * g / base)}kcal</span></button>`;
   const canSave = cur > 0 && !amounts.includes(cur) && list.length < MH_USUAL_MAX;
-  return amounts.map(pill).join('') + (canSave ? `<button class="btn-neutral" onclick="mhUsualSave(${index})" style="padding:5px 11px;border-radius:20px;font-size:12px;white-space:nowrap;border-style:dashed;">＋ Save ${cur}${u}</button>` : '');
+  // A saved usual amount (not the food's own base portion) carries a small cross to remove it right here, with Undo (v3.10.1637).
+  const pillX = g => list.includes(g) && g !== base ? `<span style="display:inline-flex;align-items:center;white-space:nowrap;">${pill(g)}<span class="mh-x" onclick="mhUsualRemove(${index},${g})" title="Remove this portion" aria-label="Remove ${g}${u} portion" style="cursor:pointer;padding:6px 8px;color:var(--text3);">✕</span></span>` : pill(g);
+  return amounts.map(pillX).join('') + (canSave ? `<button class="btn-neutral" onclick="mhUsualSave(${index})" style="padding:5px 11px;border-radius:20px;font-size:12px;white-space:nowrap;border-style:dashed;">＋ Save ${cur}${u}</button>` : '');
 }
 // The pills and the Save button serve two places: the Library's "Log from Library" sheet (libPortionInput) and the
 // Log tab's preview of a food matched from the library (previewPortionInput, v3.10.1615). Same functions, same look.
@@ -9841,8 +9843,9 @@ function mhUsualRemove(idx, g) {
   const lib = loadLibrary(), f = lib[idx]; if (!f) return;
   const before = mhUsualGet(f), after = before.filter(x => x !== g);
   if (after.length) f.portions = after; else delete f.portions;
-  saveLibrary(lib); mhUsualEditRefresh(idx);
-  showToast(`${g}${mhUsualUnit(f)} removed`, 'Undo', () => { const l2 = loadLibrary(); if (l2[idx]) { l2[idx].portions = before; saveLibrary(l2); mhUsualEditRefresh(idx); } }, 5000);
+  const _re = () => { mhUsualEditRefresh(idx); try { const i = mhUsualInput(); mhUsualPillsRefresh(idx, i ? i.value : 0); } catch (_) {} };
+  saveLibrary(lib); _re();
+  showToast(`${g}${mhUsualUnit(f)} removed`, 'Undo', () => { const l2 = loadLibrary(); if (l2[idx]) { l2[idx].portions = before; saveLibrary(l2); _re(); } }, 5000);
 }
 
 function scaleLibraryPortion(index, gramsStr) {

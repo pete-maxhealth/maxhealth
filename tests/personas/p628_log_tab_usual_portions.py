@@ -34,6 +34,15 @@ with fresh_server() as root, sync_playwright() as pw:
     # still logs the amount shown
     typeamt(40); ev("confirmMeal && confirmMeal()") if False else None
     check('preview amount is what will be logged', ev("window._pendingMealFoods[0].amount") == '40g' and ev("window._pendingMealFoods[0].kcal") == 162, ev("window._pendingMealFoods[0]"))
+    # v3.10.1637: a saved pill has a cross to remove it right here; the base portion does not
+    show('Whey Protein', '25g'); xs = lambda: ev("document.querySelectorAll('#previewUsualPills .mh-x').length")
+    check('one cross: on the saved 40g, none on the base', xs() == 1, xs())
+    ev("document.querySelector('#previewUsualPills .mh-x').click()"); page.wait_for_timeout(300)
+    check('cross removes the saved portion from the food', ev("loadLibrary()[0].portions") in (None, []) , ev("loadLibrary()[0].portions"))
+    check('pills refresh to just the base', pills() == ['25g 101kcal'], pills())
+    check('base portion untouched by the remove', ev("loadLibrary()[0].portion") == '25g')
+    ev("document.querySelector('#toast .toast-undo')?.click()"); page.wait_for_timeout(300)
+    check('Undo puts it back', ev("loadLibrary()[0].portions") == [40] and pills() == ['25g 101kcal', '40g 162kcal'], pills())
     # no row for meals, non-nutritional, or foods not in the library
     for nm, pt in [('Cooked lasagne', '1 serving'), ('Hand soap', '100g'), ('Some AI guess', '100g')]:
         show(nm, pt); check(f'no usual-portion row for {nm}', ev("!document.getElementById('previewUsualPills')"))

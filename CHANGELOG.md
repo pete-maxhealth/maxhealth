@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1637 (7 Dec 2026)
+**Remove a portion pill where you log (Pete).** The usual-portion pills (30g 125kcal, 50g ...) shown on the Log tab preview and the Library's Log sheet now have a small ✕ beside each saved amount. Tap it and that amount is removed from the food, the pills refresh, and an Undo toast puts it back. The food's own base portion (the one its figures are per) has no ✕ and cannot be removed this way; change it in the Library edit form. The Library edit form's ✕ chips work as before and share the same remove-and-Undo code.
+Tests: p628 extended (cross only on saved pills, remove, base untouched, Undo); p618 passes.
+Rollback: branch backup/pre-v3.10.1637 (revert the release commit).
+
 ## v3.10.1636 (7 Dec 2026)
 **Add a drink (Pete: is there a way to add new drinks?).** An **Add a drink** link on the Drinks card (and on the empty card) opens the normal Add to Library form with the same four routes as any new food (search online, AI, scan barcode, read a label) plus the drink fields: strength % ABV, group (shorts, beer and lager, wine, cocktails, 0%, soft, hot, or **My own group**, e.g. kombucha) and Counts toward my water. A group and a size in ml are needed, and alcohol needs a strength; alcohol-free groups need none. It saves as a proper drink (strength, "alcohol" and "drinks: group" categories) and goes straight onto the Drinks card, units included. A plain Add Food shows none of this, and cancelling resets the form. Per-100g is hidden for drinks (a drink is a portion in ml).
 Strings in 8 languages (tools/lang_add_add_drink.py). Tests: new p643; p638, p639, p636, p501, p399, p162, p220 pass.
