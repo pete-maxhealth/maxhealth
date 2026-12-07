@@ -4,7 +4,7 @@
 
 - [x] 7 Dec afternoon shipped: v3.10.1633 drinks count toward water (hot and soft yes, alcohol no, per-drink setting); 1634 Food/Drinks/Both view on Trends and Compare; 1635 weather tile moved to Move + tappable heat in the Water headline; 1636 Add a drink; 1637 remove a saved portion pill (cross + Undo); 1638 fasting card names what restarted the fast; 1639 drinks line in the AI context. Weather demo mock: tools/video/demo_weather.py (4 UK seasons), test p640.
 - [x] 7 Dec later shipped: v3.10.1640 region-aware drinking guidance (WHO backup, in the Drinks ?), 1641 drinks in the carer/clinician link (opt-in), 1642 group renamed '0% alcohol', 1643 drinks in the exported reports, 1644 Zero sugar / Caffeine free filters + Caffeine field on Add a drink, 1645 Compare Two Periods alcohol units a week, 1646 Alex and Karen demo drinks, 1647 cold-water note for outdoor swimming. Pete checked the phone items.
-- [ ] Drinks still to do: Drinks video, explain user-added sub-categories in the guide. Dropped from the list (Pete, 7 Dec): hot chocolate (he adds it as a normal Food) and 0% brand drinks (he adds them as he drinks them).
+- [ ] Drinks still to do: Drinks video (needs filming). User guide note on your own drink groups shipped 7 Dec. Dropped from the list (Pete, 7 Dec): hot chocolate (he adds it as a normal Food) and 0% brand drinks (he adds them as he drinks them).
 - [ ] Weather video: script updated for Move + heat tap + four seasons (WEATHER_VIDEO.md); needs filming (demo location + mocked forecast via demo_weather.py), male narrator, Move playlist.
 - [x] Pete's real-phone checks done (7 Dec 15:15).
 
