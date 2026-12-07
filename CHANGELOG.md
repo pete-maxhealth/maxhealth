@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1652 (7 Dec 2026)
+**"Room for a treat?" (Pete's brainstorm).** New quick chip under Log, next to Balance my macros. You choose your own treat list from your Library (sweet and savoury snacks listed first, search for anything else); the chip tells you where each one fits in what is left today: calories always, carbs too when carbs are the ceiling. "Log it" goes through the normal logging (Undo, water, History and totals follow). A full day gets a kind message, a "Treats this week" count shows once you have had some. Positive wording only. The list is kept in memory in the demo, never in real storage. Settings search entry added; 8 languages.
+Tests: new p657; p586 and the Balance my macros neighbours re-run.
+Rollback: branch backup/pre-v3.10.1652 (revert the release commit).
+
 ## v3.10.1651 (7 Dec 2026)
 **Units so far this week are always in view on the Drinks card (Pete: on a hot day, show the week's units before you decide).** A line "This week: N units so far (Monday to today)." sits on the card itself, not only behind the "?", whenever alcohol is in play (a usual drink with a strength, or units already this week). No line on a card with no alcohol. Same number as the guidance line and the Weekly alcohol chart, and it moves as soon as an alcoholic drink is logged. No limit or advice is added to it.
 Tests: new p656; p635, p638, p639, p643, p646, p652 pass.

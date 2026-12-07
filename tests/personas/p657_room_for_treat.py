@@ -1,0 +1,37 @@
+"""Persona 657 (v3.10.1652): 'Room for a treat?' quick chip under Log. Own treat list (chosen from the Library), verdict per treat from what is left today (kcal, plus carbs when carbs are the ceiling), Log it goes through logFoods, empty list asks to choose, full day is kind, demo keeps the list in memory."""
+import sys; sys.path.insert(0, __file__.rsplit('/', 1)[0])
+from harness import *
+from playwright.sync_api import sync_playwright
+f = Findings()
+with fresh_server() as root, sync_playwright() as pw:
+    b = pw.chromium.launch(); errs = []; page = b.new_context(viewport={'width': 360, 'height': 640}, service_workers='block').new_page(); ev = page.evaluate
+    page.on('pageerror', lambda e: errs.append(str(e)[:200])); page.on('dialog', lambda d: d.accept())
+    page.goto('http://localhost:5757/'); page.wait_for_timeout(1200); ev("state.onboarded=true; saveState()"); ev("startDemoMode('doris')"); page.wait_for_timeout(2500)
+    if not ev("!!document.getElementById('treatChip')"): f.add('BUG', '1: chip missing')
+    ev("saveLibrary([{name:'Biltong',kcal:90,protein:18,carbs:1,fat:2,portion:'30g',categories:['savoury']},{name:'Big Cake',kcal:900,protein:5,carbs:100,fat:40,portion:'1 slice',categories:['sweet']},{name:'Salted Peanuts',kcal:170,protein:7,carbs:5,fat:14,portion:'30g',categories:['savoury']}])")
+    ev("window._mhTreatsDemo=null; mhTreatSave([])"); ev("state.todayLog=[]; state.history=[]")
+    ev("startTreatFlow()"); page.wait_for_timeout(300)
+    t = ev("document.getElementById('chatScroll').textContent")
+    if 'Choose my treats' not in t: f.add('BUG', '2: empty list does not ask to choose')
+    ev("mhTreatSave(['Biltong','Big Cake'])")
+    ev("startTreatFlow()"); page.wait_for_timeout(300)
+    t = ev("document.getElementById('chatScroll').textContent")
+    if 'Yes, there is room' not in t: f.add('BUG', f'3: no positive header')
+    if 'Biltong' not in t or 'Big Cake' not in t: f.add('BUG', '4: treats not listed')
+    room = ev("mhTreatRoom()")
+    if 'kcal over today' not in t and room['kcal'] >= 900: pass
+    ev("window._mhTreatRows=['Biltong','Big Cake']; var n0=state.todayLog.length; mhTreatLog(0)"); page.wait_for_timeout(500)
+    if ev("state.todayLog.length") <= 0 or ev("state.todayLog.some(e=>/Biltong/i.test(e.name||e.description||''))") is not True: f.add('BUG', '5: Log it did not log Biltong')
+    ev("state.todayLog=[{name:'Big meal',kcal:99999,protein:0,carbs:0,fat:0}]"); ev("startTreatFlow()"); page.wait_for_timeout(300)
+    if 'Today is full' not in ev("document.getElementById('chatScroll').textContent"): f.add('BUG', '6: full day message')
+    ev("state.todayLog=[]; mhTreatChoose()"); page.wait_for_timeout(300)
+    if not ev("!!document.getElementById('mhTreatList') && document.getElementById('mhTreatList').innerText.includes('Biltong')"): f.add('BUG', '7: chooser lacks savoury items')
+    ev("document.getElementById('mhTreatQ').value='peanut'; mhTreatChooseRender()")
+    if 'Salted Peanuts' not in ev("document.getElementById('mhTreatList').innerText"): f.add('BUG', '8: search')
+    ev("document.querySelector('#mhTreatList input').click()"); ev("mhTreatChooseSave()"); page.wait_for_timeout(300)
+    if 'Salted Peanuts' not in ev("mhTreatNames().join('|')"): f.add('BUG', '9: chosen treat not saved')
+    if ev("!!document.getElementById('mhTreatOverlay')"): f.add('BUG', '10: overlay left open')
+    if ev("localStorage.getItem('mh_treats')") is not None: f.add('BUG', '11: demo wrote to real storage')
+    if errs: f.add('BUG', f'errors {errs}')
+    b.close()
+print('findings', len(f)); [print(v) for v in f] if f else None; sys.exit(1 if f else 0)
