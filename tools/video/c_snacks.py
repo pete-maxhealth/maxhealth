@@ -7,6 +7,7 @@ LINES = [
  "Not sure what to eat next? One button. It says what is left today: the calories, the protein still to go, and on a keto day the fat to go and the carbs you have left too. Then three ways to decide: you pick the categories, it finds something that fits, or you go to your own snacks.",
  "Tap my snacks. Sweet and savoury foods in your library are already here. You can take any away and add it back later, search for another food, or tick in a recipe, like crackers and cheese.",
  "Every snack shows its calories, protein, carbs and fat, and has a portion stepper. It starts at the portion that comes closest to the protein you still need, inside your calories and your carb limit. Tap plus or minus and all four numbers move with it. Then log it, and it is in your day.",
+ "Go over, and nothing is blocked. A snack turns amber when it overshoots but does not work against your goal, and red when it breaks your carb ceiling or pushes you into a surplus. You can still log it: the colour is the information.",
  "Log the same food as a snack three times and it asks, once, whether to add it to your snacks. Say no and it never asks again. Sample data shown. Not medical advice.",
 ]
 def setup(h):
@@ -34,5 +35,11 @@ def s2(h):
     h.tap(f'#mhSnackRow{i} button[onclick*="mhSnackStep({i},-1)"]', 1.2)
     h.tap(f'#mhSnackRow{i} .mh-snack-log', 2.5)
 def s3(h):
+    h.page.evaluate("""var t=getTargets()[state.dayMode||'standard']||getTargets().standard, tot=calcTotals(state.todayLog||[]);
+      logFoods([{name:'Dinner',amount:'1',kcal:Math.max(0,Math.round(t.kcal-tot.kcal-40)),protein:30,carbs:Math.max(0,Math.round(t.carbs-tot.carbs-3)),fat:20,fibre:0}],'Dinner');
+      window._mhSnackRows=[]; startTreatFlow();""")
+    h.wait(1.0)
+    h.page.evaluate("var b=[].slice.call(document.querySelectorAll('.mh-treat-row')).pop(); var rows=[].slice.call(document.querySelectorAll('.mh-treat-row')); var r=rows.find(function(x){return /Dark chocolate/.test(x.textContent)})||rows[0]; r.scrollIntoView({block:'start',behavior:'smooth'})"); h.wait(5.0)
+def s4(h):
     h.page.evaluate("var e=document.getElementById('chatScroll');e&&e.scrollTo({top:e.scrollHeight,behavior:'smooth'})"); h.wait(3.0)
-run_clip('snacks', LINES, [s0, s1, s2, s3], 'http://localhost:5757/?demo=maria', setup=setup)
+run_clip('snacks', LINES, [s0, s1, s2, s3, s4], 'http://localhost:5757/?demo=maria', setup=setup)
