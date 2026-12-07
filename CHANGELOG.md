@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1651 (7 Dec 2026)
+**Units so far this week are always in view on the Drinks card (Pete: on a hot day, show the week's units before you decide).** A line "This week: N units so far (Monday to today)." sits on the card itself, not only behind the "?", whenever alcohol is in play (a usual drink with a strength, or units already this week). No line on a card with no alcohol. Same number as the guidance line and the Weekly alcohol chart, and it moves as soon as an alcoholic drink is logged. No limit or advice is added to it.
+Tests: new p656; p635, p638, p639, p643, p646, p652 pass.
+Rollback: branch backup/pre-v3.10.1651 (revert the release commit).
+
 ## v3.10.1650 (7 Dec 2026)
 **Demo personas now have weather.** In a demo the Move weather tile shows a sample place ("London (sample)") and a sample forecast for the time of year (typical highs, lows, rain chance, UV and wind for the month, with a gentle day-to-day change), with the persona's own exercise preset (Alex: running and gym; Karen: walking and yoga; John: walking and golf; others: walking and gym). It is built on the device with no network call, lives in memory only, and is reset on each demo start, so the real place, forecast and exercise are never touched and come back untouched when you leave the demo. The AI context line carries the sample weather in a demo too. Change place, Refresh and Remove work on the sample.
 Tests: new p655; p63, p125, p164, p198, p199, p628, p637, p640, p653, p654 pass; p642 and p654 updated to seed the demo's in-memory weather. Seen rendered at 360px.
