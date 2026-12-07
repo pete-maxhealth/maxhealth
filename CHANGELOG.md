@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1624 (7 Dec 2026)
+**The 3-AI check says what it costs.** "Verify across 3 AIs" makes three AI calls, so it uses 3 of the person's AI answers (the worker already counts it as 3). The big button now carries a small line, "Uses 3 of your AI answers" (and the small 🔍 tooltip says the same), so a free user sees what Premium's bigger daily allowance buys. Hidden when the person uses their own AI key, because then nothing is used. Translated in all eight languages. Test p632; p111 and p631 re-run. Not seen rendered on a phone: the button only appears inside the AI meal preview.
+Rollback: branch backup/pre-v3.10.1624 (revert the release commit).
+
 ## v3.10.1623 (7 Dec 2026)
 **Nightly-sweep fixes (Coach preview).** (1) The Coach preview card on Insights > Trends listed "Symptoms, supplements, treatments and your usual routine" even for people whose set-up (for example Losing weight) hid the Symptoms and Treatment cards; that line now hides itself when both cards are hidden (p458). (2) The Google Play build (?src=play) showed the Coach card's "Premium, coming soon" text and its Register interest link; the whole card is now hidden there, like the other Premium cards (p485). Tests: p136 (the Coach card is now an expected new default Trends card) and tools/split_premium.py (two new internal notes are private, p131) updated.
 Rollback: branch backup/pre-v3.10.1623 (revert the release commit).
