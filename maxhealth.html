@@ -6974,7 +6974,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1638'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1639'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -54009,6 +54009,32 @@ function _historyIncludingToday() {
 }
 
 // Plain-text exercise summary for AI prompts and shared reports (v3.10.1075). Null when there is too little to say.
+// Drinks for the AI context (v3.10.1639): only what was logged. Units come from the strength set in the Library; a drink with no strength is counted but not given units.
+function mhDrinksContext(history) {
+  try {
+    const days = (history || []).filter(d => d && (Array.isArray(d.log) ? d.log.length : (d.totals && d.totals.kcal > 0)));
+    if (!days.length) return '';
+    const dn = new Map(); loadLibrary().forEach(x => { if (mhIsDrinkItem(x)) dn.set(String(x.name || '').toLowerCase(), x); });
+    const lk = mhAlcLookup(); let units = 0, nDrinks = 0, noStr = 0, kcal = 0, carbs = 0, water = 0, drinkDays = 0, allKcal = 0; const groups = {};
+    days.forEach(d => {
+      const log = Array.isArray(d.log) ? d.log : [];
+      const a = log.length ? mhAlcoholLog(log, lk) : mhAlcoholDay(d); units += a.units; nDrinks += a.drinks; noStr += a.noStrength;
+      allKcal += (d.totals && d.totals.kcal) || 0;
+      let any = a.drinks > 0;
+      log.forEach(e => { const x = dn.get(String(e.name || '').toLowerCase()); if (!x) return; any = true; kcal += parseFloat(e.kcal) || 0; carbs += parseFloat(e.carbs) || 0; water += parseFloat(e.waterMl) || 0;
+        const g = ((x.categories || []).find(c => /^drinks: /i.test(c)) || 'drinks: other').slice(8); groups[g] = (groups[g] || 0) + 1; });
+      if (any) drinkDays++;
+    });
+    if (!drinkDays) return '';
+    const weeks = Math.max(1, days.length / 7), r1 = v => Math.round(v * 10) / 10;
+    let out = `${drinkDays} drink day(s) of ${days.length} logged`;
+    if (nDrinks) out += ` | ${r1(units)} alcohol units in total (about ${r1(units / weeks)} per week)${noStr ? `, ${noStr} alcoholic drink(s) had no strength set so have no units` : ''}`;
+    if (kcal) out += ` | drinks supplied about ${Math.round(kcal / days.length)} kcal/day and ${r1(carbs / days.length)}g carbs/day on average${allKcal ? ` (${Math.round(kcal / allKcal * 100)}% of logged calories)` : ''}`;
+    if (water) out += ` | about ${Math.round(water / days.length)} ml/day of water came from drinks`;
+    const gl = Object.keys(groups).sort((a, b) => groups[b] - groups[a]).slice(0, 5).map(g => g + ' ' + groups[g]); if (gl.length) out += ` | most logged: ${gl.join(', ')}`;
+    return out;
+  } catch (_) { return ''; }
+}
 function mhExerciseContext(days) {
   try {
     const list = (days || []).slice().sort((a, b) => isoDate(a.date) < isoDate(b.date) ? -1 : 1);
@@ -54507,6 +54533,7 @@ function buildPatientContext(history, conditionFilter = null) {
     fasting: (() => { const f = mhFastingStats(30); return f.nFasts >= 3 ? f : null; })(),
     whenEat: (() => { try { return mhWhenEatSummary(mhWhenEatStats(history || [])); } catch (_) { return ''; } })(),
     nutrientCover: mhNcSummary(history || []),
+    drinksSummary: mhDrinksContext(history),
     exerciseSummary: mhExerciseContext(history),
     sleepSummary: mhSleepContext(history),
     outcomesSummary: mhOutcomesContext(state.history),
@@ -54874,7 +54901,7 @@ ${(ctx.latestVisceralFat != null || ctx.latestVascularAge != null || ctx.latestB
   ctx.latestMetabolicAge != null ? `Metabolic age ${ctx.latestMetabolicAge}` : null,
 ].filter(Boolean).join(' | ')}. These come from the scale's own app, not a clinical/imaging measurement — genuinely useful signals but not a substitute for an actual lipid panel or vascular assessment when discussing cardiovascular risk specifically.` : ''}
 ACTIVITY: avg ${ctx.avgSteps} steps/day | avg ${ctx.avgActiveKcal} active kcal/day
-${ctx.nutrientCover ? `NUTRIENT COVER (this period, logged foods only, against UK reference intakes for their age and sex): ${ctx.nutrientCover} Treat these as patterns in their own data, never as a diagnosis, and do not tell them to take supplements.\n` : ''}${ctx.whenEat ? `WHEN THEY EAT (this period, from meal times): ${ctx.whenEat} Treat it as a pattern in their own data, not a target, and do not tell them to change when they eat.\n` : ''}${ctx.exerciseSummary ? `LOGGED EXERCISE (this period): ${ctx.exerciseSummary}\nWhen exercise is relevant, treat any link to sleep, weight, symptoms${isKetogenicCondition() ? ' or ketosis' : ''} as an association seen in these days, never proof of cause, and say when the number of days is small.\n` : ''}${ctx.sleepSummary ? `SLEEP DETAIL (this period): ${ctx.sleepSummary}\n` : ''}${ctx.savedStats ? `PATIENT'S SAVED STATISTICS (questions the patient chose to keep; each states its own period): ${ctx.savedStats}\n` : ''}${ctx.outcomesSummary ? `OWN-DATA ASSOCIATIONS (Early Stage; habits compared with what followed in these days, never proof of cause; say when the number of days is small): ${ctx.outcomesSummary}\n` : ''}${ctx.fasting ? `FASTING (last 30 days, measured from logged meal times: the overnight gap between the last meal one day and the first the next; entries under ${mhFastThresholdKcal()} kcal do not break a fast): avg overnight fast ${mhFastFmt(ctx.fasting.avgFastH)} over ${ctx.fasting.nFasts} fasts, longest ${mhFastFmt(ctx.fasting.longestH)}, ${ctx.fasting.pctGoal}% at the patient's own ${mhFastFmt(ctx.fasting.goal)} goal; avg eating window ${mhFastFmt(ctx.fasting.avgWindowH)}${ctx.fasting.avgFirst ? ` (usually ${ctx.fasting.avgFirst}-${ctx.fasting.avgLast})` : ''}. The goal is the patient's own, not a medical target: do not tell them to fast more or less, and treat any link with ${isKetogenicCondition() ? 'ketones, glucose' : 'blood sugar'}, sleep or symptoms as an association only.
+${ctx.drinksSummary ? `DRINKS (this period, only what they logged; units = ml x % / 1000 from the strength set in their Library): ${ctx.drinksSummary}. Treat it as a pattern in their own data, not a target, and do not tell them to stop or change drinking.\n` : ''}${ctx.nutrientCover ? `NUTRIENT COVER (this period, logged foods only, against UK reference intakes for their age and sex): ${ctx.nutrientCover} Treat these as patterns in their own data, never as a diagnosis, and do not tell them to take supplements.\n` : ''}${ctx.whenEat ? `WHEN THEY EAT (this period, from meal times): ${ctx.whenEat} Treat it as a pattern in their own data, not a target, and do not tell them to change when they eat.\n` : ''}${ctx.exerciseSummary ? `LOGGED EXERCISE (this period): ${ctx.exerciseSummary}\nWhen exercise is relevant, treat any link to sleep, weight, symptoms${isKetogenicCondition() ? ' or ketosis' : ''} as an association seen in these days, never proof of cause, and say when the number of days is small.\n` : ''}${ctx.sleepSummary ? `SLEEP DETAIL (this period): ${ctx.sleepSummary}\n` : ''}${ctx.savedStats ? `PATIENT'S SAVED STATISTICS (questions the patient chose to keep; each states its own period): ${ctx.savedStats}\n` : ''}${ctx.outcomesSummary ? `OWN-DATA ASSOCIATIONS (Early Stage; habits compared with what followed in these days, never proof of cause; say when the number of days is small): ${ctx.outcomesSummary}\n` : ''}${ctx.fasting ? `FASTING (last 30 days, measured from logged meal times: the overnight gap between the last meal one day and the first the next; entries under ${mhFastThresholdKcal()} kcal do not break a fast): avg overnight fast ${mhFastFmt(ctx.fasting.avgFastH)} over ${ctx.fasting.nFasts} fasts, longest ${mhFastFmt(ctx.fasting.longestH)}, ${ctx.fasting.pctGoal}% at the patient's own ${mhFastFmt(ctx.fasting.goal)} goal; avg eating window ${mhFastFmt(ctx.fasting.avgWindowH)}${ctx.fasting.avgFirst ? ` (usually ${ctx.fasting.avgFirst}-${ctx.fasting.avgLast})` : ''}. The goal is the patient's own, not a medical target: do not tell them to fast more or less, and treat any link with ${isKetogenicCondition() ? 'ketones, glucose' : 'blood sugar'}, sleep or symptoms as an association only.
 ` : ''}SLEEP: ${ctx.avgSleepHrs != null ? `avg ${ctx.avgSleepHrs}h/night over ${ctx.sleepDaysCount} tracked night(s) this period${ctx.sleepBelowRecommended ? ' — BELOW the 7-9h recommended range. If nothing else in this data stands out, this is worth raising as a genuine concern in its own right.' : ' — within/above the 7-9h recommended range.'}` : 'Not available — needs a wearable that tracks sleep (RingConn, Amazfit/Zepp, or Health Connect) syncing.'}
 CALORIE BALANCE: when discussing calorie intake relative to target or TDEE, a sustained deficit or surplus is only worth flagging as a concern if it is either unintentional (contradicts the stated GOAL/phase above) or the weight/body-composition trend above shows it is actually having an unwanted effect. A deficit that matches the patient's stated goal, with weight stable at or near target, is working as intended — do not name it as a concern. Look at what the data above actually shows is off-track (sleep is a common one that gets missed) rather than defaulting to calorie balance as the go-to answer.
 TDEE: ${ctx.tdee ? `${ctx.tdee} kcal/day — ${ctx.tdeeSource === 'confirmed' ? `${ctx.name}'s own confirmed, weight-trend-validated figure (use this as the authoritative number)` : `${getBMRFormulaLabel()} formula estimate (BMR ${ctx.bmr} kcal, activity-adjusted from 30-day avg steps) — no confirmed figure set, so this is a population-formula guess, not validated against ${ctx.name}'s actual data`}${ctx.tdeeSource === 'confirmed' && ctx.formulaTdee && Math.abs(ctx.formulaTdee - ctx.tdee) > 200 ? ` [Note: the ${getBMRFormulaLabel()} formula estimates ${ctx.formulaTdee} kcal/day for comparison — a ${Math.abs(ctx.formulaTdee - ctx.tdee)}kcal gap from the confirmed figure, likely reflecting individual metabolic variation the formula can't capture]` : ''}` : 'Not available — height/age/sex missing from Profile'}
