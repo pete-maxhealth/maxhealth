@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1661 (7 Dec 2026)
+**Fat / protein / carbs share of calories on the Today ketosis card (Pete: "yes with the line").** The line the old Ketosis check chip printed now sits under the Ketosis badge: "Share of calories — Fat 85% · Protein 15% · Carbs 4% ✓ ketogenic", green at 65%+ fat, otherwise it says to aim for 65%+. Keto users only, and only once more than 200 kcal is logged. 8 languages.
+Tests: new p660; p08, p586 re-run. Rollback: branch backup/pre-v3.10.1661.
+
 ## v3.10.1660 (7 Dec 2026)
 **Keto/Target check and Summary chips removed from Log (Pete: a few lines, and Today already shows it).** Today has the Ketosis / Carbs card (badge and carb zones) and the calorie and macro tiles, so the two chips only repeated them. The Log chips are now "What next?" and "Saved prompts". Typing "ketosis check" or "show today summary" still works. The fat-percentage-of-calories note that only that chip printed is now only reached by typing it.
 Tests: p08 updated (no check chip for any condition), p658, p659 updated; p97, p586 re-run. Rollback: branch backup/pre-v3.10.1660.

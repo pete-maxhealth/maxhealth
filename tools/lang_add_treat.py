@@ -78,3 +78,8 @@ apply({
  'My own go-to snacks and recipes, sized to fit or to close a gap.': ['Mis snacks y recetas de siempre, ajustados para encajar o cubrir un hueco.','Meine Lieblingssnacks und -rezepte, passend dosiert oder um eine Lücke zu füllen.','Mes snacks et recettes habituels, ajustés pour rentrer ou combler un manque.','Her zamanki atıştırmalık ve tariflerim, sığacak veya boşluğu dolduracak şekilde ayarlı.','Os meus snacks e receitas habituais, ajustados para caber ou fechar uma lacuna.','I miei snack e ricette di sempre, dosati per starci o colmare un vuoto.','Moje ulubione przekąski i przepisy, dopasowane do limitów lub braków.','Mijn vaste snacks en recepten, afgestemd om te passen of een tekort aan te vullen.'],
 })
 apply({'🔍 Saved prompts': ['🔍 Consultas guardadas','🔍 Gespeicherte Eingaben','🔍 Requêtes enregistrées','🔍 Kayıtlı istemler','🔍 Prompts salvos','🔍 Prompt salvati','🔍 Zapisane prompty','🔍 Opgeslagen prompts']})
+apply({
+ 'Share of calories': ['Reparto de calorías','Kalorienanteil','Part des calories','Kalori payı','Distribuição das calorias','Ripartizione delle calorie','Udział kalorii','Aandeel van calorieën'],
+ 'ketogenic': ['cetogénico','ketogen','cétogène','ketojenik','cetogénico','chetogenico','ketogeniczny','ketogeen'],
+ 'aim for 65%+ from fat': ['busca 65 % o más de grasa','Ziel: 65 % und mehr aus Fett','vise 65 % ou plus de lipides','yağdan %65+ hedefle','procura 65 % ou mais de gordura','punta a 65 % o più da grassi','celuj w 65%+ z tłuszczu','mik op 65%+ uit vet'],
+})
