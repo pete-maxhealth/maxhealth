@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1660 (7 Dec 2026)
+**Keto/Target check and Summary chips removed from Log (Pete: a few lines, and Today already shows it).** Today has the Ketosis / Carbs card (badge and carb zones) and the calorie and macro tiles, so the two chips only repeated them. The Log chips are now "What next?" and "Saved prompts". Typing "ketosis check" or "show today summary" still works. The fat-percentage-of-calories note that only that chip printed is now only reached by typing it.
+Tests: p08 updated (no check chip for any condition), p658, p659 updated; p97, p586 re-run. Rollback: branch backup/pre-v3.10.1660.
+
 ## v3.10.1659 (7 Dec 2026)
 **Saved prompts joins the chip row (Pete's phone screenshot).** "Browse saved prompts" is now the chip "Saved prompts" (no "Browse"), second in the row after "What next?", with the orange border Balance macros used to have. The separate pill under the row is gone. Four chips wrap onto two lines, the same height as before, so none is cut off the edge.
 Tests: new p659; p29, p657, p658, p586 re-run. Rollback: branch backup/pre-v3.10.1659.

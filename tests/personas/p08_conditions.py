@@ -37,7 +37,7 @@ with fresh_server() as root, sync_playwright() as pw:
         chk(not errs, f'JS errors {errs}')
         chk(not re.search(r'\b(NaN|undefined|Infinity)\b', allt), 'NaN/undefined visible')
         chk(has('KETOSIS ZONE', 'today/dash') == (cond in KETO), f'ketosis tile on dashboard should be {cond in KETO}')
-        chk(has('Keto check', 'log/log') == (cond in KETO), f'"Keto check" on Log should be {cond in KETO}')
+        chk(not has('Keto check', 'log/log') and not has('Target check', 'log/log'), 'no keto/target check chip on Log any more (Today has the ketosis card)')
         chk(has(r'GBM Protocol', 'today/dash') == (cond == 'gbm'), 'GBM Protocol link must appear for GBM only')
         # Settings legitimately mentions GBM (condition picker, About, AI-feature help); everywhere else it is GBM-only.
         nonset = '\n'.join(v for k, v in text.items() if not k.startswith('settings/'))

@@ -9,7 +9,7 @@ with fresh_server() as root, sync_playwright() as pw:
     page.goto('http://localhost:5757/'); page.wait_for_timeout(1200); ev("state.onboarded=true; saveState()"); ev("startDemoMode('doris')"); page.wait_for_timeout(2500)
     ev("switchTab&&switchTab('log')"); page.wait_for_timeout(400)
     chips = ev("[...document.querySelectorAll('#quickBtnsLog .quick-btn')].map(c=>c.innerText)")
-    if chips[0] != 'What next?' or any(c in chips for c in ('Meal idea', 'Balance macros', 'Snacks')): f.add('BUG', f'1: chips {chips}')
+    if chips[0] != 'What next?' or any(c in chips for c in ('Meal idea', 'Balance macros', 'Snacks', 'Keto check', 'Target check', 'Summary')): f.add('BUG', f'1: chips {chips}')
     if ev("(()=>{const r=document.getElementById('quickBtnsLog');return r.scrollWidth>r.clientWidth+1})()"): f.add('BUG', '2: chip row still overflows at 360px')
     ev("state.todayLog=[]; window._calls=[]; ['startNextMealFlow','startBalanceMacrosFlow','startTreatFlow'].forEach(n=>{const o=window[n]; window[n]=function(){window._calls.push(n)}})")
     ev("startWhatNextFlow()"); page.wait_for_timeout(300)

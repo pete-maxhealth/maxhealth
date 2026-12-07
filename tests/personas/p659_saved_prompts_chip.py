@@ -9,7 +9,7 @@ with fresh_server() as root, sync_playwright() as pw:
     page.goto('http://localhost:5757/'); page.wait_for_timeout(1200); ev("state.onboarded=true; saveState()"); ev("startDemoMode('doris')"); page.wait_for_timeout(2500)
     ev("switchTab&&switchTab('log')"); page.wait_for_timeout(400)
     chips = ev("[...document.querySelectorAll('#quickBtnsLog .quick-btn')].map(c=>c.innerText)")
-    if len(chips) < 3 or chips[0] != 'What next?' or chips[1] != '🔍 Saved prompts' or not chips[2].endswith('check'): f.add('BUG', f'1: order {chips}')
+    if len(chips) < 2 or chips[0] != 'What next?' or chips[1] != '🔍 Saved prompts' or len(chips) != 2: f.add('BUG', f'1: chips should be What next? then Saved prompts only: {chips}')
     if 'Browse' in ev("document.body.innerText"): f.add('BUG', '2: the word Browse is still on screen')
     if ev("getComputedStyle(document.getElementById('savedPromptsChip')).borderTopColor") != 'rgb(249, 115, 22)': f.add('BUG', '3: border colour')
     if ev("document.getElementById('quickBtnsQuery').children.length") != 0: f.add('BUG', '4: old pill still under the row')
