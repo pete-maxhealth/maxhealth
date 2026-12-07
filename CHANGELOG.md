@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1659 (7 Dec 2026)
+**Saved prompts joins the chip row (Pete's phone screenshot).** "Browse saved prompts" is now the chip "Saved prompts" (no "Browse"), second in the row after "What next?", with the orange border Balance macros used to have. The separate pill under the row is gone. Four chips wrap onto two lines, the same height as before, so none is cut off the edge.
+Tests: new p659; p29, p657, p658, p586 re-run. Rollback: branch backup/pre-v3.10.1659.
+
 ## v3.10.1658 (7 Dec 2026)
 **One "What next?" chip instead of Meal idea, Balance macros and Snacks (Pete: they are one question with a different person choosing; the extra tap is worth it).** The chip opens one answer that says the day's gap once (calories left, protein to go; fat and carbs on keto) and three options with a line each: I choose (pick categories, the old Meal idea), You choose (find me something that fits, the old Balance macros) and My snacks. The three flows underneath are unchanged. The Log chip row now fits at 360px with Target/Keto check and Summary. [roadmap:snacks]
 Tests: new p658; p657, p586, p08 re-run. Rollback: branch backup/pre-v3.10.1658.

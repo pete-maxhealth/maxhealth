@@ -1,5 +1,5 @@
 """Persona 29: the 3-AI check asks each AI for its OWN portion estimate and flags portion disagreement;
-Browse saved prompts is centred."""
+Saved prompts is centred."""
 import sys, re, json; sys.path.insert(0, __file__.rsplit('/',1)[0])
 from harness import *
 from playwright.sync_api import sync_playwright
@@ -38,7 +38,7 @@ with fresh_server() as root, sync_playwright() as pw:
     if 'the logged amount is 480g' not in bub: f.add('BUG', 'whole meal not compared to 480g total: ' + bub[-300:])
     page.evaluate("document.body.insertAdjacentHTML('beforeend','<div id=sp></div>');renderSavedPromptPills('sp','quickPrompt')")
     box = page.evaluate("(()=>{const e=document.querySelector('#sp .quick-btn').getBoundingClientRect();const p=document.getElementById('sp').getBoundingClientRect();return [e.left-p.left,p.right-e.right]})()")
-    if abs(box[0]-box[1]) > 2: f.add('BUG', f'Browse saved prompts not centred {box}')
+    if abs(box[0]-box[1]) > 2: f.add('BUG', f'Saved prompts not centred {box}')
     if errs: f.add('JS-exception', str(errs[:3]))
     b.close()
 print('findings', len(f)); sys.exit(1 if f else 0)
