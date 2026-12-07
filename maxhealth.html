@@ -4434,6 +4434,33 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
       <div class="trend-canvas-wrap" style="margin-top:10px;"><canvas id="chartWorkouts"></canvas></div>
     </div>
 
+    <div class="metric-card" id="mcAlcohol" style="display:none;border-left:3px solid #c084fc;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:2px;margin-bottom:4px;" onclick="event.stopPropagation();">
+        <div id="chartStyleToggle_mcAlcohol"></div>
+        <div style="display:flex;gap:2px;">
+        <button class="mh-mv" onclick="moveTrendCard('mcAlcohol','up')">▲</button>
+        <button class="mh-mv" onclick="moveTrendCard('mcAlcohol','down')">▼</button>
+        <button class="mh-mv" onclick="toggleTrendCardHidden('mcAlcohol')" title="Hide">👁</button>
+        </div>
+      </div>
+      <div class="metric-header">
+        <div class="metric-icon-label">
+          <div class="metric-icon" style="color:#c084fc;">🍷</div>
+          <div class="metric-name">Weekly alcohol <span title="Details" onclick="event.stopPropagation();mhCardInfo('trendAlcohol')" class="mh-q">?</span></div>
+        </div>
+      </div>
+      <div id="trendAlcoholDetail" style="display:none;font-size:12px;color:var(--text3);margin:0 0 8px;line-height:1.5;">Units of alcohol in each week (Monday to Sunday), worked out from the strength (% ABV) you set on the drink in your Library and the amount you logged, read as ml: units = ml x % / 1000, so a 175 ml glass of 13% wine is about 2.3 units. A drink with no strength set is counted but not measured, and the card says how many. Set 0 on an alcohol-free version. Past days use the strength your Library has now. The big number is your average units a week over the period shown above.</div>
+      <div class="metric-main">
+        <div class="metric-value" id="mcAlcoholVal" style="color:#c084fc;">—</div>
+        <div class="metric-unit">units a week</div>
+      </div>
+      <div class="metric-stats">
+        <div class="metric-stat"><div class="metric-stat-val" id="statAlcoholN">—</div><div class="metric-stat-lbl">Drinks counted</div></div>
+        <div class="metric-stat"><div class="metric-stat-val" id="statAlcoholX">—</div><div class="metric-stat-lbl">No strength set</div></div>
+      </div>
+      <div class="trend-canvas-wrap" style="margin-top:10px;"><canvas id="chartAlcohol"></canvas></div>
+    </div>
+
 
 
   </div>
@@ -6928,7 +6955,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1627'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1628'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -7380,6 +7407,7 @@ function saveState() {
       slimmed.history = slimmed.history.map((e, i) => {
         if (i < KEEP_FULL) return e; // recent — keep full
         const { log, ...rest } = e;  // strip log array
+        try { if (Array.isArray(log) && rest.alc === undefined) { const a = mhAlcoholLog(log); if (a.drinks) rest.alc = { u: a.units, n: a.drinks, x: a.noStrength }; } } catch (_) {}   // v3.10.1628: keep a one-line alcohol summary of days whose log is slimmed away
         return rest;
       });
     }
@@ -9403,6 +9431,10 @@ function buildLibraryEditFormHtml(f, origIdx) {
             <div style="font-size:10px;color:var(--text3);margin-bottom:3px;font-family:Space Mono,monospace;">OMEGA-3 g</div>
             <input class="library-edit-input" id="lib-edit-omega3-${origIdx}" type="number" step="0.01" value="${f.omega3||0}" style="width:100%;">
           </div>
+          <div>
+            <div style="font-size:10px;color:var(--text3);margin-bottom:3px;font-family:Space Mono,monospace;">ALCOHOL STRENGTH % (0 = alcohol-free)</div>
+            <input class="library-edit-input" id="lib-edit-abv-${origIdx}" type="number" step="0.1" min="0" max="100" placeholder="not set" value="${typeof f.abv === 'number' ? f.abv : ''}" style="width:100%;">
+          </div>
         </div>
       </div>
       </div>
@@ -10143,6 +10175,7 @@ function saveLibraryEdit(index) {
   lib[index].potassium = potassium || null;
   lib[index].magnesium = magnesium || null;
   lib[index].vitd = vitd || null; lib[index].omega3 = omega3 || null;
+  { const av = parseFloat(document.getElementById('lib-edit-abv-' + index)?.value); if (!isNaN(av) && av >= 0 && av <= 100) lib[index].abv = Math.round(av * 10) / 10; else delete lib[index].abv; }   // v3.10.1628: strength of a drink, 0 = alcohol-free, empty = not set
   }
   lib[index].portion = portion || null;
   if (!nf && document.getElementById('lib-edit-role-' + index)) { const rl = mhRoleGet('lib-edit-role-' + index); if (rl) lib[index].role = rl; else delete lib[index].role; }
@@ -20291,6 +20324,7 @@ const SITE_SEARCH_SETTINGS = [
   { label: 'Your Journey (Move)', key: 'move-journey-wrap', subtab: 'move', tab: 'today', wrapId: 'move-journey-wrap', keywords: 'weight over time ketosis treatment markers' },
   { label: 'Compare Metrics (Trends)', key: 'trends-compare-metrics', subtab: 'trends', tab: 'insights', wrapId: 'trends-compare-metrics', keywords: 'overlay chart lines foods food category single food days with without steps sleep weight lab symptom treatment combine compare' },
   { label: 'Compare Two Periods (Trends)', key: 'trends-periodcmp', subtab: 'trends', tab: 'insights', keywords: 'holiday photo accuracy estimate compare weeks before after intake weight maintenance calibration' },
+  { label: 'Weekly alcohol (Trends)', key: 'trends-alcohol', subtab: 'trends', tab: 'insights', keywords: 'alcohol drinks units wine beer spirits lager abv strength weekly week drink glass pub chart bar trend card' },
   { label: 'Weekly workouts (Trends)', key: 'trends-workouts', subtab: 'trends', tab: 'insights', keywords: 'workouts weekly week minutes sessions exercise training gym run cycle swim chart bar trend card move watch health connect typed' },
   { label: 'Coach, Premium preview (Trends)', key: 'trends-coach', subtab: 'trends', tab: 'insights', keywords: 'coach premium ai digest full week eat when gaps meals sleep personal coach register interest coming soon' },
   { label: 'This week at a glance (Trends)', key: 'trends-digest', subtab: 'trends', tab: 'insights', keywords: 'summary digest simple what changed this week see the details steps sleep early warning at a glance overview' },
@@ -29446,7 +29480,7 @@ function mhStockAutoServing() {
 // Stored in one key (mh_shopping_v1), so it is in every backup.
 // Per-card show/hide of the body and a tap-to-open details line (v3.10.1094). The eye hides the whole card; "▾ hide" folds the card to its
 // title; the small ⓘ opens or closes the explanatory text under the bar (closed by default, so the cards stay quiet).
-const MH_CARD_FOLDS = ['weight', 'fibre', 'water', 'fasting', 'mealplan', 'daymode', 'ketosis', 'macros', 'macroratio', 'goalcheck', 'weather', 'symptoms', 'treatment', 'stockctl', 'shoplist', 'shopadd', 'stepscalc', 'trendWorkouts'];
+const MH_CARD_FOLDS = ['weight', 'fibre', 'water', 'fasting', 'mealplan', 'daymode', 'ketosis', 'macros', 'macroratio', 'goalcheck', 'weather', 'symptoms', 'treatment', 'stockctl', 'shoplist', 'shopadd', 'stepscalc', 'trendWorkouts', 'trendAlcohol'];
 function mhCardBodyApply() {
   MH_CARD_FOLDS.forEach(k => {
     const b = document.getElementById(k + 'Body'), i = document.getElementById(k + 'BodyIcon');
@@ -43875,6 +43909,33 @@ function mhCoachSettingSave() {
   try { applyGenericOrder('trends'); } catch (_) {}
   try { if (was !== c.checked) logSettingChange('Coach preview', was ? 'on' : 'off', c.checked ? 'on' : 'off'); } catch (_) {}
 }
+// Alcohol (v3.10.1628). Units = ml x strength % / 1000 (1 UK unit = 10 ml of pure alcohol). The amount of a drink is read as ml.
+// Strength comes only from what the person set on the drink in the Library (% ABV; 0 = alcohol-free). A drink with no strength set is counted but
+// not measured and says so; nothing is guessed. Days older than 30 keep a small summary (day.alc) because their log is slimmed away.
+function mhAlcLookup() { const m = {}; try { loadLibrary().forEach(f => { if (f && f.name && typeof f.abv === 'number') m[String(f.name).trim().toLowerCase()] = f.abv; }); } catch (_) {} return m; }
+function mhAlcoholLog(log, lk) {
+  lk = lk || mhAlcLookup(); const r = { units: 0, drinks: 0, noStrength: 0 };
+  (Array.isArray(log) ? log : []).forEach(e => {
+    if (!e) return;
+    const items = Array.isArray(e.items) && e.items.length ? e.items : [{ name: e.description, amount: e.amount }];
+    items.forEach(it => {
+      const nm = String((it && it.name) || '').trim(); if (!nm) return;
+      const key = nm.toLowerCase(), known = Object.prototype.hasOwnProperty.call(lk, key);
+      if (!known && !(getItemCategories({ name: nm }) || []).includes('alcohol')) return;
+      if (known && lk[key] === 0) return;
+      r.drinks++;
+      const ml = parseFloat(String(it.amount || '').replace(',', '.'));
+      if (known && ml > 0) r.units += ml * lk[key] / 1000; else r.noStrength++;
+    });
+  });
+  r.units = Math.round(r.units * 10) / 10; return r;
+}
+function mhAlcoholDay(day) {
+  if (!day) return { units: 0, drinks: 0, noStrength: 0 };
+  if (Array.isArray(day.log) && day.log.length) return mhAlcoholLog(day.log);
+  if (day.alc) return { units: day.alc.u || 0, drinks: day.alc.n || 0, noStrength: day.alc.x || 0 };
+  return { units: 0, drinks: 0, noStrength: 0 };
+}
 function mhDigestSettingLoad() {
   try { mhCoachSettingLoad(); } catch (_) {}
   const c = document.getElementById('settingDigestOn'); if (!c) return;
@@ -44752,7 +44813,7 @@ function renderTrends() {
   if (trendsWindow === 'today') {
     if (noData) noData.style.display = 'none';
     if (wellnessCard) wellnessCard.style.display = 'none';
-    ['mcWeight','mcHR','mcSpO2','mcHRV','mcSteps','mcSleep','mcCal','mcProt','mcCarb','mcFast','mcMealTime','mcWorkouts'].forEach(id => {
+    ['mcWeight','mcHR','mcSpO2','mcHRV','mcSteps','mcSleep','mcCal','mcProt','mcCarb','mcFast','mcMealTime','mcWorkouts','mcAlcohol'].forEach(id => {
       const el = document.getElementById(id); if (el) el.style.display = 'none';
     });
     renderDailyView(data);
@@ -44766,7 +44827,7 @@ function renderTrends() {
   if (data.length === 0) {
     if (noData) noData.style.display = 'block';
     if (wellnessCard) wellnessCard.style.display = 'none';
-    ['mcWeight','mcHR','mcSpO2','mcHRV','mcSteps','mcSleep','mcCal','mcProt','mcCarb','mcFast','mcMealTime','mcWorkouts'].forEach(id => {
+    ['mcWeight','mcHR','mcSpO2','mcHRV','mcSteps','mcSleep','mcCal','mcProt','mcCarb','mcFast','mcMealTime','mcWorkouts','mcAlcohol'].forEach(id => {
       const el = document.getElementById(id); if (el) el.style.display = 'none';
     });
     return;
@@ -45591,6 +45652,39 @@ function renderTrends() {
       }
     }
   } catch (woErr) { console.warn('[trend-workouts]', woErr); }
+
+  // Weekly alcohol (v3.10.1628): units per Monday-to-Sunday week across the window shown, from logged drinks and the strength set in the Library
+  try {
+    destroyChart('chartAlcohol');
+    const alCv = document.getElementById('chartAlcohol');
+    if (alCv && data.length) {
+      const d0 = isoDate(data[0].date), d1 = isoDate(data[data.length - 1].date), lk = mhAlcLookup();
+      const wk = iso => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return localISODate(d); };
+      const byW = {}; let nAll = 0, xAll = 0;
+      _historyIncludingToday().forEach(day => {
+        const iso = isoDate(day.date); if (iso < d0 || iso > d1) return;
+        const a = Array.isArray(day.log) && day.log.length ? mhAlcoholLog(day.log, lk) : mhAlcoholDay(day);
+        if (!a.drinks) return;
+        const k = wk(iso); (byW[k] = byW[k] || { u: 0 }); byW[k].u += a.units; nAll += a.drinks; xAll += a.noStrength;
+      });
+      if (nAll > 0) {
+        const keys = []; for (let d = new Date(wk(d0) + 'T12:00:00'); localISODate(d) <= d1; d.setDate(d.getDate() + 7)) keys.push(localISODate(d));
+        const units = keys.map(k => byW[k] ? Math.round(byW[k].u * 10) / 10 : 0);
+        const alStyle = getChartStyle(CHART_STYLE_KEY, 'alcohol', 'bar');
+        showCard('mcAlcohol');
+        document.getElementById('mcAlcoholVal').textContent = (Math.round(avg(units) * 10) / 10);
+        document.getElementById('statAlcoholN').textContent = nAll;
+        document.getElementById('statAlcoholX').textContent = xAll;
+        chartInstances['chartAlcohol'] = new Chart(alCv, {
+          type: 'bar',
+          data: { labels: keys.map(k => k.slice(8, 10) + '/' + k.slice(5, 7)), datasets: [applyChartStyle({ label: 'Units', data: units, backgroundColor: 'rgba(192,132,252,0.5)', borderColor: '#c084fc', fill: alStyle === 'line', tension: 0.3, borderRadius: 3 }, alStyle)] },
+          options: { ...CHART_DEFAULTS, scales: { ...CHART_DEFAULTS.scales, y: { ...CHART_DEFAULTS.scales.y, min: 0 } } }
+        });
+        const stAl = document.getElementById('chartStyleToggle_mcAlcohol');
+        if (stAl) stAl.innerHTML = renderChartStyleToggle(CHART_STYLE_KEY, 'alcohol', 'renderTrends');
+      }
+    }
+  } catch (alErr) { console.warn('[trend-alcohol]', alErr); }
 
   // Applied after every showCard() call above, not before - a card's
   // data-driven visibility (showCard, based on whether that metric has any
@@ -47061,16 +47155,16 @@ function renderMMSectionRestoreStrip(hidden) {
 // hide control can't be the only way to undo hiding that same card.
 const TREND_CARDS_ORDER_KEY = 'mh_trend_cards_order';
 const TREND_CARDS_HIDDEN_KEY = 'mh_trend_cards_hidden';
-const DEFAULT_TREND_CARDS_ORDER = ['mcWeight', 'mcHR', 'mcSpO2', 'mcHRV', 'mcSteps', 'mcSleep', 'mcCal', 'mcProt', 'mcCarb', 'mcWater', 'mcFast', 'mcMealTime', 'mcGKI', 'mcFatPct', 'mcMusclePct', 'mcBoneMass', 'mcHydration', 'mcDistance', 'mcWorkouts'];
-const TREND_CARD_LABELS = { mcWeight: '⚖️ Weight', mcHR: '❤️ Heart Rate', mcSpO2: '🫁 Oxygen Sat', mcHRV: '💜 HRV', mcSteps: '🚶 Steps', mcSleep: '🌙 Sleep', mcCal: '🔥 Calories', mcProt: '💪 Protein', mcCarb: '🌾 Carbs', mcWater: '💧 Water', mcFast: '⏱ Overnight Fast', mcMealTime: '🍽 Meal times', mcGKI: '🩸 GKI', mcFatPct: '🧫 Fat %', mcMusclePct: '💪 Muscle %', mcBoneMass: '🦴 Bone Mass', mcHydration: '💧 Hydration', mcDistance: '📍 Distance', mcWorkouts: '🏋️ Weekly workouts' };
+const DEFAULT_TREND_CARDS_ORDER = ['mcWeight', 'mcHR', 'mcSpO2', 'mcHRV', 'mcSteps', 'mcSleep', 'mcCal', 'mcProt', 'mcCarb', 'mcWater', 'mcFast', 'mcMealTime', 'mcGKI', 'mcFatPct', 'mcMusclePct', 'mcBoneMass', 'mcHydration', 'mcDistance', 'mcWorkouts', 'mcAlcohol'];
+const TREND_CARD_LABELS = { mcWeight: '⚖️ Weight', mcHR: '❤️ Heart Rate', mcSpO2: '🫁 Oxygen Sat', mcHRV: '💜 HRV', mcSteps: '🚶 Steps', mcSleep: '🌙 Sleep', mcCal: '🔥 Calories', mcProt: '💪 Protein', mcCarb: '🌾 Carbs', mcWater: '💧 Water', mcFast: '⏱ Overnight Fast', mcMealTime: '🍽 Meal times', mcGKI: '🩸 GKI', mcFatPct: '🧫 Fat %', mcMusclePct: '💪 Muscle %', mcBoneMass: '🦴 Bone Mass', mcHydration: '💧 Hydration', mcDistance: '📍 Distance', mcWorkouts: '🏋️ Weekly workouts', mcAlcohol: '🍷 Weekly alcohol' };
 
 function getTrendCardsOrder() {
   try {
     let stored = JSON.parse(localStorage.getItem(TREND_CARDS_ORDER_KEY) || 'null');
     // Migration (v3.10.930): slot the Overnight Fast card in after Water for anyone with a saved order.
     if (Array.isArray(stored) && !stored.includes('mcFast')
-        && DEFAULT_TREND_CARDS_ORDER.filter(k => k !== 'mcFast' && k !== 'mcMealTime' && k !== 'mcWorkouts').every(k => stored.includes(k))
-        && stored.length === DEFAULT_TREND_CARDS_ORDER.length - 1 - (stored.includes('mcMealTime') ? 0 : 1) - (stored.includes('mcWorkouts') ? 0 : 1)) {
+        && DEFAULT_TREND_CARDS_ORDER.filter(k => k !== 'mcFast' && k !== 'mcMealTime' && k !== 'mcWorkouts' && k !== 'mcAlcohol').every(k => stored.includes(k))
+        && stored.length === DEFAULT_TREND_CARDS_ORDER.length - 1 - (stored.includes('mcMealTime') ? 0 : 1) - (stored.includes('mcWorkouts') ? 0 : 1) - (stored.includes('mcAlcohol') ? 0 : 1)) {
       const wi = stored.indexOf('mcWater');
       stored = [...stored]; stored.splice(wi > -1 ? wi + 1 : stored.length, 0, 'mcFast');
       localStorage.setItem(TREND_CARDS_ORDER_KEY, JSON.stringify(stored));
@@ -47083,6 +47177,11 @@ function getTrendCardsOrder() {
     // Migration (v3.10.1525): slot the Weekly workouts card in after Distance for anyone with a saved order.
     if (Array.isArray(stored) && !stored.includes('mcWorkouts') && stored.includes('mcDistance')) {
       stored = [...stored]; stored.splice(stored.indexOf('mcDistance') + 1, 0, 'mcWorkouts');
+      localStorage.setItem(TREND_CARDS_ORDER_KEY, JSON.stringify(stored));
+    }
+    // Migration (v3.10.1628): slot the Weekly alcohol card in after Weekly workouts for anyone with a saved order.
+    if (Array.isArray(stored) && !stored.includes('mcAlcohol') && stored.includes('mcWorkouts')) {
+      stored = [...stored]; stored.splice(stored.indexOf('mcWorkouts') + 1, 0, 'mcAlcohol');
       localStorage.setItem(TREND_CARDS_ORDER_KEY, JSON.stringify(stored));
     }
     // Migration (v3.10.1027): Your routine moved to the Trends sections (like Patterns), so drop it from a saved card order.
@@ -59059,7 +59158,7 @@ setInterval(mhWaitTick, 400);
 function mhTrendsGroupDefs() {
   return {
     body:    { label: 'Body',           ids: ['mcWeight', 'mcFatPct', 'mcMusclePct', 'mcBoneMass', 'mcHydration', 'dv-weight-wrap'] },
-    heart:   { label: 'Heart & sleep',  ids: ['mcHR', 'mcSpO2', 'mcHRV', 'mcSleep', 'mcSteps', 'mcDistance', 'mcWorkouts', 'dv-activity-wrap', 'dv-sleep-wrap'] },
+    heart:   { label: 'Heart & sleep',  ids: ['mcHR', 'mcSpO2', 'mcHRV', 'mcSleep', 'mcSteps', 'mcDistance', 'mcWorkouts', 'mcAlcohol', 'dv-activity-wrap', 'dv-sleep-wrap'] },
     food:    { label: 'Food',           ids: ['mcCal', 'mcProt', 'mcCarb', 'mcWater', 'mcFast', 'mcMealTime', 'mcGKI', 'dv-meals-wrap'] },
     patterns:{ label: 'Patterns',       ids: ['digestCard', 'coachCard', 'wellnessCard', 'patternsCard', 'periodCmpCard'] },
   };
