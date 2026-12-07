@@ -39,3 +39,11 @@ Starring feature: a 45 to 60 second Short, "Your week, read for you" (persona sa
 2. Which AI checks are Premium extras: compare (3 AIs) and Coach are the clear ones; Explain-this and Ask AI stay free on the starter allowance? (my suggestion: yes, keep them free).
 3. Allowance figures to show (blocked on the worker's limits endpoint).
 4. OK to build the sample card and the Settings "what Premium adds" section next (release v3.10.1621+, targeted tests, not the sweep).
+
+## Audit result (7 Dec 2026): which AI calls are gated?
+Checked worker.js and the app. NO AI feature is locked to Premium. Every call (log by AI, nutrition import, health questions, daily insight, device-file check, app health check) works on Free. The 3-AI compare (multiCheck) is also open to Free: it just costs 3 allowance units instead of 1.
+What a licence changes is the allowance only: Free starter 60 calls once, then 5 a day; Premium 15 a day (shared pool for a household licence); own AI key is unlimited on either. So "AI extras only Premium sees" does not exist yet, and the pitch must not claim it.
+Consequences for what we say:
+- Truthful Premium AI line: "a bigger daily AI allowance, so the 3-AI compare and the Coach are comfortable to use every day". On Free, one 3-AI compare uses 3 of 5 daily calls once the starter is gone.
+- The Coach IS Premium-only (built that way, v3.10.1622).
+- Decision for Pete (not made): keep it this way (honest, simple) or gate the 3-AI compare behind Premium or an own key. Max recommends keeping it open and showing the allowance cost in the app ("uses 3 of your AI answers") so free users see what Premium's bigger allowance buys.
