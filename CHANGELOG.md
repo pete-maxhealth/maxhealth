@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1625 (7 Dec 2026)
+**Coach: your notes are kept.** Each Coach note is now saved (up to 26, about half a year of weekly notes) inside your data, so backup, restore and export carry them; before this only the latest was kept, in one browser setting that backups missed. Once there are two or more, an "Earlier notes (n)" section under the note lists them by date; tap a date to read that note. The single note saved before this release moves into the list by itself. Translated in all eight languages. Test p633 (two runs, reload, tap an older one, cap, migration); p630, p631, p111 re-run. Seen rendered (dark theme, 390 wide); light theme not checked. Still to do for the Coach: the reports and opt-in clinician share. [roadmap:premium-ai-digest]
+Rollback: branch backup/pre-v3.10.1625 (revert the release commit).
+
 ## v3.10.1624 (7 Dec 2026)
 **The 3-AI check says what it costs.** "Verify across 3 AIs" makes three AI calls, so it uses 3 of the person's AI answers (the worker already counts it as 3). The big button now carries a small line, "Uses 3 of your AI answers" (and the small 🔍 tooltip says the same), so a free user sees what Premium's bigger daily allowance buys. Hidden when the person uses their own AI key, because then nothing is used. Translated in all eight languages. Test p632; p111 and p631 re-run. Not seen rendered on a phone: the button only appears inside the AI meal preview.
 Rollback: branch backup/pre-v3.10.1624 (revert the release commit).
