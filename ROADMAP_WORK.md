@@ -598,6 +598,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - Drinks, with and without alcohol (playlist: Logging; tour floor: ?)
 - Cocktails and lighter swaps (playlist: Logging; tour floor: ?)
 - Recipe swaps for your goal (playlist: Recipes and cooking; tour floor: ?)
+- A smarter weather tile: what the day means for your exercise (playlist: Move; tour floor: ?)
 
 ## User guide still to update
 - Phone setup backup: no guide keyword set

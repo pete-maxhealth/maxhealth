@@ -20,6 +20,7 @@ def run(pw, cond, ls, pool, label):
     if cond == 'general' and opts != 5: f.add('BUG', f'{label}: expected 5 lifestyle choices, got {opts}')
     if ls: call(f"_obLifestyle='{ls}'; obRender5c()")
     call(f"document.getElementById('ob5cPool').checked={'true' if pool else 'false'}")
+    call(f"document.getElementById('ob5cDrinks').checked={'true' if pool else 'false'}")   # the starter drinks box is separate (v3.10.1629)
     call('onboardNext(6)'); call('onboardFinish()'); page.wait_for_timeout(1500)
     st = call("({ls:localStorage.getItem('mh_lifestyle'), n:mhPackLoadCurrent('library').filter(x=>x.source==='starter').length, r:mhPackLoadCurrent('recipes').filter(x=>x.source==='starter').length, oats:mhPackLoadCurrent('library').some(x=>/porridge oats/i.test(x.name)), cond:localStorage.getItem('mh_condition')})")
     if errs: f.add('BUG', f'{label}: page errors {errs[:2]}')
