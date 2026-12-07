@@ -3741,6 +3741,11 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
         <div class="trends-filter-btn" id="trendsBtnAll" onclick="setTrendsFilter(0,this)">All</div>
         <div class="trends-filter-btn" id="trendsBtnCustom" onclick="setTrendsFilter(-1,this)">Custom</div>
       </div>
+      <div class="trends-filter" id="mhScopeRow">
+        <div class="trends-filter-btn mh-scope-btn active" id="mhScopeBoth" onclick="mhScopeSet('both')">Food and drinks</div>
+        <div class="trends-filter-btn mh-scope-btn" id="mhScopeFood" onclick="mhScopeSet('food')">Food only</div>
+        <div class="trends-filter-btn mh-scope-btn" id="mhScopeDrinks" onclick="mhScopeSet('drinks')">Drinks only</div>
+      </div>
       <div id="trendsCustomDateRow" class="mh-range-dates" style="display:none;">
         <label>From<input type="date" id="trendsCustomFromInput" onchange="_trendsCustomFrom=this.value;renderTrends();"></label>
         <label>To<input type="date" id="trendsCustomToInput" onchange="_trendsCustomTo=this.value;renderTrends();"></label>
@@ -6970,7 +6975,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1633'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1634'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -42828,7 +42833,33 @@ function renderThresholdGauge(value, ref, unit, color) {
   </div>`;
 }
 
-function getTrendsData(forceFullHistory) {
+// Food / Drinks / Both view for Trends and Compare Two Periods (v3.10.1634). Today and your targets always count both.
+function mhScope() { try { const v = localStorage.getItem('mh_scope'); return v === 'food' || v === 'drinks' ? v : 'both'; } catch (_) { return 'both'; } }
+function mhScopeDrinkNames() { const set = new Set(); try { loadLibrary().forEach(x => { if (mhIsDrinkItem(x)) set.add(String(x.name || '').toLowerCase()); }); } catch (_) {} return set; }
+function mhScopeRows(rows) {
+  const sc = mhScope(); if (sc === 'both') return rows;
+  const dn = mhScopeDrinkNames(), today = todayStr();
+  return rows.map(d => {
+    const log = d.date === today ? state.todayLog : d.log;
+    const full = d.totals ? (d.totals.kcal || 0) : 0;
+    if (!Array.isArray(log) || !log.length) {
+      // Imported or summary-only days have no entries to sort: they stay in Food, and show no drinks.
+      return sc === 'food' ? { ...d, _fullKcal: full } : { ...d, totals: calcTotals([]), _fullKcal: full };
+    }
+    const keep = log.filter(e => { const isD = dn.has(String(e.name || '').toLowerCase()); return sc === 'drinks' ? isD : !isD; });
+    return { ...d, totals: calcTotals(keep), _fullKcal: Math.max(full, calcTotals(log).kcal) };
+  });
+}
+function mhScopeSet(v) {
+  try { localStorage.setItem('mh_scope', v === 'food' || v === 'drinks' ? v : 'both'); } catch (_) {}
+  mhScopeRender(); try { renderTrends(); } catch (_) {} try { renderPeriodCompareCard(); } catch (_) {}
+}
+function mhScopeRender() {
+  const sc = mhScope();
+  [['both', 'mhScopeBoth'], ['food', 'mhScopeFood'], ['drinks', 'mhScopeDrinks']].forEach(([k, id]) => { const e = document.getElementById(id); if (e) e.classList.toggle('active', k === sc); });
+}
+function getTrendsData(forceFullHistory) { return mhScopeRows(mhTrendsDataRaw(forceFullHistory)); }
+function mhTrendsDataRaw(forceFullHistory) {
   const todayTotals = calcTotals(state.todayLog);
   const histData = [...state.history];
 
@@ -43554,7 +43585,7 @@ async function mhPcmpAI() {
 function mhPcmpReset() { try { localStorage.removeItem('mh_pcmp'); } catch (_) {} renderPeriodCompareCard(); }
 function mhPcmpStats(rows, from, to) {
   const inR = rows.filter(d => { const i = _pcIso(d.date); return i >= from && i <= to && d.date !== todayStr(); });
-  const logged = inR.filter(d => (d.totals?.kcal || 0) >= 500);
+  const logged = inR.filter(d => (d._fullKcal != null ? d._fullKcal : (d.totals?.kcal || 0)) >= 500);
   const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
   // Weights: the app's own day records first, plus any scale readings that only
   // exist in the imported scale file (days with no food logged have no day record).
@@ -43575,6 +43606,7 @@ function mhPcmpStats(rows, from, to) {
     }
   }
   const kcal = mean(logged.map(d => d.totals.kcal));
+  const kcalAll = mean(logged.map(d => d._fullKcal != null ? d._fullKcal : d.totals.kcal)); // the energy balance always uses the whole day, whatever Food / Drinks view is chosen
   const steps = mean(inR.filter(d => d.steps > 0).map(d => d.steps));
   const avgOf = k => mean(inR.filter(d => d[k] > 0).map(d => d[k]));
   const wAvg = avgOf('weight'), sleepH = avgOf('sleep_duration') != null ? avgOf('sleep_duration') / 60 : null, hrvAvg = avgOf('hrv'), spo2Avg = avgOf('spo2');
@@ -43584,7 +43616,7 @@ function mhPcmpStats(rows, from, to) {
     exMin: (() => { const v = inR.map(d => mhExerciseDay(d).minutes).filter(x => x > 0); return v.length ? mean(v) : null; })(),
     symAvg: (() => { const v = inR.map(d => mhSymptomLoad(d)).filter(x => x != null); return v.length >= 3 ? mean(v) : null; })(),
     wN: w.length, span, slope, weighIso, loggedIso, from, to,
-    implied: (kcal != null && slope != null) ? kcal - slope * 7700 : null,
+    implied: (kcalAll != null && slope != null) ? kcalAll - slope * 7700 : null,
     noise: noiseKcal,
   };
 }
@@ -43641,6 +43673,7 @@ function renderPeriodCompareCard() {
   };
   wrap.innerHTML = `
     <div class="mh-qline">Was logging off after photo-only meals? Compares recent days with earlier weeks, using your weight trend.</div>
+    ${mhScope() !== 'both' ? `<div class="mh-qline" style="color:var(--accent);">Showing ${mhScope() === 'food' ? 'food only' : 'drinks only'} for calories, protein and carbs (change it at the top of Trends). The energy balance still uses the whole day.</div>` : ''}
     <div id="pcmpPresets" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;">${[[7, 'Last 7 days vs the 7 before'], [30, 'Last 30 days vs the 30 before']].map(([n, l]) => `<button type="button" class="hist-filter-btn${cfg.preset === n ? ' active' : ''}" data-preset="${n}" onclick="mhPcmpPreset(${n})">${l}</button>`).join('')}<button type="button" class="hist-filter-btn" data-preset="0" onclick="mhPcmpReset()">Standard</button></div>
     <div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;align-items:end;font-size:10px;color:var(--text3);margin-bottom:4px;">
       <span></span><span>RECENT (from – to)</span><span>BASELINE (from – to)</span></div>
@@ -44900,6 +44933,7 @@ function renderBodyCompCard() {
 }
 
 function renderTrends() {
+  try { mhScopeRender(); } catch (_) {}
   try { mhTrendsGroupApply(); } catch (e) { console.warn('[trends-groups]', e); }
   renderJourneyCard();
   try { renderBodyCompCard(); } catch (e) { console.warn('[bodycomp]', e); }
@@ -48847,7 +48881,7 @@ function mhWtTrendOpen() {
 }
 function mhWtTrendRedraw() { try { updateDashboard(true); } catch (_) {} mhWtTrendOpen(); }
 function setTrendsFilter(days, btn) {
-  document.querySelectorAll('.trends-filter-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.trends-filter-btn:not(.mh-scope-btn)').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
   const dayNav = document.getElementById('trendsDayNav');
   const customRow = document.getElementById('trendsCustomDateRow');
