@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1638 (7 Dec 2026)
+**The fasting card says what restarted your fast (Pete: it reset on black tea, Pepsi Max and vodka).** Checked: it was the vodka. A 25ml single at 40% is about 55 kcal, over the 50 kcal fast-breaking limit; black tea (0) and Pepsi Max (about 0) never count. Pete confirmed the behaviour is right (anything that counts and pushes over the limit should restart the fast), so nothing about the rule changed. The card now shows a line under the timer: "Fast restarted by Vodka (single) (55 kcal, over your 50 kcal limit)", naming the entry that set the last-meal time, its calories and your limit (Settings > fasting). Hidden when nothing is timing.
+Strings in 8 languages (tools/lang_add_fast_why.py). Tests: new p644; p63, p113, p215, p310, p391, p455, p474, p432, p163 pass.
+Rollback: branch backup/pre-v3.10.1638 (revert the release commit).
+
 ## v3.10.1637 (7 Dec 2026)
 **Remove a portion pill where you log (Pete).** The usual-portion pills (30g 125kcal, 50g ...) shown on the Log tab preview and the Library's Log sheet now have a small ✕ beside each saved amount. Tap it and that amount is removed from the food, the pills refresh, and an Undo toast puts it back. The food's own base portion (the one its figures are per) has no ✕ and cannot be removed this way; change it in the Library edit form. The Library edit form's ✕ chips work as before and share the same remove-and-Undo code.
 Tests: p628 extended (cross only on saved pills, remove, base untouched, Undo); p618 passes.

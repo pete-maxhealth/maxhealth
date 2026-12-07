@@ -6974,7 +6974,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1637'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1638'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -43354,13 +43354,13 @@ function mhFastMinutes(t) { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || ''))
 function mhFastHasTag(notes) { return /\bfasting\b/i.test(notes || ''); }
 function mhFastDayEvents(dateStr, log, notes) {
   const base = mhFastDayBase(dateStr); if (base == null) return null;
-  const thr = mhFastThresholdKcal(), mins = [];
+  const thr = mhFastThresholdKcal(), mins = [], items = [];
   (Array.isArray(log) ? log : []).forEach(e => {
     if (!e || e.timeApprox) return;
     if ((parseFloat(e.kcal) || 0) < Math.max(thr, 0.0001)) return;
     if (mhFastIsMedItem(e)) return;
     const m = mhFastMinutes(e.time); if (m == null) return;
-    mins.push(m);
+    mins.push(m); items.push({ name: String(e.description || e.name || '').trim(), kcal: Math.round(parseFloat(e.kcal) || 0) });
   });
   const b = new Date(base);
   const at = m => new Date(b.getFullYear(), b.getMonth(), b.getDate(), 0, m).getTime();
@@ -43371,9 +43371,11 @@ function mhFastDayEvents(dateStr, log, notes) {
   for (let i = 0; i < mins.length; i++) { if (mins[i] < 240 && at(mins[i] + 1440) <= now + 60000) mins[i] += 1440; }
   // A meal stamped with a time that has not arrived yet (a planned meal ticked "Ate it" early, say) has not happened, so it can
   // neither end nor restart a fast: the timer keeps counting from the last meal that really was eaten (v3.10.1122).
-  for (let i = mins.length - 1; i >= 0; i--) { if (at(mins[i]) > now + 60000) mins.splice(i, 1); }
+  for (let i = mins.length - 1; i >= 0; i--) { if (at(mins[i]) > now + 60000) { mins.splice(i, 1); items.splice(i, 1); } }
+  // The entry that set the last-meal time, so the card can say what restarted the fast (v3.10.1638).
+  let li = -1; mins.forEach((m, i) => { if (li < 0 || m >= mins[li]) li = i; });
   return mins.length
-    ? { date: dateStr, base, first: at(Math.min(...mins)), last: at(Math.max(...mins)), n: mins.length, tag: mhFastHasTag(notes) }
+    ? { date: dateStr, base, first: at(Math.min(...mins)), last: at(Math.max(...mins)), n: mins.length, tag: mhFastHasTag(notes), lastItem: li >= 0 ? items[li] : null }
     : (mhFastHasTag(notes) ? { date: dateStr, base, first: null, last: null, n: 0, tag: true } : null);
 }
 function mhFastDays() {
@@ -43430,7 +43432,7 @@ function mhFastingNow() {
   const days = mhFastDays().filter(d => d.first != null); if (!days.length) return null;
   const last = days[days.length - 1], hours = (Date.now() - last.last) / 3600000;
   if (hours < -0.02) return null;
-  return { lastMs: last.last, hours: Math.max(0, hours), lastDate: last.date, stale: hours > 72, goalH: mhFastGoalH(), tagged: mhFastHasTag(state.notes) };
+  return { lastMs: last.last, lastItem: last.lastItem || null, hours: Math.max(0, hours), lastDate: last.date, stale: hours > 72, goalH: mhFastGoalH(), tagged: mhFastHasTag(state.notes) };
 }
 function mhFastingConditionNote(cond) {
   cond = cond || localStorage.getItem('mh_condition') || 'general';
@@ -43480,6 +43482,10 @@ function mhRenderFastingCard() {
     bar.style.width = pct + '%'; bar.style.background = now.hours >= goal ? 'var(--accent)' : 'var(--blue,#4d9fff)';
     if (now.hours >= goal) sub.textContent += ' · ' + mhLangT('goal reached') + ' ✓';
   }
+  // Say what restarted the fast (v3.10.1638): the entry that set the last-meal time, and your limit.
+  { let why = document.getElementById('fastWhyLine'); if (!why && sub && sub.parentNode) { why = document.createElement('div'); why.id = 'fastWhyLine'; why.style.cssText = 'font-size:11px;color:var(--text3);margin-top:2px;'; sub.insertAdjacentElement('afterend', why); }
+    if (why) { const it = now && !now.stale ? now.lastItem : null; why.style.display = it && it.name ? 'block' : 'none';
+      if (it && it.name) why.textContent = mhLangT('Fast restarted by {0} ({1} kcal, over your {2} kcal limit)').replace('{0}', it.name.length > 40 ? it.name.slice(0, 38) + '…' : it.name).replace('{1}', it.kcal).replace('{2}', mhFastThresholdKcal()); } }
   const doneFast = [...recs].reverse().find(r => r.fastH != null);
   lastEl.textContent = doneFast ? `Last fast: ${mhFastFmt(doneFast.fastH)}${doneFast.fastH >= goal ? ' ✓' : ''} (ended ${doneFast.date === todayStr() ? 'today' : doneFast.date} ${mhFastClock(doneFast.firstMs)})` : '';
   const doneWin = [...recs].reverse().find(r => r.date !== todayStr() && r.windowH != null);
