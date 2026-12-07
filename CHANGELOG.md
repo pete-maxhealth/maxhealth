@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1648 (7 Dec 2026)
+**Today's weather in the AI context.** Ask AI and the coach now get one TODAY'S WEATHER line when a weather place is set and today's forecast is on the device: high, low, feels-like high, chance of rain, UV, how much the app raised the water target for heat, and the exercise you said you do. Figures only: the place name and coordinates are never sent. Nothing is added with no place set or when the stored forecast is from another day. The AI is told to use it only where it bears on the question and never as a reason to skip exercise on its own.
+Tests: new p654 (caught that the forecast date is stored in the app's own date format); p176, p181, p183, p637, p642, p645 pass.
+Rollback: branch backup/pre-v3.10.1648 (revert the release commit).
+
 ## v3.10.1647 (7 Dec 2026)
 **Cold-water note for outdoor swimming.** In the weather tile, activities on or in water (outdoor swimming, kayaking or paddleboarding, surfing) now carry a note when the day is cold: below freezing (today's low 0° or less) it says cold water can take your breath and strength within minutes, never swim alone, stay close to the edge, keep it short and have warm clothes ready; on a cold day (high 8° or less) a milder "ease in, do not swim alone, warm up straight after". Nothing on a mild day, and walking, gym and the pool never get it. The app has no water temperature, so it goes by the air forecast only and does not guess the water. English only for now (like the other per-activity advice lines).
 Tests: new p653; p637, p640, p642 pass.
