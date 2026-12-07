@@ -1,12 +1,12 @@
-"""Clip (7 Dec 2026): What next? and My snacks (v3.10.1658 / 1657 / 1656). Demo persona, sample data only. Taps only, no typing, no values entered by hand.
+"""Clip (7 Dec 2026): What next? and My snacks (v3.10.1658 / 1657 / 1656). Demo persona Maria (keto, so fat to go and carbs left show), sample data only. Taps only, no typing, no values entered by hand.
 Scenes: the What next? chip and its three ways, My snacks with a protein gap, the portion stepper, Log it, and (spoken only) the one-time 'add to my snacks?' question.
 Output /home/claude/voice/clip/out_snacks/c_snacks.mp4"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from clip_lib import run_clip
 LINES = [
- "Not sure what to eat next? One button. It says what is left today, the calories and the protein still to go, then gives you three ways to decide: you pick the categories, it finds something that fits, or you go to your own snacks.",
+ "Not sure what to eat next? One button. It says what is left today: the calories, the protein still to go, and on a keto day the fat to go and the carbs you have left too. Then three ways to decide: you pick the categories, it finds something that fits, or you go to your own snacks.",
  "Tap my snacks. Sweet and savoury foods in your library are already here. You can take any away and add it back later, search for another food, or tick in a recipe, like crackers and cheese.",
- "Every snack has a portion stepper. It starts at the portion that comes closest to the protein you still need, inside your calories. Tap plus or minus and the numbers move with it. Then log it, and it is in your day.",
+ "Every snack shows its calories, protein, carbs and fat, and has a portion stepper. It starts at the portion that comes closest to the protein you still need, inside your calories and your carb limit. Tap plus or minus and all four numbers move with it. Then log it, and it is in your day.",
  "Log the same food as a snack three times and it asks, once, whether to add it to your snacks. Say no and it never asks again. Sample data shown. Not medical advice.",
 ]
 def setup(h):
@@ -19,6 +19,7 @@ def setup(h):
       mhTreatAdd('Whey'); var s=mhTreatStore(); s.recipes=['rx1']; mhTreatStoreSave(s);
       var t=getTargets()[state.dayMode||'standard']||getTargets().standard; state.todayLog=[];
       logFoods([{name:'Lunch',amount:'1',kcal:Math.round(t.kcal*0.55),protein:Math.max(0,Math.round(t.protein-45)),carbs:6,fat:30,fibre:0}],'Lunch');
+      try{ if(!parseInt(localStorage.getItem('mh_target_fat'))) localStorage.setItem('mh_target_fat','140') }catch(e){}
       switchTabById('chat');""")
     h.wait(1.2)
 def s0(h):
@@ -34,4 +35,4 @@ def s2(h):
     h.tap(f'#mhSnackRow{i} .mh-snack-log', 2.5)
 def s3(h):
     h.page.evaluate("var e=document.getElementById('chatScroll');e&&e.scrollTo({top:e.scrollHeight,behavior:'smooth'})"); h.wait(3.0)
-run_clip('snacks', LINES, [s0, s1, s2, s3], 'http://localhost:5757/?demo=doris', setup=setup)
+run_clip('snacks', LINES, [s0, s1, s2, s3], 'http://localhost:5757/?demo=maria', setup=setup)
