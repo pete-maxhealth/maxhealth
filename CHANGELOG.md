@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1645 (7 Dec 2026)
+**Compare Two Periods: Alcohol units / week.** A new row (and a line in the AI read of the comparison) giving alcohol units a week for each period, from the strength set in the Library, averaged over logged days. It appears only when either period has alcohol; a period with none shows 0.0 when the other has some, and nothing shows when neither does. Drinks with no strength set add no units, as everywhere else. No drink names in the AI text.
+Tests: new p651; p51, p82, p530, p535 pass.
+Rollback: branch backup/pre-v3.10.1645 (revert the release commit).
+
 ## v3.10.1644 (7 Dec 2026)
 **Zero sugar and Caffeine free in Choose my usual drinks (Pete).** Filter pills at the top of the list: All, Zero sugar (0.5 g carbs or less per portion, worked out from the figures, so Diet Coke, Pepsi Max, Coke Zero and black tea appear with no tagging; 0% beer does not) and Caffeine free (only once you have tagged a drink). Empty group headings hide while a filter is on. The Add a drink form gets a CAFFEINE field: Not set (default, nothing is guessed), Caffeine free or Has caffeine; the tag is saved on the drink, so it also shows as a category in the Library. Languages added (es, de, fr, tr, pt, it, pl, nl).
 Not done: caffeine figures (mg), tagging the starter drinks (they stay Not set until you tag them or give label figures).

@@ -6974,7 +6974,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1644'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1645'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -43613,8 +43613,8 @@ function mhPcmpText(cfg) {
   cfg = cfg || mhPcmpGet(); const rows = getTrendsData(true), A = mhPcmpStats(rows, cfg.a[0], cfg.a[1]), B = mhPcmpStats(rows, cfg.b[0], cfg.b[1]);
   const f = (v, d) => v == null ? 'no data' : (d ? v.toFixed(d) : Math.round(v).toLocaleString('en-GB'));
   const L = [['Logged days', 'days', 0], ['Average kcal a day', 'kcal', 0], ['Average protein g a day', 'protein', 0], ['Average net carbs g a day', 'carbs', 0], ['Average steps a day', 'steps', 0],
-    ['Average weight kg', 'wAvg', 1], ['Average sleep hours', 'sleepH', 1], ['Average HRV ms', 'hrvAvg', 0], ['Exercise minutes a day', 'exMin', 0], ['Symptom load (average of what was rated)', 'symAvg', 1]];
-  const lines = L.filter(r => A[r[1]] != null || B[r[1]] != null).map(r => `${r[0]}: recent ${f(A[r[1]], r[2])}; baseline ${f(B[r[1]], r[2])}`);
+    ['Average weight kg', 'wAvg', 1], ['Average sleep hours', 'sleepH', 1], ['Average HRV ms', 'hrvAvg', 0], ['Exercise minutes a day', 'exMin', 0], ['Symptom load (average of what was rated)', 'symAvg', 1], ['Alcohol units a week (from the strength set in the Library)', 'alcWk', 1]];
+  const lines = L.filter(r => r[1] === 'alcWk' ? ((A.alcWk || 0) > 0 || (B.alcWk || 0) > 0) : (A[r[1]] != null || B[r[1]] != null)).map(r => `${r[0]}: recent ${f(A[r[1]], r[2])}; baseline ${f(B[r[1]], r[2])}`);
   if (A.slope != null || B.slope != null) lines.push(`Weight trend kg a week: recent ${A.slope == null ? 'no data' : (A.slope * 7).toFixed(2)}; baseline ${B.slope == null ? 'no data' : (B.slope * 7).toFixed(2)}`);
   if (A.implied != null || B.implied != null) lines.push(`Estimated energy use kcal a day (early, rough: logged intake minus what the weight trend says was stored or lost; scale and logging gaps move it): recent ${f(A.implied)}; baseline ${f(B.implied)}`);
   return `Recent period ${cfg.a[0]} to ${cfg.a[1]}; baseline ${cfg.b[0]} to ${cfg.b[1]}.\n` + lines.join('\n');
@@ -43659,6 +43659,7 @@ function mhPcmpStats(rows, from, to) {
     steps, wAvg, sleepH, hrvAvg, spo2Avg, exKcal: logged.length ? mean(logged.map(d => (d.exercises || []).reduce((s, e) => s + (e.kcal || 0), 0))) : null,
     exMin: (() => { const v = inR.map(d => mhExerciseDay(d).minutes).filter(x => x > 0); return v.length ? mean(v) : null; })(),
     symAvg: (() => { const v = inR.map(d => mhSymptomLoad(d)).filter(x => x != null); return v.length >= 3 ? mean(v) : null; })(),
+    alcWk: (() => { try { if (!logged.length) return null; const lk = mhAlcLookup(); let u = 0; logged.forEach(d => { const lg = Array.isArray(d.log) ? d.log : []; u += (lg.length ? mhAlcoholLog(lg, lk) : mhAlcoholDay(d)).units; }); return u / logged.length * 7; } catch (_) { return null; } })(),
     wN: w.length, span, slope, weighIso, loggedIso, from, to,
     implied: (kcalAll != null && slope != null) ? kcalAll - slope * 7700 : null,
     noise: noiseKcal,
@@ -43693,6 +43694,7 @@ function renderPeriodCompareCard() {
     ...((A.hrvAvg != null || B.hrvAvg != null) ? [['Avg HRV ms', f0(A.hrvAvg), f0(B.hrvAvg)]] : []),
     ...((A.spo2Avg != null || B.spo2Avg != null) ? [['Avg SpO2 %', A.spo2Avg == null ? '—' : A.spo2Avg.toFixed(1), B.spo2Avg == null ? '—' : B.spo2Avg.toFixed(1)]] : []),
     ...((A.exMin != null || B.exMin != null) ? [['Exercise min / day', f0(A.exMin), f0(B.exMin)]] : []),
+    ...(((A.alcWk || 0) > 0 || (B.alcWk || 0) > 0) ? [['Alcohol units / week', A.alcWk == null ? '—' : A.alcWk.toFixed(1), B.alcWk == null ? '—' : B.alcWk.toFixed(1)]] : []),
     ...((A.symAvg != null || B.symAvg != null) ? [['Symptom load', A.symAvg == null ? '—' : A.symAvg.toFixed(1), B.symAvg == null ? '—' : B.symAvg.toFixed(1)]] : []),
     ['Weigh-ins', A.wN, B.wN],
     ['Expected trend if logging is accurate', expected == null ? '—' : mhWtDelta(expected, 1) + '/wk', ''],
