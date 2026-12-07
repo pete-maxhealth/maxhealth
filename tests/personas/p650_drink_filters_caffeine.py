@@ -1,0 +1,36 @@
+"""Persona 650 (v3.10.1644): Zero sugar and Caffeine free in Choose my usual drinks; Caffeine field on Add a drink (Not set by default, never guessed). Caffeine free pill only appears once a drink is tagged."""
+import sys, json; sys.path.insert(0, __file__.rsplit('/', 1)[0])
+from harness import *
+from playwright.sync_api import sync_playwright
+f = Findings()
+with fresh_server() as root, sync_playwright() as pw:
+    b = pw.chromium.launch(); errs = []; ctx = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block'); page = ctx.new_page(); ev = page.evaluate
+    page.on('pageerror', lambda e: errs.append(str(e)[:200])); page.on('dialog', lambda d: d.accept())
+    page.goto('http://localhost:5757/'); page.wait_for_timeout(1200); ev("state.onboarded=true; saveState()"); ev("startDemoMode('alex')"); page.wait_for_timeout(2500)
+    ev("saveLibrary([{id:'z1',name:'Pepsi Max',kcal:1,protein:0,carbs:0,fat:0,portion:'330ml',abv:0,categories:['drinks: soft']},{id:'z2',name:'Pint Of Lager',kcal:200,protein:2,carbs:12,fat:0,portion:'568ml',abv:4.2,categories:['alcohol','drinks: beer']},{id:'z3',name:'Fanta',kcal:150,protein:0,carbs:36,fat:0,portion:'330ml',abv:0,categories:['drinks: soft']}])")
+    ev("mhDrinksChoose()"); page.wait_for_timeout(300)
+    if ev("!!document.querySelector('#mhDrinkChips [data-f=caf]')"): f.add('BUG', '1: Caffeine free pill only once something is tagged')
+    ev("mhDrinkChooseFilter('zero')")
+    vis = ev("[...document.querySelectorAll('#mhDrinkChooseOverlay .mhDrinkRow')].filter(r=>r.style.display!=='none').map(r=>r.innerText.trim())")
+    if vis != ['Pepsi Max']: f.add('BUG', f'2: zero sugar shows only Pepsi Max: {vis}')
+    if ev("[...document.querySelectorAll('#mhDrinkChooseOverlay .mhDrinkHead')].filter(h=>h.style.display!=='none').length") != 1: f.add('BUG', '3: empty group headings hidden')
+    ev("mhDrinkChooseFilter('all')")
+    if len(ev("[...document.querySelectorAll('#mhDrinkChooseOverlay .mhDrinkRow')].filter(r=>r.style.display==='none')")) : f.add('BUG', '4: All shows everything')
+    ev("document.getElementById('mhDrinkChooseOverlay').remove()")
+    ev("openAddDrink()"); page.wait_for_timeout(300)
+    if ev("document.getElementById('addDrinkCaf').value") != '': f.add('BUG', '5: caffeine Not set by default')
+    for i, v in [('addFoodName', 'Decaf Latte'), ('addFoodKcal', '60'), ('addFoodProt', '3'), ('addFoodCarbs', '5'), ('addFoodFat', '2'), ('addFoodPortion', '250ml')]: ev(f"document.getElementById('{i}').value={json.dumps(v)}")
+    ev("document.getElementById('addDrinkGroup').value='hot'; document.getElementById('addDrinkCaf').value='free'")
+    ev("confirmAddFood()"); page.wait_for_timeout(600)
+    if ev("document.getElementById('addFoodComparisonModal')"): ev("document.getElementById('addFoodComparisonModal').querySelector('button')?.click()"); page.wait_for_timeout(400)
+    x = ev("loadLibrary().find(i=>/decaf latte/i.test(i.name))")
+    if not x: f.add('BUG', '6: drink saved (form needs kcal etc.; check field ids)')
+    elif 'caffeine free' not in x['categories']: f.add('BUG', f'7: tag saved: {x["categories"]}')
+    ev("mhDrinksChoose()"); page.wait_for_timeout(300)
+    if not ev("!!document.querySelector('#mhDrinkChips [data-f=caf]')"): f.add('BUG', '8: Caffeine free pill appears once tagged')
+    else:
+        ev("mhDrinkChooseFilter('caf')"); vis = ev("[...document.querySelectorAll('#mhDrinkChooseOverlay .mhDrinkRow')].filter(r=>r.style.display!=='none').map(r=>r.innerText.trim())")
+        if len(vis) != 1 or 'Decaf' not in vis[0]: f.add('BUG', f'9: caffeine free list {vis}')
+    if errs: f.add('BUG', f'errors {errs}')
+    b.close()
+print('findings', len(f)); [print(v) for v in f] if f else None; sys.exit(1 if f else 0)

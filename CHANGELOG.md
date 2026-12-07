@@ -2,6 +2,12 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1644 (7 Dec 2026)
+**Zero sugar and Caffeine free in Choose my usual drinks (Pete).** Filter pills at the top of the list: All, Zero sugar (0.5 g carbs or less per portion, worked out from the figures, so Diet Coke, Pepsi Max, Coke Zero and black tea appear with no tagging; 0% beer does not) and Caffeine free (only once you have tagged a drink). Empty group headings hide while a filter is on. The Add a drink form gets a CAFFEINE field: Not set (default, nothing is guessed), Caffeine free or Has caffeine; the tag is saved on the drink, so it also shows as a category in the Library. Languages added (es, de, fr, tr, pt, it, pl, nl).
+Not done: caffeine figures (mg), tagging the starter drinks (they stay Not set until you tag them or give label figures).
+Tests: new p650; p638, p643, p648 pass. Seen rendered at 360px (dark).
+Rollback: branch backup/pre-v3.10.1644 (revert the release commit).
+
 ## v3.10.1643 (7 Dec 2026)
 **Drinks in the exported reports.** The clinical report (on screen and the copied text) gets a DRINKS section when drinks were logged in the period: days with a drink, days with alcohol, alcohol units and about per week, and how many alcoholic drinks had no strength set (no units). The Weekly summary copy text gets one Drinks line. Counts only, no drink names; nothing appears when no drinks were logged. Same figures as the carer link, from the strength set in the Library.
 Not done: the Weekly summary on-screen/print view (copy text only), Compare Two Periods drinks row.
