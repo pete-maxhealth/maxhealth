@@ -6974,7 +6974,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1640'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1641'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -54048,6 +54048,19 @@ function _historyIncludingToday() {
 
 // Plain-text exercise summary for AI prompts and shared reports (v3.10.1075). Null when there is too little to say.
 // Drinks for the AI context (v3.10.1639): only what was logged. Units come from the strength set in the Library; a drink with no strength is counted but not given units.
+// Drinks for the carer/clinician link (opt-in): counts only, no drink names. Units come from the strength set in the Library; drinks with no strength add no units and are counted apart.
+function mhDrinksShareStats(days) {
+  const dn = new Map(); loadLibrary().forEach(x => { if (mhIsDrinkItem(x)) dn.set(String(x.name || '').toLowerCase(), x); });
+  const lk = mhAlcLookup(); let units = 0, alcDrinks = 0, noStr = 0, drinkDays = 0, alcDays = 0;
+  (days || []).forEach(d => {
+    const log = Array.isArray(d.log) ? d.log : [];
+    const a = log.length ? mhAlcoholLog(log, lk) : mhAlcoholDay(d); units += a.units; alcDrinks += a.drinks; noStr += a.noStrength;
+    if (a.drinks > 0) alcDays++;
+    if (a.drinks > 0 || log.some(e => dn.has(String(e.name || '').toLowerCase()))) drinkDays++;
+  });
+  const n = (days || []).length, r1 = v => Math.round(v * 10) / 10;
+  return { n, drinkDays, alcDays, units: r1(units), perWeek: n ? r1(units / Math.max(1, n / 7)) : 0, alcDrinks, noStr };
+}
 function mhDrinksContext(history) {
   try {
     const days = (history || []).filter(d => d && (Array.isArray(d.log) ? d.log.length : (d.totals && d.totals.kcal > 0)));
@@ -58238,7 +58251,7 @@ function closeDemoPersonaPicker() {
 // everything new (grams by time of day, meal times and food names, treatment sessions) is OFF until switched on. Nothing leaves the device until a link is made and sent by the person.
 const MH_SHARE_ITEMS = [
   ['totals', 'Daily totals (calories, protein, carbs, fat)', true, 'always'], ['weight', 'Weight', true], ['exercise', 'Exercise minutes', true], ['workouts', 'Workout sessions (kind, date, minutes and distance, last 30 days)', false], ['sleep', 'Sleep', true],
-  ['timing', 'Grams by time of day (no food names)', false], ['meals', 'Meal times and food names (last 10 days)', false], ['treat', 'Treatment sessions (name, date and time)', false], ['supps', 'Supplements (name, dose and when; not what you took each day)', false], ['nutrients', 'Nutrient cover (average a day of fibre, iron and more; no food names)', false], ['digest', 'Summary lines (what changed this week, in words; no food names)', false], ['coach', 'Coach note (the latest one, as written; it can mention foods and times)', false]];
+  ['timing', 'Grams by time of day (no food names)', false], ['meals', 'Meal times and food names (last 10 days)', false], ['treat', 'Treatment sessions (name, date and time)', false], ['supps', 'Supplements (name, dose and when; not what you took each day)', false], ['nutrients', 'Nutrient cover (average a day of fibre, iron and more; no food names)', false], ['digest', 'Summary lines (what changed this week, in words; no food names)', false], ['drinks', 'Drinks (days with a drink and alcohol units, last 30 days; no drink names)', false], ['coach', 'Coach note (the latest one, as written; it can mention foods and times)', false]];
 // The Coach item is only offered where there is a Coach note to share (v3.10.1626).
 function mhShareItemShown(k) { if (k !== 'coach') return true; try { return mhCoachNotes().some(n => n && n.parts && !n.sample); } catch (_) { return false; } }
 const MH_SHARE_ROLES = [
@@ -58326,6 +58339,7 @@ function generateCarerLink() {
   if (sp.items.treat) { try { const defs = loadTreatmentDefs(), lo = last30.length ? last30[last30.length - 1].date : '', dset = new Set(last30.map(d => d.date)); payload.treat = loadTreatmentLog().filter(x => x && dset.has(x.date)).slice(-40).map(x => { const d = defs.find(q => q.id === x.treatmentId); return [x.date, String((d && d.name) || 'Treatment').slice(0, 30), String(x.time || '')]; }); } catch (_) {} }
 
   if (sp.items.coach) { try { const cn = mhCoachNotes().find(n => n && n.parts && !n.sample); if (cn) payload.coach = { t: cn.t, n: cn.cov ? cn.cov.n : 0, p: cn.parts.slice(0, 4).map(x => String(x || '').slice(0, 700)) }; } catch (_) {} }
+  if (sp.items.drinks) { try { payload.drinks = mhDrinksShareStats(last30); } catch (_) {} }
   if (sp.items.digest) { try { payload.digest = mhDigestLines(true).slice(0, 8).map(l => String(l.text).slice(0, 200)); } catch (_) {} }
   // v3.10.1321: which items were switched off (keys only, no data) so the carer's page can say what it does not show and to ask the person
   payload.off = MH_SHARE_ITEMS.filter(i => mhShareItemShown(i[0]) && !sp.items[i[0]]).map(i => i[0]);
