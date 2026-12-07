@@ -3381,7 +3381,7 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
     <div class="quick-btns" id="quickBtnsLog">
       <div class="quick-btn" style="border-color:#60a5fa;" onclick="startNextMealFlow()">Meal idea</div>
       <div class="quick-btn" style="border-color:#f97316;" onclick="startBalanceMacrosFlow()">Balance macros</div>
-      <div class="quick-btn" id="treatChip" style="border-color:#ec4899;" onclick="startTreatFlow()">Treats</div>
+      <div class="quick-btn" id="treatChip" style="border-color:#ec4899;" onclick="startTreatFlow()">Snacks</div>
       <div class="quick-btn" id="ketosisCheckChip" style="border-color:var(--green);" onclick="quickPrompt('ketosis check')">Keto check</div>
       <div class="quick-btn" style="border-color:var(--accent);" onclick="quickPrompt('show today summary')">Summary</div>
     </div>
@@ -6976,7 +6976,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1655'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1656'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -20346,7 +20346,7 @@ const SITE_SEARCH_SETTINGS = [
   // not just "Ask AI" specifically, the whole tab and all its sections
   // were unsearchable. Found via a real report: searching "AI" turned up
   // nothing despite the Ask AI button existing right there in Reports.
-  { label: 'Room for a treat? (Log)', key: 'log-treat', subtab: 'foods', tab: 'log', wrapId: 'treatChip', keywords: 'treat treats snack sweet savoury chocolate crisps biltong peanuts room left today own list' },
+  { label: 'Snacks (Log)', key: 'log-treat', subtab: 'foods', tab: 'log', wrapId: 'treatChip', keywords: 'snack snacks treat treats sweet savoury chocolate crisps biltong peanuts recipe portion room left today own list' },
   { label: 'Ask AI (Reports)', key: 'rpt-askai', subtab: 'reports', tab: 'insights', keywords: 'ask AI question full summary interpret findings claude gpt anthropic openai' },
   { label: 'Period Analysis Summary', key: 'rpt-summary', subtab: 'reports', tab: 'insights', keywords: 'overview stats report trend analysis' },
   { label: 'Insights & what moves what (Reports)', key: 'rpt-insights-box', subtab: 'reports', tab: 'insights', wrapId: 'rpt-insights-wrap', keywords: 'patterns findings observations what seems to move what outcomes associations sleep early stage' },
@@ -44185,14 +44185,14 @@ const MH_TREATS_KEY = 'mh_treats';
 // The treat list is automatic: anything in the Library already categorised sweet or savoury is a treat, so a new ingredient added with one of those categories joins by itself.
 // Pete's own changes sit on top: 'removed' hides one (it stays in the Library and can be added back at any time), 'added' brings in an item with no sweet/savoury category.
 function mhTreatStore() {
-  try { if (typeof _demoMode !== 'undefined' && _demoMode) { return window._mhTreatsDemo || (window._mhTreatsDemo = { added: [], removed: [] }); }
+  try { if (typeof _demoMode !== 'undefined' && _demoMode) { return window._mhTreatsDemo || (window._mhTreatsDemo = { added: [], removed: [], counts: {}, asked: [] }); }
     const a = JSON.parse(localStorage.getItem(MH_TREATS_KEY) || 'null');
-    if (Array.isArray(a)) return { added: a, removed: [] };   // v3.10.1652 stored a plain list of chosen names
-    return a && typeof a === 'object' ? { added: a.added || [], removed: a.removed || [] } : { added: [], removed: [] }; } catch (_) { return { added: [], removed: [] }; }
+    if (Array.isArray(a)) return { added: a, removed: [], counts: {}, asked: [] };   // v3.10.1652 stored a plain list of chosen names
+    return a && typeof a === 'object' ? { added: a.added || [], removed: a.removed || [], counts: a.counts || {}, asked: a.asked || [] } : { added: [], removed: [], counts: {}, asked: [] }; } catch (_) { return { added: [], removed: [], counts: {}, asked: [] }; }
 }
 function mhTreatStoreSave(st) {
   try { if (typeof _demoMode !== 'undefined' && _demoMode) { window._mhTreatsDemo = st; return; }
-    if (st.added.length || st.removed.length) localStorage.setItem(MH_TREATS_KEY, JSON.stringify(st)); else localStorage.removeItem(MH_TREATS_KEY); } catch (_) {}
+    if (st.added.length || st.removed.length || Object.keys(st.counts || {}).length || (st.asked || []).length) localStorage.setItem(MH_TREATS_KEY, JSON.stringify(st)); else localStorage.removeItem(MH_TREATS_KEY); } catch (_) {}
 }
 function mhTreatPool() { return loadLibrary().filter(x => x && x.name && !isMealEntry(x) && !mhIsDrinkItem(x) && !mhLibNonFood(x)); }
 function mhTreatAuto(x) { try { const c = getItemCategories(x); return c.includes('sweet') || c.includes('savoury'); } catch (_) { return false; } }
@@ -44208,44 +44208,72 @@ function mhTreatRoom() {
   const act = (getActivities() || []).filter(a => a.enabled).reduce((s, a) => s + calcActivityKcal(a), 0);
   return { kcal: Math.round((t.kcal || 0) + act - (tot.kcal || 0)), carbs: Math.round((t.carbs || 0) - (tot.carbs || 0)), carbsMatter: (() => { try { return isKetogenicCondition(); } catch (_) { return false; } })() };
 }
-function startTreatFlow() {
-  addBubble(mhLangT('Room for a treat?'), 'user');
-  const items = mhTreatItems();
-  if (!items.length) {
-    addBubble(mhLangT('No treats yet. Anything you categorise as sweet or savoury joins this list by itself, or add one yourself, and I will tell you where it fits.') + `<div style="margin-top:8px;"><button onclick="mhTreatChoose()" style="padding:8px 14px;background:var(--accent);color:var(--bg);border:none;border-radius:6px;font-weight:600;cursor:pointer;">${mhLangT('Choose my treats')}</button></div>`, 'system');
-    return;
-  }
-  const room = mhTreatRoom(), k = room.kcal, c = room.carbs, cm = room.carbsMatter, esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  window._mhTreatRows = items.map(x => x.name);
-  const rows = items.map((x, i) => {
-    const kc = Math.round(parseFloat(x.kcal) || 0), cb = Math.round((parseFloat(x.carbs) || 0) * 10) / 10, okK = kc <= k, okC = !cm || cb <= c, fits = okK && okC;
-    const why = fits ? mhLangT('Fits: leaves {0} kcal').replace('{0}', k - kc) + (cm ? ' · ' + mhLangT('{0} g carbs').replace('{0}', Math.round((c - cb) * 10) / 10) : '')
-      : (!okK ? mhLangT('{0} kcal over today').replace('{0}', kc - k) : mhLangT('{0} g carbs over your ceiling').replace('{0}', Math.round((cb - c) * 10) / 10));
-    return `<div class="mh-treat-row" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--border);"><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;word-break:break-word;">${esc(x.name)}</div><div style="font-size:11px;color:var(--text3);">${esc(x.portion || '')}${x.portion ? ' · ' : ''}${kc} kcal · ${Math.round((parseFloat(x.protein) || 0) * 10) / 10} g protein · ${cb} g carbs · ${Math.round((parseFloat(x.fat) || 0) * 10) / 10} g fat</div><div style="font-size:11px;color:${fits ? 'var(--green)' : 'var(--text3)'};">${fits ? '✅ ' : '➖ '}${why}</div></div><span onclick="mhTreatRowToggle(${i}, this)" title="${mhLangT('Remove from treats')}" style="cursor:pointer;color:var(--text3);font-size:16px;padding:8px;min-width:24px;text-align:center;" data-on="1">✕</span>${fits ? `<button onclick="mhTreatLog(${i})" style="min-width:64px;min-height:40px;padding:6px 10px;background:var(--accent);color:var(--bg);border:none;border-radius:8px;font-weight:600;cursor:pointer;">${mhLangT('Log it')}</button>` : ''}</div>`;
-  }).join('');
-  const anyFit = items.some(x => (parseFloat(x.kcal) || 0) <= k && (!cm || (parseFloat(x.carbs) || 0) <= c));
-  const head = k <= 0 ? mhLangT('Today is full, which means you have fed yourself well. Your treats keep until tomorrow.')
-    : anyFit ? mhLangT('Yes, there is room: {0} kcal left today.').replace('{0}', k) + (cm ? ' ' + mhLangT('{0} g carbs left.').replace('{0}', c) : '')
-    : mhLangT('Not quite today: nothing on your list fits what is left ({0} kcal). They will keep until tomorrow.').replace('{0}', k);
-  addBubble(`<div style="font-weight:600;margin-bottom:4px;">${head}</div>${rows}<div style="margin-top:6px;"><span onclick="mhTreatChoose()" style="font-size:12px;color:var(--accent);text-decoration:underline;cursor:pointer;">${mhLangT('Add or remove treats')}</span></div>`, 'system');
+// Snacks (v3.10.1656): one place for "something small that fits". My snacks (own list, auto from sweet/savoury) first, then recipes as one portion or less scaled to fit, then anything else from the Library by search.
+// A food logged from here three times (not on the list yet) gets one question: add it to my snacks? Asked once, whatever the answer.
+const MH_SNACK_ASK_AT = 3;
+function mhSnackFrac(f) { return f >= 1 ? '1' : f >= 0.75 ? '¾' : f >= 0.5 ? '½' : '¼'; }
+function mhSnackFits(kc, cb, room) { return kc <= room.kcal && (!room.carbsMatter || cb <= room.carbs); }
+function mhSnackRecipes(room) {
+  let out = [];
+  try { loadRecipes().forEach(r => { const sv = r.servings || 1, sum = k => (r.ingredients || []).reduce((a, g) => a + (parseFloat(g[k]) || 0), 0), per = { kcal: sum('kcal') / sv, protein: sum('protein') / sv, carbs: sum('carbs') / sv, fat: sum('fat') / sv };
+    if (!(per.kcal > 0) || r.isDrink) return; const f = [1, 0.75, 0.5, 0.25].find(q => mhSnackFits(per.kcal * q, per.carbs * q, room)); if (!f) return;
+    out.push({ id: r.id, name: r.name, f, kcal: Math.round(per.kcal * f), protein: Math.round(per.protein * f * 10) / 10, carbs: Math.round(per.carbs * f * 10) / 10, fat: Math.round(per.fat * f * 10) / 10 }); }); } catch (_) {}
+  return out.sort((a, b) => b.f - a.f || a.name.localeCompare(b.name)).slice(0, 5);
 }
+function mhSnackRowHtml(x, i, room, kind) {   // kind: 'food' | 'recipe'; one row look for both
+  const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;'), kc = Math.round(parseFloat(x.kcal) || 0), cb = Math.round((parseFloat(x.carbs) || 0) * 10) / 10, fits = mhSnackFits(kc, cb, room), cm = room.carbsMatter;
+  const why = fits ? mhLangT('Fits: leaves {0} kcal').replace('{0}', room.kcal - kc) + (cm ? ' · ' + mhLangT('{0} g carbs').replace('{0}', Math.round((room.carbs - cb) * 10) / 10) : '')
+    : (kc > room.kcal ? mhLangT('{0} kcal over today').replace('{0}', kc - room.kcal) : mhLangT('{0} g carbs over your ceiling').replace('{0}', Math.round((cb - room.carbs) * 10) / 10));
+  const sub = kind === 'recipe' ? mhLangT('{0} portion').replace('{0}', mhSnackFrac(x.f)) : (x.portion || '');
+  const rm = kind === 'food' ? `<span onclick="mhTreatRowToggle(${i}, this)" title="${mhLangT('Remove from my snacks')}" style="cursor:pointer;color:var(--text3);font-size:16px;padding:8px;min-width:24px;text-align:center;" data-on="1">✕</span>` : '';
+  const act = kind === 'recipe' ? `mhSnackLogRecipe(${i})` : `mhTreatLog(${i})`;
+  return `<div class="mh-treat-row" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--border);"><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;word-break:break-word;">${esc(x.name)}</div><div style="font-size:11px;color:var(--text3);">${esc(sub)}${sub ? ' · ' : ''}${kc} kcal · ${Math.round((parseFloat(x.protein) || 0) * 10) / 10} g protein · ${cb} g carbs · ${Math.round((parseFloat(x.fat) || 0) * 10) / 10} g fat</div><div style="font-size:11px;color:${fits ? 'var(--green)' : 'var(--text3)'};">${fits ? '✅ ' : '➖ '}${why}</div></div>${rm}${fits ? `<button onclick="${act}" style="min-width:64px;min-height:40px;padding:6px 10px;background:var(--accent);color:var(--bg);border:none;border-radius:8px;font-weight:600;cursor:pointer;">${mhLangT('Log it')}</button>` : ''}</div>`;
+}
+function startTreatFlow() {
+  addBubble(mhLangT('Snacks'), 'user');
+  const items = mhTreatItems(), room = mhTreatRoom(), k = room.kcal, c = room.carbs, cm = room.carbsMatter, recs = mhSnackRecipes(room);
+  window._mhTreatRows = items.map(x => x.name); window._mhSnackRecipes = recs;
+  const anyFit = items.some(x => mhSnackFits(parseFloat(x.kcal) || 0, parseFloat(x.carbs) || 0, room)) || recs.length > 0;
+  const head = k <= 0 ? mhLangT('Today is full, which means you have fed yourself well. Snacks keep until tomorrow.')
+    : anyFit ? mhLangT('Yes, there is room: {0} kcal left today.').replace('{0}', k) + (cm ? ' ' + mhLangT('{0} g carbs left.').replace('{0}', c) : '')
+    : mhLangT('Not quite today: nothing fits what is left ({0} kcal). Snacks keep until tomorrow.').replace('{0}', k);
+  const sec = t => `<div style="font-size:12px;font-weight:600;margin:10px 0 0;">${t}</div>`, link = (fn, t) => `<span onclick="${fn}" style="font-size:12px;color:var(--accent);text-decoration:underline;cursor:pointer;margin-right:14px;">${t}</span>`;
+  const mine = items.length ? sec(mhLangT('My snacks')) + items.map((x, i) => mhSnackRowHtml(x, i, room, 'food')).join('') : `<div style="font-size:12px;color:var(--text3);margin-top:6px;">${mhLangT('No snacks of your own yet. Anything you categorise as sweet or savoury joins by itself, or add one yourself.')}</div>`;
+  const rec = recs.length ? sec(mhLangT('Recipes, one portion or less')) + recs.map((x, i) => mhSnackRowHtml(x, i, room, 'recipe')).join('') : '';
+  const srch = `<div style="margin-top:10px;"><input id="mhSnackQ" type="text" class="modal-input" placeholder="${mhLangT('Search for another snack')}" oninput="mhSnackSearch()" style="width:100%;box-sizing:border-box;font-size:14px;padding:9px;"><div id="mhSnackFound"></div></div>`;
+  addBubble(`<div style="font-weight:600;margin-bottom:4px;">${head}</div>${mine}${rec}${srch}<div style="margin-top:8px;">${link('mhTreatChoose()', mhLangT('Add or remove my snacks'))}${link("suggestMealFromLibrary('snack')", mhLangT('More snack ideas'))}</div>`, 'system');
+}
+function mhSnackSearch() {
+  const q = (document.getElementById('mhSnackQ')?.value || '').trim().toLowerCase(), box = document.getElementById('mhSnackFound'); if (!box) return; if (q.length < 2) { box.innerHTML = ''; return; }
+  const room = mhTreatRoom(), own = new Set(mhTreatNames().map(n => String(n).toLowerCase())), hit = mhTreatPool().filter(x => String(x.name).toLowerCase().includes(q) && !own.has(String(x.name).toLowerCase())).slice(0, 6);
+  window._mhSnackFound = hit.map(x => x.name);
+  box.innerHTML = hit.length ? hit.map((x, i) => mhSnackRowHtml(x, i, room, 'found')).join('').replace(/mhTreatLog\((\d+)\)/g, 'mhSnackLogFound($1)') : `<div style="font-size:12px;color:var(--text3);margin-top:6px;">${mhLangT('Nothing matches.')}</div>`;
+}
+function mhSnackCount(name) {   // counts a snack log; the third time (once ever per food) offers to add it to my snacks
+  const st = mhTreatStore(), n = String(name).toLowerCase(), own = mhTreatNames().some(t => String(t).toLowerCase() === n);
+  if (own || st.asked.some(a => String(a).toLowerCase() === n)) return;
+  st.counts[n] = (st.counts[n] || 0) + 1;
+  if (st.counts[n] >= MH_SNACK_ASK_AT) { st.asked.push(name); delete st.counts[n]; mhTreatStoreSave(st);
+    addBubble(mhLangT('You have had {0} as a snack {1} times. Add it to my snacks?').replace('{0}', name.replace(/&/g, '&amp;').replace(/</g, '&lt;')).replace('{1}', MH_SNACK_ASK_AT) + `<div style="margin-top:8px;display:flex;gap:8px;"><button onclick="mhTreatAdd(${JSON.stringify(name).replace(/"/g, '&quot;')});this.parentNode.innerHTML='✅ ${mhLangT('Added to my snacks')}'" style="padding:8px 14px;background:var(--accent);color:var(--bg);border:none;border-radius:6px;font-weight:600;cursor:pointer;">${mhLangT('Add to my snacks')}</button><button onclick="this.parentNode.remove()" style="padding:8px 14px;background:none;color:var(--text3);border:1px solid var(--border);border-radius:6px;cursor:pointer;">${mhLangT('No thanks')}</button></div>`, 'system'); }
+  else mhTreatStoreSave(st);
+}
+function mhSnackLogFood(name) {
+  const lib = loadLibrary(), idx = lib.findIndex(x => String(x.name).toLowerCase() === String(name).toLowerCase()); if (idx < 0) return false; const f = lib[idx];
+  const food = { name: f.name, amount: f.portion || '', kcal: f.kcal, protein: f.protein, fat: f.fat || 0, carbs: f.carbs, fibre: f.fibre || 0, polyols: f.polyols || 0, _fromLibrary: true };
+  lib[idx].useCount = (lib[idx].useCount || 0) + 1; saveLibrary(lib); logFoods([food], f.name); return true;
+}
+function mhTreatLog(i) { const name = (window._mhTreatRows || [])[i]; if (!name || !mhSnackLogFood(name)) return; addBubble(mhLangT('Logged. Enjoy it, you planned for it.'), 'system'); }
+function mhSnackLogFound(i) { const name = (window._mhSnackFound || [])[i]; if (!name || !mhSnackLogFood(name)) return; addBubble(mhLangT('Logged. Enjoy it, you planned for it.'), 'system'); mhSnackCount(name); }
+function mhSnackLogRecipe(i) { const r = (window._mhSnackRecipes || [])[i]; if (r) reviewRecipeBeforeLogging(r.id, r.f); }
 function mhTreatRowToggle(i, el) {
   const name = (window._mhTreatRows || [])[i]; if (!name) return; const row = el.closest('.mh-treat-row'), on = el.dataset.on === '1';
   if (on) { mhTreatRemove(name); el.dataset.on = '0'; el.textContent = mhLangT('Add back'); el.style.fontSize = '12px'; el.style.textDecoration = 'underline'; el.style.color = 'var(--accent)'; row.style.opacity = '0.55'; const b = row.querySelector('button'); if (b) b.style.display = 'none'; }
   else { mhTreatAdd(name); el.dataset.on = '1'; el.textContent = '✕'; el.style.fontSize = '16px'; el.style.textDecoration = 'none'; el.style.color = 'var(--text3)'; row.style.opacity = '1'; const b = row.querySelector('button'); if (b) b.style.display = ''; }
 }
-function mhTreatLog(i) {
-  const name = (window._mhTreatRows || [])[i]; if (!name) return;
-  const lib = loadLibrary(), idx = lib.findIndex(x => String(x.name).toLowerCase() === String(name).toLowerCase()); if (idx < 0) return; const f = lib[idx];
-  const food = { name: f.name, amount: f.portion || '', kcal: f.kcal, protein: f.protein, fat: f.fat || 0, carbs: f.carbs, fibre: f.fibre || 0, polyols: f.polyols || 0, _fromLibrary: true };
-  lib[idx].useCount = (lib[idx].useCount || 0) + 1; saveLibrary(lib);
-  logFoods([food], f.name);
-  addBubble(mhLangT('Logged. Enjoy it, you planned for it.'), 'system');
-}
 function mhTreatChoose() {
   window._mhTreatPoolSnap = mhTreatPool(); window._mhTreatSel = new Set(mhTreatNames().map(n => String(n).toLowerCase()));
   const o = document.createElement('div'); o.className = 'app-modal-overlay'; o.id = 'mhTreatOverlay';
-  o.innerHTML = `<div class="app-modal" style="max-height:88dvh;overflow:auto;"><div class="app-modal-title">${mhLangT('My treats')}</div><div class="app-modal-msg">${mhLangT('Ticked foods are your treats. Anything categorised sweet or savoury is here already; untick to remove one (it stays in your Library and you can tick it again any time), or search for any other food to add it.')}<input class="modal-input" id="mhTreatQ" type="text" placeholder="${mhLangT('Search my library')}" oninput="mhTreatChooseRender()" style="width:100%;margin:8px 0;font-size:14px;padding:10px;"><div style="display:flex;gap:8px;margin-bottom:6px;"><button class="app-modal-btn cancel" style="flex:1;min-height:40px;" onclick="mhTreatNewFood('sweet')">+ ${mhLangT('New sweet food')}</button><button class="app-modal-btn cancel" style="flex:1;min-height:40px;" onclick="mhTreatNewFood('savoury')">+ ${mhLangT('New savoury food')}</button></div><div id="mhTreatList"></div></div><div style="position:sticky;bottom:0;background:var(--surface);padding-top:4px;"><button class="app-modal-btn confirm" style="flex:none;width:100%;margin-top:8px;" onclick="mhTreatChooseSave()">Save</button><button class="app-modal-btn cancel" style="flex:none;width:100%;margin-top:8px;" onclick="document.getElementById('mhTreatOverlay').remove()">Cancel</button></div></div>`;
+  o.innerHTML = `<div class="app-modal" style="max-height:88dvh;overflow:auto;"><div class="app-modal-title">${mhLangT('My snacks')}</div><div class="app-modal-msg">${mhLangT('Ticked foods are your snacks. Anything categorised sweet or savoury is here already; untick to remove one (it stays in your Library and you can tick it again any time), or search for any other food to add it.')}<input class="modal-input" id="mhTreatQ" type="text" placeholder="${mhLangT('Search my library')}" oninput="mhTreatChooseRender()" style="width:100%;margin:8px 0;font-size:14px;padding:10px;"><div style="display:flex;gap:8px;margin-bottom:6px;"><button class="app-modal-btn cancel" style="flex:1;min-height:40px;" onclick="mhTreatNewFood('sweet')">+ ${mhLangT('New sweet food')}</button><button class="app-modal-btn cancel" style="flex:1;min-height:40px;" onclick="mhTreatNewFood('savoury')">+ ${mhLangT('New savoury food')}</button></div><div id="mhTreatList"></div></div><div style="position:sticky;bottom:0;background:var(--surface);padding-top:4px;"><button class="app-modal-btn confirm" style="flex:none;width:100%;margin-top:8px;" onclick="mhTreatChooseSave()">Save</button><button class="app-modal-btn cancel" style="flex:none;width:100%;margin-top:8px;" onclick="document.getElementById('mhTreatOverlay').remove()">Cancel</button></div></div>`;
   document.body.appendChild(o); mhTreatChooseRender();
 }
 function mhTreatNewFood(cat) { document.getElementById('mhTreatOverlay')?.remove(); openAddFoodModalForCategory(cat); }   // saved with that category, so it joins the treats by itself

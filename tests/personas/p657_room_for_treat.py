@@ -1,4 +1,4 @@
-"""Persona 657 (v3.10.1652): 'Room for a treat?' quick chip under Log. Own treat list (chosen from the Library), verdict per treat from what is left today (kcal, plus carbs when carbs are the ceiling), Log it goes through logFoods, empty list asks to choose, full day is kind, demo keeps the list in memory."""
+"""Persona 657 (v3.10.1652, extended v3.10.1656: Snacks = own list + recipes scaled to a portion or less + search + one-time ask at the third snack): 'Room for a treat?' quick chip under Log. Own treat list (chosen from the Library), verdict per treat from what is left today (kcal, plus carbs when carbs are the ceiling), Log it goes through logFoods, empty list asks to choose, full day is kind, demo keeps the list in memory."""
 import sys; sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from harness import *
 from playwright.sync_api import sync_playwright
@@ -16,6 +16,7 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("startTreatFlow()"); page.wait_for_timeout(300)
     t = ev("document.getElementById('chatScroll').textContent")
     if 'Yes, there is room' not in t: f.add('BUG', '3: no positive header')
+    if ev("document.getElementById('treatChip').innerText") != 'Snacks': f.add('BUG', '3b: chip label')
     if 'g protein' not in t or 'g fat' not in t or 'this week' in t: f.add('BUG', '4: row shows all four figures, no weekly count')
     # remove in the flow, still in the Library, add back
     ev("document.querySelector('.mh-treat-row span[data-on]').click()")
@@ -42,6 +43,31 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("mhTreatNewFood('sweet')"); page.wait_for_timeout(300)
     if ev("_addFoodCategoryContext") != 'sweet' or ev("!!document.getElementById('mhTreatOverlay')"): f.add('BUG', '13: new sweet food route')
     ev("closeAddFoodModal&&closeAddFoodModal()")
+    # recipes: one portion or less, scaled to fit what is left
+    ev("window._demoRecipeSession=[{id:'rx1',name:'Big Chilli',servings:2,ingredients:[{name:'Mince',amount:'400',kcal:1000,protein:80,carbs:40,fat:60},{name:'Beans',amount:'200',kcal:200,protein:10,carbs:30,fat:1}]}]")
+    ev("state.todayLog=[]; var t=getTargets()[state.dayMode||'standard']||getTargets().standard; state.todayLog=[{name:'Meal',kcal:Math.max(0,Math.round(t.kcal-300)),protein:0,carbs:0,fat:0}]")
+    r = ev("mhSnackRecipes(mhTreatRoom())")
+    if not r or r[0]['f'] not in (0.5, 0.25) or r[0]['kcal'] > 300: f.add('BUG', f'19: recipe not scaled down to fit: {r}')
+    ev("state.todayLog=[]"); r = ev("mhSnackRecipes(mhTreatRoom())")
+    if not r or r[0]['f'] != 1: f.add('BUG', f'20: a roomy day should offer a whole portion: {r}')
+    ev("startTreatFlow()"); page.wait_for_timeout(300)
+    t = ev("document.getElementById('chatScroll').textContent")
+    if 'Recipes, one portion or less' not in t or 'Big Chilli' not in t or 'My snacks' not in t: f.add('BUG', '21: sections')
+    # search + one-time ask on the third snack from a food not on the list
+    ev("var L=loadLibrary(); L.push({name:'Cheese Cube',kcal:60,protein:4,carbs:0,fat:5,portion:'1 cube',categories:['dairy']}); saveLibrary(L); mhTreatStoreSave({added:[],removed:[],counts:{},asked:[]})")
+    ev("document.getElementById('mhSnackQ').value='cheese cu'; mhSnackSearch()"); page.wait_for_timeout(200)
+    if 'Cheese Cube' not in ev("document.getElementById('mhSnackFound').innerText"): f.add('BUG', '22: search')
+    n0 = ev("document.querySelectorAll('.chat-bubble').length")
+    for k in (1, 2):
+        ev("document.getElementById('mhSnackQ').value='cheese cu'; mhSnackSearch(); mhSnackLogFound(0)"); page.wait_for_timeout(300)
+    if 'Add it to my snacks' in ev("document.getElementById('chatScroll').textContent"): f.add('BUG', '23: asked too early')
+    ev("document.getElementById('mhSnackQ').value='cheese cu'; mhSnackSearch(); mhSnackLogFound(0)"); page.wait_for_timeout(300)
+    if ev("document.getElementById('chatScroll').textContent.split('Add it to my snacks').length - 1") != 1: f.add('BUG', '24: no ask on the third')
+    ev("[...document.querySelectorAll('#chatScroll button')].find(b=>b.innerText==='Add to my snacks').click()")
+    if 'Cheese Cube' not in ev("mhTreatNames()"): f.add('BUG', '25: Add did not put it on my snacks')
+    ev("mhTreatRemove('Cheese Cube'); mhTreatStoreSave(Object.assign(mhTreatStore(),{counts:{}}))")
+    for k in range(4): ev("document.getElementById('mhSnackQ').value='cheese cu'; mhSnackSearch(); mhSnackLogFound(0)"); page.wait_for_timeout(200)
+    if ev("document.getElementById('chatScroll').textContent.split('Add it to my snacks').length - 1") != 1: f.add('BUG', '26: asked again after it had been asked once')
     # log + full day
     ev("window._mhTreatRows=['Biltong']; mhTreatLog(0)"); page.wait_for_timeout(400)
     if ev("state.todayLog.some(e=>/Biltong/i.test(e.name||e.description||''))") is not True: f.add('BUG', '14: Log it')

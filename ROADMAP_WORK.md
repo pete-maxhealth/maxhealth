@@ -599,6 +599,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - Cocktails and lighter swaps (playlist: Logging; tour floor: ?)
 - Recipe swaps for your goal (playlist: Recipes and cooking; tour floor: ?)
 - A smarter weather tile: what the day means for your exercise (playlist: Move; tour floor: ?)
+- Snacks: your own go-to list, recipes scaled to fit, and it learns your favourites (playlist: Log; tour floor: ?)
 
 ## User guide still to update
 - Phone setup backup: no guide keyword set
@@ -618,8 +619,6 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - Items sold in more than one shop: no guide keyword set
 - Usual portions for a food: no guide keyword set
 - Reminders: a nudge to log, drink, take supplements or confirm a planned meal: no guide keyword set
-- Drinks, with and without alcohol: user guide has no "drinks"
-- Cocktails and lighter swaps: user guide has no "cocktails"
 - Recipe swaps for your goal: user guide has no "recipe swaps"
 
 ## Translations still to add (lang packs)

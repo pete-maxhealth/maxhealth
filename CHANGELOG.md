@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1656 (7 Dec 2026)
+**Treats and Snack ideas become one: Snacks (Pete).** The Log chip is now "Snacks". It shows your own snacks first (sweet and savoury foods join by themselves; ✕ removes, "Add back" undoes), then recipes cut down to one portion or less (quarter steps, never less than a quarter) so they fit what is left today, then a search for any other food. A food logged as a snack from here three times that is not on your list gets one question: add it to my snacks? It is asked once per food, whatever you answer. "More snack ideas" runs the existing suggester. Same Log it button and row everywhere. [roadmap:snacks]
+Tests: p657 extended (scaling, search, ask once); rendered at 360px. Rollback: branch backup/pre-v3.10.1656.
+
 ## v3.10.1655 (7 Dec 2026)
 **Shorter Log chips so all five show (Pete's phone screenshot, his labels).** The Log chip row scrolled sideways and cut the third chip off. Labels are now Meal idea, Balance macros, Treats, Keto check (Target check when keto is off) and Summary. Only the chip text changed: the flows, their headings and the treat question in the chat are as before.
 Tests: p08 updated; p586, p657 re-run; rendered at 360px. Rollback: branch backup/pre-v3.10.1655.
