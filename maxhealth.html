@@ -6974,7 +6974,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1664'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1665'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -8170,6 +8170,10 @@ function canonicalBrand(matched) {
   return matched.replace(/'s$/, '').replace(/s$/, '');
 }
 
+// v3.10.1665 (Pete, 7 Dec): a MAKER's brand (Heinz, Kellogg's, Warburtons) is the same product in every shop, so it never gets a "(Shop)" suffix and is not split by shop.
+// Only a shop's own-label line (Asda baked beans, Tesco Finest) is a different product per shop. A starting set; a maker that is not listed keeps the safe default (one product per shop, mergeable by hand).
+const MH_MAKER_BRANDS = ['heinz','kelloggs','kellogg','warburtons','hovis','kingsmill','allinson','cadbury','cadburys','nestle','nescafe','walkers','weetabix','quorn','birds eye','mcvities','mcvitie','muller','danone','activia','yeo valley','flora','anchor','lurpak','kerrygold','philadelphia','president','branston','napolina','batchelors','bisto','oxo','knorr','marmite','bovril','nutella','ferrero','mars','snickers','twix','kitkat','mccain','young\'s','youngs','john west','princes','green giant','dolmio','ragu','loyd grossman','uncle bens','ben\'s original','tilda','sharwoods','patak\'s','pataks','old el paso','jacobs','tyrrells','pringles','doritos','hula hoops','mattessons','richmond','wall\'s','walls','hellmann\'s','hellmanns','colmans','tabasco','ryvita','alpro','oatly','innocent','tropicana','robinsons','ribena','coca-cola','coca cola','pepsi','schweppes','fever-tree','twinings','pg tips','tetley','yorkshire tea','lavazza','douwe egberts','kenco','carte noire','bertolli','filippo berio','cathedral city','pilgrims choice','babybel','laughing cow','dairylea','arla','cravendale','stork','utterly butterly','clover','pukka','birdseye','chicago town','goodfella\'s','fray bentos','spam','shreddies','cheerios','alpen','jordans','dorset cereals','nairns','myprotein','optimum nutrition'];
+function mhIsMakerBrand(name) { const t = ' ' + String(name || '').toLowerCase().replace(/[\u2019\u2018`]/g, "'").replace(/[^a-z0-9' -]/g, ' ').replace(/\s+/g, ' ').trim() + ' ', u = t.replace(/'/g, ''); return MH_MAKER_BRANDS.some(b => { const bb = ' ' + b + ' ', cb = ' ' + b.replace(/'/g, '') + ' '; return t.includes(bb) || u.includes(cb) || t.includes(' ' + b + "s "); }); }
 // Nicest single canonical display form for each supermarket, used only when
 // a bare brand word is being extracted into its own "(Brand)" group by
 // normalizeFoodName() below - ordinary title-casing already handles correct
@@ -31871,7 +31875,7 @@ function mhVariantMatch(name, shopHint) {
   // v3.10.1664 (Pete, 7 Dec): Asda beans and Tesco beans are two products. A remembered link to a product that carries ANOTHER shop's name is not used for this shop;
   // the ordinary matching below then offers it as a choice (otherShop) and a new "(Shop)" product is the default.
   if (k in mem.link) { const lk = mem.link[k], ls = lk ? mhNameParts(lk).shop : '', hint = shopHint ? mhNameTidy(shopHint) : '';
-    if (!(lk && ls && hint && ls !== hint && !mhNameParts(name).shop)) return lk ? { pass: 0, name: lk, sure: true } : { pass: 0, sure: true, none: true, options: [] }; }
+    if (!(lk && ls && hint && ls !== hint && !mhNameParts(name).shop && !mhIsMakerBrand(name))) return lk ? { pass: 0, name: lk, sure: true } : { pass: 0, sure: true, none: true, options: [] }; }
   const known = mhShopKnown().map(x => Object.assign({ parts: mhNameParts(x.name) }, x)), me = mhNameParts(name), tidy = mhNameTidy(name); if (!me.shop && shopHint) me.shop = mhNameTidy(shopHint);
   const exact = known.filter(x => x.key === k || mhNameTidy(x.name) === tidy);
   if (exact.length === 1) return { pass: 1, name: exact[0].name, sure: true };
@@ -32282,7 +32286,7 @@ function mhOrdIsNew(track, shop) {
 // New names get the shop on the end, "Baked Beans (Asda)", the way shop variants of a food are already named. Anything already in your library keeps its name.
 function mhOrdName(r, d) { const t = String(r.track || r.name || '').trim(); if (!d || !d.suffix || !d.shop || /\([^)]*\)\s*$/.test(t)) return t;
   if (!mhOrdIsNew(t, d.shop)) { let m = null; try { m = mhVariantMatch(t, d.shop); } catch (_) {} if (m && m.sure && m.name && mhShopKey(m.name) !== mhShopKey(t)) return m.name; return t; }   // v3.10.1664: a match to "Baked Beans (Asda)" is stored under that name, never the bare one
-  return t + ' (' + d.shop + ')'; }
+  return mhIsMakerBrand(t) ? t : t + ' (' + d.shop + ')'; }
 function mhOrdPickCands(q, seed) {
   const names = new Map(); mhShopKnown().forEach(x => names.set(x.key, x.name)); Object.values(mhStockLoad().items).forEach(it => names.set(it.key, it.name));
   const sing = w => w.replace(/(ies)$/, 'y').replace(/(es|s)$/, ''), toks = t => mhNameTidy(t).split(' ').filter(x => x.length > 1).map(sing), want = toks(q || seed || ''), all = !!(q && q.trim()), out = [];
