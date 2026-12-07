@@ -8,7 +8,7 @@ with fresh_server() as root, sync_playwright() as pw:
     b = pw.chromium.launch(); errs = []; page = b.new_context(viewport={'width': 360, 'height': 640}, service_workers='block').new_page(); ev = page.evaluate
     page.on('pageerror', lambda e: errs.append(str(e)[:200])); page.on('dialog', lambda d: d.accept())
     page.goto('http://localhost:5757/'); page.wait_for_timeout(1200); ev("state.onboarded=true; saveState()"); ev("startDemoMode('doris')"); page.wait_for_timeout(2500)
-    if ev("document.getElementById('treatChip').innerText") != 'Snacks': f.add('BUG', '1: chip label')
+    if ev("document.getElementById('treatChip').innerText") != 'What next?': f.add('BUG', '1: chip label')
     ev("saveLibrary([{name:'Biltong',kcal:90,protein:18,carbs:1,fat:2,portion:'30g',categories:['savoury']},{name:'Big Cake',kcal:900,protein:5,carbs:100,fat:40,portion:'1 slice',categories:['sweet']},{name:'Salted Peanuts',kcal:170,protein:7,carbs:5,fat:14,portion:'30g',categories:['savoury']},{name:'Whey',kcal:120,protein:25,carbs:2,fat:2,portion:'30g',categories:['protein']}])")
     ev("window._mhTreatsDemo=null; window._demoRecipeSession=[]; state.todayLog=[]; state.history=[]")
     if sorted(ev("mhTreatNames()")) != ['Big Cake','Biltong','Salted Peanuts']: f.add('BUG', '2: categorised items not automatic')

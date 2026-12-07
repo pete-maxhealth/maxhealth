@@ -3379,9 +3379,7 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
          already correctly handles food, questions, water, EOD, and recipes
          from a single entry point regardless of any mode. -->
     <div class="quick-btns" id="quickBtnsLog">
-      <div class="quick-btn" style="border-color:#60a5fa;" onclick="startNextMealFlow()">Meal idea</div>
-      <div class="quick-btn" style="border-color:#f97316;" onclick="startBalanceMacrosFlow()">Balance macros</div>
-      <div class="quick-btn" id="treatChip" style="border-color:#ec4899;" onclick="startTreatFlow()">Snacks</div>
+      <div class="quick-btn" id="treatChip" style="border-color:#60a5fa;" onclick="startWhatNextFlow()">What next?</div>
       <div class="quick-btn" id="ketosisCheckChip" style="border-color:var(--green);" onclick="quickPrompt('ketosis check')">Keto check</div>
       <div class="quick-btn" style="border-color:var(--accent);" onclick="quickPrompt('show today summary')">Summary</div>
     </div>
@@ -6976,7 +6974,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1657'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1658'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -20346,7 +20344,7 @@ const SITE_SEARCH_SETTINGS = [
   // not just "Ask AI" specifically, the whole tab and all its sections
   // were unsearchable. Found via a real report: searching "AI" turned up
   // nothing despite the Ask AI button existing right there in Reports.
-  { label: 'Snacks (Log)', key: 'log-treat', subtab: 'foods', tab: 'log', wrapId: 'treatChip', keywords: 'snack snacks treat treats sweet savoury chocolate crisps biltong peanuts recipe portion room left today own list' },
+  { label: 'What next? Meal idea, Balance macros, Snacks (Log)', key: 'log-treat', subtab: 'foods', tab: 'log', wrapId: 'treatChip', keywords: 'meal idea balance macros what next suggest snack snacks treat treats sweet savoury chocolate crisps biltong peanuts recipe portion room left today own list' },
   { label: 'Ask AI (Reports)', key: 'rpt-askai', subtab: 'reports', tab: 'insights', keywords: 'ask AI question full summary interpret findings claude gpt anthropic openai' },
   { label: 'Period Analysis Summary', key: 'rpt-summary', subtab: 'reports', tab: 'insights', keywords: 'overview stats report trend analysis' },
   { label: 'Insights & what moves what (Reports)', key: 'rpt-insights-box', subtab: 'reports', tab: 'insights', wrapId: 'rpt-insights-wrap', keywords: 'patterns findings observations what seems to move what outcomes associations sleep early stage' },
@@ -44210,6 +44208,18 @@ function mhTreatRoom() {
   const fatT = parseInt(localStorage.getItem('mh_target_fat')) || 0;
   return { kcal: Math.round((t.kcal || 0) + act - (tot.kcal || 0)), carbs: Math.round((t.carbs || 0) - (tot.carbs || 0)), carbsMatter: keto,
     protein: Math.max(0, Math.round((t.protein || 0) - (tot.protein || 0))), fat: keto && fatT ? Math.max(0, Math.round(fatT - (tot.fat || 0))) : 0 };
+}
+// What next? (v3.10.1658, Pete 7 Dec): Meal idea, Balance macros and Snacks answer one question with a different person steering, so they share one chip.
+// The day's gap is said once at the top; each option says in one line who does the choosing. The three flows underneath are unchanged.
+function startWhatNextFlow() {
+  addBubble(mhLangT('What next?'), 'user');
+  const room = mhTreatRoom(), k = room.kcal, bits = [room.protein > 0 ? mhLangT('{0} g protein to go.').replace('{0}', room.protein) : '', room.fat > 0 ? mhLangT('{0} g fat to go.').replace('{0}', room.fat) : '', room.carbsMatter ? mhLangT('{0} g carbs left.').replace('{0}', room.carbs) : ''].filter(Boolean).join(' ');
+  const head = k <= 0 ? mhLangT('Today is full, which means you have fed yourself well. Snacks keep until tomorrow.') : mhLangT('Yes, there is room: {0} kcal left today.').replace('{0}', k) + (bits ? ' ' + bits : '');
+  const opt = (fn, t, d, col) => `<button onclick="this.closest('.chat-bubble').querySelectorAll('button').forEach(b=>b.disabled=true);${fn}" style="display:block;width:100%;text-align:left;margin-top:8px;padding:10px 12px;background:var(--surface2);border:1px solid ${col};border-radius:10px;color:var(--text);cursor:pointer;"><div style="font-size:14px;font-weight:700;">${t}</div><div style="font-size:12px;color:var(--text3);margin-top:2px;">${d}</div></button>`;
+  addBubble(`<div style="font-weight:600;">${head}</div>`
+    + opt('startNextMealFlow()', mhLangT('I choose'), mhLangT('Pick the categories you fancy and I will build a meal from your library.'), '#60a5fa')
+    + opt('startBalanceMacrosFlow()', mhLangT('You choose'), mhLangT('Find me something that fits what is left, from my ingredients and recipes.'), '#f97316')
+    + opt('startTreatFlow()', mhLangT('My snacks'), mhLangT('My own go-to snacks and recipes, sized to fit or to close a gap.'), '#ec4899'), 'system');
 }
 // Snacks (v3.10.1656, gap-filling v3.10.1657): one place for "something small", either to fit under what is left or to close a gap to your targets (protein most often).
 // Every row has a portion stepper (quarters, up to 4x) so a favourite like whey and cream can be sized to the gap; the starting portion is the one that comes closest to the protein still to go without breaking the calorie (and carb) room.
