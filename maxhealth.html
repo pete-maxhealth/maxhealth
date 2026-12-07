@@ -6974,7 +6974,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1645'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1646'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -57115,6 +57115,7 @@ const DEMO_PERSONAS = [
   },
   {
     id: 'alex', name: 'Alex', age: 29, sex: 'male', height: 180,
+    drinksStyle: (dow, i) => [['Coffee with semi-skimmed milk (225ml coffee, 25ml milk)', 1, '08:30'], ['Pepsi Max (330ml can)', dow % 2 ? 1 : 0, '15:00']].filter(x => x[1]).concat(dow === 5 || dow === 6 ? [['Stella Artois (pint)', 2, '20:00']] : dow === 3 ? [['Lager, 5% (330ml bottle)', 1, '19:30']] : []),
     demoTheme: { base: 'carbon', accent: '#f59e0b', visualTheme: 'forge' },
     condition: 'recomp', goal: 'gain', carbStyle: 'moderate',
     weight: 76.0, startWeight: 74.8, weightGoalLow: 78, weightGoalHigh: 80,
@@ -57335,6 +57336,7 @@ const DEMO_PERSONAS = [
   // on for the most ordinary kind of user, not a clinical edge case.
   {
     id: 'karen', name: 'Karen', age: 41, sex: 'female', height: 166,
+    drinksStyle: (dow, i) => [['Tea with semi-skimmed milk (225ml tea, 25ml milk)', 2, '10:00'], ['Diet Coke (330ml can)', dow % 3 === 0 ? 1 : 0, '15:30']].filter(x => x[1]).concat(dow === 3 || dow === 6 ? [['White wine, dry 12% (175ml)', dow === 6 ? 2 : 1, '20:00']] : []),
     demoTheme: { base: 'slate', accent: '#818cf8', visualTheme: 'none' },
     condition: 'general', goal: 'lose', carbStyle: 'moderate',
     weight: 79.5, startWeight: 79.8, weightGoalLow: 68, weightGoalHigh: 70,
@@ -57829,6 +57831,17 @@ function generateDemoHistoryForPersona(persona, days) {
       time: ['08:00','13:00','19:00','16:00'][idx] || '16:00',
       id: `demo_${persona.id}_${i}_${idx}`,
     }));
+    // Sample drinks (v3.10.1646, demo only): a persona with drinksStyle gets a believable week of drinks from the starter drink list, so the Drinks card, water from drinks, the weekly alcohol chart and the reports all show working in the demo.
+    if (persona.drinksStyle) {
+      try {
+        const dow = d.getDay(), plan = persona.drinksStyle(dow, i), pool = mhPoolDrinks();
+        plan.forEach((pl, k) => {
+          const x = pool.find(q => q.name === pl[0]); if (!x) return;
+          const ml = parseFloat(x.portion) || 0, n = pl[1] || 1;
+          log.push({ name: x.name, description: x.name, kcal: x.kcal * n, protein: x.protein * n, carbs: Math.round(x.carbs * n * 10) / 10, fat: (x.fat || 0) * n, amount: (ml * n) + 'ml', time: pl[2] || '19:30', id: `demo_${persona.id}_${i}_d${k}`, items: [{ name: x.name, amount: (ml * n) + 'ml' }], ...(x.water === 'yes' ? { waterMl: ml * n } : {}) });
+        });
+      } catch (_) {}
+    }
     // Sample micronutrient figures (demo only): the snack carries none, so the Nutrient cover shows an honest "figure on N of M days" and a minimum, not a full picture.
     log.forEach((it, idx) => {
       if (idx >= 3) return;

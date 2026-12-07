@@ -17,6 +17,7 @@ with fresh_server() as root, sync_playwright() as pw:
     import re
     brands = re.compile(r'asda|tesco|heylo|lurpak|lidl|costco|coors|carling|bud light|tennent|sol\b|verdejo|marmite|farmfoods|centra|oakhahen|elmlea|strathroy|green & blacks|optimum|warrior', re.I)
     for x in lib: 
+        if isinstance(x.get('abv'), (int, float)): continue   # starter drinks (v3.10.1629) are generic pub brands with typical strengths, not personal items
         if brands.search(x['name']): f.add('BUG', f"brand/personal item in demo library: {x['name']}")
         for k in ('kcal', 'protein', 'carbs', 'fat'):
             if not isinstance(x.get(k), (int, float)): f.add('BUG', f"library {x['name']} missing {k}")

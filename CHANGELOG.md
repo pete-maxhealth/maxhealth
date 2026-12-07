@@ -2,6 +2,12 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1646 (7 Dec 2026)
+**Alex and Karen demo weeks now carry drinks.** Alex: a coffee with milk most days, a Pepsi Max every other day, two pints of Stella on Friday and Saturday and a bottle on Wednesday. Karen: two teas a day, a Diet Coke every third day, a glass of white wine on Wednesday and two on Saturday. Taken from the starter drink list, so figures, strengths and water-from-drinks match the app. The Drinks card, DRINKS AI line, Weekly alcohol chart, Compare Two Periods row and reports all show working in the demo. Other personas are unchanged.
+Also: p152 (demo library clean) was failing since v3.10.1629 on "Coors Light (pint)" from the starter drinks; it now skips starter drinks (generic pub brands with typical strengths, not personal items).
+Tests: new p652; p147, p152, p153, p155, p164, p168-p172 pass. Seen rendered at 360px.
+Rollback: branch backup/pre-v3.10.1646 (revert the release commit).
+
 ## v3.10.1645 (7 Dec 2026)
 **Compare Two Periods: Alcohol units / week.** A new row (and a line in the AI read of the comparison) giving alcohol units a week for each period, from the strength set in the Library, averaged over logged days. It appears only when either period has alcohol; a period with none shows 0.0 when the other has some, and nothing shows when neither does. Drinks with no strength set add no units, as everywhere else. No drink names in the AI text.
 Tests: new p651; p51, p82, p530, p535 pass.
