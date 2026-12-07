@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1667 (8 Dec 2026)
+**Show or hide the two Log chips (ships-with checklist for What next?).** Settings > Manage > "Log chips" has a switch each for What next? and Saved prompts. Hidden chips are only hidden, nothing is deleted; both hidden removes the empty row. The section has the same position, up/down and eye controls as every other Settings section, appears in the Me & targets filter pill and in the settings search, and has strings in all 8 languages. Default: both shown. [roadmap:snacks]
+Tests: new p665 (default shown, hide each, both hidden, reload, show again, switches reflect state); p658, p659, p567, p568, p119, p50, p72, p586 re-run; rendered at 360px light and dark. Rollback: branch backup/pre-v3.10.1667.
+
 ## v3.10.1666 (8 Dec 2026)
 **Your snack list reaches the AI context.** The context block the AI coach gets now carries a line with your own go-to snacks (up to 12), so a suggestion starts from foods you chose. The snack list was already in the full backup and restore (every saved setting is; checked, test p664). It is not in the clinician/carer share, which stays opt-in only: nothing is shared by default. [roadmap:snacks]
 Tests: new p664 (context line appears, no line when the list is empty, list in the backup, comes back); p176, p181, p183, p383, p657 re-run. Rollback: branch backup/pre-v3.10.1666.
