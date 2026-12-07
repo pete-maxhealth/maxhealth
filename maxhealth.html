@@ -6974,7 +6974,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1662'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1663'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -44228,7 +44228,10 @@ function mhTreatRoom() {
   const act = (getActivities() || []).filter(a => a.enabled).reduce((s, a) => s + calcActivityKcal(a), 0);
   let keto = false; try { keto = isKetogenicCondition(); } catch (_) {}
   const fatT = parseInt(localStorage.getItem('mh_target_fat')) || 0;
-  return { kcal: Math.round((t.kcal || 0) + act - (tot.kcal || 0)), carbs: Math.round((t.carbs || 0) - (tot.carbs || 0)), carbsMatter: keto,
+  let tdee = parseInt(localStorage.getItem('mh_tdee')) || 0; if (!tdee) { try { tdee = (getCurrentTDEE() || {}).tdee || 0; } catch (_) {} }
+  const cond = localStorage.getItem('mh_condition') || 'general';
+  return { goal: localStorage.getItem('mh_goal') || 'maintain', targetKcal: Math.round((t.kcal || 0) + act), eaten: Math.round(tot.kcal || 0), maintKcal: tdee ? tdee + act : 0, carbPrimary: keto || /diabetes/.test(cond),
+    kcal: Math.round((t.kcal || 0) + act - (tot.kcal || 0)), carbs: Math.round((t.carbs || 0) - (tot.carbs || 0)), carbsMatter: keto,
     protein: Math.max(0, Math.round((t.protein || 0) - (tot.protein || 0))), fat: keto && fatT ? Math.max(0, Math.round(fatT - (tot.fat || 0))) : 0 };
 }
 // What next? (v3.10.1658, Pete 7 Dec): Meal idea, Balance macros and Snacks answer one question with a different person steering, so they share one chip.
@@ -44266,16 +44269,31 @@ function mhSnackRecipeBase(r) {
   return { kind: 'recipe', id: r.id, name: r.name, portion: '', kcal: sum('kcal') / sv, protein: sum('protein') / sv, carbs: sum('carbs') / sv, fat: sum('fat') / sv };
 }
 function mhSnackRecipes() { try { return loadRecipes().filter(r => r && r.id && !r.isDrink && (r.ingredients || []).length).map(mhSnackRecipeBase).filter(b => b.kcal > 0); } catch (_) { return []; } }
+// Green fits; amber goes over but does not work against your goal; red does (Pete, 7 Dec). Nothing is ever blocked, the colour is the information.
+// Red: breaks the primary concern (carb ceiling on keto or diabetes), or takes the day above what you burn (a surplus, so weight gain). Amber: over the calorie target but not a surplus on a lose goal, a small overshoot on maintain, any overshoot on a gain goal.
+function mhSnackSeverity(kc, cb, room) {
+  if (room.carbPrimary && Number.isFinite(room.carbs) && cb > room.carbs) return { level: 'red', why: mhLangT('{0} g over your carb ceiling').replace('{0}', Math.round((cb - room.carbs) * 10) / 10) };
+  const after = room.eaten + kc, over = after - room.targetKcal;
+  if (over <= 0) return { level: 'green' };
+  const o = Math.round(over);
+  if (room.goal === 'lose') {
+    if (room.maintKcal && after > room.maintKcal) return { level: 'red', why: mhLangT('{0} kcal over, above what you burn: that adds weight').replace('{0}', o) };
+    if (!room.maintKcal && over > room.targetKcal * 0.1) return { level: 'red', why: mhLangT('{0} kcal over today').replace('{0}', o) };
+    return { level: 'amber', why: mhLangT('{0} kcal over, still under what you burn: slows loss, no gain').replace('{0}', o) };
+  }
+  if (room.goal === 'maintain') return after > room.targetKcal * 1.05 ? { level: 'red', why: mhLangT('{0} kcal over: more than maintenance').replace('{0}', o) } : { level: 'amber', why: mhLangT('{0} kcal over, a small overshoot').replace('{0}', o) };
+  return { level: 'amber', why: mhLangT('{0} kcal over today').replace('{0}', o) };
+}
 function mhSnackRowHtml(i) {
   const r = window._mhSnackRows[i], b = r.base, m = r.m, room = r.room, esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const kc = Math.round(b.kcal * m), pr = Math.round(b.protein * m * 10) / 10, cb = Math.round(b.carbs * m * 10) / 10, ft = Math.round(b.fat * m * 10) / 10, fits = mhSnackFits(kc, cb, room), cm = room.carbsMatter;
-  let why = fits ? mhLangT('Fits: leaves {0} kcal').replace('{0}', room.kcal - kc) + (cm ? ' · ' + mhLangT('{0} g carbs').replace('{0}', Math.round((room.carbs - cb) * 10) / 10) : '')
-    : (kc > room.kcal ? mhLangT('{0} kcal over today').replace('{0}', kc - room.kcal) : mhLangT('{0} g carbs over your ceiling').replace('{0}', Math.round((cb - room.carbs) * 10) / 10));
-  if (fits && room.protein > 0 && pr > 0) why += ' · ' + mhLangT('{0} of {1} g protein to go').replace('{0}', Math.round(pr)).replace('{1}', room.protein);
+  const kc = Math.round(b.kcal * m), pr = Math.round(b.protein * m * 10) / 10, cb = Math.round(b.carbs * m * 10) / 10, ft = Math.round(b.fat * m * 10) / 10, cm = room.carbsMatter, sev = mhSnackSeverity(kc, cb, room);
+  let why = sev.level === 'green' ? mhLangT('Fits: leaves {0} kcal').replace('{0}', room.kcal - kc) + (cm ? ' · ' + mhLangT('{0} g carbs').replace('{0}', Math.round((room.carbs - cb) * 10) / 10) : '') : sev.why;
+  if (sev.level !== 'red' && room.protein > 0 && pr >= 1) why += ' · ' + mhLangT('{0} of {1} g protein to go').replace('{0}', Math.round(pr)).replace('{1}', room.protein);
+  const icon = { green: '✅', amber: '🟠', red: '🔴' }[sev.level], col = { green: 'var(--green)', amber: 'var(--yellow)', red: 'var(--red)' }[sev.level];
   const sub = b.kind === 'recipe' ? mhLangT('{0} portion').replace('{0}', mhSnackMul(m)) : mhSnackAmount(b, m);
   const rm = r.own ? `<span onclick="mhTreatRowToggle(${i}, this)" title="${mhLangT('Remove from my snacks')}" style="cursor:pointer;color:var(--text3);font-size:16px;padding:8px;min-width:24px;text-align:center;" data-on="1">✕</span>` : '';
   const stepBtn = (d, t, dis) => `<button onclick="mhSnackStep(${i},${d})" ${dis ? 'disabled' : ''} aria-label="${d > 0 ? 'More' : 'Less'}" style="min-width:36px;min-height:36px;border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:8px;font-size:18px;font-weight:700;cursor:pointer;${dis ? 'opacity:.4;' : ''}">${t}</button>`;
-  return `<div class="mh-treat-row" id="mhSnackRow${i}" style="padding:6px 0;border-top:1px solid var(--border);"><div style="display:flex;align-items:center;gap:8px;"><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;word-break:break-word;">${esc(b.name)}</div><div style="font-size:11px;color:var(--text3);">${esc(sub)}${sub ? ' · ' : ''}${kc} kcal · ${pr} g protein · ${cb} g carbs · ${ft} g fat</div><div style="font-size:11px;color:${fits ? 'var(--green)' : 'var(--text3)'};">${fits ? '✅ ' : '➖ '}${why}</div></div>${rm}</div><div style="display:flex;align-items:center;gap:8px;margin-top:4px;">${stepBtn(-1, '−', m <= 0.25)}<span style="min-width:34px;text-align:center;font-size:13px;font-weight:600;">${mhSnackMul(m)}×</span>${stepBtn(1, '+', m >= 4)}<span style="flex:1"></span>${fits ? `<button class="mh-snack-log" onclick="mhSnackLog(${i})" style="min-width:64px;min-height:40px;padding:6px 10px;background:var(--accent);color:var(--bg);border:none;border-radius:8px;font-weight:600;cursor:pointer;">${mhLangT('Log it')}</button>` : ''}</div></div>`;
+  return `<div class="mh-treat-row" id="mhSnackRow${i}" data-level="${sev.level}" style="padding:6px 0;border-top:1px solid var(--border);"><div style="display:flex;align-items:center;gap:8px;"><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;word-break:break-word;">${esc(b.name)}</div><div style="font-size:11px;color:var(--text3);">${esc(sub)}${sub ? ' · ' : ''}${kc} kcal · ${pr} g protein · ${cb} g carbs · ${ft} g fat</div><div style="font-size:11px;color:${col};">${icon} ${why}</div></div>${rm}</div><div style="display:flex;align-items:center;gap:8px;margin-top:4px;">${stepBtn(-1, '−', m <= 0.25)}<span style="min-width:34px;text-align:center;font-size:13px;font-weight:600;">${mhSnackMul(m)}×</span>${stepBtn(1, '+', m >= 4)}<span style="flex:1"></span><button class="mh-snack-log" onclick="mhSnackLog(${i})" style="min-width:64px;min-height:40px;padding:6px 10px;background:var(--accent);color:var(--bg);border:none;border-radius:8px;font-weight:600;cursor:pointer;">${mhLangT('Log it')}</button></div></div>`;
 }
 function mhSnackAddRow(base, room, own) { const rows = window._mhSnackRows || (window._mhSnackRows = []); rows.push({ base, room, own, m: mhSnackBestM(base, room, own) }); return rows.length - 1; }
 function mhSnackStep(i, d) { const r = window._mhSnackRows[i]; if (!r) return; r.m = Math.min(4, Math.max(0.25, r.m + d * 0.25)); const el = document.getElementById('mhSnackRow' + i); if (el) { const t = document.createElement('div'); t.innerHTML = mhSnackRowHtml(i); const n = t.firstElementChild; if (el.style.opacity) n.style.opacity = el.style.opacity; el.replaceWith(n); } }
@@ -44285,11 +44303,13 @@ function startTreatFlow() {
   const myFoods = mhTreatItems().map(mhSnackFoodBase), allRec = mhSnackRecipes(), myRec = allRec.filter(b => st.recipes.includes(b.id)), otherRec = allRec.filter(b => !st.recipes.includes(b.id));
   const mineIdx = [...myFoods, ...myRec].map(b => mhSnackAddRow(b, room, true));
   const recIdx = otherRec.map(b => mhSnackAddRow(b, room, false)).filter(i => mhSnackFits(window._mhSnackRows[i].base.kcal * 0.25, window._mhSnackRows[i].base.carbs * 0.25, room)).slice(0, 5);
-  const anyFit = [...mineIdx, ...recIdx].some(i => mhSnackFits(window._mhSnackRows[i].base.kcal * window._mhSnackRows[i].m, window._mhSnackRows[i].base.carbs * window._mhSnackRows[i].m, room));
+  const lv = [...mineIdx, ...recIdx].map(i => { const r = window._mhSnackRows[i]; return mhSnackSeverity(Math.round(r.base.kcal * r.m), Math.round(r.base.carbs * r.m * 10) / 10, room).level; });
+  const anyFit = lv.includes('green'), anyAmber = lv.includes('amber');
   const gapBits = [room.protein > 0 ? mhLangT('{0} g protein to go.').replace('{0}', room.protein) : '', room.fat > 0 ? mhLangT('{0} g fat to go.').replace('{0}', room.fat) : '', cm ? mhLangT('{0} g carbs left.').replace('{0}', room.carbs) : ''].filter(Boolean).join(' ');
-  const head = k <= 0 ? mhLangT('Today is full, which means you have fed yourself well. Snacks keep until tomorrow.')
+  const head = k <= 0 ? mhLangT('Today is full, which means you have fed yourself well. You can still log one: the colour says what it does to your goal.')
     : anyFit ? mhLangT('Yes, there is room: {0} kcal left today.').replace('{0}', k) + (gapBits ? ' ' + gapBits : '')
-    : mhLangT('Not quite today: nothing fits what is left ({0} kcal). Snacks keep until tomorrow.').replace('{0}', k);
+    : anyAmber ? mhLangT('Nothing fits cleanly ({0} kcal left), but the amber ones do not work against your goal.').replace('{0}', k)
+    : mhLangT('Not quite today: nothing fits what is left ({0} kcal). You can still log one: the colour says what it does to your goal.').replace('{0}', k);
   const sec = t => `<div style="font-size:12px;font-weight:600;margin:10px 0 0;">${t}</div>`, link = (fn, t) => `<span onclick="${fn}" style="font-size:12px;color:var(--accent);text-decoration:underline;cursor:pointer;margin-right:14px;">${t}</span>`;
   const mine = mineIdx.length ? sec(mhLangT('My snacks')) + mineIdx.map(mhSnackRowHtml).join('') : `<div style="font-size:12px;color:var(--text3);margin-top:6px;">${mhLangT('No snacks of your own yet. Anything you categorise as sweet or savoury joins by itself, or add one yourself.')}</div>`;
   const rec = recIdx.length ? sec(mhLangT('Recipes that fit')) + recIdx.map(mhSnackRowHtml).join('') : '';
