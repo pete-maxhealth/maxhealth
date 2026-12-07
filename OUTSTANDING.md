@@ -2,6 +2,11 @@
 
 ## 7 Dec 2026: positioning and Drinks (Pete, 09:14 and 09:26)
 
+- [x] 7 Dec afternoon shipped: v3.10.1633 drinks count toward water (hot and soft yes, alcohol no, per-drink setting); 1634 Food/Drinks/Both view on Trends and Compare; 1635 weather tile moved to Move + tappable heat in the Water headline; 1636 Add a drink; 1637 remove a saved portion pill (cross + Undo); 1638 fasting card names what restarted the fast; 1639 drinks line in the AI context. Weather demo mock: tools/video/demo_weather.py (4 UK seasons), test p640.
+- [ ] Drinks still to do: exported report (PDF/CSV) drinks line, carer/clinician share item (opt-in), Compare Two Periods drinks row (units), Karen and Alex weeks in the demo personas, Drinks video, cold-water tip for outdoor swimming below freezing, hot chocolate (needs Pete's tin label, add it as a Food), 0% brand drinks (labels).
+- [ ] Weather video: script updated for Move + heat tap + four seasons (WEATHER_VIDEO.md); needs filming (demo location + mocked forecast via demo_weather.py), male narrator, Move playlist.
+- [ ] Pete's checks on the real phone: weather tile on Move, Drinks card button size, Add a drink form, portion pill cross size, fasting 'restarted by' line.
+
 - [x] Drinks card on Today shipped v3.10.1632 (+/- per usual drink). Next: drinks in the Karen and Alex weeks, Compare row, scope choice, share, AI, video.
 - [ ] Drinks pack v3.10.1629 shipped (starter drinks, six groups, Clear sample data). Left for Drinks: groups are user-extendable (Pete: users add their own sub-categories; ours are a head start, explain in the guide), a drinks-only / food-only / food-and-drinks scope choice for the metrics, quick-log Drinks row, drinks in demo personas, 0% brands once labels are supplied, kept samples are not counted as stock until counted.
 - [x] Smarter weather tile shipped v3.10.1630/1631 (My exercise, finish-by, daylight, hide asks first, 8 languages). Left: video (script in WEATHER_VIDEO.md; needs a demo weather location and mocked forecast), AI context/report line, demo persona weather, pollen/air quality/tides, per-activity advice lines still English.
