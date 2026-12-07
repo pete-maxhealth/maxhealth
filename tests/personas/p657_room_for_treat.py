@@ -41,6 +41,8 @@ with fresh_server() as root, sync_playwright() as pw:
     if ev("loadLibrary().find(x=>x.name==='Whey').useCount") != 1: f.add('BUG', '10c: useCount')
     ev("var Lb=loadLibrary(); Lb.push({name:'Protein Bar',kcal:200,protein:20,carbs:5,fat:8,portion:'1 bar',categories:['protein']}); saveLibrary(Lb); window._mhSnackRows=[]; mhSnackAddRow(mhSnackFoodBase(Lb[Lb.length-1]), mhTreatRoom(), false)")
     if ev("window._mhSnackRows[0].m") > 1: f.add('BUG', '10d: a suggested (not on my list) item must start at one portion or less')
+    ev("window._mhSnackRows=[]; mhSnackAddRow(mhSnackFoodBase({name:'Choc',kcal:170,protein:2,carbs:10,fat:12,portion:'30g'}), mhTreatRoom(), true)")
+    if ev("window._mhSnackRows[0].m") != 1: f.add('BUG', '10e: a food with almost no protein must start at one portion, not be sized to the protein gap')
     # recipes: crackers and cheese; fit rules; tick into my snacks
     ev("window._demoRecipeSession=[{id:'rx1',name:'Crackers And Cheese',servings:2,ingredients:[{name:'Crackers',amount:'40',kcal:160,protein:3,carbs:25,fat:5},{name:'Cheese',amount:'60',kcal:240,protein:15,carbs:1,fat:20}]},{id:'rx2',name:'Huge Pie',servings:1,ingredients:[{name:'Pie',amount:'800',kcal:20000,protein:50,carbs:300,fat:200}]}]")
     ev("state.todayLog=[]; window._mhSnackRows=[]; startTreatFlow()"); page.wait_for_timeout(300)

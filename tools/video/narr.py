@@ -38,6 +38,9 @@ CHAINS = {'chain1_idea_to_plate': 'Charon', 'chain2_receipt_to_nutrition': 'Iape
           'chain5_watch_to_today': 'Charon', 'chain6_cook_once_eat_twice': 'Iapetus', 'chain7_week_to_conversation': 'Charon', 'chain8_safe_in_your_pocket': 'Iapetus'}
 MALE_NARRATOR.update(CHAINS); SWAP |= set(CHAINS)
 
+# 7 Dec 2026: the What next? / My snacks clip (new, so a male narrator; Charon and Iapetus alternate).
+MALE_NARRATOR['snacks'] = 'Charon'; SWAP.add('snacks')
+
 
 def swapped(clip):
     return clip in SWAP

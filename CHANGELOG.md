@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1662 (7 Dec 2026)
+**Snack starting portions only chase the protein gap when the food can help it (found filming the snacks clip).** Dark chocolate (2 g protein) started at 2x because bigger was "closer" to a 45 g gap. Gap-sizing now applies only to a food with at least 5 g protein per portion and at least a fifth of the gap; everything else starts at one portion (the stepper is unchanged).
+Tests: p657 extended. Rollback: branch backup/pre-v3.10.1662.
+
 ## v3.10.1661 (7 Dec 2026)
 **Fat / protein / carbs share of calories on the Today ketosis card (Pete: "yes with the line").** The line the old Ketosis check chip printed now sits under the Ketosis badge: "Share of calories — Fat 85% · Protein 15% · Carbs 4% ✓ ketogenic", green at 65%+ fat, otherwise it says to aim for 65%+. Keto users only, and only once more than 200 kcal is logged. 8 languages.
 Tests: new p660; p08, p586 re-run. Rollback: branch backup/pre-v3.10.1661.
