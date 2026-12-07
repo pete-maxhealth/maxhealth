@@ -6928,7 +6928,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1625'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1626'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -57814,7 +57814,9 @@ function closeDemoPersonaPicker() {
 // everything new (grams by time of day, meal times and food names, treatment sessions) is OFF until switched on. Nothing leaves the device until a link is made and sent by the person.
 const MH_SHARE_ITEMS = [
   ['totals', 'Daily totals (calories, protein, carbs, fat)', true, 'always'], ['weight', 'Weight', true], ['exercise', 'Exercise minutes', true], ['workouts', 'Workout sessions (kind, date, minutes and distance, last 30 days)', false], ['sleep', 'Sleep', true],
-  ['timing', 'Grams by time of day (no food names)', false], ['meals', 'Meal times and food names (last 10 days)', false], ['treat', 'Treatment sessions (name, date and time)', false], ['supps', 'Supplements (name, dose and when; not what you took each day)', false], ['nutrients', 'Nutrient cover (average a day of fibre, iron and more; no food names)', false], ['digest', 'Summary lines (what changed this week, in words; no food names)', false]];
+  ['timing', 'Grams by time of day (no food names)', false], ['meals', 'Meal times and food names (last 10 days)', false], ['treat', 'Treatment sessions (name, date and time)', false], ['supps', 'Supplements (name, dose and when; not what you took each day)', false], ['nutrients', 'Nutrient cover (average a day of fibre, iron and more; no food names)', false], ['digest', 'Summary lines (what changed this week, in words; no food names)', false], ['coach', 'Coach note (the latest one, as written; it can mention foods and times)', false]];
+// The Coach item is only offered where there is a Coach note to share (v3.10.1626).
+function mhShareItemShown(k) { if (k !== 'coach') return true; try { return mhCoachNotes().some(n => n && n.parts && !n.sample); } catch (_) { return false; } }
 const MH_SHARE_ROLES = [
   ['carer', 'Carer or family', ['weight', 'exercise', 'sleep']], ['clin', 'Clinician', ['weight', 'exercise', 'sleep', 'timing']],
   ['diab', 'Diabetes team', ['weight', 'timing', 'meals']], ['onc', 'Oncology team', ['weight', 'sleep', 'treat', 'meals', 'supps']], ['pt', 'PT or coach', ['weight', 'exercise', 'sleep', 'timing']]];
@@ -57826,8 +57828,8 @@ function mhShareSave(p) { try { localStorage.setItem('mh_share_prefs', JSON.stri
 function mhShareRole(k) { const r = MH_SHARE_ROLES.find(x => x[0] === k); if (!r) return; const p = { role: k, items: {} }; MH_SHARE_ITEMS.forEach(i => { p.items[i[0]] = i[0] === 'totals' || r[2].includes(i[0]); }); mhShareSave(p); mhShareRender(); }
 function mhShareToggle(k, on) { const p = mhSharePrefs(); p.items[k] = !!on; p.role = ''; mhShareSave(p); mhShareRender(); }
 function mhShareSummaryText(p) {
-  p = p || mhSharePrefs(); const on = MH_SHARE_ITEMS.filter(i => p.items[i[0]]).map(i => i[1].replace(/ \(.*\)$/, '').toLowerCase());
-  const off = MH_SHARE_ITEMS.filter(i => !p.items[i[0]]).map(i => i[1].replace(/ \(.*\)$/, '').toLowerCase());
+  p = p || mhSharePrefs(); const on = MH_SHARE_ITEMS.filter(i => mhShareItemShown(i[0]) && p.items[i[0]]).map(i => i[1].replace(/ \(.*\)$/, '').toLowerCase());
+  const off = MH_SHARE_ITEMS.filter(i => mhShareItemShown(i[0]) && !p.items[i[0]]).map(i => i[1].replace(/ \(.*\)$/, '').toLowerCase());
   return 'Shows: ' + on.join(', ') + '.' + (off.length ? ' Not shown: ' + off.join(', ') + '.' : '');
 }
 function mhShareRender() {
@@ -57835,7 +57837,7 @@ function mhShareRender() {
   const p = mhSharePrefs();
   const oncOk = mhOncContext(p.role === 'onc');
   r.innerHTML = MH_SHARE_ROLES.filter(x => x[0] !== 'onc' || oncOk).map(x => '<button type="button" class="hist-filter-btn' + (p.role === x[0] ? ' active' : '') + '" data-role="' + x[0] + '" onclick="mhShareRole(this.dataset.role)">' + x[1] + '</button>').join('');
-  it.innerHTML = MH_SHARE_ITEMS.map(i => '<label style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text2);cursor:pointer;"><input type="checkbox" data-k="' + i[0] + '" ' + (p.items[i[0]] ? 'checked' : '') + (i[3] === 'always' ? ' disabled' : '') + ' onchange="mhShareToggle(this.dataset.k,this.checked)" style="width:16px;height:16px;flex:0 0 16px;accent-color:var(--green);">' + i[1] + (i[3] === 'always' ? ' <span style="font-size:11px;color:var(--text3);">(always)</span>' : '') + '</label>').join('');
+  it.innerHTML = MH_SHARE_ITEMS.filter(i => mhShareItemShown(i[0])).map(i => '<label style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text2);cursor:pointer;"><input type="checkbox" data-k="' + i[0] + '" ' + (p.items[i[0]] ? 'checked' : '') + (i[3] === 'always' ? ' disabled' : '') + ' onchange="mhShareToggle(this.dataset.k,this.checked)" style="width:16px;height:16px;flex:0 0 16px;accent-color:var(--green);">' + i[1] + (i[3] === 'always' ? ' <span style="font-size:11px;color:var(--text3);">(always)</span>' : '') + '</label>').join('');
   if (sm) sm.textContent = mhShareSummaryText(p);
 }
 // Shows the carer page exactly as the link will, before the person sends it (v3.10.1281). Same page, same link; nothing leaves the device.
@@ -57899,9 +57901,10 @@ function generateCarerLink() {
   if (sp.items.supps) { try { payload.supps = loadSupplementDefs().filter(x => x && x.active !== false && x.name).slice(0, 40).map(x => [String(x.name).slice(0, 40), String(x.dose || '').slice(0, 30), (Array.isArray(x.periods) ? x.periods : []).slice(0, 4).map(q => String(q).slice(0, 14)).join(', ')]); } catch (_) {} }
   if (sp.items.treat) { try { const defs = loadTreatmentDefs(), lo = last30.length ? last30[last30.length - 1].date : '', dset = new Set(last30.map(d => d.date)); payload.treat = loadTreatmentLog().filter(x => x && dset.has(x.date)).slice(-40).map(x => { const d = defs.find(q => q.id === x.treatmentId); return [x.date, String((d && d.name) || 'Treatment').slice(0, 30), String(x.time || '')]; }); } catch (_) {} }
 
+  if (sp.items.coach) { try { const cn = mhCoachNotes().find(n => n && n.parts && !n.sample); if (cn) payload.coach = { t: cn.t, n: cn.cov ? cn.cov.n : 0, p: cn.parts.slice(0, 4).map(x => String(x || '').slice(0, 700)) }; } catch (_) {} }
   if (sp.items.digest) { try { payload.digest = mhDigestLines(true).slice(0, 8).map(l => String(l.text).slice(0, 200)); } catch (_) {} }
   // v3.10.1321: which items were switched off (keys only, no data) so the carer's page can say what it does not show and to ask the person
-  payload.off = MH_SHARE_ITEMS.filter(i => !sp.items[i[0]]).map(i => i[0]);
+  payload.off = MH_SHARE_ITEMS.filter(i => mhShareItemShown(i[0]) && !sp.items[i[0]]).map(i => i[0]);
   // Whole payload lives in the URL hash fragment (never sent to any server -
   // hash fragments aren't transmitted in HTTP requests), base64-encoded so
   // it's a single opaque URL-safe token. This is the exact inverse of
