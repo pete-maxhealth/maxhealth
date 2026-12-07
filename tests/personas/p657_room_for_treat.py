@@ -18,6 +18,7 @@ with fresh_server() as root, sync_playwright() as pw:
     t = ev("document.getElementById('chatScroll').textContent")
     if 'Yes, there is room' not in t: f.add('BUG', f'3: no positive header')
     if 'Biltong' not in t or 'Big Cake' not in t: f.add('BUG', '4: treats not listed')
+    if 'g protein' not in t or 'g fat' not in t or 'this week' in t: f.add('BUG', '4b: row shows all four figures, no weekly count')
     room = ev("mhTreatRoom()")
     if 'kcal over today' not in t and room['kcal'] >= 900: pass
     ev("window._mhTreatRows=['Biltong','Big Cake']; var n0=state.todayLog.length; mhTreatLog(0)"); page.wait_for_timeout(500)

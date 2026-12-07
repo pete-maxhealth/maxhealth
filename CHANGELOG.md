@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1653 (7 Dec 2026)
+**Room for a treat? trimmed (Pete: food is counted already).** Removed the separate "Treats this week" count; each treat now shows all four figures (kcal, protein, carbs, fat). The verdict itself is unchanged: calories, plus carbs when carbs are the ceiling.
+Tests: p657 re-run. Rollback: branch backup/pre-v3.10.1653.
+
 ## v3.10.1652 (7 Dec 2026)
 **"Room for a treat?" (Pete's brainstorm).** New quick chip under Log, next to Balance my macros. You choose your own treat list from your Library (sweet and savoury snacks listed first, search for anything else); the chip tells you where each one fits in what is left today: calories always, carbs too when carbs are the ceiling. "Log it" goes through the normal logging (Undo, water, History and totals follow). A full day gets a kind message, a "Treats this week" count shows once you have had some. Positive wording only. The list is kept in memory in the demo, never in real storage. Settings search entry added; 8 languages.
 Tests: new p657; p586 and the Balance my macros neighbours re-run.
