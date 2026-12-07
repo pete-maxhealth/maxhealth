@@ -22,6 +22,8 @@ CHECK = """(()=>{
  const seen=new Set(); for(const e of document.querySelectorAll('body button, body input, body select, body [onclick], body span')){ if(!vis(e))continue; const r=e.getBoundingClientRect(); if(r.right<=innerWidth+2&&r.left>=-2)continue; let a=e.parentElement,inScroll=false; while(a&&a!==document.body){const cs=getComputedStyle(a); if((cs.overflowX==='auto'||cs.overflowX==='scroll')&&a.getBoundingClientRect().width<innerWidth-6&&a.getBoundingClientRect().right<=innerWidth+2){inScroll=true;break} if(getComputedStyle(a).position==='fixed'&&a.getBoundingClientRect().left>=innerWidth){inScroll=true;break} a=a.parentElement} if(inScroll)continue; if(r.left>=innerWidth||r.right<=0)continue; const k=(e.id||e.className||e.tagName).toString().slice(0,30); if(seen.has(k))continue; seen.add(k); probs.push('control '+k+':'+(e.textContent||'').trim().slice(0,20)+' runs off the side ('+Math.round(r.left)+'..'+Math.round(r.right)+' of '+innerWidth+')')}
  // 4. v3.10.1567 (Pete 30 Nov, Settings > About > Keep it running): text squeezed into a sliver one letter wide beside a long neighbour
  for(const e of document.querySelectorAll('body *')){ if(!vis(e)||e.children.length)continue; const tx=(e.textContent||'').trim(); if(tx.length<8)continue; const cs=getComputedStyle(e); if(cs.display==='inline'&&!e.closest('.settings-label'))continue; const r=e.getBoundingClientRect(); const lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.3; if(r.width<70&&r.height>lh*3.5) probs.push('squeezed text ('+Math.round(r.width)+'px wide, '+Math.round(r.height/lh)+' lines): '+tx.slice(0,40)) }
+ // 5. v3.10.1649 (Pete 7 Dec, Add a drink): a bottom sheet taller than the screen ran off the TOP, hiding the title and name field
+ for(const e of document.querySelectorAll('.save-modal, .app-modal')){ if(!vis(e))continue; const r=e.getBoundingClientRect(); if(r.top<-1) probs.push('sheet '+(e.className.toString().slice(0,24))+' runs off the top of the screen ('+Math.round(r.top)+')'); }
  return probs})()"""
 OPENHELP = "[...document.querySelectorAll('span[onclick*=\"help-\"]')].forEach(q=>{try{q.click()}catch(e){}})"
 SCREENS = [
@@ -34,9 +36,10 @@ SCREENS = [
  ('Amount sheet', """openFoodSearch(); document.getElementById('foodResults').innerHTML='<div class="food-result-item" data-name="Oats" data-brand="" data-kcal="380" data-prot="11" data-carb="60" data-fat="7" data-fibre="9" data-sugars="1" data-satfat="1" data-salt="0.01" data-polyols="0" data-ing="oats"></div>'; selectFoodResult(0)"""),
  ('Recipe builder', "openRecipeBuilder()"), ('Weight entry', "openWeightModal()"), ('Manage categories', "openManageCategoriesModal()"), ('Send/receive', "mhxOpen()"),
  ('Manage help open', "switchTabById('manage'); [...document.querySelectorAll('.settings-label')].filter(l=>l.querySelector('[id^=help-]')).forEach(l=>{const q=l.querySelector('[onclick]');q&&q.click()})"),
+ ('Add a drink', "openAddDrink()"), ('Add food', "openAddFoodModal()"),
  ('Plan my week', "mhWeekStart()"), ('Breakfast foods', "mhBreakfastTagOpen()"), ('Nutrient audit', "mhNutrientAudit()"),
 ]
-CLOSERS = "['closeFoodSearch','closeMetricDrill','closeMultiMetricOverlay','closeRecipeBuilder','mhxClose','closeWeightModal'].forEach(n=>{try{typeof window[n]==='function'&&window[n]()}catch(e){}}); ['mhWeekModal','mhBfModal','mhWeekConfirm','mhWeekRefit'].forEach(i=>{const x=document.getElementById(i);x&&x.remove()}); document.querySelectorAll('.modal-overlay.open,.modal-bg').forEach(e=>{try{e.remove()}catch(_){}});"
+CLOSERS = "try{document.getElementById('addFoodModal').classList.remove('open')}catch(e){}; ['closeFoodSearch','closeMetricDrill','closeMultiMetricOverlay','closeRecipeBuilder','mhxClose','closeWeightModal'].forEach(n=>{try{typeof window[n]==='function'&&window[n]()}catch(e){}}); ['mhWeekModal','mhBfModal','mhWeekConfirm','mhWeekRefit'].forEach(i=>{const x=document.getElementById(i);x&&x.remove()}); document.querySelectorAll('.modal-overlay.open,.modal-bg').forEach(e=>{try{e.remove()}catch(_){}});"
 with fresh_server() as root, sync_playwright() as pw:
     b = pw.chromium.launch()
     for (w, h) in ((360, 560), (360, 640), (412, 740)):
