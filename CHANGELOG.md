@@ -2,6 +2,12 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1643 (7 Dec 2026)
+**Drinks in the exported reports.** The clinical report (on screen and the copied text) gets a DRINKS section when drinks were logged in the period: days with a drink, days with alcohol, alcohol units and about per week, and how many alcoholic drinks had no strength set (no units). The Weekly summary copy text gets one Drinks line. Counts only, no drink names; nothing appears when no drinks were logged. Same figures as the carer link, from the strength set in the Library.
+Not done: the Weekly summary on-screen/print view (copy text only), Compare Two Periods drinks row.
+Tests: new p649; p178, p181, p183, p389, p394, p615 pass.
+Rollback: branch backup/pre-v3.10.1643 (revert the release commit).
+
 ## v3.10.1642 (7 Dec 2026)
 **The alcohol-free drinks group is now "0% alcohol" (Pete).** It was "0%", which could be read as zero sugar. Starter drinks, the Add a drink group list and Choose my usual drinks use the new name, and any drink already in your Library under "0%" moves to "0% alcohol" the next time the Library loads, so nothing is left behind. Zero-sugar softs (Diet Coke, Pepsi Max) stay in Soft. Languages added (es, de, fr, tr, pt, it, pl, nl).
 Tests: new p648; p635, p636, p638, p639, p641, p643, p645, p646 pass.

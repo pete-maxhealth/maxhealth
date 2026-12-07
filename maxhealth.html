@@ -6974,7 +6974,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1642'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1643'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -51070,6 +51070,7 @@ function generateWeeklySummary() {
   window._weeklySummaryText = `${name}'s Weekly Summary — ${fmtFull(startOfThisWeek)} to ${fmtFull(endOfWeek)}\n\n` +
     `Days logged: ${allDays.length}/7 | ${isKetogenicCondition() ? 'Ketosis' : 'On-target'} days: ${ketoDays.length}${chemoDays.length > 0 ? ' | Treatment days: '+chemoDays.length : ''}\n\n` +
     `Averages: ${avgKcal}kcal | ${avgProt}g protein | ${avgFat}g fat | ${avgCarbs}g carbs\n\n` +
+    (() => { try { const x = mhDrinksShareStats(allDays); return x.drinkDays ? `Drinks: ${x.drinkDays} of ${x.n} days with a drink${x.alcDrinks ? ', ' + x.units + ' alcohol units' : ''}\n\n` : ''; } catch (_) { return ''; } })() +
     (mhTimingWeekLine(allDays) ? mhTimingWeekLine(allDays) + '\n\n' : '') +
     allDays.map(d => {
       const tags = (d.notes||'').split(',').map(t=>t.trim()).filter(t=>t && !['standard','occasion','holiday','missed day entry','missed day'].includes(t.toLowerCase()));
@@ -51285,6 +51286,15 @@ function generateOncologyView() {
       ${_sls.eff || _sls.hr ? `<div style="font-size:11px;color:#333;margin-top:4px;">${_sls.eff ? 'Efficiency ' + Math.round(_sls.eff) + '%' : ''}${_sls.eff && _sls.hr ? ' · ' : ''}${_sls.hr ? 'Sleeping heart rate ' + Math.round(_sls.hr) + ' bpm' : ''}</div>` : ''}
       <div style="font-size:9px;color:#999;margin-top:4px;">From the person's wearable or manual entries.</div>
     </div>` : '';
+  const _drs = (() => { try { return mhDrinksShareStats(h); } catch (_) { return null; } })();
+  const drinksSection = _drs && _drs.drinkDays > 0 ? `
+    <div style="margin-bottom:16px;">
+      <div style="font-size:11px;font-weight:700;color:#333;margin-bottom:6px;">DRINKS (SELECTED PERIOD)</div>
+      <div style="font-size:11px;color:#333;">${_drs.drinkDays} of ${_drs.n} logged days with a drink${_drs.alcDays ? ' · ' + _drs.alcDays + ' with alcohol' : ''}${_drs.alcDrinks ? ' · ' + _drs.units + ' alcohol units (about ' + _drs.perWeek + ' a week)' : ''}</div>
+      ${_drs.noStr ? `<div style="font-size:11px;color:#333;margin-top:4px;">${_drs.noStr} alcoholic drink(s) had no strength set, so they add no units.</div>` : ''}
+      <div style="font-size:9px;color:#999;margin-top:4px;">Units = ml x % / 1000, from the strength the person set for each drink. Only what was logged.</div>
+    </div>` : '';
+  const drinksText = _drs && _drs.drinkDays > 0 ? `\nDrinks: ${_drs.drinkDays} of ${_drs.n} logged days with a drink${_drs.alcDrinks ? ', ' + _drs.units + ' alcohol units (about ' + _drs.perWeek + ' a week)' : ''}${_drs.noStr ? '; ' + _drs.noStr + ' alcoholic drink(s) had no strength set' : ''}\n` : '';
   const sleepText = _sls.n >= 3 ? `\nSleep: ${_sls.n} nights, average ${mhSleepFmt(_sls.mean)}, ${_sls.pct7}% at 7h or more${_sls.nStaged >= 3 ? '; deep ' + mhSleepFmt(_sls.deep) + ', REM ' + mhSleepFmt(_sls.rem) : ''}${_sls.eff ? '; efficiency ' + Math.round(_sls.eff) + '%' : ''}\n` : '';
   const exText = _exOn ? `\nExercise: ${_exs.activeDays} active days of ${h.length}, ${_exHrs(_exs.minutes)} total, ${_exs.minutes ? Math.round(_exs.hardMin / _exs.minutes * 100) : 0}% at hard effort${_exCats ? '; mix: ' + _exCats : ''}${_exs.sets ? '; resistance ' + _exs.sets + ' sets, ' + Math.round(_exs.volumeKg) + 'kg volume' : ''}\n` : '';
   const refEvents = getReferenceEventComparisons();
@@ -51370,6 +51380,7 @@ function generateOncologyView() {
       ${fastSection}
       ${exSection}
       ${sleepSection}
+      ${drinksSection}
       ${(() => { const tl = mhTimingWeekLine(h); return tl ? '<div id="protoTimingLine" style="font-size:12px;color:#333;border:1px solid #e0e0e0;border-radius:6px;padding:10px;margin-bottom:16px;">' + tl + '</div>' : ''; })()}
       ${mhStatShareHtml('light')}
       ${cycleSection}
@@ -51397,7 +51408,7 @@ function generateOncologyView() {
     `Generated: ${new Date().toLocaleDateString('en-GB')}\n\n` +
     `Days logged: ${h.length} | ${isKetogenicCondition() ? 'Ketosis' : 'Carb target'} adherence: ${ketoAdh}%\n` +
     `Avg: ${avgKcal}kcal | ${avgProt}g P | ${avgFat}g F | ${avgCarbs}g C\n` +
-    `Weight: ${currentWeight ? currentWeight+'kg' : 'N/A'}${weightChange ? ' ('+( weightChange > 0 ? '+' : '')+weightChange+'kg)' : ''}\n` + exText + sleepText + (mhTimingWeekLine(h) ? '\n' + mhTimingWeekLine(h) + '\n' : '') + mhStatShareText() +
+    `Weight: ${currentWeight ? currentWeight+'kg' : 'N/A'}${weightChange ? ' ('+( weightChange > 0 ? '+' : '')+weightChange+'kg)' : ''}\n` + exText + sleepText + drinksText + (mhTimingWeekLine(h) ? '\n' + mhTimingWeekLine(h) + '\n' : '') + mhStatShareText() +
     (refRows.length > 0 ? `\nSince last logged event:\n` + refRows.map(r=>`  ${r.label} (${r.mostRecentDate}, ${r.daysSince}d ago): weight ${fmtDelta(r.weightDelta,'kg')}, muscle ${fmtDelta(r.muscleDelta,'kg')}, fat ${fmtDelta(r.fatDelta,'kg')}`).join('\n') : '') +
     (cycleData ? `\n\nTreatment cycles: ${cycleData.cycles.length} (${cycleData.chemoDays.length} treatment days, ${cycleData.recoveryDays.length} recovery days)\n` +
       `  Treatment days: ${cycleData.chemoKcal}kcal | ${cycleData.chemoProt}g P | ${cycleData.chemoCarbs}g C\n` +
