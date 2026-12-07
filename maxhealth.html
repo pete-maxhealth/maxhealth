@@ -6975,7 +6975,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1649'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1650'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -54114,7 +54114,7 @@ function mhDrinksContext(history) {
 // Today's weather for the AI context (v3.10.1648): only when a location is set and today's forecast is on the device. The place name and coordinates are never sent, only the figures.
 function mhWeatherContext() {
   try {
-    const J = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } };
+    const J = k => { try { return window.mhWxRead ? window.mhWxRead(k) : JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } };   // in a demo this reads the in-memory sample weather
     const loc = J('mh_wx_loc'), c = J('mh_wx_cache'); if (!loc || !c || c.hi == null) return '';
     if (c.date !== todayStr()) return '';   // the forecast is stored under the app's own date format
     const r = v => Math.round(v);
@@ -56418,6 +56418,7 @@ let _demoFullSnap = null;
 let _demoPersonaId = null;
 function startDemoMode(personaId) {
   window._demoLibSession = null; window._demoRecipeSession = null; window._demoRoutineSession = null;   // every demo starts from its own fresh library
+  window._mhWxDemo = null; setTimeout(() => { try { window.mhWxRefresh && window.mhWxRefresh(true); } catch (_) {} }, 600);   // every demo starts with its own sample weather
   const persona = DEMO_PERSONAS.find(p => p.id === personaId) || DEMO_PERSONAS[0];
   _demoPersonaId = persona.id;
   // CONFIRMED BUG (24/09/26, Pete Spence's real account): picking a second persona
@@ -56877,6 +56878,7 @@ function exitDemoMode() {
   window._demoLibSession = null; window._demoRecipeSession = null; window._demoRoutineSession = null;
   _demoMode=false;
   _demoPersonaId = null;
+  window._mhWxDemo = null; setTimeout(() => { try { window.mhWxRender && window.mhWxRender(); } catch (_) {} }, 300);
   try { sessionStorage.removeItem('mh_demo_resume'); } catch (_) {}
   // Restore previous visual theme
   if (typeof _preDemoVisualTheme !== 'undefined') {
@@ -62720,8 +62722,26 @@ function mhHold(fn) {
 <script>
 (function(){
   const K_LOC='mh_wx_loc', K_CACHE='mh_wx_cache', K_OVR='mh_wx_override', K_GPS='mh_wx_gpscheck';
-  const J=(k)=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};
-  const W=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+  // v3.10.1649: in a demo the weather lives in memory only (a sample place, a sample forecast for the time of year and the persona's own exercise), so the real place, forecast and exercise are never touched.
+  const inDemo=()=>{ try{ return typeof _demoMode!=='undefined' && !!_demoMode; }catch(e){ return false; } };
+  const DEMO_ACTS={alex:[['Running','dry'],['Gym','indoor']],karen:[['Walking','dry'],['Yoga or home workout','indoor']],john:[['Walking','dry'],['Golf','dry']]};
+  const demoStore=()=>{ if(!window._mhWxDemo){ let id=''; try{ id=_demoPersonaId||''; }catch(e){} const a=(DEMO_ACTS[id]||[['Walking','dry'],['Gym','indoor']]).map(x=>({n:x[0],k:x[1],late:'',dl:false})); window._mhWxDemo={mh_wx_loc:{lat:51.51,lon:-0.13,name:'London (sample)'},mh_wx_acts:a}; } return window._mhWxDemo; };
+  const J=(k)=>{try{ if(inDemo()&&/^mh_wx_/.test(k)){ const v=demoStore()[k]; return v==null?null:JSON.parse(JSON.stringify(v)); } return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};
+  const W=(k,v)=>{try{ if(inDemo()&&/^mh_wx_/.test(k)){ if(v==null) delete demoStore()[k]; else demoStore()[k]=JSON.parse(JSON.stringify(v)); return; } if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+  window.mhWxRead=J;
+  // A believable forecast for the demo, in the same shape the weather service returns: typical highs and lows for the month, a gentle day to day change, no network.
+  function sampleForecast(){
+    const M=[[2,7,1,40],[2,8,2,40],[4,11,3,35],[5,14,5,35],[8,17,6,35],[11,20,7,30],[13,22,7,30],[13,22,6,30],[11,19,4,35],[8,15,2,40],[5,10,1,45],[3,8,1,45]];
+    const now=new Date(), m=M[now.getMonth()], D={time:[],apparent_temperature_max:[],temperature_2m_max:[],temperature_2m_min:[],uv_index_max:[],precipitation_probability_max:[],weather_code:[],wind_speed_10m_max:[],wind_gusts_10m_max:[]};
+    const H={time:[],temperature_2m:[],apparent_temperature:[],weather_code:[],precipitation_probability:[],uv_index:[],wind_speed_10m:[],wind_gusts_10m:[]}, p2=n=>String(n).padStart(2,'0');
+    for(let k=0;k<8;k++){
+      const day=new Date(now.getFullYear(),now.getMonth(),now.getDate()+k), iso=day.getFullYear()+'-'+p2(day.getMonth()+1)+'-'+p2(day.getDate()), sw=[0,1.5,-1,2,-0.5,1,-2,0.5][k], hi=m[1]+sw, lo=m[0]+sw*0.6, rain=Math.max(5,Math.min(90,m[3]+[0,10,-15,25,-20,5,30,-5][k])), code=rain>=60?63:rain>=35?3:2, wind=10+[0,3,-2,6,-3,1,5,-1][k], chill=wind*0.25;
+      D.time.push(iso); D.temperature_2m_max.push(Math.round(hi)); D.temperature_2m_min.push(Math.round(lo)); D.apparent_temperature_max.push(Math.round(hi-chill)); D.uv_index_max.push(m[2]); D.precipitation_probability_max.push(rain); D.weather_code.push(code); D.wind_speed_10m_max.push(wind); D.wind_gusts_10m_max.push(wind+7);
+      for(let h=0;h<24;h++){ const t=lo+(hi-lo)*(0.5-0.5*Math.cos((h-3)/24*2*Math.PI)); H.time.push(iso+'T'+p2(h)+':00'); H.temperature_2m.push(Math.round(t*10)/10); H.apparent_temperature.push(Math.round((t-chill)*10)/10); H.weather_code.push(code); H.precipitation_probability.push(rain); H.uv_index.push(h>=6&&h<=18?Math.round(m[2]*Math.sin((h-6)/12*Math.PI)*10)/10:0); H.wind_speed_10m.push(wind); H.wind_gusts_10m.push(wind+7); }
+    }
+    const h8=now.getHours();
+    return {current:{temperature_2m:H.temperature_2m[h8],apparent_temperature:H.apparent_temperature[h8],weather_code:D.weather_code[0]},daily:D,hourly:H};
+  }
   const esc=(s)=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const today=()=>{try{return todayStr();}catch(e){return new Date().toISOString().slice(0,10);}};
   const WET_CODES=[51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99];
@@ -62886,7 +62906,7 @@ function mhHold(fn) {
     if(!force && c && c.date===today() && c.lat===loc.lat && c.lon===loc.lon && c.hr && c.v===3 && Date.now()-c.at<3600e3){ mhWxRender(); return; }
     try{
       const u='https://api.open-meteo.com/v1/forecast?latitude='+loc.lat+'&longitude='+loc.lon+'&current=temperature_2m,apparent_temperature,weather_code&daily=apparent_temperature_max,temperature_2m_max,temperature_2m_min,uv_index_max,precipitation_probability_max,weather_code,wind_speed_10m_max,wind_gusts_10m_max&hourly=temperature_2m,apparent_temperature,weather_code,precipitation_probability,uv_index,wind_speed_10m,wind_gusts_10m&wind_speed_unit=mph&timezone=auto&forecast_days=8';
-      const r=await fetch(u,{signal:AbortSignal.timeout(8000)}); const d=await r.json();
+      const d=inDemo()?sampleForecast():await (await fetch(u,{signal:AbortSignal.timeout(8000)})).json();
       if(!d||!d.daily||!d.current) throw new Error('bad');
       W(K_CACHE,{v:3,lat:loc.lat,lon:loc.lon,at:Date.now(),date:today(),temp:d.current.temperature_2m,feelsNow:d.current.apparent_temperature,code:d.current.weather_code,
         feelsMax:d.daily.apparent_temperature_max[0],hi:d.daily.temperature_2m_max[0],lo:d.daily.temperature_2m_min[0],uv:d.daily.uv_index_max[0],rainPct:d.daily.precipitation_probability_max[0],

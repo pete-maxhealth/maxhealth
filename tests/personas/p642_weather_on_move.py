@@ -22,7 +22,7 @@ with fresh_server() as root, sync_playwright() as pw:
     if 'weather' not in ev("getMoveHidden()") or ev("getDashboardHidden()") != []: f.add('BUG', '5: hidden state moves to Move')
     ev("toggleMoveSectionHidden('weather')")  # show again
     # heat: tappable, explains, offers Move
-    ev("localStorage.setItem('mh_wx_loc', JSON.stringify({lat:51.5,lon:-0.1,name:'London'})); localStorage.setItem('mh_wx_cache', JSON.stringify({v:3,lat:51.5,lon:-0.1,at:Date.now(),date:todayStr(),temp:31,feelsNow:33,code:0,feelsMax:34,hi:32,lo:20,uv:7,rainPct:0,hr:[],days:null}))")
+    ev("window._mhWxDemo = {mh_wx_loc: {lat:51.5,lon:-0.1,name:'London'}, mh_wx_cache: {v:3,lat:51.5,lon:-0.1,at:Date.now(),date:todayStr(),temp:31,feelsNow:33,code:0,feelsMax:34,hi:32,lo:20,uv:7,rainPct:0,hr:[],days:null}}")   # a demo keeps its weather in memory (v3.10.1650)
     ev("updateDashboard(true)"); page.wait_for_timeout(500)
     t = ev("document.getElementById('waterTarget').innerText")
     if 'heat' not in t or not ev("!!document.querySelector('#waterTarget [onclick*=mhWaterHeatWhy]')"): f.add('BUG', f'6: heat part is tappable: {t}')
@@ -32,7 +32,7 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("mhGoMove('mhWxCard')"); page.wait_for_timeout(500)
     if not ev("document.getElementById('view-move').classList.contains('active') || getComputedStyle(document.getElementById('view-move')).display !== 'none'"): f.add('BUG', '8: heat tap goes to Move')
     # mild day: no heat part
-    ev("localStorage.setItem('mh_wx_cache', JSON.stringify({v:3,lat:51.5,lon:-0.1,at:Date.now(),date:todayStr(),temp:14,feelsNow:13,code:3,feelsMax:15,hi:15,lo:9,uv:2,rainPct:20,hr:[],days:null}))"); ev("updateDashboard(true)"); page.wait_for_timeout(400)
+    ev("window._mhWxDemo.mh_wx_cache = {v:3,lat:51.5,lon:-0.1,at:Date.now(),date:todayStr(),temp:14,feelsNow:13,code:3,feelsMax:15,hi:15,lo:9,uv:2,rainPct:20,hr:[],days:null}"); ev("updateDashboard(true)"); page.wait_for_timeout(400)
     if 'heat' in ev("document.getElementById('waterTarget').innerText"): f.add('BUG', '9: no heat part on a mild day')
     # hide on Move asks first and the strip restores it
     ev("mhWxHideAsk()"); page.wait_for_timeout(300)
