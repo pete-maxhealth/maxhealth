@@ -36,10 +36,16 @@ def s2(h):
     h.tap(f'#mhSnackRow{i} .mh-snack-log', 2.5)
 def s3(h):
     h.page.evaluate("""var t=getTargets()[state.dayMode||'standard']||getTargets().standard, tot=calcTotals(state.todayLog||[]);
-      logFoods([{name:'Dinner',amount:'1',kcal:Math.max(0,Math.round(t.kcal-tot.kcal-40)),protein:30,carbs:Math.max(0,Math.round(t.carbs-tot.carbs-3)),fat:20,fibre:0}],'Dinner');
+      var dk=Math.max(0,Math.round(t.kcal-tot.kcal-120)), dc=Math.max(0,Math.round(t.carbs-tot.carbs-8)), dp=30, df=Math.max(0,Math.round((dk-4*dp-4*dc)/9));
+      logFoods([{name:'Dinner',amount:'1',kcal:dk,protein:dp,carbs:dc,fat:df,fibre:0}],'Dinner');
       window._mhSnackRows=[]; startTreatFlow();""")
     h.wait(1.0)
-    h.page.evaluate("var b=[].slice.call(document.querySelectorAll('.mh-treat-row')).pop(); var rows=[].slice.call(document.querySelectorAll('.mh-treat-row')); var r=rows.find(function(x){return /Dark chocolate/.test(x.textContent)})||rows[0]; r.scrollIntoView({block:'start',behavior:'smooth'})"); h.wait(5.0)
+    i = h.page.evaluate("window._mhSnackRows.findIndex(function(r){return r.base.name==='Salted peanuts'})")
+    h.page.evaluate(f"document.getElementById('mhSnackRow{i}').scrollIntoView({{block:'center',behavior:'smooth'}})"); h.wait(1.5)
+    for _ in range(3): h.tap(f'#mhSnackRow{i} button[onclick*="mhSnackStep({i},1)"]', 1.4)
+    h.wait(2.0)
+    for _ in range(3): h.tap(f'#mhSnackRow{i} button[onclick*="mhSnackStep({i},1)"]', 1.4)
+    h.wait(3.0)
 def s4(h):
     h.page.evaluate("var e=document.getElementById('chatScroll');e&&e.scrollTo({top:e.scrollHeight,behavior:'smooth'})"); h.wait(3.0)
 run_clip('snacks', LINES, [s0, s1, s2, s3, s4], 'http://localhost:5757/?demo=maria', setup=setup)
