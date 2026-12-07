@@ -2,7 +2,7 @@
 """Builds the starter DRINKS pool (v3.10.1629) and injects `const MH_DRINK_POOL = {...};` into maxhealth.html after MH_FOOD_POOL.
 Every figure is derived the same way, so nothing is a free guess:
   alcohol g = ml x ABV% /100 x 0.789 ; kcal = alcohol g x 7 + 4 x (carbs g + protein g)   (per portion, rounded)
-ABV is the typical UK label strength for the brand. Carbs/protein are typical for the TYPE (stated per 100 ml below), not a brand's label.
+ABV is the typical UK label strength for the brand. Carbs/protein are typical for the TYPE (stated per 100ml below), not a brand's label.
 Cocktails are exactly the recipe in their name. Items are marked source:'starter' so one tap removes them. Run: python3 tools/gen_drink_pool.py"""
 import json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -11,39 +11,39 @@ T = {'spirit': (0, 0), 'lager': (2.3, 0.4), 'stout': (1.8, 0.4), 'afl': (5.0, 0.
      'cola': (10.6, 0), 'pepsi': (10.9, 0), 'zero': (0, 0), 'fanta': (4.6, 0), 'redbull': (11, 0), 'oj': (8.5, 0.7), 'apple': (11, 0.1), 'tonic': (8.5, 0), 'slim': (0, 0), 'soda': (0, 0), 'tomato': (3.5, 0.8)}
 # name, ml, abv, type          (portion = ml)
 D = [
- # spirits, one UK single (25 ml)
+ # spirits, one UK single (25ml)
  ('Gin, London dry (single)',25,40,'spirit'),("Gordon's London Dry Gin",25,37.5,'spirit'),('Bombay Sapphire Gin',25,40,'spirit'),("Hendrick's Gin",25,41.4,'spirit'),('Tanqueray London Dry Gin',25,43.1,'spirit'),
  ('Vodka (single)',25,40,'spirit'),('Smirnoff Red Label Vodka',25,37.5,'spirit'),('Absolut Vodka',25,40,'spirit'),('Grey Goose Vodka',25,40,'spirit'),
  ('Whisky (single)',25,40,'spirit'),("Jack Daniel's Tennessee Whiskey",25,40,'spirit'),('Jameson Irish Whiskey',25,40,'spirit'),('Johnnie Walker Red Label',25,40,'spirit'),('The Famous Grouse',25,40,'spirit'),("Jim Beam White Label",25,40,'spirit'),('Glenfiddich 12 Year Old',25,40,'spirit'),
  ('Rum, white (single)',25,37.5,'spirit'),('Bacardi Carta Blanca',25,37.5,'spirit'),('Havana Club 3 Year Old',25,37.5,'spirit'),
  ('Brandy (single)',25,40,'spirit'),('Tequila (single)',25,40,'spirit'),('Patrón Silver Tequila',25,40,'spirit'),
- # lager and beer: draught pint 568 ml, bottle 330 ml
- ('Lager, 4% (pint)',568,4,'lager'),('Lager, 5% (330 ml bottle)',330,5,'lager'),
+ # lager and beer: draught pint 568ml, bottle 330ml
+ ('Lager, 4% (pint)',568,4,'lager'),('Lager, 5% (330ml bottle)',330,5,'lager'),
  ('Carling (pint)',568,4,'lager'),("Foster's (pint)",568,4,'lager'),('Stella Artois (pint)',568,4.6,'lager'),('Carlsberg (pint)',568,3.8,'lager'),('Heineken (pint)',568,4,'lager'),('Coors Light (pint)',568,4,'lager'),('Kronenbourg 1664 (pint)',568,5,'lager'),('Madri (pint)',568,4.6,'lager'),
- ('Budweiser (330 ml bottle)',330,4.5,'lager'),('Corona Extra (330 ml bottle)',330,4.5,'lager'),('Peroni Nastro Azzurro (330 ml bottle)',330,5,'lager'),('San Miguel (330 ml bottle)',330,5,'lager'),
+ ('Budweiser (330ml bottle)',330,4.5,'lager'),('Corona Extra (330ml bottle)',330,4.5,'lager'),('Peroni Nastro Azzurro (330ml bottle)',330,5,'lager'),('San Miguel (330ml bottle)',330,5,'lager'),
  ('Guinness Draught (pint)',568,4.1,'stout'),
- ('Alcohol-free lager (330 ml)',330,0,'afl'),('Alcohol-free lager (pint)',568,0,'afl'),
- # wine: 175 ml glass; fizz 125 ml flute
- ('White wine, dry 12% (175 ml)',175,12,'dry white'),('Red wine 13.5% (175 ml)',175,13.5,'red'),('Rosé wine 11.5% (175 ml)',175,11.5,'rose'),('Prosecco 11% (125 ml)',125,11,'fizz'),('Champagne 12% (125 ml)',125,12,'fizz'),
- ('Oyster Bay Sauvignon Blanc (175 ml)',175,12.5,'dry white'),('Casillero del Diablo Cabernet Sauvignon (175 ml)',175,13.5,'red'),('Jacob\'s Creek Shiraz Cabernet (175 ml)',175,13.5,'red'),('Yellow Tail Shiraz (175 ml)',175,13.5,'red'),('Freixenet Cava (125 ml)',125,11.5,'fizz'),
+ ('Alcohol-free lager (330ml)',330,0,'afl'),('Alcohol-free lager (pint)',568,0,'afl'),
+ # wine: 175ml glass; fizz 125ml flute
+ ('White wine, dry 12% (175ml)',175,12,'dry white'),('Red wine 13.5% (175ml)',175,13.5,'red'),('Rosé wine 11.5% (175ml)',175,11.5,'rose'),('Prosecco 11% (125ml)',125,11,'fizz'),('Champagne 12% (125ml)',125,12,'fizz'),
+ ('Oyster Bay Sauvignon Blanc (175ml)',175,12.5,'dry white'),('Casillero del Diablo Cabernet Sauvignon (175ml)',175,13.5,'red'),('Jacob\'s Creek Shiraz Cabernet (175ml)',175,13.5,'red'),('Yellow Tail Shiraz (175ml)',175,13.5,'red'),('Freixenet Cava (125ml)',125,11.5,'fizz'),
  # soft drinks
- ('Coca-Cola (330 ml can)',330,0,'cola'),('Diet Coke (330 ml can)',330,0,'zero'),('Coca-Cola Zero Sugar (330 ml can)',330,0,'zero'),('Pepsi (330 ml can)',330,0,'pepsi'),('Pepsi Max (330 ml can)',330,0,'zero'),
- ('Fanta Orange (330 ml can)',330,0,'fanta'),('Red Bull (250 ml can)',250,0,'redbull'),('Red Bull Sugarfree (250 ml can)',250,0,'zero'),
- ('Orange juice (250 ml glass)',250,0,'oj'),('Apple juice (250 ml glass)',250,0,'apple'),('Tonic water (150 ml)',150,0,'tonic'),('Slimline tonic water (150 ml)',150,0,'slim'),('Soda water (150 ml)',150,0,'soda'),('Sparkling or still water (250 ml)',250,0,'soda'),
+ ('Coca-Cola (330ml can)',330,0,'cola'),('Diet Coke (330ml can)',330,0,'zero'),('Coca-Cola Zero Sugar (330ml can)',330,0,'zero'),('Pepsi (330ml can)',330,0,'pepsi'),('Pepsi Max (330ml can)',330,0,'zero'),
+ ('Fanta Orange (330ml can)',330,0,'fanta'),('Red Bull (250ml can)',250,0,'redbull'),('Red Bull Sugarfree (250ml can)',250,0,'zero'),
+ ('Orange juice (250ml glass)',250,0,'oj'),('Apple juice (250ml glass)',250,0,'apple'),('Tonic water (150ml)',150,0,'tonic'),('Slimline tonic water (150ml)',150,0,'slim'),('Soda water (150ml)',150,0,'soda'),('Sparkling or still water (250ml)',250,0,'soda'),
 ]
 # cocktails: name, [(ml, abv, type)], extra carbs g (stated in the name)
 C = [
- ('Gin and tonic (25 ml gin, 150 ml tonic)',[(25,40,'spirit'),(150,0,'tonic')],0),
- ('Gin and slimline tonic (25 ml gin, 150 ml slimline tonic)',[(25,40,'spirit'),(150,0,'slim')],0),
- ('Vodka and soda (25 ml vodka, 150 ml soda)',[(25,40,'spirit'),(150,0,'soda')],0),
- ('Vodka and orange juice (25 ml vodka, 150 ml juice)',[(25,40,'spirit'),(150,0,'oj')],0),
- ('Rum and Coke (25 ml rum, 150 ml Coca-Cola)',[(25,37.5,'spirit'),(150,0,'cola')],0),
- ('Rum and Diet Coke (25 ml rum, 150 ml Diet Coke)',[(25,37.5,'spirit'),(150,0,'zero')],0),
- ("Jack and Coke (25 ml whiskey, 150 ml Coca-Cola)",[(25,40,'spirit'),(150,0,'cola')],0),
- ('Bloody Mary (50 ml vodka, 150 ml tomato juice)',[(50,40,'spirit'),(150,0,'tomato')],0),
- ('Old Fashioned (50 ml bourbon, 1 sugar cube 4 g)',[(50,40,'spirit')],4),
- ('Mojito (50 ml rum, 25 ml lime juice, 2 tsp sugar 8 g, 100 ml soda)',[(50,37.5,'spirit'),(25,0,'soda'),(100,0,'soda')],8.4),
- ('White wine spritzer (125 ml dry white wine 12%, 125 ml soda)',[(125,12,'dry white'),(125,0,'soda')],0),
+ ('Gin and tonic (25ml gin, 150ml tonic)',[(25,40,'spirit'),(150,0,'tonic')],0),
+ ('Gin and slimline tonic (25ml gin, 150ml slimline tonic)',[(25,40,'spirit'),(150,0,'slim')],0),
+ ('Vodka and soda (25ml vodka, 150ml soda)',[(25,40,'spirit'),(150,0,'soda')],0),
+ ('Vodka and orange juice (25ml vodka, 150ml juice)',[(25,40,'spirit'),(150,0,'oj')],0),
+ ('Rum and Coke (25ml rum, 150ml Coca-Cola)',[(25,37.5,'spirit'),(150,0,'cola')],0),
+ ('Rum and Diet Coke (25ml rum, 150ml Diet Coke)',[(25,37.5,'spirit'),(150,0,'zero')],0),
+ ("Jack and Coke (25ml whiskey, 150ml Coca-Cola)",[(25,40,'spirit'),(150,0,'cola')],0),
+ ('Bloody Mary (50ml vodka, 150ml tomato juice)',[(50,40,'spirit'),(150,0,'tomato')],0),
+ ('Old Fashioned (50ml bourbon, 1 sugar cube 4 g)',[(50,40,'spirit')],4),
+ ('Mojito (50ml rum, 25ml lime juice, 2 tsp sugar 8 g, 100ml soda)',[(50,37.5,'spirit'),(25,0,'soda'),(100,0,'soda')],8.4),
+ ('White wine spritzer (125ml dry white wine 12%, 125ml soda)',[(125,12,'dry white'),(125,0,'soda')],0),
 ]
 CAT = {'spirit': 'shorts', 'lager': 'beer', 'stout': 'beer', 'afl': '0%', 'dry white': 'wine', 'red': 'wine', 'rose': 'wine', 'fizz': 'wine'}
 def item(name, parts, extra=0, cat=None):

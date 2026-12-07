@@ -79,6 +79,9 @@ with fresh_server() as root, sync_playwright() as pw:
     # a walker still gets the rain tip
     pick(['Walking'])
     if '🌧 Wet:' not in html(): f.add('BUG', '15: walker should still get the rain tip')
+    # the Add your own name box is usable (it was squeezed to nothing beside the dropdown and button)
+    ev("mhWxActsOpen()"); w = ev("document.getElementById('mhWxOwnName').getBoundingClientRect().width")
+    if w < 200: f.add('BUG', f'15b: Add your own name box too narrow: {w}px')
     # custom activity and removal
     ev("mhWxActsOpen()"); ev("document.getElementById('mhWxOwnName').value='Bowls'; document.getElementById('mhWxOwnKind').value='dry'; mhWxActAdd()")
     if ev("document.querySelectorAll('#mhWxCard .mh-x').length") != 2: f.add('BUG', '16: custom activity added')

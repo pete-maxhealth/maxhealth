@@ -2,6 +2,12 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1632 (7 Dec 2026)
+**Drinks card on Today (Pete: a second beer should be one button).** Your usual drinks, each with a **−** and a **+**: + logs one Library portion now (a pint, a 25ml single, a 175ml glass, with the ml amount so units count), − takes back the latest entry made from the card today. − never removes a meal that merely contains the drink. A line under shows today's drinks and units. Choose my usual drinks (grouped by shorts, beer, wine, cocktails, 0%, soft); until you choose, the drinks you log most appear. No drinks in the Library: one button adds the starter drinks. Same card controls as its neighbours (up, down, hide, fold, "?"), a Filter pill when hidden, saved order migrates (it slots in after Water), findable in search, "hide the drinks card" by voice. The demo personas now carry the starter drinks and show the card working. Starter drink names now read like 25ml (no space), so the Library does not capitalise "Ml".
+**Fixed:** the weather tile's "Add your own" name box was squeezed to a sliver beside the dropdown and Add button (seen on Pete's phone); it now has its own full-width row.
+Strings in 8 languages (tools/lang_add_drinks_card.py). Tests: new p638; p636, p158, p149, p196, p601, p63, p89, p183, p36 (order now includes drinks), p637 (name box width) pass. Not done: drinks-only/food-and-drinks scope choice for metrics, Compare Two Periods row, share item, AI/report lines, drinks in the Karen and Alex weeks, a video.
+Rollback: branch backup/pre-v3.10.1632 (revert the release commit).
+
 ## v3.10.1631 (7 Dec 2026)
 Weather tile My exercise text in 8 languages (tools/lang_add_weather_exercise.py); the invitation line's emoji moved outside the translated text so it translates. The per-activity advice lines are built in code and stay English for now. Tests p637, p36, p446 pass.
 Rollback: branch backup/pre-v3.10.1631 (revert the release commit).

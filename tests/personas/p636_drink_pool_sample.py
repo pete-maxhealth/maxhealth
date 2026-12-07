@@ -24,7 +24,7 @@ with fresh_server() as root, sync_playwright() as pw:
     if bad: f.add('BUG', f'5: drinks missing portion or figures {bad[:3]}')
     g = ev("(()=>{const x=mhPackLoadCurrent('library').find(i=>i.name.toLowerCase()==='gordon\\'s london dry gin');return x&&[x.abv,x.portion,x.kcal,x.carbs,x.categories.join()]})()")
     if g != [37.5, '25ml', 52, 0, 'alcohol,drinks: shorts']: f.add('BUG', f'6: gin {g}')
-    zero = ev("mhPackLoadCurrent('library').find(i=>i.name.toLowerCase()==='coca-cola (330 ml can)')")
+    zero = ev("mhPackLoadCurrent('library').find(i=>i.name.toLowerCase()==='coca-cola (330ml can)')")
     if not zero or zero['abv'] != 0 or 'alcohol' in zero['categories']: f.add('BUG', f'7: cola {zero}')
     # a logged starter drink counts as units
     ev("state.history=[{date:new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',year:'2-digit'}),log:[{id:1,description:'Stella Artois (pint)',items:[{name:'Stella Artois (pint)',amount:'568ml',kcal:206,protein:2,carbs:13,fat:0}],kcal:206,protein:2,carbs:13,fat:0}],totals:{kcal:206,protein:2,carbs:13,fat:0}}]; saveState()")
