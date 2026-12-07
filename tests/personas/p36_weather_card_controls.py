@@ -38,7 +38,7 @@ with fresh_server() as root, sync_playwright() as pw:
     if not a < w: f.add('BUG', f'weather card not placed before the water card in the page {a},{w}')
     # controls present on the card
     if page.evaluate("document.querySelectorAll('#mhWxCard [onclick*=\"moveDashboardSection(\\'weather\\'\"]').length") != 2: f.add('BUG', 'weather card is missing its up/down arrows')
-    if not page.evaluate("!!document.querySelector('#mhWxCard [onclick*=\"toggleDashboardSectionHidden(\\'weather\\'\"]')"): f.add('BUG', 'weather card has no hide (eye) button')
+    if not page.evaluate("!!document.querySelector('#mhWxCard [onclick*=\"mhWxHideAsk\"]')"): f.add('BUG', 'weather card has no hide (eye) button')
     # reorder
     before = page.evaluate("getDashboardOrder().indexOf('weather')")
     page.evaluate("moveDashboardSection('weather','up')"); page.wait_for_timeout(300)
@@ -60,7 +60,7 @@ with fresh_server() as root, sync_playwright() as pw:
     if page.evaluate("getComputedStyle(document.getElementById('help-wxfactors')).display") == 'none': f.add('BUG', 'help tip did not open')
     # also available before weather is set up (not-set-up state keeps the controls)
     page.evaluate("mhWxRemove()"); page.wait_for_timeout(300)
-    if not page.evaluate("!!document.querySelector('#mhWxCard [onclick*=\"toggleDashboardSectionHidden(\\'weather\\'\"]')"): f.add('BUG', 'hide button missing before weather is set up')
+    if not page.evaluate("!!document.querySelector('#mhWxCard [onclick*=\"mhWxHideAsk\"]')"): f.add('BUG', 'hide button missing before weather is set up')
     # formulas card
     page.evaluate("switchTabById('manage')"); page.wait_for_timeout(500)
     ft = page.evaluate("document.getElementById('set-formulas-wrap').innerText")
