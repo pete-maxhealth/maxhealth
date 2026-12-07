@@ -12,3 +12,9 @@ Needs before filming: a demo persona with a weather location and a mocked foreca
 6. Tap "Not right? Adjust". "Forecast wrong? Your word wins."
 7. Tap the hide eye: the confirmation appears. "Switch it off and you lose all of that, so it asks first. It is advice only. Ignore it whenever you like."
 Playlist: Move. Not medical advice line not needed (exercise comfort advice, no health claims).
+
+## Demo forecast and the four seasons (Pete, 7 Dec 2026)
+Tongue in cheek: each week is "as near to a UK weekly forecast range as you could get": heatwave, hail, gale, frost and a named storm in the same seven days, with two or three ordinary days between. Narrator can joke about it once ("Yes, this is a normal British week.").
+Mock: `tools/video/demo_weather.py` (`week('spring'|'summer'|'autumn'|'winter')`, `SEASONS[s]` gives the date, London, and the clock to set). Sunrise and sunset come from the phone's own calculation, so set the clip's clock to the season date (Playwright `page.clock.install`).
+Daylight in London on those dates: spring 06:13-19:49, summer 04:56-21:15, autumn 07:15-18:18, winter 07:57-16:23. With Walking set to "daylight only" the tile's walk window ends about 20:00 / 22:00 / 19:00 / 17:00, which is the shot: same person, same settings, four different days. Summer also moves a walk to 15:00 onwards (strong midday UV).
+Test: p640 (renders in all four seasons, week range wide enough, a couple of ordinary days, window ends later as days lengthen).
