@@ -18,3 +18,9 @@ Tongue in cheek: each week is "as near to a UK weekly forecast range as you coul
 Mock: `tools/video/demo_weather.py` (`week('spring'|'summer'|'autumn'|'winter')`, `SEASONS[s]` gives the date, London, and the clock to set). Sunrise and sunset come from the phone's own calculation, so set the clip's clock to the season date (Playwright `page.clock.install`).
 Daylight in London on those dates: spring 06:13-19:49, summer 04:56-21:15, autumn 07:15-18:18, winter 07:57-16:23. With Walking set to "daylight only" the tile's walk window ends about 20:00 / 22:00 / 19:00 / 17:00, which is the shot: same person, same settings, four different days. Summer also moves a walk to 15:00 onwards (strong midday UV).
 Test: p640 (renders in all four seasons, week range wide enough, a couple of ordinary days, window ends later as days lengthen).
+
+## Update (7 Dec 2026, later): script changes now the tile is on Move
+- Start on Move, not Today: the tile now sits just under the Steps card. First line: "Find it on Move, next to your exercise."
+- New beat after the hour strip: go to Today, tap "+500ml heat" in the Water headline: "On a hot day your water target rises, and one tap tells you why." Then See weather returns to Move.
+- Season sequence (see above): same setup, four dates; show the walking window shrink from 22:00 in July to 17:00 in January.
+- Joke line once: "Yes, this is a normal British week."

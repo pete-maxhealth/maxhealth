@@ -6974,7 +6974,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1635'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1636'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -10312,7 +10312,23 @@ function mhAddFoodFind(mode) {
   if (input) { input.value = name; if (mode === 'ai') tryAISearchForIngredient(name); else onFoodSearchInput(name); }
 }
 function mhAddFoodResume() { if (!_mhAddFoodPaused) return; _mhAddFoodPaused = false; document.getElementById('addFoodModal').classList.add('open'); }
+// Add a drink (v3.10.1636): the same Add to Library form, with strength, group and water fields; it is a drink once saved.
+function mhAddDrinkMode(on) {
+  window._addFoodDrink = !!on;
+  const blk = document.getElementById('addDrinkBlock'); if (blk) blk.style.display = on ? 'block' : 'none';
+  const per = document.getElementById('addFoodPer'); if (per && per.parentNode) per.parentNode.style.display = on ? 'none' : '';
+  const t = document.querySelector('#addFoodModal .save-modal-title'); if (t) t.textContent = on ? 'ADD A DRINK' : 'ADD TO LIBRARY';
+  const nm = document.getElementById('addFoodName'); if (nm) nm.placeholder = on ? 'Drink name (e.g. Guinness pint)' : 'Food name (e.g. ASDA Mixed Nuts)';
+  const po = document.getElementById('addFoodPortion'); if (po) po.placeholder = on ? 'e.g. 330ml' : 'e.g. 30g, 1 tbsp, x1';
+  ['addDrinkAbv', 'addDrinkGroup', 'addDrinkGroupOwn', 'addDrinkWater'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
+  const own = document.getElementById('addDrinkGroupOwn'); if (own) own.style.display = 'none';
+}
+function openAddDrink() {
+  openAddFoodModal(); mhAddDrinkMode(true);
+  const sub = document.querySelector('#addFoodModal .save-modal-sub'); if (sub) sub.textContent = 'Search, scan or read the label for the figures, then set the strength (leave blank if alcohol-free) and group.';
+}
 function openAddFoodModal() {
+  mhAddDrinkMode(false);
   document.getElementById('addFoodName').value = '';
   document.getElementById('addFoodKcal').value = '';
   document.getElementById('addFoodProt').value = '';
@@ -10328,7 +10344,7 @@ function openAddFoodModal() {
   document.getElementById('addFoodModal').classList.add('open');
 }
 function closeAddFoodModal() {
-  document.getElementById('addFoodModal').classList.remove('open');
+  document.getElementById('addFoodModal').classList.remove('open'); try { mhAddDrinkMode(false); } catch (_) {}
   _addFoodRecipeContext = null; // cancelling clears it; a successful save reads it first, before this runs
   _addFoodOrdContext = null;
   _addFoodCategoryContext = null;
@@ -11599,6 +11615,16 @@ function confirmAddFood() {
   // with that category directly, rather than needing a separate manual
   // step to assign it after the fact.
   if (_addFoodCategoryContext) newEntry.categories = [_addFoodCategoryContext];
+  if (window._addFoodDrink) {
+    let grp = document.getElementById('addDrinkGroup').value; const absRaw = document.getElementById('addDrinkAbv').value.trim(); let abv = parseFloat(absRaw);
+    if (grp === '__own') grp = document.getElementById('addDrinkGroupOwn').value.trim().toLowerCase();
+    if (!grp) { showToast('Choose a group for the drink'); return; }
+    if (!/\d\s*(ml|l|cl)\b/i.test(portion)) { showToast('Give the size in ml, e.g. 330ml'); return; }
+    if (isNaN(abv)) { if (['shorts', 'beer', 'wine', 'cocktails'].includes(grp)) { showToast('Add the strength (% ABV)'); return; } abv = 0; }
+    newEntry.per100g = false; newEntry.abv = abv; newEntry.categories = (abv > 0 ? ['alcohol'] : []).concat(['drinks: ' + grp]);
+    const wv = document.getElementById('addDrinkWater').value; if (wv === 'yes' || wv === 'no') newEntry.water = wv;
+    window._mhDrinkJustAdded = newEntry.id;
+  }
   validateAndSaveLibraryEntry(newEntry);
 }
 
@@ -11656,6 +11682,7 @@ function _saveNewLibraryItem(entry) {
   const lib = loadLibrary();
   lib.push(entry);
   saveLibrary(lib);
+  if (window._mhDrinkJustAdded && window._mhDrinkJustAdded === entry.id) { window._mhDrinkJustAdded = null; try { mhDrinkAddedToCard(entry.id); } catch (_) {} }
   _applyPendingLibraryEntryToRecipe(entry); // before closeAddFoodModal() clears the context below
   // Safe to call both regardless of which flow this entry came from —
   // closing an already-closed modal is a harmless no-op.
@@ -44012,6 +44039,15 @@ function mhAlcoholDay(day) {
 // − takes back the latest entry made from here today (only an entry that is just that drink, never a meal that happens to contain it).
 const MH_DRINKS_USUAL_KEY = 'mh_drinks_usual';
 function mhIsDrinkItem(x) { return !!x && !x.nonFood && (typeof x.abv === 'number' || (Array.isArray(x.categories) && x.categories.some(c => /^drinks: /i.test(c)))); }
+// A drink just added from the Drinks card goes straight onto it (v3.10.1636).
+function mhDrinkAddedToCard(id) {
+  const x = loadLibrary().find(e => e.id === id); if (!x) return;
+  let names = null; try { names = JSON.parse(localStorage.getItem(MH_DRINKS_USUAL_KEY) || 'null'); } catch (_) {}
+  const cur = Array.isArray(names) && names.length ? names : mhDrinksUsual().list.map(e => e.name);
+  if (!cur.some(n => String(n).toLowerCase() === String(x.name).toLowerCase())) cur.push(x.name);
+  try { localStorage.setItem(MH_DRINKS_USUAL_KEY, JSON.stringify(cur)); } catch (_) {}
+  try { mhDrinksRender(); } catch (_) {}
+}
 function mhDrinksUsual() {
   const lib = loadLibrary().filter(mhIsDrinkItem); let names = null; try { names = JSON.parse(localStorage.getItem(MH_DRINKS_USUAL_KEY) || 'null'); } catch (_) {}
   const chosen = Array.isArray(names) && names.length > 0; let list;
@@ -44028,7 +44064,7 @@ function mhDrinksRender() {
   const el = document.getElementById('drinksRows'); if (!el) return;
   const U = mhDrinksUsual(); window._mhDrinkRows = U.list.map(x => x.name);
   const btn = 'class="copy-btn" style="width:100%;font-size:12px;margin-top:8px;"';
-  if (!U.lib.length) { el.innerHTML = `<div style="font-size:12px;color:var(--text3);line-height:1.5;">No drinks in your Library yet.</div><button ${btn} onclick="mhPoolDrinksAddNow()">Add starter drinks</button>`; return; }
+  if (!U.lib.length) { el.innerHTML = `<div style="font-size:12px;color:var(--text3);line-height:1.5;">No drinks in your Library yet.</div><button ${btn} onclick="mhPoolDrinksAddNow()">Add starter drinks</button><button ${btn} onclick="openAddDrink()">Add a drink</button>`; return; }
   const rows = U.list.map((f, i) => {
     const n = mhDrinkEntries(f.name).length, ml = parseFloat(String(f.portion || '').replace(',', '.')), u = (f.abv > 0 && ml > 0) ? Math.round(ml * f.abv / 100) / 10 : null;
     const sub = [f.portion || '', f.abv > 0 ? f.abv + '%' : '', u != null ? u + (u === 1 ? ' unit' : ' units') : ''].filter(Boolean).join(' · ');
@@ -44040,7 +44076,7 @@ function mhDrinksRender() {
   const tot = day.drinks ? `<div style="font-size:11px;color:var(--text3);margin-top:6px;">Today: ${day.drinks} drink${day.drinks === 1 ? '' : 's'}${day.units ? ' · ' + day.units + ' units' : ''}${day.noStrength ? ' · ' + day.noStrength + ' with no strength set' : ''}</div>` : '';
   const wml = (state.todayLog || []).reduce((a, e) => a + ((e && e.waterMl) || 0), 0);
   const wnote = wml ? `<div style="font-size:11px;color:var(--text3);margin-top:2px;">💧 ${wml}ml of today's drinks counted toward your water.</div>` : '';
-  el.innerHTML = rows + tot + wnote + `<div style="margin-top:6px;"><span onclick="mhDrinksChoose()" style="font-size:12px;color:var(--accent);text-decoration:underline;cursor:pointer;">${U.list.length ? 'Choose my usual drinks' : 'Choose your usual drinks'}</span></div>`;
+  el.innerHTML = rows + tot + wnote + `<div style="margin-top:6px;"><span onclick="mhDrinksChoose()" style="font-size:12px;color:var(--accent);text-decoration:underline;cursor:pointer;">${U.list.length ? 'Choose my usual drinks' : 'Choose your usual drinks'}</span> <span style="font-size:12px;color:var(--text3);">·</span> <span onclick="openAddDrink()" style="font-size:12px;color:var(--accent);text-decoration:underline;cursor:pointer;">Add a drink</span></div>`;
 }
 function mhDrinkPlus(i) {
   const name = (window._mhDrinkRows || [])[i]; if (!name) return;
@@ -61492,6 +61528,24 @@ function mhHold(fn) {
           <option value="100g">100g</option>
         </select>
       </div>
+    </div>
+    <!-- v3.10.1636: Add a drink (from the Drinks card). Same routes as any new food; these fields make it a drink. -->
+    <div id="addDrinkBlock" style="display:none;margin-bottom:8px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <div>
+          <div style="font-size:10px;color:var(--text3);margin-bottom:4px;font-family:Space Mono,monospace;">STRENGTH % ABV</div>
+          <input class="modal-input" type="number" id="addDrinkAbv" placeholder="e.g. 4.2" step="0.1" min="0" max="100" style="font-size:14px;padding:10px;">
+        </div>
+        <div>
+          <div style="font-size:10px;color:var(--text3);margin-bottom:4px;font-family:Space Mono,monospace;">GROUP</div>
+          <select id="addDrinkGroup" class="modal-input" onchange="document.getElementById('addDrinkGroupOwn').style.display=this.value==='__own'?'block':'none'" style="font-size:13px;padding:10px;">
+            <option value="">Choose...</option><option value="shorts">Shorts (spirits)</option><option value="beer">Beer and lager</option><option value="wine">Wine</option><option value="cocktails">Cocktails</option><option value="0%">0% (alcohol-free)</option><option value="soft">Soft drinks</option><option value="hot">Hot drinks</option><option value="__own">My own group...</option>
+          </select>
+        </div>
+      </div>
+      <input class="modal-input" type="text" id="addDrinkGroupOwn" placeholder="Name your group, e.g. kombucha" maxlength="30" style="display:none;font-size:14px;padding:10px;margin-bottom:8px;">
+      <div style="font-size:10px;color:var(--text3);margin-bottom:4px;font-family:Space Mono,monospace;">COUNTS TOWARD MY WATER</div>
+      <select id="addDrinkWater" class="modal-input" style="font-size:13px;padding:10px;"><option value="">Automatic</option><option value="yes">Yes</option><option value="no">No</option></select>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:8px;">
       <div>
