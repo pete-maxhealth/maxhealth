@@ -35,8 +35,8 @@ with fresh_server() as root, sync_playwright() as pw:
     # a layout saved before the merge (a separate trends-routine key, hidden or ordered) must not break or reset anything
     ev("localStorage.setItem('mh_reorder_trends', JSON.stringify(['trends-wellness','trends-routine','trends-patterns','trends-periodcmp'])); localStorage.setItem('mh_reorder_hidden_trends', JSON.stringify(['trends-routine','trends-periodcmp']))")
     o2 = gi(); h2 = ev("getGenericHidden('trends')")
-    if 'trends-digest' not in o2: f.add('BUG', f'a layout saved before the digest should gain the new card: {o2}')   # added at the front like the default order
-    if [k for k in o2 if k != 'trends-digest'] != ['trends-wellness', 'trends-patterns', 'trends-periodcmp']: f.add('BUG', f'old saved order not carried over in the same sequence: {o2}')
+    if 'trends-digest' not in o2: f.add('BUG', f'a layout saved before the digest should gain the new card: {o2}')   # added at the front like the default order (the Coach card, v3.10.1621, is a new default card too)
+    if [k for k in o2 if k not in ('trends-digest', 'trends-coach')] != ['trends-wellness', 'trends-patterns', 'trends-periodcmp']: f.add('BUG', f'old saved order not carried over in the same sequence: {o2}')
     if h2 != ['trends-periodcmp']: f.add('BUG', f'old hidden list not cleaned (periodcmp stays hidden, routine key dropped): {h2}')
     ev("localStorage.removeItem('mh_reorder_trends'); localStorage.removeItem('mh_reorder_hidden_trends')"); ev("applyGenericOrder('trends')")
     ev("moveGenericSection('trends','trends-patterns','down')"); page.wait_for_timeout(200)
