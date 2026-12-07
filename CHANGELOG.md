@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1647 (7 Dec 2026)
+**Cold-water note for outdoor swimming.** In the weather tile, activities on or in water (outdoor swimming, kayaking or paddleboarding, surfing) now carry a note when the day is cold: below freezing (today's low 0° or less) it says cold water can take your breath and strength within minutes, never swim alone, stay close to the edge, keep it short and have warm clothes ready; on a cold day (high 8° or less) a milder "ease in, do not swim alone, warm up straight after". Nothing on a mild day, and walking, gym and the pool never get it. The app has no water temperature, so it goes by the air forecast only and does not guess the water. English only for now (like the other per-activity advice lines).
+Tests: new p653; p637, p640, p642 pass.
+Rollback: branch backup/pre-v3.10.1647 (revert the release commit).
+
 ## v3.10.1646 (7 Dec 2026)
 **Alex and Karen demo weeks now carry drinks.** Alex: a coffee with milk most days, a Pepsi Max every other day, two pints of Stella on Friday and Saturday and a bottle on Wednesday. Karen: two teas a day, a Diet Coke every third day, a glass of white wine on Wednesday and two on Saturday. Taken from the starter drink list, so figures, strengths and water-from-drinks match the app. The Drinks card, DRINKS AI line, Weekly alcohol chart, Compare Two Periods row and reports all show working in the demo. Other personas are unchanged.
 Also: p152 (demo library clean) was failing since v3.10.1629 on "Coors Light (pint)" from the starter drinks; it now skips starter drinks (generic pub brands with typical strengths, not personal items).
