@@ -26,33 +26,35 @@ with fresh_server() as root, sync_playwright() as pw:
     custom_m = []
     for k in custom:   # v3.10.1097: 'steps' becomes the Move summary card in the same place, 'activity' moves to the Move tab
         if k not in ('steps', 'activity', 'movesum', 'shopping'): custom_m.append(k)
-    exp = list(custom_m); exp.insert(exp.index('water'), 'weather'); exp.insert(exp.index('water'), 'fasting')  # fasting (v3.10.930) also slots in just above water
+    exp = list(custom_m); exp.insert(exp.index('water'), 'fasting')  # fasting (v3.10.930) also slots in just above water
     exp.insert(exp.index('macros') + 1, 'mealplan')  # meal plan (v3.10.1040) slots in just after Calories & macros
     exp.insert(exp.index('water') + 1, 'drinks')  # drinks (v3.10.1632) slots in just after water
     if 'stats' in order: f.add('BUG', 'My statistics is not a Dashboard card any more')
     if 'fibre' not in order: f.add('BUG', 'Fibre card missing from a migrated order')   # added v3.10.1092
     if 'shopping' in order or 'movesum' in order: f.add('BUG', 'Shopping/Move are tabs now, not Dashboard cards')
     order = [k for k in order if k not in ('stats', 'fibre')]
-    if order != exp: f.add('BUG', f'custom order not preserved with weather slotted before water: {order}')
-    idx = lambda: page.evaluate("(()=>{const p=document.getElementById('mhWxCard').parentNode;const k=[...p.children];return [k.indexOf(document.getElementById('mhWxCard')),k.indexOf(document.getElementById('dashSection-water'))]})()")
-    a, w = idx()
-    if not a < w: f.add('BUG', f'weather card not placed before the water card in the page {a},{w}')
+    if order != exp: f.add('BUG', f'custom order not preserved, with weather no longer a Today card: {order}')
+    if 'weather' in order: f.add('BUG', 'weather is a Move card now, not a Today card (v3.10.1635)')
+    mv = lambda: page.evaluate("getMoveOrder()")
+    if 'weather' not in mv() or mv().index('weather') != mv().index('activity') + 1: f.add('BUG', f'weather should sit just after Exercise today on Move: {mv()}')
+    if page.evaluate("!!document.querySelector('#dashScroll #mhWxCard, #todayDash #mhWxCard')") : f.add('BUG', 'weather still inside the Today dashboard')
+    if not page.evaluate("!!document.querySelector('#moveScroll #mhWxCard')"): f.add('BUG', 'weather tile is not on the Move page')
     # controls present on the card
-    if page.evaluate("document.querySelectorAll('#mhWxCard [onclick*=\"moveDashboardSection(\\'weather\\'\"]').length") != 2: f.add('BUG', 'weather card is missing its up/down arrows')
+    if page.evaluate("document.querySelectorAll('#mhWxCard [onclick*=\"moveMoveSection(\\'weather\\'\"]').length") != 2: f.add('BUG', 'weather card is missing its up/down arrows')
     if not page.evaluate("!!document.querySelector('#mhWxCard [onclick*=\"mhWxHideAsk\"]')"): f.add('BUG', 'weather card has no hide (eye) button')
     # reorder
-    before = page.evaluate("getDashboardOrder().indexOf('weather')")
-    page.evaluate("moveDashboardSection('weather','up')"); page.wait_for_timeout(300)
-    if page.evaluate("getDashboardOrder().indexOf('weather')") != before - 1: f.add('BUG', 'weather did not move up')
-    a2, w2 = idx()
-    if a2 == a: f.add('BUG', 'weather card did not move in the page')
+    before = mv().index('weather')
+    page.evaluate("moveMoveSection('weather','down')"); page.wait_for_timeout(300)
+    if mv().index('weather') != before + 1: f.add('BUG', 'weather did not move down on Move')
+    page.evaluate("moveMoveSection('weather','up')"); page.wait_for_timeout(300)
+    if mv().index('weather') != before: f.add('BUG', 'weather did not move back up')
     # hide, restore strip, persistence, show
-    page.evaluate("toggleDashboardSectionHidden('weather')"); page.wait_for_timeout(300)
+    page.evaluate("toggleMoveSectionHidden('weather')"); page.wait_for_timeout(300)
     if page.evaluate("getComputedStyle(document.getElementById('mhWxCard')).display") != 'none': f.add('BUG', 'weather card not hidden')
-    if 'Weather' not in page.evaluate("document.getElementById('dashboardRestoreStrip').textContent"): f.add('BUG', 'no Weather pill in the hidden strip')
+    if 'weather' not in page.evaluate("document.getElementById('moveRestoreStrip').textContent").lower(): f.add('BUG', 'no Weather pill in the Move hidden strip')
     page.reload(wait_until='domcontentloaded'); page.wait_for_timeout(2500)
     if page.evaluate("getComputedStyle(document.getElementById('mhWxCard')).display") != 'none': f.add('BUG', 'hidden weather card came back after reload')
-    page.evaluate("toggleDashboardSectionHidden('weather')"); page.wait_for_timeout(300)
+    page.evaluate("toggleMoveSectionHidden('weather')"); page.wait_for_timeout(300)
     if page.evaluate("getComputedStyle(document.getElementById('mhWxCard')).display") == 'none': f.add('BUG', 'weather card not restored')
     # help tip
     page.evaluate("document.querySelector('#mhWxCard span[onclick*=\"help-wxfactors\"]').click()"); page.wait_for_timeout(200)

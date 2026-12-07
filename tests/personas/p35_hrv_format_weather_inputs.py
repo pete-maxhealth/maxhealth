@@ -24,7 +24,7 @@ with fresh_server() as root, sync_playwright() as pw:
     if re.search(r'\d+\.\d{3,}', txt): f.add('BUG', 'HRV still shows long decimals: ' + txt)
     if '27' not in txt: f.add('check', 'HRV card did not show 27: ' + txt)
     # weather setup inputs are normal sized
-    page.evaluate("switchTab('today')"); page.wait_for_timeout(400); page.evaluate("mhWxOpenSetup()"); page.wait_for_timeout(300)
+    page.evaluate("switchTabById('move')"); page.wait_for_timeout(400); page.evaluate("mhWxOpenSetup()"); page.wait_for_timeout(300)
     box = page.evaluate("(()=>{const i=document.getElementById('mhWxCity').getBoundingClientRect();const b=[...document.querySelectorAll('#mhWxCard button')].find(x=>/search/i.test(x.innerText)).getBoundingClientRect();return [i.width,i.height,b.width,b.height]})()")
     if box[0] < 150 or box[1] > 50: f.add('BUG', f'city input mis-sized {box}')
     if box[2] > 130: f.add('BUG', f'Search button too wide {box}')

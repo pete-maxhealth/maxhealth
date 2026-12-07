@@ -38,6 +38,7 @@ with fresh_server() as root, sync_playwright() as pw:
     page.evaluate("onboardNext(5)"); page.evaluate("obSetCondition('general')")
     page.evaluate("onboardNext(6)")
     with page.expect_navigation(wait_until='load', timeout=20000): page.evaluate("onboardFinish()")  # setup reloads the page; the weather code loads with it
+    page.wait_for_timeout(1500); page.evaluate("switchTabById('move')"); page.wait_for_timeout(400)
     page.wait_for_timeout(1500)
     page.evaluate("window.__mhWxHour = 5; localStorage.setItem('mh_wx_loc', JSON.stringify({lat:38.42,lon:27.14,name:'Izmir'}))")
     page.evaluate("mhWxRefresh(true)"); page.wait_for_timeout(1500)
@@ -59,7 +60,7 @@ with fresh_server() as root, sync_playwright() as pw:
     # stays open through re-renders and a reload
     page.evaluate("mhWxRender()"); page.wait_for_timeout(200)
     if page.evaluate("document.querySelectorAll('#mhWxWeek > div:nth-child(2) > div').length") != 7: f.add('BUG', 'stays open after a redraw')
-    page.reload(); page.wait_for_timeout(2500)
+    page.reload(); page.wait_for_timeout(2500); page.evaluate("switchTabById('move')"); page.wait_for_timeout(400)
     if page.evaluate("document.querySelectorAll('#mhWxWeek > div:nth-child(2) > div').length") != 7: f.add('BUG', 'stays open after reload')
     page.evaluate("window.__mhWxHour = 5; mhWxRender()"); page.wait_for_timeout(300)
     if '06:00' not in page.evaluate("document.getElementById('mhWxCard').textContent"): f.add('BUG', "today's own window still there")

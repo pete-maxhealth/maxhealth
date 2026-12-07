@@ -27,7 +27,7 @@ with fresh_server() as root, sync_playwright() as pw:
     page.wait_for_timeout(1500)
     ev("window.__mhWxHour = 8; localStorage.setItem('mh_wx_loc', JSON.stringify({lat:38.42,lon:27.14,name:'Izmir'}))")
     ev("mhWxRefresh(true)"); page.wait_for_timeout(1500)
-    ev("switchTab('today', document.getElementById('maintab-today'))"); page.wait_for_timeout(400)
+    ev("switchTabById('move')"); page.wait_for_timeout(400)
     card = lambda: ev("(document.getElementById('mhWxCard')||{innerText:''}).innerText")
     html = lambda: ev("(document.getElementById('mhWxCard')||{innerHTML:''}).innerHTML")
     if 'Tell me what exercise you do' not in card(): f.add('BUG', '1: no invitation when nothing is set')
@@ -92,7 +92,7 @@ with fresh_server() as root, sync_playwright() as pw:
     page.wait_for_timeout(1500)
     if [a['n'] for a in ev("mhWxActs()")] != ['Bowls']: f.add('BUG', '18: choice lost on reload')
     # hide asks first
-    ev("switchTab('today', document.getElementById('maintab-today'))"); page.wait_for_timeout(300)
+    ev("switchTabById('move')"); page.wait_for_timeout(300)
     ev("mhWxHideAsk()"); page.wait_for_timeout(200)
     if 'water target' not in ev("(document.querySelector('.app-modal-msg')||{innerText:''}).innerText"): f.add('BUG', '19: hide does not explain what else the tile does')
     ev("document.getElementById('appModalCancel').click()"); page.wait_for_timeout(200)

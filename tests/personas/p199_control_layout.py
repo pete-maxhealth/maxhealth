@@ -12,7 +12,7 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("switchTabById('dash')"); page.wait_for_timeout(600)
     res = ev("""(()=>{const out=[];
       const cards=[...document.querySelectorAll('#view-dash [id^=dashSection-], #view-move #dailyStepsCard, #view-move #activityCard, #mhWxCard')];
-      for(const c of cards){const sp=[...c.querySelectorAll('span[onclick]')].filter(s=>/(moveDashboardSection|moveMoveSection)\\(|toggle(Dashboard|Move)SectionHidden\\(/.test(s.getAttribute('onclick')));
+      for(const c of cards){const sp=[...c.querySelectorAll('span[onclick]')].filter(s=>/(moveDashboardSection|moveMoveSection)\\(|toggle(Dashboard|Move)SectionHidden\\(|mhWxHideAsk\\(/.test(s.getAttribute('onclick')));
         if(!sp.length) continue;
         const kinds=sp.map(s=>/'up'/.test(s.getAttribute('onclick'))?'up':/'down'/.test(s.getAttribute('onclick'))?'down':'hide');
         const sizes=[...new Set(sp.map(s=>getComputedStyle(s).fontSize))];

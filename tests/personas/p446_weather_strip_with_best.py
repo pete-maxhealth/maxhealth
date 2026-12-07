@@ -36,7 +36,7 @@ with fresh_server() as root, sync_playwright() as pw:
     page.evaluate("mhWxRefresh(true)"); page.wait_for_timeout(1500)
     SHOT = '/tmp/claude-0/-home-claude/c032a46b-68f2-5aea-a854-98f1a5b7657c/scratchpad/p446_%s.png'
     page.evaluate("window.__mhWxHour = 12; mhWxRender()"); page.wait_for_timeout(300)
-    page.evaluate("switchTab('today', document.getElementById('maintab-today'))"); page.wait_for_timeout(400)
+    page.evaluate("switchTabById('move')"); page.wait_for_timeout(400)
     ORDER = """()=>{const box=document.querySelector('#mhWxCard .mhwx-box'); const top=e=>e?e.getBoundingClientRect().top:null;
       const strip=document.getElementById('mhWxHours'); const help=document.getElementById('help-wxfactors');
       const best=[...box.querySelectorAll('div')].find(d=>/Best time left|No comfortable window|Nothing suitable/.test(d.textContent)&&d.children.length===0);

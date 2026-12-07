@@ -88,7 +88,7 @@ with fresh_server() as root, sync_playwright() as pw:
     page.evaluate("toggleDashboardSectionHidden('fasting')")
     page.evaluate("localStorage.setItem('mh_dashboard_order', JSON.stringify(['weight','daymode','ketosis','macros','macroratio','goalcheck','steps','symptoms','treatment','activity','water','log','guides']))")
     o = page.evaluate("getDashboardOrder()")
-    if 'fasting' not in o or o.index('fasting') != o.index('water') - 1 or 'weather' not in o: f.add('BUG', f'saved Today order not migrated: {o}')
+    if 'fasting' not in o or o.index('fasting') != o.index('water') - 1 or 'weather' in o: f.add('BUG', f'saved Today order not migrated: {o}')
     page.evaluate("moveDashboardSection('fasting','up')")
     if page.evaluate("getDashboardOrder().indexOf('fasting')") >= o.index('fasting'): f.add('BUG', 'Fasting card cannot be moved up')
     # ---- 4. settings ----

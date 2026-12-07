@@ -13,9 +13,10 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("state.onboarded=true; saveState()"); page.reload(); page.wait_for_timeout(1500)
     got = ev("getDashboardOrder()")
     if 'steps' in got or 'activity' in got: f.add('BUG', f'old keys left in the Dashboard order {got}')
-    if got[:2] != ['water', 'weight'] or 'movesum' in got or 'shopping' in got: f.add('BUG', f'custom order not kept / old keys left {got[:5]}')
-    if ev("getMoveHidden()") != ['steps']: f.add('BUG', f"a card hidden before should stay hidden on Move: {ev('getMoveHidden()')}")
-    if ev("getDashboardHidden()") != ['weather']: f.add('BUG', f"dashboard hidden list wrong after migration {ev('getDashboardHidden()')}")
+    if got[0] != 'water' or got.index('weight') != got.index('water') + 2 or 'movesum' in got or 'shopping' in got: f.add('BUG', f'custom order not kept / old keys left {got[:5]}')
+    if sorted(ev("getMoveHidden()")) != ['steps', 'weather']: f.add('BUG', f"a card hidden before should stay hidden on Move: {ev('getMoveHidden()')}")
+    if ev("getDashboardHidden()") != []: f.add('BUG', f"dashboard hidden list wrong after migration {ev('getDashboardHidden()')}")
+    if 'weather' not in ev("getMoveHidden()"): f.add('BUG', 'weather hidden on Today stays hidden on Move (it moved there in v3.10.1635)')
     ev("localStorage.removeItem('mh_dashboard_order'); localStorage.removeItem('mh_dashboard_hidden'); localStorage.removeItem('mh_move_hidden')"); page.reload(); page.wait_for_timeout(1500)
     if 'steps' in ev("DEFAULT_DASHBOARD_ORDER") or 'activity' in ev("DEFAULT_DASHBOARD_ORDER") or 'movesum' in ev("DEFAULT_DASHBOARD_ORDER"): f.add('BUG', 'default Dashboard order wrong')
     # the tab
