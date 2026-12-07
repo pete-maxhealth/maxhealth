@@ -1,6 +1,6 @@
 """Clip (batch E, 28 Nov 2026): A day with Raj. Raj demo persona (sample data only). Logging route: the chat box, in plain words. Trends view: Food.
 Output /home/claude/voice/clip/out_day_raj/c_day_raj.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 LINES = [
  "A day with Raj. Raj has epilepsy, and follows a therapeutic ketogenic diet with his neurologist, so every gram of carbohydrate counts.",

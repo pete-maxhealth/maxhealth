@@ -1,5 +1,5 @@
 """Clip: recipe steps follow the ingredients (swap, amount, remove). Sam demo, sample recipe seeded. Alba. Output /home/claude/voice/clip/out_recipe_steps/c_recipe_steps.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip, sheet
 LINES = [
  "Your recipe steps now keep up with your ingredients. Here is a simple dough, with the method written out.",

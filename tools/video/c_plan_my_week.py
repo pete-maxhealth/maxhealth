@@ -1,5 +1,5 @@
 """Clip: Plan my week on the Meal plan card (v3.10.1479). Demo persona, Alba. Output /home/claude/voice/clip/out_plan_my_week/c_plan_my_week.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip, sheet
 LINES = [
  "Planning the week ahead? On Today, the Meal plan card has a Plan My Week button. Tap it.",

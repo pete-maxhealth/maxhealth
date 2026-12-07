@@ -1,6 +1,6 @@
 """Clip (batch B, 27 Nov 2026): Swap an ingredient. Library first, with your usual swaps and what is in your cupboards offered as one tap chips. Barcode, label and AI routes are named. Alex demo persona (sample data only), no nutrition typed.
 Output /home/claude/voice/clip/out_swap_ingredient/c_swap_ingredient.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 LINES = [
  "Missing an ingredient? Here is a creamy sauce, built from your own foods, and the double cream has run out.",

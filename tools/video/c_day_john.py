@@ -1,6 +1,6 @@
 """Clip (batch E, 28 Nov 2026): A day with John. John demo persona (sample data only). Logging route: search with a few letters. Trends view: Patterns.
 Output /home/claude/voice/clip/out_day_john/c_day_john.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 LINES = [
  "A day with John. John has type two diabetes, is not very active, and is trying to lose weight, so the carbs matter as much as the calories.",

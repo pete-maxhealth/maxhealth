@@ -1,5 +1,5 @@
 """Clip: Compare any two weeks or months (Insights > Trends > Compare Two Periods). Demo persona, Alba. Output /home/claude/voice/clip/out_compare_periods/c_compare_periods.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip, sheet
 LINES = [
  "Did last week go better than the week before? In Insights, open Trends and find Compare Two Periods.",

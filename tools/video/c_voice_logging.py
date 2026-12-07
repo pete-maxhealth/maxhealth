@@ -1,7 +1,7 @@
 """Clip: log a meal by voice. Doris demo persona (sample data only). Alba narrates; Alan is the person speaking to the app (mixed at 68% of Alba).
 The browser here has no microphone, so a stand-in speech recogniser hands the app the exact words Alan says, at the moment he says them (see FAKE_SR)."""
 import sys, re, time, wave, os, json, glob, subprocess
-sys.path.insert(0, '/home/claude/maxhealth/tests/personas')
+sys.path.insert(0, '/home/claude/mh_main/tests/personas')
 from harness import fresh_server
 from playwright.sync_api import sync_playwright
 import narr

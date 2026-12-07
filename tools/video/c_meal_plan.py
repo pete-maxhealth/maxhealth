@@ -1,6 +1,6 @@
 """Clip (batch C, 28 Nov 2026): Plan a meal, then "did you eat this?". Harold demo persona (sample data only). Seeds two plans through the app's own plan store (what saying "I'm planning on eating..." creates), so no typing.
 Output /home/claude/voice/clip/out_meal_plan/c_meal_plan.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 LINES = [
  "Plan a meal before you eat it. Just say it, or type it, like I am planning on eating chicken and broccoli at one o'clock. It goes onto your Meal Plan card, with the numbers worked out.",

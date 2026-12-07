@@ -1,5 +1,5 @@
 """Clip (batch A, 27 Nov 2026): Use up what is about to go + leftovers (Use soon card, Ideas, leftovers freeze). Raj demo persona. Out out_use_up/c_use_up.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 LINES = [
  "Food that is about to go off, and how to use it up. With cupboards switched on, open Log, Shopping, My Cupboards.",

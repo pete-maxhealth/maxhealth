@@ -1,5 +1,5 @@
 """Clip: Memory and brain health (Harold demo, carer-led). Low typing, taps only. Alba. Output /home/claude/voice/clip/out_brain_health/c_brain_health.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip, sheet
 LINES = [
  "Harold is seventy-eight, and his daughter keeps his diary with him. MaxedHealth has a Memory and brain health pack, so it starts with things like repeating questions, sleep and mood.",

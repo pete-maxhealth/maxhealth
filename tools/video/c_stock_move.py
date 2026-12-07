@@ -1,5 +1,5 @@
 """Clip (batch A, 27 Nov 2026): Move your cupboards and shopping list to a new phone (Cupboards > Move to another device > Phone to phone). Bill demo persona. Out out_stock_move/c_stock_move.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 LINES = [
  "Got a new phone, or sharing the kitchen? Your cupboards and your shopping list can move with you. Open Shopping, then My Cupboards.",

@@ -1,6 +1,6 @@
 """Clip (batch E/F, 28 Nov 2026): Your data: bring it in, move or back it up, check it is complete. Maria demo persona (sample data only). Taps only.
 Output /home/claude/voice/clip/out_data_tour/c_data_tour.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 LINES = [
  "Your data is yours, and it moves with you. In Settings, open the Data tab, and tap Filter to sort it by what you want to do.",

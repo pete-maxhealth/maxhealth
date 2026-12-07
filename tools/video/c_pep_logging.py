@@ -1,6 +1,6 @@
 """Clip: log a meal by typing the start of a name and picking from the library. Doris demo persona (sample data only). Alba narration (Piper en_GB-alba-medium)."""
 import sys, re, time, wave, os, json, subprocess, glob
-sys.path.insert(0, '/home/claude/maxhealth/tests/personas')
+sys.path.insert(0, '/home/claude/mh_main/tests/personas')
 from harness import fresh_server
 from playwright.sync_api import sync_playwright
 import narr

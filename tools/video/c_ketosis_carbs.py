@@ -1,6 +1,6 @@
 """Clip (batch D, 28 Nov 2026): The ketosis and carbs badge watches your day. Sam demo persona (sample data only). Low carb food keeps you in the zone; a high carb one flips the badge; the tap explains why.
 Output /home/claude/voice/clip/out_ketosis_carbs/c_ketosis_carbs.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 LINES = [
  "Watching your carbs? The Ketosis and Carbs badge sits at the top of Today, and tells you where the day stands before you have eaten anything.",

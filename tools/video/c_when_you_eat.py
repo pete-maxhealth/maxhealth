@@ -1,6 +1,6 @@
 """Clip: the When you eat card (Reports): protein/carbs/fat by time of day, eating occasions, evidence-labelled timing suggestions, who should advise. Sam demo persona (sample data only). Alba narration. Output: /home/claude/voice/clip/out_wye/c_when_you_eat.mp4"""
 import sys, re, time, wave, os, json, subprocess, glob
-sys.path.insert(0, '/home/claude/maxhealth/tests/personas')
+sys.path.insert(0, '/home/claude/mh_main/tests/personas')
 from harness import fresh_server
 from playwright.sync_api import sync_playwright
 import narr

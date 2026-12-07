@@ -1,6 +1,6 @@
 """Clip (batch E, 28 Nov 2026): A day with Alex. Alex demo persona (sample data only). Logging route: a saved recipe, one tap. Trends view: Body.
 Output /home/claude/voice/clip/out_day_alex/c_day_alex.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 LINES = [
  "A day with Alex. Alex trains regularly and is building muscle, so the targets are set for gaining, and the Today screen shows what is left to eat.",

@@ -1,6 +1,6 @@
 """Clip (28 Nov 2026): fill missing nutrient figures automatically (v3.10.1551/1552). Demo persona, sample data only; the food-database answers are invented sample products. Taps only.
 Output /home/claude/voice/clip/out_fill_gaps/c_fill_gaps.mp4"""
-import sys, json; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys, json; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 LINES = [
  "Missing fibre, iron or other figures used to mean checking foods one by one. Now it is one tap. Open the nutrient audit, and every food with figures missing is listed, all ticked for you.",

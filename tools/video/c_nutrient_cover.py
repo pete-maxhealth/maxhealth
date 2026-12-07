@@ -1,5 +1,5 @@
 """Clip: Nutrient cover (Reports). Sam demo, taps only. Alba. Output /home/claude/voice/clip/out_nutrient_cover/c_nutrient_cover.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip, sheet
 LINES = [
  "Are you getting enough iron, potassium or vitamin D? Open Insights, then Reports, and find Nutrient cover.",

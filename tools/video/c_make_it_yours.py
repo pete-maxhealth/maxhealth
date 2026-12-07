@@ -1,6 +1,6 @@
 """Clip (batch E, 28 Nov 2026): Make it yours: text size, four looks, icon packs, light and dark, accent colour. Raj demo persona (sample data only). Taps only.
 Output /home/claude/voice/clip/out_make_it_yours/c_make_it_yours.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 LINES = [
  "Make it yours. In Settings, open the Customise tab. Start with text size, normal, large, or larger, so it is easy to read.",

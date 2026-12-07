@@ -1,5 +1,5 @@
 """Clip (batch B, 27 Nov 2026): Receipts fill your cupboards (paste; file and photo named). Maria demo persona. Out out_receipts/c_receipts.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 LINES = [
  "Fill your cupboards from a receipt, and never type a food. Open Shopping, My Cupboards, and tap Import.",

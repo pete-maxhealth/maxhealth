@@ -1,6 +1,6 @@
 """Clip (batch E, 28 Nov 2026): Settings sorted by topic, with search. Doris demo persona (sample data only). Taps only.
 Output /home/claude/voice/clip/out_settings_topics/c_settings_topics.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 LINES = [
  "There is a lot in Settings, so it sorts itself. Open Settings, tap Filter, and pick a topic. Me and targets, AI and alerts, Health tracking, About and setup, or Advanced.",

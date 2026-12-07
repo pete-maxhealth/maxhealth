@@ -1,5 +1,5 @@
 """Clip (batch A, 27 Nov 2026): Tableware and portion sizes (Settings, sets, use this set). John demo persona. Out out_tableware/c_tableware.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 LINES = [
  "Your own plates and bowls, measured once. In Settings, open Tableware and Portion Sizes.",

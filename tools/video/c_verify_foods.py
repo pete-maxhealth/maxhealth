@@ -1,6 +1,6 @@
 """Clip (batch D, 28 Nov 2026): Check a food across three AIs, and the sanity checks on its numbers. Harold demo persona (sample data only). Nothing typed.
 Output /home/claude/voice/clip/out_verify_foods/c_verify_foods.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 LINES = [
  "Not sure a food's numbers are right? Open it in your Library. Every food has an edit screen, with its numbers, and a button that says Verify across three AIs.",

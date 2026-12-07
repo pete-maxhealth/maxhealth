@@ -1,6 +1,6 @@
 """Clip (batch E, 28 Nov 2026): A day with Doris. Doris demo persona (sample data only). Logging route: quick log from the library list. Trends view: Heart and sleep.
 Output /home/claude/voice/clip/out_day_doris/c_day_doris.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 LINES = [
  "A day with Doris. Doris has recently retired, and wants to lose weight sensibly, without it taking over her day.",

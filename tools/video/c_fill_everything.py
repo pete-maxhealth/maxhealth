@@ -1,6 +1,6 @@
 """Clip (5 Dec 2026): Fill everything: one tap fills categories, fibre and cupboard details (v3.10.1553). Demo persona, sample data only; the food-database answers are invented sample products. Taps only.
 Output /home/claude/voice/clip/out_fill_everything/c_fill_everything.mp4"""
-import sys, json; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys, json; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 LINES = [
  "Foods with no category, no fibre figure or no serving size used to be three separate jobs. Now there is one button. Open the nutrient audit, and look for fill everything.",

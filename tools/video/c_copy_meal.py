@@ -1,6 +1,6 @@
 """Clip (batch B, 27 Nov 2026): Copy a meal from History and paste it into Today. Alex demo persona (sample data only). No nutrition typed: the pasted sheet fills itself from the copied line.
 Output /home/claude/voice/clip/out_copy_meal/c_copy_meal.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 LINES = [
  "Had the same breakfast as another day? Do not log it again from scratch. Open History, and find the meal.",

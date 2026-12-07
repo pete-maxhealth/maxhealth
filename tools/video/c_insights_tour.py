@@ -1,6 +1,6 @@
 """Clip (batch F, 28 Nov 2026): Trends, Compare, Compare Metrics, Statistics. Maria demo persona (sample data only). Taps only.
 Output /home/claude/voice/clip/out_insights_tour/c_insights_tour.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 LINES = [
  "Insights turns what you log into pictures. Open Trends, pick a period, and sort the charts by topic: body, heart and sleep, food, or patterns.",

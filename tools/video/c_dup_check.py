@@ -1,5 +1,5 @@
 """Clip: duplicate check when adding a food by hand (shopping list). Sam demo, sample cupboard food. Alba. Output /home/claude/voice/clip/out_dup_check/c_dup_check.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip, sheet
 LINES = [
  "You already hold beef stock cubes, tucked away in Filtered. Later, you type the same thing in a different order.",

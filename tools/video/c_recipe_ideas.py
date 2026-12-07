@@ -1,6 +1,6 @@
 """Clip (batch C, 28 Nov 2026): Recipe ideas: ask for any recipe, surprise me, or a recipe from what is in your cupboards. Carol demo persona (sample data only). The AI answer is the app's own on-device demo answer.
 Output /home/claude/voice/clip/out_recipe_ideas/c_recipe_ideas.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 LINES = [
  "Stuck for dinner? In Library, tap Try Something New. Ask for any recipe in your own words, or pick a surprise.",

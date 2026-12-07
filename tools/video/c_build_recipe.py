@@ -1,6 +1,6 @@
 """Clip (batch C, 28 Nov 2026): Build a recipe from your own foods, then log a serving. Raj demo persona (sample data only). No nutrition typed.
 Output /home/claude/voice/clip/out_build_recipe/c_build_recipe.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 LINES = [
  "Build a recipe from foods you already trust. Open Library, and tap New Recipe.",

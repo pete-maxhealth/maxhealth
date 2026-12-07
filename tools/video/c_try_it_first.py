@@ -1,6 +1,6 @@
 """Clip (5 Dec 2026): "Try it first" box inside a tile's "?" help. Doris demo persona (sample data only). Taps only, nothing typed.
 Output /home/claude/voice/clip/out_try_it_first/c_try_it_first.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 LINES = [
  "Not sure what a card does? Tap the little question mark on it and the explanation opens.",

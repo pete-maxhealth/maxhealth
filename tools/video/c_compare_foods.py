@@ -1,5 +1,5 @@
 """Clip: foods as lines in Compare Metrics. Sam demo, taps only. Alba. Output /home/claude/voice/clip/out_compare_foods/c_compare_foods.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip, sheet
 LINES = [
  "Does a food go with how you feel, or how you sleep? Open Insights, Trends, then Compare Metrics.",

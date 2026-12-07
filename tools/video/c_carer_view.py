@@ -1,6 +1,6 @@
 """Clip: choosing what a carer, coach or clinician sees (Settings > Carer & Clinician): role chips, tick items, make link, preview. Sam demo persona (sample data only). Alba narration. Output: /home/claude/voice/clip/out_carer/c_carer_view.mp4"""
 import sys, re, time, wave, os, json, subprocess, glob
-sys.path.insert(0, '/home/claude/maxhealth/tests/personas')
+sys.path.insert(0, '/home/claude/mh_main/tests/personas')
 from harness import fresh_server
 from playwright.sync_api import sync_playwright
 import narr

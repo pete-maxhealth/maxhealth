@@ -1,7 +1,7 @@
 """Clip (batch A, 27 Nov 2026): Cupboards and stock count themselves. Sam demo persona (sample data only), taps only, no nutrition typed.
 Seeds three counted foods through the app's own mhStockTrack (what a receipt or order import does), then logs an egg from the library and shows the cupboard count drop and a low item land on the shopping list.
 Output /home/claude/voice/clip/out_cupboards/c_cupboards.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 LINES = [
  "Your kitchen cupboards, counted for you. Open Log, then Shopping, then My Cupboards. It starts off, and one tap switches it on.",

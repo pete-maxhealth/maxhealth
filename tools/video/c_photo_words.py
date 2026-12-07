@@ -1,6 +1,6 @@
 """Clip (batch B, 27 Nov 2026): A meal photo plus a few words. Doris demo persona (sample data only). The AI reply is mocked (sandbox has no internet); the photo is a drawn sample plate. No nutrition typed.
 Output /home/claude/voice/clip/out_photo_words/c_photo_words.mp4"""
-import sys, os; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys, os; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 from PIL import Image, ImageDraw
 OUT = '/home/claude/voice/clip/out_photo_words'; os.makedirs(OUT, exist_ok=True)

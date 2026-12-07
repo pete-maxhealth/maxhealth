@@ -1,5 +1,5 @@
 """Clip (batch A, 27 Nov 2026): Shopping list: tap foods from your own library, split by shop, tick off, copy. Doris demo persona. Output out_shopping_list/c_shopping_list.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 LINES = [
  "A shopping list that builds itself from what you already know. Open Log, then Shopping, and Add from My Foods.",

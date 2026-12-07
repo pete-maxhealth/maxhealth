@@ -1,6 +1,6 @@
 """Clip: New food from two photos (front of pack + nutrition label). Demo persona, Alba. The AI reply is mocked (sandbox has no internet); the photos are drawn sample images of an invented jam.
 Output /home/claude/voice/clip/out_two_photos/c_two_photos.mp4"""
-import sys, os; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys, os; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip, sheet
 from PIL import Image, ImageDraw, ImageFont
 OUT = '/home/claude/voice/clip/out_two_photos'; os.makedirs(OUT, exist_ok=True)

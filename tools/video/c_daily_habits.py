@@ -1,6 +1,6 @@
 """Clip (batch D, 28 Nov 2026): Water, fasting and supplements. John demo persona (sample data only). Taps only.
 Output /home/claude/voice/clip/out_daily_habits/c_daily_habits.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 LINES = [
  "Three small daily habits, looked after for you. Start with water. On Today, tap a glass, a bottle, or say how much, and the bar fills towards a target that is worked out for you.",

@@ -1,6 +1,6 @@
 """Clip (batch E, 28 Nov 2026): About and setup, health check, starter packs. Carol demo persona (sample data only). Taps only.
 Output /home/claude/voice/clip/out_health_setup/c_health_setup.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 LINES = [
  "Something not right? Settings has an About and setup topic. Pick it from the Filter, and everything you need to look after the app is in one place.",

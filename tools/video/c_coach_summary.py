@@ -1,6 +1,6 @@
 """Clip (batch D, 28 Nov 2026): Full Summary, your coach, and saved prompts, in Reports. Alex demo persona (sample data only). The AI answer is the app's own on-device demo answer.
 Output /home/claude/voice/clip/out_coach_summary/c_coach_summary.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 LINES = [
  "Want the whole picture in one go? Open Insights, then Reports, and tap Generate Full Summary. It reads your food, weight, sleep and activity together, day by day.",

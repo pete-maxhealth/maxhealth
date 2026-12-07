@@ -1,6 +1,6 @@
 """Clip (batch F, 28 Nov 2026): Reports across days, weeks, months; ask your data; share with your appointment. Harold demo persona (sample data only). Taps only.
 Output /home/claude/voice/clip/out_reports_share/c_reports_share.mp4"""
-import sys; sys.path.insert(0, '/home/claude/maxhealth/tools/video')
+import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 LINES = [
  "Reports looks across days, weeks and months, to find patterns you would never spot day to day. Choose seven days, thirty, or ninety, and it all redraws.",
