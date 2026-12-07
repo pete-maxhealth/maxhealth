@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1654 (7 Dec 2026)
+**Room for a treat?: the list looks after itself, add and remove (Pete).** Anything in the Library already categorised sweet or savoury is a treat automatically, and so is a new food added with one of those categories. Each treat has a ✕ in the answer to take it off (it turns into "Add back" on the spot), and "Add or remove treats" opens a tick list: removed treats stay in the Library and can be ticked again any time, and any other food can be added by search. "+ New sweet food" / "+ New savoury food" open the normal Add food form already filed under that category, so it joins by itself. (No separate "snack" category: the app deliberately never assigns one; sweet and savoury are the snack categories.)
+Tests: p657 rewritten, p586 gains the My treats sheet.
+Rollback: branch backup/pre-v3.10.1654.
+
 ## v3.10.1653 (7 Dec 2026)
 **Room for a treat? trimmed (Pete: food is counted already).** Removed the separate "Treats this week" count; each treat now shows all four figures (kcal, protein, carbs, fat). The verdict itself is unchanged: calories, plus carbs when carbs are the ceiling.
 Tests: p657 re-run. Rollback: branch backup/pre-v3.10.1653.
