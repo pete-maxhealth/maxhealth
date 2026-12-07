@@ -3068,7 +3068,7 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
           <span id="drinksBodyIcon" onclick="mhCardBody('drinks')" style="cursor:pointer;color:var(--text3);font-size:12px;padding:2px 4px;">▾ hide</span>
         </div>
       </div>
-      <div id="drinksDetail" style="display:none;font-size:12px;color:var(--text3);margin-top:4px;line-height:1.5;">Your usual drinks, with one tap to add another or take one back. + logs one portion now, as your Library has it (a pint, a 25 ml single, a 175 ml glass); − takes back the latest one you added from here today. Units come from the strength set on the drink in your Library (units = ml x % / 1000). Until you choose your usual drinks, the ones you log most appear here. It does not change your food targets. Alcohol-free drinks and soft drinks work the same way, without units.</div>
+      <div id="drinksDetail" style="display:none;font-size:12px;color:var(--text3);margin-top:4px;line-height:1.5;">Your usual drinks, with one tap to add another or take one back. + logs one portion now, as your Library has it (a pint, a 25 ml single, a 175 ml glass); − takes back the latest one you added from here today. Units come from the strength set on the drink in your Library (units = ml x % / 1000). Until you choose your usual drinks, the ones you log most appear here. It does not change your food targets. Alcohol-free drinks and soft drinks work the same way, without units.<div id="drinksGuide" style="margin-top:8px;"></div></div>
       <div id="drinksBody"><div id="drinksRows"></div></div>
     </div>
 
@@ -6974,7 +6974,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1639'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1640'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -44069,8 +44069,46 @@ function mhDrinkEntries(name) {
   const k = String(name).toLowerCase();
   return (state.todayLog || []).filter(e => e && (Array.isArray(e.items) && e.items.length ? e.items : [{ name: e.description }]).some(i => String((i && i.name) || '').toLowerCase() === k));
 }
+// Drinking guidance by country (v3.10.1640). Official figures, always in the Drinks "?" (nothing to switch on), following your location unless you choose a country there.
+// The app counts UK units (1 unit = 10 ml of pure alcohol, about 8 g), so other countries' standard drinks are converted for you.
+const MH_ALC_GUIDES = {
+  GB: { name: 'United Kingdom', weekUnits: 14, text: 'UK Chief Medical Officers: no more than 14 units a week, for men and women, preferably spread over three or more days.' },
+  AU: { name: 'Australia', weekUnits: 12.5, text: 'Australian guidelines (NHMRC, 2020): no more than 10 standard drinks a week and no more than 4 on any one day. A standard drink is 10 g of alcohol, so 10 drinks is about 12.5 of the units used here.' },
+  CA: { name: 'Canada', weekUnits: null, text: "Canada's Guidance on Alcohol and Health (2023): 0 drinks a week is no risk, 1 to 2 is low risk, 3 to 6 is moderate risk and 7 or more is increasingly high risk. A standard drink is 341 ml of 5% beer, 142 ml of 12% wine or 43 ml of 40% spirits, about 1.7 of the units used here." },
+  US: { name: 'United States', weekUnits: null, text: 'US Dietary Guidelines 2025-2030: no numeric limit, just to consume less alcohol for better health. The 2020-2025 guidelines said 2 drinks or fewer a day for men and 1 or fewer for women. A US standard drink is 14 g of alcohol, about 1.75 of the units used here.' },
+};
+const MH_ALC_GENERAL = 'Guidance differs by country: the UK says no more than 14 units a week, Australia 10 standard drinks a week, and Canada rates 1 to 2 drinks a week as low risk. The World Health Organization gives no safe number: it says no level of alcohol is safe for health and that the less you drink, the lower the risk.';
+function mhAlcRegion() {
+  let r = ''; try { r = localStorage.getItem('mh_alc_region') || ''; } catch (_) {}
+  if (r === 'XX' || MH_ALC_GUIDES[r]) return r;
+  try {
+    const m = /[-_]([A-Za-z]{2})\b/.exec(navigator.language || ''), cc = m ? m[1].toUpperCase() : '';
+    if (MH_ALC_GUIDES[cc]) return cc; if (cc === 'UK') return 'GB';
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    if (tz === 'Europe/London') return 'GB'; if (/^Australia\//.test(tz)) return 'AU';
+    if (/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Montreal)/.test(tz)) return 'CA';
+    if (/^America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit)|^Pacific\/Honolulu/.test(tz)) return 'US';
+  } catch (_) {}
+  return '';
+}
+function mhAlcRegionSet(v) { try { if (v) localStorage.setItem('mh_alc_region', v); else localStorage.removeItem('mh_alc_region'); } catch (_) {} try { mhAlcGuideRender(); } catch (_) {} try { renderTrends(); } catch (_) {} }
+function mhAlcWeekUnits() {
+  const lk = mhAlcLookup(), now = new Date(); now.setHours(12, 0, 0, 0); now.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+  const mon = localISODate(now); let u = 0;
+  try { _historyIncludingToday().forEach(day => { const iso = isoDate(day.date); if (iso < mon) return; u += (Array.isArray(day.log) && day.log.length ? mhAlcoholLog(day.log, lk) : mhAlcoholDay(day)).units; }); } catch (_) {}
+  return Math.round(u * 10) / 10;
+}
+function mhAlcGuideRender() {
+  const el = document.getElementById('drinksGuide'); if (!el) return;
+  const r = mhAlcRegion(), g = MH_ALC_GUIDES[r], stored = (() => { try { return localStorage.getItem('mh_alc_region') || ''; } catch (_) { return ''; } })();
+  const opt = (v, l) => `<option value="${v}"${stored === v ? ' selected' : ''}>${mhLangT(l)}</option>`;
+  el.innerHTML = `<div style="margin-bottom:4px;">${mhLangT(g ? g.text : MH_ALC_GENERAL)}</div>`
+    + `<div style="margin-bottom:6px;">${mhLangT('This week: {0} units so far (Monday to today).').replace('{0}', mhAlcWeekUnits())}</div>`
+    + `<div style="display:flex;gap:8px;align-items:center;"><span>${mhLangT('Guidance for:')}</span><select onchange="mhAlcRegionSet(this.value)" style="height:32px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);padding:0 6px;font-size:12px;">${opt('', 'Automatic')}${Object.keys(MH_ALC_GUIDES).map(k => opt(k, MH_ALC_GUIDES[k].name)).join('')}${opt('XX', 'Somewhere else')}</select></div>`;
+}
 function mhDrinksRender() {
   const el = document.getElementById('drinksRows'); if (!el) return;
+  try { mhAlcGuideRender(); } catch (_) {}
   const U = mhDrinksUsual(); window._mhDrinkRows = U.list.map(x => x.name);
   const btn = 'class="copy-btn" style="width:100%;font-size:12px;margin-top:8px;"';
   if (!U.lib.length) { el.innerHTML = `<div style="font-size:12px;color:var(--text3);line-height:1.5;">No drinks in your Library yet.</div><button ${btn} onclick="mhPoolDrinksAddNow()">Add starter drinks</button><button ${btn} onclick="openAddDrink()">Add a drink</button>`; return; }
@@ -45863,7 +45901,7 @@ function renderTrends() {
         document.getElementById('statAlcoholX').textContent = xAll;
         chartInstances['chartAlcohol'] = new Chart(alCv, {
           type: 'bar',
-          data: { labels: keys.map(k => k.slice(8, 10) + '/' + k.slice(5, 7)), datasets: [applyChartStyle({ label: 'Units', data: units, backgroundColor: 'rgba(192,132,252,0.5)', borderColor: '#c084fc', fill: alStyle === 'line', tension: 0.3, borderRadius: 3 }, alStyle)] },
+          data: { labels: keys.map(k => k.slice(8, 10) + '/' + k.slice(5, 7)), datasets: [applyChartStyle({ label: 'Units', data: units, backgroundColor: 'rgba(192,132,252,0.5)', borderColor: '#c084fc', fill: alStyle === 'line', tension: 0.3, borderRadius: 3 }, alStyle)].concat((MH_ALC_GUIDES[mhAlcRegion()] || {}).weekUnits ? [{ type: 'line', label: (MH_ALC_GUIDES[mhAlcRegion()].name) + ' guideline (' + MH_ALC_GUIDES[mhAlcRegion()].weekUnits + ')', data: keys.map(() => MH_ALC_GUIDES[mhAlcRegion()].weekUnits), borderColor: 'rgba(250,204,21,0.85)', borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0, fill: false, backgroundColor: 'transparent' }] : []) },
           options: { ...CHART_DEFAULTS, scales: { ...CHART_DEFAULTS.scales, y: { ...CHART_DEFAULTS.scales.y, min: 0 } } }
         });
         const stAl = document.getElementById('chartStyleToggle_mcAlcohol');
