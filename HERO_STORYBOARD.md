@@ -6,6 +6,10 @@ Rules: only features the app really has; estimates labelled; low typing; male na
 - Main person: **Karen** (existing demo persona, 41: "no medical condition, inconsistent nutrition and activity, needs coaching"). An ordinary week, ordinary slips.
 - Opening contrast only: one condition persona (Maria or Doris) to show the same app reshaping. Of about 30 demo people, only Alex, Sam and Karen have no condition, so ordinary-life demos lean on Karen.
 
+## Second ordinary person (Pete, 7 Dec: Karen confirmed; add a man without a condition so more people relate)
+- **Alex** (existing demo persona, 29: "general fitness, training regularly, building muscle"), no build needed. Karen carries the takeaway, the missed gym and the wine; Alex carries a different ordinary slip: a big night out, then a flat training week. Show: sleep and steps dip after the night out (Compare Metrics), protein and calories on training days against rest days, and the drinks line from Drinks v1. Different logging route from Karen (barcode and label photo, not voice) so the two do not repeat each other.
+- If a man in his fifties with no condition would relate better, a new persona is a small job (seed data, picker entry, test pins); Pete to say.
+
 ## Opening, 0:00 to 0:40: "Pick your goal and the app rearranges itself"
 1. Black screen, voice: "Most of us know what we should do. Knowing what it did is harder." (the promise, in speech)
 2. First run, the real start screen (v3.10.1627: Keep it simple, Losing weight, Show me everything, then a condition). Tap Losing weight: Today shows food, weight, water; no symptom or treatment cards.
