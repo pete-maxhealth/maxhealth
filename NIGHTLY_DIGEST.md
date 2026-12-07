@@ -2,6 +2,20 @@
 
 Newest first. The overnight task replaces the top section each morning and keeps the last 7 days below it.
 
+## 7 Dec 2026 (sweep on v3.10.1622, fixed in v3.10.1623)
+- Headline: 4 new failures, 4 fixed, 0 need you. (630 tests, 7 failed: p131, p136, p458, p485, p545, p547, p278.)
+- Needs Pete: nothing from the sweep. ROADMAP_WORK.md "Needs Pete" items are still open (see For the laptop).
+- Fixed (app, v3.10.1623, maxhealth.html): p458 - the new Coach preview card on Trends still said "Symptoms, supplements, treatments and your usual routine" for people whose set-up hid the Symptoms and Treatment cards (Losing weight); that line now hides itself when both are hidden. p485 - the Google Play build showed the Coach card's "Premium, coming soon" text and Register interest link; the whole card is now hidden in the Play build, like the other Premium cards.
+- Fixed (test only, p136): the Coach card is a new default Trends card added at the front, like the digest; the test now expects it. The app was right.
+- Fixed (tools only, tools/split_premium.py, p131): two new internal notes (FLAGSHIP_DESCRIPTION.md, PREMIUM_AI_SHOWCASE.md) had no publish rule; now private (not published).
+- Flakes (passed alone, nothing changed): p545.
+- No change needed: p547 failed in the long run (1390 s), known timing artefact; not re-run.
+- Known: p278 (151px against a 150px limit), already in BACKLOG; failed again here.
+- Re-checked after the fixes: p458, p485, p630, p631, p136, p131, p64, p586, p545 all pass. Not checked: a real phone.
+- Roadmap drift handled: regenerated Coming-soon page and ROADMAP_WORK.md and pushed (no version bump). Tile audit: no new look-alike pairs.
+- Backup branch pushed: backup/pre-v3.10.1623. Roll back by reverting the v3.10.1623 commit.
+- For the laptop: Needs Pete items in ROADMAP_WORK.md (nutrient cover, week plan chips and Plan my week meal chips, Weekly workouts on Trends: check on phone in light and dark; YouTube titles/descriptions/playlists from the upload pack; Premium pricing and Google Play steps; Coach: confirm which AI checks show as 'extra with Premium' and the allowance figures; Try it first button wording and Play Store YouTube link; launcher source to a private repo; second encrypted copy of the release keystore; export Cloudflare KV and note secrets; AI cost route for practice mode). New since yesterday: video and guide entries for "Reminders" and "Keep my devices in step". Other video and guide gaps as before. Translations still missing in de, es, fr, it, nl, pl, pt, tr: "Memory & brain health", "Meal type", "a regular of yours", "usually eaten at breakfast" (not done overnight).
+
 ## 6 Dec 2026 (sweep on v3.10.1617, fixed in v3.10.1618)
 - Headline: 4 new failures, 4 fixed, 0 need you. (628 tests, 9 failed: p64, p125, p131, p248, p278, p408, p545, p595, p547.)
 - Needs Pete: nothing from the sweep. ROADMAP_WORK.md "Needs Pete" items are still open (see For the laptop).
