@@ -18,7 +18,7 @@ with fresh_server() as root, sync_playwright() as pw:
     r2 = ev("mhPoolApply('med', {drinks:true})")
     if r2['drinks'] or r2['foods']: f.add('BUG', f'3: second apply not idempotent {r2}')
     cats = ev("(()=>{const o={};mhPackLoadCurrent('library').filter(x=>typeof x.abv==='number'&&x.source==='starter').forEach(x=>(x.categories||[]).filter(c=>c.startsWith('drinks: ')).forEach(c=>o[c]=(o[c]||0)+1));return o})()")
-    for g in ['shorts', 'beer', 'wine', 'cocktails', '0%', 'soft']:
+    for g in ['shorts', 'beer', 'wine', 'cocktails', '0% alcohol', 'soft']:
         if not cats.get('drinks: ' + g): f.add('BUG', f'4: no drinks in group {g}: {cats}')
     bad = ev("mhPackLoadCurrent('library').filter(x=>x.source==='starter'&&typeof x.abv==='number'&&(!x.portion||!(x.kcal>=0)||x.carbs==null)).map(x=>x.name)")
     if bad: f.add('BUG', f'5: drinks missing portion or figures {bad[:3]}')

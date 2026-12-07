@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1642 (7 Dec 2026)
+**The alcohol-free drinks group is now "0% alcohol" (Pete).** It was "0%", which could be read as zero sugar. Starter drinks, the Add a drink group list and Choose my usual drinks use the new name, and any drink already in your Library under "0%" moves to "0% alcohol" the next time the Library loads, so nothing is left behind. Zero-sugar softs (Diet Coke, Pepsi Max) stay in Soft. Languages added (es, de, fr, tr, pt, it, pl, nl).
+Tests: new p648; p635, p636, p638, p639, p641, p643, p645, p646 pass.
+Rollback: branch backup/pre-v3.10.1642 (revert the release commit).
+
 ## v3.10.1641 (7 Dec 2026)
 **Drinks in the carer/clinician link (opt-in).** New switch "Drinks (days with a drink and alcohol units, last 30 days; no drink names)" in the share list. Off by default, no role preset turns it on, named in the carer page's "not shown" line when off. When on, the link carries counts only: days with a drink, days with alcohol, alcohol units and about per week (from the strength set in the Library), and how many alcoholic drinks had no strength (so no units). No drink names, no times. The carer page shows a Drinks section.
 Not done: the exported report (PDF/CSV) drinks line (the report builder is separate; still outstanding), Compare Two Periods drinks row.

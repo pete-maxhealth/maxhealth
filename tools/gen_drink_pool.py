@@ -45,7 +45,7 @@ C = [
  ('Mojito (50ml rum, 25ml lime juice, 2 tsp sugar 8 g, 100ml soda)',[(50,37.5,'spirit'),(25,0,'soda'),(100,0,'soda')],8.4),
  ('White wine spritzer (125ml dry white wine 12%, 125ml soda)',[(125,12,'dry white'),(125,0,'soda')],0),
 ]
-CAT = {'spirit': 'shorts', 'lager': 'beer', 'stout': 'beer', 'afl': '0%', 'dry white': 'wine', 'red': 'wine', 'rose': 'wine', 'fizz': 'wine'}
+CAT = {'spirit': 'shorts', 'lager': 'beer', 'stout': 'beer', 'afl': '0% alcohol', 'dry white': 'wine', 'red': 'wine', 'rose': 'wine', 'fizz': 'wine'}
 def item(name, parts, extra=0, cat=None):
     ml = sum(p[0] for p in parts); alc = sum(p[0]*p[1]/100*0.789 for p in parts)
     c = sum(p[0]/100*T[p[2]][0] for p in parts) + extra; pr = sum(p[0]/100*T[p[2]][1] for p in parts)
