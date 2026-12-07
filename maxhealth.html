@@ -6974,7 +6974,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1663'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1664'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -31868,7 +31868,10 @@ function mhNameParts(n) {
 function mhNameWords(t) { return t.split(' ').filter(Boolean).map(w => w.replace(/(ies)$/, 'y').replace(/(es|s)$/, '')).sort().join(' '); }
 function mhVariantMatch(name, shopHint) {
   const mem = mhMatchLoad(), k = mhShopKey(name);
-  if (k in mem.link) return mem.link[k] ? { pass: 0, name: mem.link[k], sure: true } : { pass: 0, sure: true, none: true, options: [] };
+  // v3.10.1664 (Pete, 7 Dec): Asda beans and Tesco beans are two products. A remembered link to a product that carries ANOTHER shop's name is not used for this shop;
+  // the ordinary matching below then offers it as a choice (otherShop) and a new "(Shop)" product is the default.
+  if (k in mem.link) { const lk = mem.link[k], ls = lk ? mhNameParts(lk).shop : '', hint = shopHint ? mhNameTidy(shopHint) : '';
+    if (!(lk && ls && hint && ls !== hint && !mhNameParts(name).shop)) return lk ? { pass: 0, name: lk, sure: true } : { pass: 0, sure: true, none: true, options: [] }; }
   const known = mhShopKnown().map(x => Object.assign({ parts: mhNameParts(x.name) }, x)), me = mhNameParts(name), tidy = mhNameTidy(name); if (!me.shop && shopHint) me.shop = mhNameTidy(shopHint);
   const exact = known.filter(x => x.key === k || mhNameTidy(x.name) === tidy);
   if (exact.length === 1) return { pass: 1, name: exact[0].name, sure: true };
@@ -32262,8 +32265,12 @@ function mhOrdSecFold(sec) { const d = _shopUi.ord; if (!d) return; d.fold = d.f
 function mhOrdFoldAll(shut) { const d = _shopUi.ord; if (!d) return; d.fold = {}; if (shut) d.rows.forEach(r => { d.fold[mhOrdSec(r, d)] = true; }); mhShopRender(); }
 function mhOrdAll(on) { const ls = _shopUi.ord && _shopUi.ord.kind === 'list'; if (_shopUi.ord) _shopUi.ord.rows.forEach(r => { if (r.done) return; r.on = !!on && (ls || (!r.never && !!String(r.amount).trim())); }); mhShopRender(); }
 function mhOrdBought(v) { if (_shopUi.ord && /^\d{4}-\d{2}-\d{2}$/.test(v)) _shopUi.ord.bought = v; }
-function mhOrdShop(v) { const d = _shopUi.ord; if (!d) return; if (v === '__new') { mhShopRender(); appPrompt('Name of the shop (e.g. Costco)', 'Shop name', n => mhOrdShopAdd(n)); return; } d.shop = v; mhShopRender(); }
-function mhOrdShopAdd(name) { const d = _shopUi.ord, v = String(name || '').trim().slice(0, 24); if (!d || !v) { mhShopRender(); return; } let m = d.shops.find(x => x.toLowerCase() === v.toLowerCase()); if (!m) { m = v; d.shops.push(m); } d.shop = m; mhShopRender(); }
+function mhOrdShop(v) { const d = _shopUi.ord; if (!d) return; if (v === '__new') { mhShopRender(); appPrompt('Name of the shop (e.g. Costco)', 'Shop name', n => mhOrdShopAdd(n)); return; } d.shop = v; mhOrdRetrack(d); mhShopRender(); }
+function mhOrdShopAdd(name) { const d = _shopUi.ord, v = String(name || '').trim().slice(0, 24); if (!d || !v) { mhShopRender(); return; } let m = d.shops.find(x => x.toLowerCase() === v.toLowerCase()); if (!m) { m = v; d.shops.push(m); } d.shop = m; mhOrdRetrack(d); mhShopRender(); }
+// v3.10.1664: choosing the shop AFTER the rows were read: a row that was matched from a remembered link to another shop's product ("Baked Beans (Asda)") is matched again for this shop, so Tesco beans become their own product.
+function mhOrdRetrack(d) { if (!d || !d.shop) return; const hint = mhNameTidy(d.shop);
+  (d.rows || []).forEach(r => { if (r.done || r.from !== 'remembered') return; const sh = mhNameParts(r.track || '').shop; if (!sh || sh === hint) return;
+    let m = null; try { m = mhVariantMatch(r.name, d.shop); } catch (_) {} if (m && m.sure && m.name) { r.track = m.name; return; } r.track = (typeof mhOrdClean === 'function' && mhOrdClean(r.name)) || String(r.name || '').slice(0, 40); r.from = ''; }); }
 function mhOrdSuffix(on) { if (_shopUi.ord) { _shopUi.ord.suffix = !!on; mhShopRender(); } }
 function mhOrdClear(on) { if (_shopUi.ord) _shopUi.ord.clearList = !!on; }
 // Is this name new, i.e. not a food in your library, not already tracked, and not a variant of one?
@@ -32273,7 +32280,9 @@ function mhOrdIsNew(track, shop) {
   const m = mhVariantMatch(track, shop); return !(m.sure && m.name);
 }
 // New names get the shop on the end, "Baked Beans (Asda)", the way shop variants of a food are already named. Anything already in your library keeps its name.
-function mhOrdName(r, d) { const t = String(r.track || r.name || '').trim(); if (!d || !d.suffix || !d.shop || /\([^)]*\)\s*$/.test(t)) return t; return mhOrdIsNew(t, d.shop) ? t + ' (' + d.shop + ')' : t; }
+function mhOrdName(r, d) { const t = String(r.track || r.name || '').trim(); if (!d || !d.suffix || !d.shop || /\([^)]*\)\s*$/.test(t)) return t;
+  if (!mhOrdIsNew(t, d.shop)) { let m = null; try { m = mhVariantMatch(t, d.shop); } catch (_) {} if (m && m.sure && m.name && mhShopKey(m.name) !== mhShopKey(t)) return m.name; return t; }   // v3.10.1664: a match to "Baked Beans (Asda)" is stored under that name, never the bare one
+  return t + ' (' + d.shop + ')'; }
 function mhOrdPickCands(q, seed) {
   const names = new Map(); mhShopKnown().forEach(x => names.set(x.key, x.name)); Object.values(mhStockLoad().items).forEach(it => names.set(it.key, it.name));
   const sing = w => w.replace(/(ies)$/, 'y').replace(/(es|s)$/, ''), toks = t => mhNameTidy(t).split(' ').filter(x => x.length > 1).map(sing), want = toks(q || seed || ''), all = !!(q && q.trim()), out = [];
