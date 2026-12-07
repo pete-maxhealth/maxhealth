@@ -39,7 +39,7 @@ def s6(h):
     h.page.evaluate("(()=>{const b=[...document.querySelectorAll('#woSheet button')].find(x=>/6\\.41 km|6\\.07 km/.test(x.textContent)); if(b) b.scrollIntoView({behavior:'smooth',block:'center'})})()"); h.wait(1.4)
     h.tap('#woSheet button:has-text("6.07 km")', 1.8); h.tap('.toast-undo', 1.6); h.tap('#woSheet button:has-text("6.41 km")', 1.5)
 def s7(h):
-    h.page.evaluate("mhWoClose()"); h.wait(0.6); h.tap('#maintab-log', 0.9); h.tap('text=Browse saved prompts', 1.5); h.wait(1.2); h.wait(3.2)
+    h.page.evaluate("mhWoClose()"); h.wait(0.6); h.tap('#maintab-log', 0.9); h.tap('#savedPromptsChip', 1.5); h.wait(1.2); h.wait(3.2)
 def s8(h):
     h.page.evaluate("closeSavedPromptsManager()"); h.wait(0.5)
     h.tap('#maintab-today', 0.9); h.page.evaluate("mhWeekStart()"); h.wait(3.5)
