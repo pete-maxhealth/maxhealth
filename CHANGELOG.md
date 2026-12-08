@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1681 (8 Dec 2026)
+**Free Max reads your average against your target. [roadmap:wake-word]** Ask the Max sheet something like "my protein average is above the allowance, how big is the gap?" (protein, carbs, calories or fat; "this month" for 30 days, otherwise the last 7) and it now answers from your own logged days: the average, your own target, and the gap in grams and percent. Before, this fell through to "I did not catch that". How much a gap matters for your condition is a judgement, so Max says that part is for the full Max (Premium) and does not guess it. No AI, nothing logged or changed.
+Tests: new p675 (average and gap worked out by hand, 7-day and 30-day windows with a boundary day, calories, empty history, unrelated text still falls through, nothing changed); p671, p674, p586 re-run. Not checked: other languages (strings go through the translation helper but the eight translations are still to do), a real phone.
+Rollback: branch backup/pre-v3.10.1681.
+
 ## v3.10.1680 (8 Dec 2026)
 **Max, slice 2 (part): log a food by phrase, with a confirm step. [roadmap:wake-word]** Say or type "log toast", "I had some tomato" or "add 2 eggs" in the Max sheet. Max looks in your own library only (exact name, then starts-with, then contains). One match opens the normal amount screen; several give a short pick list; none says it could not find it and invents nothing. Nothing is logged until you confirm the amount, and no nutrition is ever guessed. A number in the phrase is ignored for now (you set the amount on the screen).
 Still to do in slice 2: reports with a spoken date range, a "Things you can say" group in Saved prompts, search-list entry, translations, guide row, video.

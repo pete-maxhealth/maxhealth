@@ -7024,7 +7024,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1680'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1681'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -59811,6 +59811,33 @@ function mhMaxGo(sc) {
   switchTab(sc.tab, document.getElementById('maintab-' + sc.tab));
   if (sc.sub) { try { switchSubTab(sc.tab, sc.sub); } catch (_) {} }
 }
+// Free Max: "my protein average ... how big is the gap" reads your own average against your own target (no AI, nothing guessed).
+// How significant the gap is for a condition is a judgement, so that part is left to the full Max (Premium).
+function mhMaxAverageQuery(lower, targets) {
+  if (!/\b(average|averag\w*|on average|typically|usually|gap|above|below|over|under|short|target|allowance|recommended|tracking)\b/.test(lower)) return false;
+  const NUT = [
+    ['protein', /\bprotein\b/, 'g', t => t.protein, d => d.protein],
+    ['carbs', /\b(carbs?|carbohydrates?)\b/, 'g', t => t.carbs, d => (typeof getEffectiveCarbs === 'function' ? getEffectiveCarbs(d) : d.carbs)],
+    ['calories', /\b(calor\w*|kcal|energy)\b/, ' kcal', t => t.kcal, d => d.kcal],
+    ['fat', /\bfat\b/, 'g', () => parseInt(localStorage.getItem('mh_target_fat')) || 0, d => d.fat]
+  ];
+  const n = NUT.find(x => x[1].test(lower)); if (!n) return false;
+  const days = /\b(month|30)\b/.test(lower) ? 30 : 7;
+  const cutoff = new Date(); cutoff.setHours(0, 0, 0, 0); cutoff.setDate(cutoff.getDate() - (days - 1));
+  const seen = {};
+  (state.history || []).forEach(d => { if (d && d.date && (d.totals?.kcal || 0) > 0 && (!seen[d.date] || d.totals.kcal > seen[d.date].totals.kcal)) seen[d.date] = d; });
+  const rows = Object.values(seen).filter(d => { const [dd, mm, yy] = d.date.split('/'); return new Date('20' + yy + '-' + mm + '-' + dd) >= cutoff; });
+  const label = (l => l.charAt(0).toUpperCase() + l.slice(1))(mhLangT(n[0]));
+  if (!rows.length) { addBubble(mhLangT('I have no logged days in that period yet, so there is no average to compare.'), 'system'); return true; }
+  const avg = Math.round(rows.reduce((a, d) => a + (Number(n[4](d.totals)) || 0), 0) / rows.length * 10) / 10;
+  const tgt = n[3](targets);
+  if (!tgt) { addBubble(label + ': ' + avg + n[2] + ' ' + mhLangT('a day on average over') + ' ' + rows.length + ' ' + mhLangT('logged days. You have no target set for this.'), 'system'); return true; }
+  const diff = Math.round((avg - tgt) * 10) / 10, pct = Math.round(Math.abs(diff) / tgt * 100);
+  addBubble(label + ': ' + avg + n[2] + ' ' + mhLangT('a day on average over') + ' ' + rows.length + ' ' + mhLangT('logged days (last') + ' ' + days + ' ' + mhLangT('days), against your target of') + ' ' + tgt + n[2] + '. ' +
+    (diff === 0 ? mhLangT('That is exactly on target.') : Math.abs(diff) + n[2] + ' (' + pct + '%) ' + (diff > 0 ? mhLangT('above') : mhLangT('below')) + ' ' + mhLangT('your target.')), 'system');
+  addBubble(mhLangT('How much that gap matters for you and your condition is a judgement. The full Max (Premium) will answer that part.'), 'system');
+  return true;
+}
 function mhMaxRoute(text) {
   const lower = String(text).toLowerCase().replace(/[?!.,]/g, ' ').replace(/\s+/g, ' ').trim();
   const out = { handled: false, bubbles: [], closeSheet: false };
@@ -59847,6 +59874,7 @@ function mhMaxRoute(text) {
     const totals = calcTotals(state.todayLog), targets = TARGETS[state.dayMode];
     const fns = [() => handleLayoutQuery(lower), () => handleRemainingQuery(lower, totals, targets), () => handleKetoStatusQuery(lower, totals, targets, false), () => handleTodaySummaryQuery(lower, totals, targets), () => handleNextMealQuery(lower, totals, targets), () => handleWeightQuery(lower)];
     for (const f of fns) { try { if (f()) { out.handled = true; break; } } catch (_) {} }
+    if (!out.handled) { try { if (mhMaxAverageQuery(lower, targets)) out.handled = true; } catch (_) {} }
     if (!out.handled) cap.push({ text: mhLangT('I did not catch that. Try one of these:'), type: 'system' });
   } finally { window._mhMaxCap = null; out.bubbles = cap; }
   return out;
