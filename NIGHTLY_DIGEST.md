@@ -2,6 +2,20 @@
 
 Newest first. The overnight task replaces the top section each morning and keeps the last 7 days below it.
 
+## 8 Dec 2026 (sweep on v3.10.1667, fixed in v3.10.1668)
+- Headline: 3 new failures, 3 fixed, 0 need you. (664 tests, 10 failed: p03, p64, p104, p111, p131, p278, p408, p463, p545, p547.)
+- Needs Pete: nothing from the sweep. ROADMAP_WORK.md "Needs Pete" items are open, with new questions on Badges and Social mode (see For the laptop).
+- Fixed (app, v3.10.1668, maxhealth.html): p463 - the "My exercise" editor on the weather tile had its own small Cancel and Save buttons; it now uses the standard grey Cancel and green Save.
+- Fixed (app, v3.10.1668, maxhealth.html): p64 - nine code comments added on 7 Dec named the developer without the surname (comment text only).
+- Fixed (tools only, tools/split_premium.py, p131): three new internal notes (DRINKS_SPEC, HERO_STORYBOARD, WEATHER_VIDEO) had no publish rule; now private (not published).
+- Flakes (passed alone, nothing changed): p03 (timed out in the parallel run), p104, p111, p408, p545.
+- No change needed: p547 failed with the known Import "Default" Cancel finding (also seen when run alone in full); run on the Import screens only it gives 0 findings.
+- Known: p278 (151px against a 150px limit), already in BACKLOG.
+- Re-checked after the fixes: p463, p64, p131, p637, p642, p36, p31, p586 all pass; the new buttons rendered at 360px in light and dark. Not checked: a real phone.
+- Roadmap drift handled: regenerated Coming-soon page and ROADMAP_WORK.md and pushed (no version bump). Tile audit: five new look-alike pairs judged as different jobs and accepted.
+- Backup branch pushed: backup/pre-v3.10.1668. Roll back by reverting the v3.10.1668 commit.
+- For the laptop: Needs Pete items in ROADMAP_WORK.md. New: Badges (free or Premium; how loud; can a badge be lost; off until first opened) and Social mode (which day type it reuses; targets shown or hidden; ask or switch back quietly next morning). Carried over: phone checks in light and dark (nutrient cover, week plan chips, Plan my week, Weekly workouts); YouTube titles/playlists from the upload pack; Premium pricing and Google Play steps; Coach 'extra with Premium' list and allowance figures; Try it first wording and Play Store YouTube link; launcher source to a private repo; second encrypted keystore copy; export Cloudflare KV and note secrets; AI cost route for practice mode. Newly listed videos: Drinks, Cocktails, Recipe swaps, weather tile, Snacks, Badges, Social mode (some not built yet; OUTSTANDING.md says a snacks clip is already published, so roadmap.json may need that noted). Newly listed guide gaps: Recipe swaps, Badges, Social mode. Translations still missing in de, es, fr, it, nl, pl, pt, tr: "Memory & brain health", "Meal type", "a regular of yours", "usually eaten at breakfast" (not done overnight).
+
 ## 7 Dec 2026 (sweep on v3.10.1622, fixed in v3.10.1623)
 - Headline: 4 new failures, 4 fixed, 0 need you. (630 tests, 7 failed: p131, p136, p458, p485, p545, p547, p278.)
 - Needs Pete: nothing from the sweep. ROADMAP_WORK.md "Needs Pete" items are still open (see For the laptop).
@@ -95,18 +109,3 @@ Newest first. The overnight task replaces the top section each morning and keeps
 - Roadmap drift handled: regenerated Coming-soon page and ROADMAP_WORK.md and pushed (no version bump). Tile audit still lists one look-alike pair (move-workouts-wrap and trends-workouts) to judge, then `python3 tools/tile_audit.py --accept`.
 - Backup branch pushed: backup/pre-v3.10.1568. Roll back by reverting the v3.10.1568 commit.
 - For the laptop: Needs Pete items in ROADMAP_WORK.md (nutrient cover, week plan chips and Plan my week meal chips, Weekly workouts on Trends: check on phone in light and dark; YouTube titles/descriptions/playlists from the upload pack; Premium pricing and Google Play steps; launcher source to a private repo; second encrypted copy of the release keystore; export Cloudflare KV and note secrets; AI cost route for practice mode). No new video, guide or translation items since yesterday.
-
-## 30 Nov 2026 (sweep on v3.10.1561, fixed in v3.10.1566)
-- Headline: 20 failures in the sweep: 9 fixed, 5 flakes, 1 known (p278), 1 timing artefact (p547), 4 need you (all one question).
-- RESOLVED 30 Nov (Pete: closed on arrival is good; Max rewrote p271, p277, p375, p378 to expect a reload starts My cupboards closed): was: does a reload count as a new visit to My cupboards? v3.10.1559 makes every fresh visit open My cupboards fully closed (your 30 Nov call), and a page reload starts a fresh visit, so what you opened no longer survives a reload. Four older tests demand the opposite (an earlier request of yours: folds survive a reload): p271, p277, p375, p378 (p378 also fails the same way). Not changed, because it is a product choice. Either say reload should keep folds (small app change) or say closed-on-reload is right (then those four tests are rewritten).
-- Fixed (app, v3.10.1566, maxhealth.html): p64 - three code comments named the developer as bare "Pete"; now Pete Spence (comment text only, nothing the app does changed).
-- Fixed (tests only): p225, p248, p270, p434 (open Use soon and the cupboard sections after arriving, since they now start closed); p379 (scrolls the row into view; the new Close all row pushed it off a short screen); p448 (opens all sections in its walk, and three phrases for the "Check the cupboards" tile and "Needs details" chip that v3.10.1554 removed are dropped from p448_phrases.json); p585 and p586 (read a fixed old checkout path; now use the repo's own maxhealth.html).
-- Flakes (passed alone, nothing changed): p03 (slow under load), p25, p104, p408, p545.
-- No change needed: p547 failed after 24 min in the long run (known timing artefact, not re-run).
-- Known: p278 (151px against a 150px limit), already in BACKLOG; still fails alone in this container.
-- Re-checked after the fixes: p64, p225, p248, p270, p379, p434, p448, p545, p585, p586, p599, p214, p237, p251, p346, p131, p52, p99, p459.
-- Note: other sessions pushed v3.10.1562 to 1565 while the sweep ran, so this fix went in as v3.10.1566 (it also fixed a fourth bare "Pete" they added). Their new tests (p602 to p605) were not in tonight's sweep.
-- Roadmap drift: none. Tile audit still lists one look-alike pair (move-workouts-wrap and trends-workouts) to judge, then `python3 tools/tile_audit.py --accept`.
-- Backup branch pushed: backup/pre-v3.10.1566. Roll back by reverting the v3.10.1566 commit.
-- For the laptop: Needs Pete items in ROADMAP_WORK.md (nutrient cover, week plan chips and Plan my week meal chips, Weekly workouts on Trends: check on phone in light and dark; YouTube titles/descriptions/playlists from the upload pack; Premium pricing and Google Play steps; launcher source to a private repo; second encrypted copy of the release keystore; export Cloudflare KV and note secrets; AI cost route for practice mode). The reload-versus-folds question above.
-
