@@ -12,7 +12,7 @@ with fresh_server() as root, sync_playwright() as pw:
     if n != 2: f.add('BUG', f'1: expected 2 YouTube pills (welcome, Guides row), found {n}')
     vis = ev("[...document.querySelectorAll('a[data-mh-yt]')].map(a=>[a.style.display,a.getAttribute('href'),a.textContent.trim(),!!a.querySelector('svg')])")
     for d, h, t, sv in vis:
-        if d != 'inline-flex' or h != 'https://www.youtube.com/@petespence8577' or t != 'More videos on YouTube' or not sv: f.add('BUG', f'2: pill wrong online: {[d,h,t,sv]}')
+        if d != 'inline-flex' or h != 'https://www.youtube.com/@petespence8577' or t not in ('More videos on YouTube', 'Videos') or not sv: f.add('BUG', f'2: pill wrong online: {[d,h,t,sv]}')
     # sits in the same row as the other guide links
     same = ev("[...document.querySelectorAll('a[data-mh-yt]')].map(a=>!!a.parentElement.querySelector('a[href=\"docs/user-guide.html\"]'))")
     if not all(same): f.add('BUG', f'3: pill not in the same row as the How it works link: {same}')

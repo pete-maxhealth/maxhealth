@@ -12,7 +12,7 @@ with fresh_server() as root, sync_playwright() as pw:
     names = [n for n in ev("(loadLibrary()||[]).slice(0,40).map(x=>x.name)") if n and len(n) > 3][:15]
     if len(names) < 5: f.add('BUG', '0: the demo has too few foods to check for leaks')
     ev("switchTab('today'); switchSubTab('today','dash')"); page.wait_for_timeout(600)
-    link = page.locator('#dashSection-guides a', has_text='Something confused me')
+    link = page.locator('#dashSection-guides a[data-gk=confused]')
     if link.count() < 1: f.add('BUG', '1: no "Something confused me" link at the bottom of Today')
     else:
         link.first.scroll_into_view_if_needed(); link.first.click(); page.wait_for_timeout(300)
