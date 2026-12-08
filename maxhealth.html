@@ -7012,7 +7012,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1674'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1675'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -24872,6 +24872,7 @@ function mhWeekTaken(ctx, exceptDay) {
 function mhWeekFillDay(ctx, day) {
   const { cands, stock, hab, t, listedKeys } = ctx, off = ctx.off, tk = mhWeekTaken(ctx, day), used = tk.used, usedD = tk.usedD, left = tk.left;
   day.picks = []; day.kcal = day.protein = day.carbs = 0;
+  if (day.away) return;   // v3.10.1675: an away day (a weekend away) is planned with no meals at all; its meals chosen are kept so switching Away off puts them back
   const act = MH_WEEK_PERIODS.filter(x => (day.periods || []).includes(x.k)), tot = act.reduce((a, x) => a + x.share, 0) || 1;
   act.forEach(per => {
     const time = per.time, share = per.share / tot, target = t.kcal * share, pShare = t.protein * share, fShare = (t.fat || 0) * share, slotKind = per.k === 'b' ? 'breakfast' : per.k === 'l' ? 'lunch' : per.k === 's' ? 'snack' : 'dinner';   // v3.10.1550: Meal type Breakfast / Light lunch / Main meal / Either
@@ -24905,8 +24906,14 @@ function mhWeekFillDay(ctx, day) {
 // Switch one meal of one day on or off: that day is picked again for the meals left; the other days stay as they are.
 function mhWeekTogglePeriod(di, k) {
   const w = window._mhWeek, d = w && w.days[di]; if (!d || d.skipped || !w.ctx) return;
-  let ps = d.periods.slice(); if (ps.includes(k)) { if (ps.length < 2) { try { showToast('Keep at least one meal on this day'); } catch (_) {} return; } ps = ps.filter(x => x !== k); } else ps.push(k);
+  if (d.away) { d.away = false; mhWeekFillDay(w.ctx, d); mhWeekDraw(); return; }   // tapping a meal on an away day brings the day back with the meals it had
+  let ps = d.periods.slice(); if (ps.includes(k)) { if (ps.length < 2) { try { showToast('Keep at least one meal on this day, or tap Away to skip the whole day'); } catch (_) {} return; } ps = ps.filter(x => x !== k); } else ps.push(k);
   d.periods = MH_WEEK_PERIODS.map(x => x.k).filter(x => ps.includes(x)); mhWeekFillDay(w.ctx, d); mhWeekDraw();
+}
+// v3.10.1675 (Pete, 8 Dec: "I wanted to miss Saturday and Sunday because we're away, but the planner doesn't let me"): the last meal of a day could never be switched off, so a whole day could not be skipped. Away skips the day: no meals, nothing for the shopping list. Tap it again, or any meal chip, to bring the day back.
+function mhWeekToggleAway(di) {
+  const w = window._mhWeek, d = w && w.days[di]; if (!d || d.skipped || !w.ctx) return;
+  d.away = !d.away; mhWeekFillDay(w.ctx, d); mhWeekDraw();
 }
 function mhWeekSetDefaultPeriod(k) {
   const o = mhWeekOpts(); let ps = o.periods.slice(); if (ps.includes(k)) { if (ps.length < 2) { try { showToast('Keep at least one meal on'); } catch (_) {} return; } ps = ps.filter(x => x !== k); } else ps.push(k);
@@ -24970,7 +24977,7 @@ function mhWeekFitsStock(w, di, pi, c) {
 }
 function mhWeekSwapDay(di, dir) {
   const w = window._mhWeek, a = w && w.days[di], b = w && w.days[di + dir]; if (!a || !b || a.skipped || b.skipped) return;
-  const pa = a.picks, pp = a.periods; a.picks = b.picks; a.periods = b.periods; b.picks = pa; b.periods = pp; mhWeekTotals(a); mhWeekTotals(b); mhWeekDraw();
+  const pa = a.picks, pp = a.periods, aw = !!a.away; a.picks = b.picks; a.periods = b.periods; a.away = !!b.away; b.picks = pa; b.periods = pp; b.away = aw; mhWeekTotals(a); mhWeekTotals(b); mhWeekDraw();
 }
 // v3.10.1549: one-off helper that tags the obvious breakfast foods in one go instead of food by food. Loose foods match a broad word list (bacon, eggs, sausage, granola, cream, fruit, bread, ham, Marmite, cheese...); saved meals and recipes only match breakfast-style names. Everything ticked can be unticked; nothing changes until Tag.
 const MH_BREAKFAST_FOOD_RE = /\b(bacon|eggs?|sausages?|black pudding|white pudding|hash browns?|mushrooms?|baked beans|tomato(?:es)?|granola|muesli|porridge|oats?|cereal|cream|yog(?:h)?urt|skyr|strawberr\w*|blueberr\w*|raspberr\w*|blackberr\w*|berries|bananas?|apples?|fruit|bread|toast|bagels?|crumpets?|muffins?|croissants?|pancakes?|waffles?|ham|marmite|cheese|cheddar|butter|jam|honey|omelette|kippers?|gammon)\b/i;
@@ -25017,11 +25024,12 @@ function mhWeekDraw(fresh) {
   const old = document.getElementById('mhWeekModal'), keep = old && !fresh && old.firstElementChild ? old.firstElementChild.scrollTop : 0; if (old) old.remove();
   const o = document.createElement('div'); o.id = 'mhWeekModal'; o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px;';
   const e = mhPlanEsc, nPick = (w.days || []).reduce((a, d) => a + d.picks.filter(p => !p.none).length, 0);
-  const help = '<span class="mh-q" title="Details" onclick="var x=document.getElementById(\'mhWeekHelp\');x.style.display=x.style.display===\'none\'?\'block\':\'none\'">?</span><div id="mhWeekHelp" style="display:none;font-size:12px;color:var(--text3);line-height:1.5;margin:6px 0;">Seven days from tomorrow, three meals a day, picked from your saved meals and recipes that you can make from your cupboards (if you use them). Each pick is the meal nearest its share of your calorie target, kept under the day\'s carb ceiling, with a gentle penalty for repeats, a nudge towards food that needs using up, and cooked leftovers counted. Breakfast and main-meal types are respected: a meal you tagged Breakfast or Main meal (on its library or recipe form) only goes in that kind of slot, and one you log mostly at breakfast or mostly later (3 or more logs, 70% or more) is treated the same way; anything else can go anywhere. The things you log most over the last 4 months get a lean in, so the week includes some of your regulars, and no meal is loaded with far more than its share of the day\'s fat. A day is never planned past about its calorie target. A meal with a missing figure is never used. Days that already have plans are left alone. Not keen on a meal? Tap Another idea to step through the next best choices for that slot. Day before and Day after swap a whole day with its neighbour. Shopping list also uses what is already on your shopping list (only foods in your library), with those meals kept to the end of the week and marked 🛒. Swap when out replaces a food you have run out of with a like-for-like one from your library, shown as ↔, and never one that breaks your carb ceiling. Nothing is added until you tap Add, and Undo removes exactly what was added.</div>';
-  const rows = !nPick ? `<div style="font-size:13px;color:var(--yellow);margin:10px 0;">${e(w.why || 'Nothing fits your targets and carb ceiling right now.')}</div>`
-    : w.days.map((d, di) => `<div style="padding:8px 0;border-top:1px solid var(--border);"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><div style="font-size:12px;font-weight:700;color:var(--text);flex:1;min-width:0;">${e(mhPlanDateLabel(d.date))}${d.skipped ? ' <span style="font-weight:400;color:var(--text3);">already has plans, left alone</span>' : ''}</div>`
+  const help = '<span class="mh-q" title="Details" onclick="var x=document.getElementById(\'mhWeekHelp\');x.style.display=x.style.display===\'none\'?\'block\':\'none\'">?</span><div id="mhWeekHelp" style="display:none;font-size:12px;color:var(--text3);line-height:1.5;margin:6px 0;">Seven days from tomorrow, three meals a day, picked from your saved meals and recipes that you can make from your cupboards (if you use them). Each pick is the meal nearest its share of your calorie target, kept under the day\'s carb ceiling, with a gentle penalty for repeats, a nudge towards food that needs using up, and cooked leftovers counted. Breakfast and main-meal types are respected: a meal you tagged Breakfast or Main meal (on its library or recipe form) only goes in that kind of slot, and one you log mostly at breakfast or mostly later (3 or more logs, 70% or more) is treated the same way; anything else can go anywhere. The things you log most over the last 4 months get a lean in, so the week includes some of your regulars, and no meal is loaded with far more than its share of the day\'s fat. A day is never planned past about its calorie target. A meal with a missing figure is never used. Days that already have plans are left alone. Not keen on a meal? Tap Another idea to step through the next best choices for that slot. Day before and Day after swap a whole day with its neighbour. Shopping list also uses what is already on your shopping list (only foods in your library), with those meals kept to the end of the week and marked 🛒. Swap when out replaces a food you have run out of with a like-for-like one from your library, shown as ↔, and never one that breaks your carb ceiling. Nothing is added until you tap Add. Then any ingredient your cupboards do not cover goes on your shopping list by itself (staples you always have, and anything already listed, are left alone), and Undo removes exactly what was added, shopping list included.</div>';
+  const rows = !nPick && w.days.length && w.days.every(d => d.skipped || d.away) ? `<div style="font-size:13px;color:var(--yellow);margin:10px 0;">Every day is away or already planned, so there is nothing to add.</div>` + w.days.map((d, di) => d.away ? `<div style="padding:8px 0;border-top:1px solid var(--border);"><div style="font-size:12px;font-weight:700;color:var(--text);">${e(mhPlanDateLabel(d.date))} <span style="font-weight:400;color:var(--text3);">away</span></div>${mhWeekPeriodChips('mhWeekTogglePeriod(' + di + ",'", [], '4px 0 2px', { js: 'mhWeekToggleAway(' + di + ')', on: true })}</div>` : '').join('')
+    : !nPick ? `<div style="font-size:13px;color:var(--yellow);margin:10px 0;">${e(w.why || 'Nothing fits your targets and carb ceiling right now.')}</div>`
+    : w.days.map((d, di) => `<div style="padding:8px 0;border-top:1px solid var(--border);"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><div style="font-size:12px;font-weight:700;color:var(--text);flex:1;min-width:0;">${e(mhPlanDateLabel(d.date))}${d.skipped ? ' <span style="font-weight:400;color:var(--text3);">already has plans, left alone</span>' : ''}${d.away ? ' <span style="font-weight:400;color:var(--text3);">away</span>' : ''}</div>`
       + (d.skipped ? '' : (di > 0 && !w.days[di - 1].skipped ? `<button class="copy-btn" style="padding:4px 8px;font-size:11px;white-space:normal;line-height:1.25;width:auto;min-width:0;" onclick="mhWeekSwapDay(${di},-1)">↑ Day before</button>` : '') + (di < w.days.length - 1 && !w.days[di + 1].skipped ? `<button class="copy-btn" style="padding:4px 8px;font-size:11px;white-space:normal;line-height:1.25;width:auto;min-width:0;" onclick="mhWeekSwapDay(${di},1)">↓ Day after</button>` : '')) + '</div>'
-      + (d.skipped ? '' : mhWeekPeriodChips("mhWeekTogglePeriod(" + di + ",'", d.periods, '4px 0 2px'))
+      + (d.skipped ? '' : mhWeekPeriodChips("mhWeekTogglePeriod(" + di + ",'", d.away ? [] : d.periods, '4px 0 2px', { js: 'mhWeekToggleAway(' + di + ')', on: !!d.away }) + (d.away ? '<div style="font-size:12px;color:var(--text3);margin-top:4px;">Away: no meals planned and nothing added to your shopping list for this day.</div>' : ''))
       + d.picks.map((p, pi) => p.none ? `<div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text3);margin-top:4px;"><div style="flex:1;min-width:0;">${e(p.time)} nothing fits</div><button class="copy-btn" style="flex:none;padding:4px 8px;font-size:11px;white-space:normal;line-height:1.25;width:auto;min-width:0;" onclick="mhWeekOwnOpen(${di},${pi})">✎ My own</button></div>` : `<div style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--text2);margin-top:4px;"><div style="flex:1;min-width:0;overflow-wrap:anywhere;"><strong>${e(p.time)}</strong> ${e(p.name)} <span style="color:var(--text3);">${p.kcal} kcal · ${p.protein}g P · ${p.carbs}g C${p.why ? ' · ' + e(p.why) : ''}</span></div>${p.alts && p.alts.length > 1 ? `<button class="copy-btn" style="flex:none;padding:4px 8px;font-size:11px;white-space:normal;line-height:1.25;width:auto;min-width:0;" onclick="mhWeekReroll(${di},${pi})">🔄 Another idea</button>` : ''}<button class="copy-btn" style="flex:none;padding:4px 8px;font-size:11px;white-space:normal;line-height:1.25;width:auto;min-width:0;" onclick="mhWeekOwnOpen(${di},${pi})">✎ My own</button></div>`).join('')
       + (d.skipped || !d.picks.some(p => !p.none) ? '' : `<div style="font-size:11px;color:var(--text3);margin-top:2px;">Day: ${Math.round(d.kcal)} kcal${w.t && w.t.kcal ? ' of ' + w.t.kcal : ''} · ${Math.round(d.protein)}g protein · ${Math.round(d.carbs)}g carbs${w.t && w.t.carbs ? ' (ceiling ' + w.t.carbs + ')' : ''}</div>`) + '</div>').join('');
   o.innerHTML = `<div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;max-width:420px;width:100%;max-height:88vh;max-height:88dvh;overflow:auto;box-sizing:border-box;">
@@ -25031,13 +25039,14 @@ function mhWeekDraw(fresh) {
   document.body.appendChild(o); if (keep && o.firstElementChild) o.firstElementChild.scrollTop = keep;
 }
 // Meal chips: same chip look as the source chips above them. The top row is your usual meals (kept for next time); each day's row changes only that day.
-function mhWeekPeriodChips(jsPrefix, on, margin) {
-  return `<div style="display:flex;gap:5px;flex-wrap:wrap;margin:${margin};">${MH_WEEK_PERIODS.map(x => `<button class="copy-btn" style="width:auto;padding:3px 8px;font-size:11px;${on.includes(x.k) ? 'background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;' : ''}" onclick="${jsPrefix}${x.k}')" aria-pressed="${on.includes(x.k)}">${x.icon} ${x.label}</button>`).join('')}</div>`;
+function mhWeekPeriodChips(jsPrefix, on, margin, away) {
+  const awayChip = away ? `<button class="copy-btn" style="width:auto;padding:3px 8px;font-size:11px;${away.on ? 'background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;' : ''}" onclick="${away.js}" aria-pressed="${!!away.on}">🏖 Away</button>` : '';
+  return `<div style="display:flex;gap:5px;flex-wrap:wrap;margin:${margin};">${MH_WEEK_PERIODS.map(x => `<button class="copy-btn" style="width:auto;padding:3px 8px;font-size:11px;${on.includes(x.k) ? 'background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;' : ''}" onclick="${jsPrefix}${x.k}')" aria-pressed="${on.includes(x.k)}">${x.icon} ${x.label}</button>`).join('')}${awayChip}</div>`;
 }
 function mhWeekDefaultsHtml() {
   const help = '<span class="mh-q" title="Details" onclick="var x=document.getElementById(\'mhWeekMealsHelp\');x.style.display=x.style.display===\'none\'?\'block\':\'none\'">?</span>';
   return `<div style="margin:6px 0 4px;"><div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3);">Meals each day ${help}<button class="copy-btn" style="margin-left:auto;width:auto;padding:4px 8px;font-size:11px;" onclick="mhBreakfastTagOpen()">🍳 Breakfast &amp; lunch foods</button></div>`
-    + `<div id="mhWeekMealsHelp" style="display:none;font-size:12px;color:var(--text3);line-height:1.5;margin:4px 0;">The top row is your usual meals. Switch a meal off on a day (a skipped breakfast, an evening out, a late start) or add a snack, and that day is picked again so the meals left still add up to the day's targets. A meal is never repeated in the week while another one fits. The Breakfast foods button tags loose foods such as ham, cheese, bread, granola, cream and fruit in one go, and Plan my week then builds breakfasts from them at the portions you saved.</div>`
+    + `<div id="mhWeekMealsHelp" style="display:none;font-size:12px;color:var(--text3);line-height:1.5;margin:4px 0;">The top row is your usual meals. Switch a meal off on a day (a skipped breakfast, an evening out, a late start) or add a snack, and that day is picked again so the meals left still add up to the day's targets. Tap Away to skip a whole day (a weekend away): no meals are planned and nothing goes on the shopping list for it. A meal is never repeated in the week while another one fits. The Breakfast foods button tags loose foods such as ham, cheese, bread, granola, cream and fruit in one go, and Plan my week then builds breakfasts from them at the portions you saved.</div>`
     + mhWeekPeriodChips("mhWeekSetDefaultPeriod('", mhWeekOpts().periods, '4px 0 0') + '</div>';
 }
 function mhWeekOptsHtml() {
@@ -25089,8 +25098,25 @@ function mhWeekAdd() {
     const id = 'p' + stamp + Math.floor(Math.random() * 1e6); ids.push(id);
     a.push({ id, date: d.date, time: p.time, text: p.name, foods: JSON.parse(JSON.stringify(p.foods)), createdAt: stamp, meal: p.kind === 'recipe' || p.foods.length === 1 ? p.name : '', auto: 'week', wt: mhWeekTargetStamp(), ...(mhWeekOpts().people > 1 ? { people: mhWeekOpts().people } : {}) }); }));
   mhPlanSave(a); mhWeekClose(); mhPlanRender();
-  showToast(ids.length + ' meals planned ✓', 'Undo', () => { mhPlanSave(mhPlanLoad().filter(p => !ids.includes(p.id))); mhPlanRender(); showToast('Week plan removed'); }, 8000);
+  // v3.10.1675 (Pete, 8 Dec: "nothing added itself to the basket when ingredients weren't in the cupboard"): the ingredients of the new week that your cupboards do not cover now go on the shopping list by themselves, the same as tapping "From my plan" (staples you always have and anything already on the list are left alone). Undo takes them off again.
+  const sh = mhWeekShopSync();
+  showToast(ids.length + ' meals planned ✓' + (sh.n ? ' · ' + sh.n + ' ingredient' + (sh.n === 1 ? '' : 's') + ' added to your shopping list' : ''), 'Undo', () => { mhPlanSave(mhPlanLoad().filter(p => !ids.includes(p.id))); mhWeekShopUndo(sh); mhPlanRender(); showToast('Week plan removed' + (sh.n ? ' and its shopping items' : '')); }, 8000);
   try { mhShopCardRender(); } catch (_) {}
+}
+function mhWeekShopSync() {
+  try {
+    const s0 = mhShopLoad(), ids0 = new Set(s0.items.map(i => i.id)), snap = JSON.stringify(s0), n = mhShopRefresh(true), s1 = mhShopLoad();
+    return { n, snap, after: JSON.stringify(s1), newIds: s1.items.filter(i => !ids0.has(i.id)).map(i => i.id) };
+  } catch (_) { return { n: 0 }; }
+}
+// Put the shopping list back the way it was before the week was added. If the list has been changed since (you ticked or removed something), only the items that were just added are taken off.
+function mhWeekShopUndo(sh) {
+  if (!sh || !sh.snap) return;
+  try {
+    const now = mhShopLoad();
+    if (JSON.stringify(now) === sh.after) mhShopSave(JSON.parse(sh.snap)); else { now.items = now.items.filter(i => !(sh.newIds || []).includes(i.id)); mhShopSave(now); }
+    mhShopRender(); mhShopCardRender();
+  } catch (_) {}
 }
 function mhWeekClear() {
   const n = mhPlanLoad().filter(p => p.auto === 'week').length; if (!n) return;

@@ -1,5 +1,8 @@
 # Outstanding work (kept by Max; tick and delete as cleared). Last updated 4 Dec 2026.
 
+## 8 Dec 2026 afternoon (Pete, from his phone)
+- [x] 8 Dec: v3.10.1675 Plan my week: Away chip skips a whole day (weekend away); adding the week now puts uncovered ingredients on the shopping list by itself, Undo removes them too (test p671). Open question for Pete: should single meals planned one at a time also add to the list automatically? Today they still use the "From my plan" tile.
+
 ## 7 Dec 2026: positioning and Drinks (Pete, 09:14 and 09:26)
 
 - [x] 7 Dec afternoon shipped: v3.10.1633 drinks count toward water (hot and soft yes, alcohol no, per-drink setting); 1634 Food/Drinks/Both view on Trends and Compare; 1635 weather tile moved to Move + tappable heat in the Water headline; 1636 Add a drink; 1637 remove a saved portion pill (cross + Undo); 1638 fasting card names what restarted the fast; 1639 drinks line in the AI context. Weather demo mock: tools/video/demo_weather.py (4 UK seasons), test p640.
