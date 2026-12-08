@@ -23,7 +23,10 @@ def s2(h):
     h.page.evaluate("document.getElementById('mealplanBodyIcon').scrollIntoView({block:'center',behavior:'smooth'})"); h.wait(1.5)
     h.tap('.mh-plan-row button.run-btn >> nth=0', 3.0)
 def s_trust(h):
-    h.page.evaluate("document.getElementById('mhPlanAuto').scrollIntoView({block:'center',behavior:'smooth'})"); h.wait(1.5)
-    h.page.evaluate("document.getElementById('mhPlanAuto').click()"); h.wait(3.0); h.page.evaluate("document.getElementById('mhPlanAuto').click()"); h.wait(1.5)
+    h.page.evaluate("document.getElementById('mealplanBodyIcon').scrollIntoView({block:'start',behavior:'smooth'})"); h.wait(1.2)
+    h.tap('span[onclick*="mhCardInfo(\'mealplan\')"]', 1.2)
+    h.page.evaluate("document.getElementById('mhPlanAuto').scrollIntoView({block:'center',behavior:'smooth'})"); h.wait(1.8)
+    h.tap('#mhPlanAuto', 3.0); h.tap('#mhPlanAuto', 1.5)
+    h.tap('span[onclick*="mhCardInfo(\'mealplan\')"]', 0.8)
 def s3(h): h.wait(4.0)
 run_clip('meal_plan', LINES, [s0, s1, s2, s_trust, s3], 'http://localhost:5757/?demo=harold', setup=setup)
