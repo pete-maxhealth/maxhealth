@@ -300,7 +300,10 @@
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
   }
-  #mainTabRow .tab { flex: 1; font-size: 11px; padding: 12px 4px; }
+  #mainTabRow .tab { flex: 1; font-size: 11px; padding: 12px 4px; -webkit-touch-callout: none; user-select: none; position: relative; }
+  /* Icons only; the small word shows under the tab you are on (Pete, Dec 2026). Hover tooltip on desktop, press-and-hold on phones. */
+  #mainTabRow .tab .mh-tl { display: none; }
+  #mainTabRow .tab.active .mh-tl { display: block; }
   .sub-tab-row {
     display: flex;
     border-bottom: 1px solid var(--border);
@@ -2636,6 +2639,7 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
   <div class="tab active" id="maintab-today"   onclick="switchTab('today',this)">Today</div>
   <div class="tab"        id="maintab-log"      onclick="switchTab('log',this)">Log</div>
   <div class="tab"        id="maintab-insights" onclick="switchTab('insights',this)">Insights</div>
+  <div class="tab"        id="mainbtn-max" data-ikey="max" role="button" aria-label="Talk to Max" title="Talk to Max" onclick="mhMaxOpen()">Max</div>
   <div class="tab"        id="maintab-settings" onclick="switchTab('settings',this)">Settings</div>
 </div>
 
@@ -7012,7 +7016,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1676'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1677'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -26356,6 +26360,7 @@ function getKetosisStatus(carbs, ceiling) {
 }
 
 function addBubble(text, type, modifier = '') {
+  if (window._mhMaxCap) { window._mhMaxCap.push({ text: String(text), type }); return document.createElement('div'); }
   const scroll = document.getElementById('chatScroll');
   const div = document.createElement('div');
   div.className = `chat-bubble bubble-${type}${modifier ? ' ' + modifier : ''}`;
@@ -59638,7 +59643,7 @@ var ICON_SETS = {
 };
 
 var TAB_LABELS = {
-  today: 'TODAY', log: 'LOG', insights: 'INSIGHTS', settings: 'SETTINGS',
+  today: 'TODAY', log: 'LOG', insights: 'INSIGHTS', settings: 'SETTINGS', max: 'MAX',
   dash: 'TODAY', chat: 'LOG', hist: 'HISTORY',
   trends: 'TRENDS', reports: 'REPORTS', library: 'LIBRARY',
   import: 'IMPORT', manage: 'MANAGE', customise: 'CUSTOMISE'
@@ -59655,15 +59660,17 @@ function applyTabIconsFromSet(icons) {
   const iconKeyMap = { today: 'dash', log: 'chat', insights: 'trends', settings: 'settings' };
   document.querySelectorAll('#mainTabRow .tab').forEach(tab => {
     const match = tab.getAttribute('onclick') && tab.getAttribute('onclick').match(/switchTab\('(\w+)'/);
-    if (!match) return;
-    const key = match[1];
+    const key = match ? match[1] : tab.getAttribute('data-ikey');
+    if (!key) return;
     const label = TAB_LABELS[key] || key.toUpperCase();
-    const iconKey = iconKeyMap[key];
+    const iconKey = iconKeyMap[key] || key;
     if (icons && iconKey && icons[iconKey]) {
-      tab.innerHTML = '<span style="display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 0;">' + icons[iconKey] + '<span style="font-size:9px;letter-spacing:0.06em;">' + label + '</span></span>';
+      tab.innerHTML = '<span style="display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 0;">' + icons[iconKey] + '<span class="mh-tl" style="font-size:9px;letter-spacing:0.06em;">' + label + '</span></span>';
     } else {
       tab.textContent = label;
     }
+    const tip = key === 'max' ? mhLangT('Talk to Max') : mhLangT(label.charAt(0) + label.slice(1).toLowerCase());
+    tab.title = tip; tab.setAttribute('aria-label', tip);
   });
 }
 
@@ -59708,6 +59715,126 @@ var ICON_SETS_EXTRA = {
     settings: '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" style="opacity:0.6"><polygon points="12,2 15,9 22,9 16,14 18,21 12,17 6,21 8,14 2,9 9,9"/></svg>'
   }
 };
+
+
+// ── MAX (free, no-AI) ─────────────────────────────────────
+// The fifth footer icon. A bubble with a small microphone, drawn in each icon pack.
+(function () {
+  const bub = 'M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7l-4 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z';
+  const mic = '<rect x="10" y="5.5" width="4" height="7" rx="2"/>';
+  const micLine = '<path d="M8.5 10.5a3.5 3.5 0 0 0 7 0M12 14v1.5" fill="none" stroke-linecap="round"/>';
+  const svg = (inner, extra) => '<svg viewBox="0 0 24 24" width="14" height="14" ' + (extra || '') + '>' + inner + '</svg>';
+  ICON_SETS.classic.max = '🎙️';
+  ICON_SETS.vital.max = svg('<path d="' + bub + '"/><g stroke="currentColor" stroke-width="1.5">' + mic + micLine + '</g>', 'fill="none" stroke="currentColor" stroke-width="1.5"');
+  ICON_SETS.pulse.max = svg('<path d="' + bub + '" opacity="0.9" fill="currentColor"/><g fill="var(--bg)" stroke="var(--bg)" stroke-width="1.4">' + mic + micLine + '</g>', 'fill="currentColor"');
+  ICON_SETS.forge.max = svg('<polygon points="2,3 22,3 22,17 13,17 9,21 9,17 2,17" fill="currentColor"/><g fill="var(--bg)" stroke="var(--bg)" stroke-width="1.4">' + mic + micLine + '</g>', 'fill="currentColor"');
+  ICON_SETS_EXTRA.neon.max = svg('<path d="' + bub + '"/><g stroke="var(--accent)" stroke-width="1.5">' + mic + micLine + '</g>', 'fill="none" stroke="var(--accent)" stroke-width="1.5" style="filter:drop-shadow(0 0 3px var(--accent))"');
+  ICON_SETS_EXTRA.mono.max = svg('<polygon points="2,3 22,3 22,17 13,17 9,21 9,17 2,17" fill="currentColor"/><g fill="var(--bg)" stroke="var(--bg)" stroke-width="1.4">' + mic + micLine + '</g>', 'fill="currentColor" style="opacity:0.6"');
+})();
+
+// Press-and-hold shows the tab name on phones (hover title covers desktop).
+(function () {
+  let timer = null;
+  const row = document.getElementById('mainTabRow'); if (!row) return;
+  row.addEventListener('touchstart', e => {
+    const tab = e.target.closest('.tab'); if (!tab) return;
+    timer = setTimeout(() => { timer = null; tab._mhHeld = true; try { showToast(tab.title || tab.getAttribute('aria-label') || ''); } catch (_) {} }, 550);
+  }, { passive: true });
+  const clear = () => { if (timer) { clearTimeout(timer); timer = null; } };
+  row.addEventListener('touchmove', clear, { passive: true });
+  row.addEventListener('touchend', e => { clear(); const tab = e.target.closest('.tab'); if (tab && tab._mhHeld) { tab._mhHeld = false; e.preventDefault(); } });
+  row.addEventListener('contextmenu', e => { if (e.target.closest('.tab')) e.preventDefault(); });
+})();
+
+// The phrase router. Fixed phrases mapped to things the app already does; nothing leaves the phone.
+const MH_MAX_SAYINGS = [
+  { g: 'Go to a screen', items: ['Open Trends', 'Open reports', 'Open history', 'Open my library', 'Open settings', 'Go to Today'] },
+  { g: 'Ask your own numbers', items: ['What do I still need today?', 'How much have I had today?', 'What is my weight trend?', 'What can I ask?'] },
+  { g: 'Change the layout', items: ['Hide the water card', 'Show the water card', 'Open all cards', 'Close all cards'] }
+];
+const MH_MAX_SCREENS = [
+  { w: ['today', 'home', 'dashboard'], tab: 'today', sub: 'dash', name: 'Today' },
+  { w: ['move', 'steps', 'activity'], tab: 'today', sub: 'move', name: 'Move' },
+  { w: ['supplements'], tab: 'today', sub: 'supplements', name: 'Supplements' },
+  { w: ['log', 'logging', 'log a meal'], tab: 'log', sub: 'log', name: 'Log' },
+  { w: ['library', 'my library', 'foods', 'recipes'], tab: 'log', sub: 'library', name: 'Library' },
+  { w: ['history', 'my history'], tab: 'log', sub: 'hist', name: 'History' },
+  { w: ['shop', 'shopping', 'shopping list'], tab: 'log', sub: 'shop', name: 'Shop' },
+  { w: ['trends', 'charts', 'graphs'], tab: 'insights', sub: 'trends', name: 'Trends' },
+  { w: ['stats', 'statistics'], tab: 'insights', sub: 'stats', name: 'Statistics' },
+  { w: ['reports', 'report', 'reports screen'], tab: 'insights', sub: 'reports', name: 'Reports' },
+  { w: ['insights'], tab: 'insights', sub: null, name: 'Insights' },
+  { w: ['settings', 'my settings'], tab: 'settings', sub: 'manage', name: 'Settings' },
+  { w: ['customise', 'customize', 'themes', 'appearance'], tab: 'settings', sub: 'customise', name: 'Customise' },
+  { w: ['import', 'sync', 'sync my watch', 'transfer', 'backup'], tab: 'settings', sub: 'import', name: 'Import and sync' }
+];
+function mhMaxOpen() {
+  const m = document.getElementById('mhMaxModal'); if (!m) return;
+  m.style.display = 'flex';
+  mhMaxRenderSayings();
+  const o = document.getElementById('mhMaxOut'); if (o && !o.innerHTML.trim()) o.innerHTML = '<div style="color:var(--text3);font-size:13px;">' + mhLangT('Type or tap the microphone. Try one of the phrases below.') + '</div>';
+  setTimeout(() => { try { document.getElementById('mhMaxInput').focus(); } catch (_) {} }, 80);
+}
+function mhMaxClose() { const m = document.getElementById('mhMaxModal'); if (m) m.style.display = 'none'; try { mhMaxStopMic(); } catch (_) {} }
+function mhMaxRenderSayings() {
+  const el = document.getElementById('mhMaxSayings'); if (!el) return;
+  el.innerHTML = MH_MAX_SAYINGS.map(g => '<div style="font-size:10px;color:var(--text3);font-family:Space Mono,monospace;margin:12px 0 6px;">' + mhLangT(g.g).toUpperCase() + '</div><div style="display:flex;flex-wrap:wrap;gap:6px;">'
+    + g.items.map(t => '<span class="mh-max-chip" data-say="' + t.replace(/"/g, '&quot;') + '" onclick="mhMaxSay(this.getAttribute(\'data-say\'))" style="padding:7px 11px;border:1px solid var(--border);border-radius:16px;font-size:12.5px;color:var(--text);cursor:pointer;">' + t + '</span>').join('') + '</div>').join('');
+}
+function mhMaxSay(text) { const i = document.getElementById('mhMaxInput'); if (i) i.value = text; mhMaxSubmit(); }
+function mhMaxSubmit() {
+  const i = document.getElementById('mhMaxInput'); const text = (i && i.value || '').trim(); if (!text) return;
+  const r = mhMaxRoute(text);
+  const o = document.getElementById('mhMaxOut'); if (!o) return;
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  o.innerHTML = '<div style="color:var(--text3);font-size:12px;margin-bottom:6px;">' + esc(text) + '</div>' + r.bubbles.map(b => '<div class="mh-max-reply" style="font-size:14px;line-height:1.5;color:var(--text);margin-bottom:8px;">' + String(b.text).replace(/<(?!br\s*\/?>)/g, '&lt;').replace(/\n/g, '<br>') + '</div>').join('');
+  if (r.closeSheet) mhMaxClose();
+}
+function mhMaxGo(sc) {
+  switchTab(sc.tab, document.getElementById('maintab-' + sc.tab));
+  if (sc.sub) { try { switchSubTab(sc.tab, sc.sub); } catch (_) {} }
+}
+function mhMaxRoute(text) {
+  const lower = String(text).toLowerCase().replace(/[?!.,]/g, ' ').replace(/\s+/g, ' ').trim();
+  const out = { handled: false, bubbles: [], closeSheet: false };
+  if (!lower) return out;
+  const cap = []; window._mhMaxCap = cap;
+  try {
+    const nav = /^(open|go to|goto|show me|show|take me to|switch to)( me)?( the| my)? (.+?)( screen| page| tab)?$/.exec(lower);
+    if (nav && !/ (card|section)$/.test(nav[4])) {
+      let want = nav[4].trim();
+      const sc = MH_MAX_SCREENS.find(x => x.w.includes(want));
+      if (!sc) want = want.replace(/ settings$/, '');
+      if (sc) { mhMaxGo(sc); out.handled = true; out.closeSheet = true; return out; }
+      // anything in the Settings/screen search list (label or keywords)
+      const hit = (typeof SITE_SEARCH_SETTINGS !== 'undefined') && SITE_SEARCH_SETTINGS.find(s => s.label.toLowerCase().includes(want) || (' ' + (s.keywords || '').toLowerCase() + ' ').includes(' ' + want + ' '));
+      if (hit) { mhMaxClose(); siteSearchOpenSettings(hit.key, hit.subtab, hit.tab || 'settings', hit.wrapId || ''); out.handled = true; out.closeSheet = true; return out; }
+    }
+    if (/^(things you can say|what can i say|help|what can you do|what can i ask)$/.test(lower)) {
+      out.handled = true; cap.push({ text: mhLangT('Tap any phrase below to run it. You can also say it in your own words if it is close.'), type: 'system' }); return out;
+    }
+    const totals = calcTotals(state.todayLog), targets = TARGETS[state.dayMode];
+    const fns = [() => handleLayoutQuery(lower), () => handleRemainingQuery(lower, totals, targets), () => handleKetoStatusQuery(lower, totals, targets, false), () => handleTodaySummaryQuery(lower, totals, targets), () => handleNextMealQuery(lower, totals, targets), () => handleWeightQuery(lower)];
+    for (const f of fns) { try { if (f()) { out.handled = true; break; } } catch (_) {} }
+    if (!out.handled) cap.push({ text: mhLangT('I did not catch that. Try one of these:'), type: 'system' });
+  } finally { window._mhMaxCap = null; out.bubbles = cap; }
+  return out;
+}
+// Dictation into the Max box (same one-shot pattern as the other mics)
+let _mhMaxRec = null;
+function mhMaxStopMic() { try { if (_mhMaxRec) _mhMaxRec.stop(); } catch (_) {} _mhMaxRec = null; const b = document.getElementById('mhMaxMic'); if (b) b.style.background = ''; }
+function mhMaxMic() {
+  if (_mhMaxRec) { mhMaxStopMic(); return; }
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) { showToast(mhLangT('Voice input not supported on this browser')); return; }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; const rec = new SR();
+  rec.lang = mhSpeechLang(); rec.continuous = false; rec.interimResults = false; _mhMaxRec = rec;
+  const b = document.getElementById('mhMaxMic');
+  rec.onstart = () => { if (b) b.style.background = 'rgba(45,235,143,0.2)'; };
+  rec.onresult = e => { const t = e.results[0][0].transcript.trim(); const i = document.getElementById('mhMaxInput'); if (i) i.value = t; mhMaxSubmit(); };
+  rec.onerror = e => { if (e.error === 'not-allowed') showToast('Microphone permission denied'); };
+  rec.onend = () => { _mhMaxRec = null; if (b) b.style.background = ''; };
+  rec.start();
+}
 
 function setIconPack(pack) {
   if (typeof ICON_SETS === 'undefined') return;
@@ -61722,6 +61849,24 @@ function mhHold(fn) {
   </div>
 </div>
 
+<div class="modal-overlay" id="mhMaxModal" onclick="if(event.target===this)mhMaxClose()" style="display:none;position:fixed;inset:0;z-index:215;background:rgba(0,0,0,0.8);align-items:flex-end;">
+  <div style="width:100%;background:var(--surface);border-radius:18px 18px 0 0;max-height:85vh;max-height:85dvh;overflow-y:auto;animation:slideUp 0.25s ease;">
+    <div style="position:sticky;top:0;z-index:1;background:var(--surface);display:flex;justify-content:space-between;align-items:center;padding:20px 16px 12px;">
+      <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--accent);">MAX</div>
+      <span class="mh-x" onclick="mhMaxClose()" style="cursor:pointer;" title="Close">✕</span>
+    </div>
+    <div style="padding:0 16px 36px;">
+      <div style="display:flex;align-items:center;height:42px;border:1px solid var(--border);border-radius:8px;overflow:hidden;box-sizing:border-box;">
+        <input id="mhMaxInput" type="text" placeholder="Say or type what you want" autocomplete="off" onkeydown="if(event.key==='Enter')mhMaxSubmit()" style="flex:1;min-width:0;height:100%;border:0;background:transparent;color:var(--text);padding:0 12px;font-size:14px;outline:none;">
+        <div id="mhMaxMic" class="mh-x" onclick="mhMaxMic()" title="Speak" aria-label="Speak" style="flex-shrink:0;cursor:pointer;border-left:1px solid var(--border);">🎤</div>
+        <div class="mh-x" onclick="mhMaxSubmit()" title="Go" aria-label="Go" style="flex-shrink:0;cursor:pointer;border-left:1px solid var(--border);">➤</div>
+      </div>
+      <div id="mhMaxOut" style="margin-top:14px;min-height:20px;"></div>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:14px;"><span style="font-size:12px;font-weight:700;color:var(--text2);">Things you can say</span><span class="mh-q" onclick="showToast('Tap a phrase to run it. Max answers from your own numbers on this phone. Nothing is sent anywhere.',null,null,5000)" style="cursor:pointer;">?</span></div>
+      <div id="mhMaxSayings"></div>
+    </div>
+  </div>
+</div>
 <div class="modal-overlay" id="savedPromptsManagerModal" onclick="if(event.target===this)closeSavedPromptsManager()" style="display:none;position:fixed;inset:0;z-index:210;background:rgba(0,0,0,0.8);align-items:flex-end;">
   <div style="width:100%;background:var(--surface);border-radius:18px 18px 0 0;max-height:85vh;max-height:85dvh;overflow-y:auto;animation:slideUp 0.25s ease;">
     <div style="position:sticky;top:0;z-index:1;background:var(--surface);display:flex;justify-content:space-between;align-items:center;padding:20px 16px 12px;">

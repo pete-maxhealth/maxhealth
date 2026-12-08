@@ -39,8 +39,9 @@ SCREENS = [
  ('Manage help open', "switchTabById('manage'); [...document.querySelectorAll('.settings-label')].filter(l=>l.querySelector('[id^=help-]')).forEach(l=>{const q=l.querySelector('[onclick]');q&&q.click()})"),
  ('Add a drink', "openAddDrink()"), ('Add food', "openAddFoodModal()"), ('My treats', "mhTreatChoose()"),
  ('Plan my week', "mhWeekStart()"), ('Breakfast foods', "mhBreakfastTagOpen()"), ('Nutrient audit', "mhNutrientAudit()"),
+ ('Max sheet', "mhMaxOpen(); document.getElementById('mhMaxInput').value='nonsense words'; mhMaxSubmit()"),
 ]
-CLOSERS = "try{document.getElementById('addFoodModal').classList.remove('open')}catch(e){}; ['closeFoodSearch','closeMetricDrill','closeMultiMetricOverlay','closeRecipeBuilder','mhxClose','closeWeightModal'].forEach(n=>{try{typeof window[n]==='function'&&window[n]()}catch(e){}}); ['mhTreatOverlay','mhWeekModal','mhBfModal','mhWeekConfirm','mhWeekRefit'].forEach(i=>{const x=document.getElementById(i);x&&x.remove()}); document.querySelectorAll('.modal-overlay.open,.modal-bg').forEach(e=>{try{e.remove()}catch(_){}});"
+CLOSERS = "try{mhMaxClose()}catch(e){}; try{document.getElementById('addFoodModal').classList.remove('open')}catch(e){}; ['closeFoodSearch','closeMetricDrill','closeMultiMetricOverlay','closeRecipeBuilder','mhxClose','closeWeightModal'].forEach(n=>{try{typeof window[n]==='function'&&window[n]()}catch(e){}}); ['mhTreatOverlay','mhWeekModal','mhBfModal','mhWeekConfirm','mhWeekRefit'].forEach(i=>{const x=document.getElementById(i);x&&x.remove()}); document.querySelectorAll('.modal-overlay.open,.modal-bg').forEach(e=>{try{e.remove()}catch(_){}});"
 with fresh_server() as root, sync_playwright() as pw:
     b = pw.chromium.launch()
     for (w, h) in ((360, 560), (360, 640), (412, 740)):
