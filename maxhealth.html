@@ -7012,7 +7012,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1671'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1672'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -44325,9 +44325,18 @@ function mhLogChipsApply() {
 // for good; a broken run only restarts that badge, and the best run is remembered. Switching on works out what is already earned from history
 // (one summary pop-up, not one per badge). Nothing is shared and the card follows the usual show/hide/reorder/fold rules.
 const MH_BADGES_KEY = 'mh_badges';
+// Consecutive days (newest first, by real date) that pass a test; today counts if it passes, but a not-yet-passed today never breaks the run.
+function mhBadgeRun(dayOk, todayOk) {
+  const hist = (state.history || []).map(d => { const p = (d.date || '').split('/'); return { ...d, _dt: p.length === 3 ? new Date(`20${p[2]}-${p[1]}-${p[0]}`) : new Date(0) }; }).sort((a, b) => b._dt - a._dt);
+  let n = 0; try { if (todayOk()) n++; } catch (_) {}
+  for (const d of hist) { let ok = false; try { ok = dayOk(d); } catch (_) {} if (ok) n++; else break; }
+  return n;
+}
 const MH_BADGE_DEFS = [
   { id: 'logging', icon: '📝', title: 'Logging streak', levels: [7, 14, 30, 60, 100, 200, 365], cur: () => calcLoggingStreak(), show: () => true },
   { id: 'carbs', icon: '🔥', title: 'Under the carb ceiling', levels: [3, 7, 14, 30, 60, 100, 200, 365], cur: () => calcKetosisStreak(), show: () => { try { return isKetogenicCondition(); } catch (_) { return false; } } },
+  { id: 'protein', icon: '💪', title: 'Protein goal streak', levels: [3, 7, 14, 30, 60, 100, 200, 365], cur: () => mhBadgeRun(d => { const t = getTargets(); const g = t[d.mode || 'standard']?.protein ?? t.standard.protein; return g > 0 && (d.totals?.protein || 0) >= g; }, () => { const t = getTargets(); const g = t[state.dayMode || 'standard']?.protein ?? t.standard.protein; return g > 0 && (calcTotals(state.todayLog).protein || 0) >= g; }), show: () => true },
+  { id: 'water', icon: '💧', title: 'Water goal streak', levels: [3, 7, 14, 30, 60, 100, 200, 365], cur: () => { const g = parseInt(localStorage.getItem('mh_target_water')) || 2000; return mhBadgeRun(d => (d.water_ml || 0) >= g, () => (state.waterToday || 0) >= g); }, show: () => (state.history || []).some(d => (d.water_ml || 0) > 0) || (state.waterToday || 0) > 0 },
 ];
 function mhBadgesLoad() {
   let o = null;
