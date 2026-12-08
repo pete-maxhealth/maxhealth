@@ -7024,7 +7024,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1681'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1682'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -59838,12 +59838,35 @@ function mhMaxAverageQuery(lower, targets) {
   addBubble(mhLangT('How much that gap matters for you and your condition is a judgement. The full Max (Premium) will answer that part.'), 'system');
   return true;
 }
+// "show my reports for the last 90 days" / "this month" / "this year" / "all time": opens Reports and sets the same range control the pills and Custom dates use.
+function mhMaxReportRange(w, cap) {
+  w = w.replace(/^(the )/, '');
+  let days = null, from = null; const today = new Date(); today.setHours(0, 0, 0, 0);
+  let m;
+  if ((m = /^(?:last|past|previous) (\d+) (day|days|week|weeks|month|months|year|years)$/.exec(w))) days = +m[1] * ({ day: 1, week: 7, month: 30, year: 365 })[m[2].replace(/s$/, '')];
+  else if (/^(this|last|past) week$/.test(w)) days = 7;
+  else if (/^(this|last|past) month$/.test(w)) days = 30;
+  else if (/^(this|last|past) year$/.test(w)) { days = -1; from = new Date(today.getFullYear(), 0, 1); }
+  else if (/^(all time|all|everything|ever|the beginning)$/.test(w)) days = 0;
+  if (days === null || (days > 0 && days > 3650)) { cap.push({ text: mhLangT('I did not understand that date range. Try: last 7 days, last 90 days, this month, this year or all time.'), type: 'system' }); return false; }
+  const sc = MH_MAX_SCREENS.find(x => x.name === 'Reports'); mhMaxGo(sc);
+  const std = { 7: 'rpt-range-7', 30: 'rpt-range-30', 90: 'rpt-range-90', 0: 'rpt-range-all' };
+  if (days === -1 || !(days in std)) {
+    const f = from || new Date(today.getTime() - (days - 1) * 86400000);
+    setReportRange(-1, document.getElementById('rpt-range-custom'));
+    const fe = document.getElementById('rptDateFrom'), te = document.getElementById('rptDateTo');
+    if (fe && te) { fe.value = localISODate(f); te.value = localISODate(today); try { renderReportSummary(); mhRptRefreshSections(); runReportQuery(); } catch (_) {} }
+  } else setReportRange(days, document.getElementById(std[days]));
+  return true;
+}
 function mhMaxRoute(text) {
   const lower = String(text).toLowerCase().replace(/[?!.,]/g, ' ').replace(/\s+/g, ' ').trim();
   const out = { handled: false, bubbles: [], closeSheet: false };
   if (!lower) return out;
   const cap = []; window._mhMaxCap = cap;
   try {
+    const rp = /^(?:(?:open|go to|goto|show me|show|take me to|switch to) )?(?:me )?(?:the |my )?reports?(?: screen| page)? (?:for|from|over|of|covering)(?: the| my)? (.+)$/.exec(lower);
+    if (rp) { out.handled = true; out.closeSheet = mhMaxReportRange(rp[1].trim(), cap); return out; }
     const nav = /^(open|go to|goto|show me|show|take me to|switch to)( me)?( the| my)? (.+?)( screen| page| tab)?$/.exec(lower);
     if (nav && !/ (card|section)$/.test(nav[4])) {
       let want = nav[4].trim();
