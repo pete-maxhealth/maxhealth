@@ -74,6 +74,7 @@ with fresh_server() as root, sync_playwright() as pw:
     unplanned = {'thing ' + c.lower() for c in L} - want
     toast = ev("document.getElementById('toast').innerText")
     check('the toast says how many went on the list', 'added to your shopping list' in toast and str(len(want)) in toast, toast)
+    check('the toast names some of the ingredients, not just how many', any(n.lower() in toast.lower() for n in ['thing ' + c.lower() for c in L]), toast)
     # --- adding the same week again does not double the list
     n0 = len(items); ev("mhShopRefresh(true)"); check('refreshing again changes nothing', len(ev("mhShopLoad().items")) == n0)
     # --- Undo removes the plan AND the items it added, but keeps what you added by hand meanwhile
@@ -91,6 +92,17 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("mhWeekStart(); mhWeekToggleAway(0); mhWeekAdd()"); page.wait_for_timeout(300); np_, ns = len(ev("mhPlanLoad()")), len(ev("mhShopLoad().items"))
     page.reload(); page.wait_for_timeout(1500)
     check('plan and shopping list survive a reload', len(ev("mhPlanLoad()")) == np_ and len(ev("mhShopLoad().items")) == ns and ns > 0, (np_, ns))
+    # --- the list says which meal each ingredient is for, and the Why panel groups them by meal
+    ev("localStorage.removeItem('mh_planned_v1'); mhShopSave({items:[]})"); ev("switchTab('today')"); ev("mhWeekStart(); mhWeekAdd()"); page.wait_for_timeout(300)
+    nwant = len(ev("mhShopLoad().items"))
+    ev("mhShopOpen()"); page.wait_for_timeout(500)
+    ev("document.querySelector('#mhShopPane .mh-aisle span[onclick]').click()"); page.wait_for_timeout(300)
+    rows = ev("[...document.querySelectorAll('[data-planfor]')].map(e=>e.innerText)")
+    check('each planned ingredient row says which meal it is for', nwant > 0 and len(rows) == nwant and all(r.startswith('for Dish ') for r in rows), rows)
+    ev("_shopUi.whyOpen=true; mhShopRender()"); page.wait_for_timeout(300)
+    why = ev("document.getElementById('mhShopWhy') ? document.getElementById('mhShopWhy').innerText : ''")
+    check('Why are these on my list groups them under the meal', 'Meal plan: Dish ' in why and 'Other:' not in why, why[:200])
+    ev("switchTab('today')"); page.wait_for_timeout(200)
     # --- a whole week away
     ev("localStorage.removeItem('mh_planned_v1'); mhShopSave({items:[]})"); ev("switchTab('today')"); ev("mhWeekStart()"); page.wait_for_timeout(300)
     ev("[0,1,2,3,4,5,6].forEach(i=>mhWeekToggleAway(i))"); page.wait_for_timeout(200)

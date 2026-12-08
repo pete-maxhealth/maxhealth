@@ -7012,7 +7012,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1675'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1676'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -25100,13 +25100,15 @@ function mhWeekAdd() {
   mhPlanSave(a); mhWeekClose(); mhPlanRender();
   // v3.10.1675 (Pete, 8 Dec: "nothing added itself to the basket when ingredients weren't in the cupboard"): the ingredients of the new week that your cupboards do not cover now go on the shopping list by themselves, the same as tapping "From my plan" (staples you always have and anything already on the list are left alone). Undo takes them off again.
   const sh = mhWeekShopSync();
-  showToast(ids.length + ' meals planned ✓' + (sh.n ? ' · ' + sh.n + ' ingredient' + (sh.n === 1 ? '' : 's') + ' added to your shopping list' : ''), 'Undo', () => { mhPlanSave(mhPlanLoad().filter(p => !ids.includes(p.id))); mhWeekShopUndo(sh); mhPlanRender(); showToast('Week plan removed' + (sh.n ? ' and its shopping items' : '')); }, 8000);
+  const nm = (sh.names || []), shown = nm.slice(0, 4).join(', ') + (nm.length > 4 ? ' and ' + (nm.length - 4) + ' more' : '');   // v3.10.1676: say which ingredients, not just how many (Pete, 8 Dec: "it added 13 items, but I've no idea what?")
+  showToast(ids.length + ' meals planned ✓' + (sh.n ? ' · ' + sh.n + ' ingredient' + (sh.n === 1 ? '' : 's') + ' added to your shopping list: ' + shown : ''), 'Undo', () => { mhPlanSave(mhPlanLoad().filter(p => !ids.includes(p.id))); mhWeekShopUndo(sh); mhPlanRender(); showToast('Week plan removed' + (sh.n ? ' and its shopping items' : '')); }, 8000);
   try { mhShopCardRender(); } catch (_) {}
 }
 function mhWeekShopSync() {
   try {
     const s0 = mhShopLoad(), ids0 = new Set(s0.items.map(i => i.id)), snap = JSON.stringify(s0), n = mhShopRefresh(true), s1 = mhShopLoad();
-    return { n, snap, after: JSON.stringify(s1), newIds: s1.items.filter(i => !ids0.has(i.id)).map(i => i.id) };
+    const fresh = s1.items.filter(i => !ids0.has(i.id));
+    return { n, snap, after: JSON.stringify(s1), newIds: fresh.map(i => i.id), names: fresh.map(i => i.name) };
   } catch (_) { return { n: 0 }; }
 }
 // Put the shopping list back the way it was before the week was added. If the list has been changed since (you ticked or removed something), only the items that were just added are taken off.
@@ -33248,6 +33250,7 @@ function mhShopReconcile() {
 function mhShopWhyLabel(i) {
   const k = (i.src || '') + '|' + (i.from || '');
   const m = { 'stock|running low': 'Running low in my cupboards', 'stock|added by hand': 'Added from Add foods or My cupboards', 'usual|regular': 'My usuals (regular)', 'usual|': 'My usuals', 'quick|': 'Quick list', 'own|': 'Typed in by hand', 'csv|': 'Imported', 'order|': 'Linked from an order', 'pick|': 'Picked from the library', 'top|': 'Top foods', 'plan|plan': 'Meal plan' };
+  if (!m[k] && i.src === 'plan' && i.from) return 'Meal plan: ' + i.from;   // v3.10.1676: a planned meal's ingredients are grouped under that meal
   return m[k] || (i.from ? 'Other: ' + i.from : 'Other (' + (i.src || 'unknown') + ')');
 }
 function mhShopWhyTs(i) { const t = parseInt(String(i.id || '').slice(1, 9), 36); return t > 1.6e12 && t < 4e12 ? t : 0; }
@@ -33441,7 +33444,7 @@ function mhShopRender(keepFocus) {
     const rowHtml = (i) => '<div data-item="' + esc(i.name) + '" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:14px 4px;border-top:1px solid var(--border);">'
       + '<div onclick="mhShopToggle(\'' + i.id + '\')" style="flex:1 1 190px;min-width:0;display:flex;align-items:center;gap:14px;cursor:pointer;">'
       + '<input type="checkbox" ' + (i.checked ? 'checked' : '') + ' style="width:28px;height:28px;flex:0 0 auto;pointer-events:none;" tabindex="-1">'
-      + '<div style="flex:1;min-width:0;overflow-wrap:anywhere;font-size:18px;line-height:1.25;color:var(--text);' + (i.checked ? 'text-decoration:line-through;color:var(--text3);' : '') + '">' + (i.qty > 1 ? '<span data-qty="1" style="font-weight:700;">' + i.qty + ' × </span>' : '') + esc(i.name) + (i.amount ? ' <span style="font-size:13px;color:var(--text3);">· ' + esc(i.amount) + '</span>' : '') + stkNote(i) + mhShopAlsoAt(i) + (i.from && i.src === 'recipe' ? ' <span style="font-size:11px;color:var(--text3);">' + esc(i.from) + '</span>' : '') + (i.src === 'stock' && i.from === 'running low' ? ' <span style="font-size:11px;color:var(--red);">running low</span>' : '') + (srcIcon[i.src] ? ' <span style="font-size:12px;">' + srcIcon[i.src] + '</span>' : '') + '</div></div>'
+      + '<div style="flex:1;min-width:0;overflow-wrap:anywhere;font-size:18px;line-height:1.25;color:var(--text);' + (i.checked ? 'text-decoration:line-through;color:var(--text3);' : '') + '">' + (i.qty > 1 ? '<span data-qty="1" style="font-weight:700;">' + i.qty + ' × </span>' : '') + esc(i.name) + (i.amount ? ' <span style="font-size:13px;color:var(--text3);">· ' + esc(i.amount) + '</span>' : '') + stkNote(i) + mhShopAlsoAt(i) + (i.from && i.src === 'recipe' ? ' <span style="font-size:11px;color:var(--text3);">' + esc(i.from) + '</span>' : '') + (i.src === 'plan' && i.from && i.from !== 'plan' ? ' <span data-planfor="1" style="font-size:11px;color:var(--text3);">for ' + esc(i.from) + (Array.isArray(i.qm) && i.qm.length > 1 ? ' +' + (i.qm.length - 1) + ' more' : '') + '</span>' : '') + (i.src === 'stock' && i.from === 'running low' ? ' <span style="font-size:11px;color:var(--red);">running low</span>' : '') + (srcIcon[i.src] ? ' <span style="font-size:12px;">' + srcIcon[i.src] + '</span>' : '') + '</div></div>'
       + '<span style="display:flex;align-items:center;gap:6px;margin-left:auto;flex:0 0 auto;">'
       + ('<span data-qtyctl="1" style="display:inline-flex;align-items:center;gap:2px;font-size:16px;color:var(--text2);"><span title="One fewer" onclick="mhShopQty(\'' + i.id + '\',-1)" style="cursor:pointer;padding:6px 8px;">−</span><span style="min-width:14px;text-align:center;">' + (i.qty || 1) + '</span><span title="One more" onclick="mhShopQty(\'' + i.id + '\',1)" style="cursor:pointer;padding:6px 8px;">+</span></span>')   // the quantity and - / + show on every row, not only in Edit, so you can change it on the spot when there is an offer (v3.10.1266)
       + (edit ? '<button class="copy-btn" data-regid="' + i.id + '" onclick="mhShopRegularRow(this.dataset.regid)" title="A regular stays on your list after every shop" style="width:auto;flex:0 0 auto;font-size:13px;padding:8px 10px;white-space:nowrap;' + (mhShopUsualFind(s, i.key) ? 'background:var(--accent);color:#fff;' : '') + '">' + (mhShopUsualFind(s, i.key) ? '⭐ Regular' : '☆ Regular') + '</button>' : '') + '<span class="mh-x" title="Remove from the list" data-rm="' + i.id + '" onclick="mhShopRemove(this.dataset.rm)" style="cursor:pointer;flex:0 0 auto;">✕</span></span></div>';
