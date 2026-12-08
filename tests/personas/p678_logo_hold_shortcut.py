@@ -26,6 +26,19 @@ with fresh_server() as root, sync_playwright() as pw:
     chk(ev("localStorage.getItem('mh_max_found')") == '1' and ev("!document.documentElement.classList.contains('mh-max-hidden')"), '4b: found flag not set after the hold')
     pg.reload(); pg.wait_for_timeout(3000)
     chk(ev("!document.documentElement.classList.contains('mh-max-hidden')"), '4c: tile hidden again after reload (should stay once found)')
+    # phone behaviour: Chrome on Android cancels the pointer during a long press, then fires contextmenu
+    ev("localStorage.removeItem('mh_max_found'); mhMaxTileApply(); switchTab('today', document.getElementById('maintab-today'))"); pg.wait_for_timeout(300)
+    ev("(()=>{const l=document.getElementById('appLogo');l.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:20,clientY:20,pointerType:'touch'}));setTimeout(()=>l.dispatchEvent(new PointerEvent('pointercancel',{bubbles:true,pointerType:'touch'})),200)})()")
+    pg.wait_for_timeout(1200)
+    chk(ev("document.querySelector('#mainTabRow .tab.active').id") == 'maintab-settings', '7: a pointercancel during the hold must not stop it')
+    ev("localStorage.removeItem('mh_max_found'); mhMaxTileApply(); switchTab('today', document.getElementById('maintab-today'))"); pg.wait_for_timeout(300)
+    ev("(()=>{const l=document.getElementById('appLogo');l.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:20,clientY:20,pointerType:'touch'}));l.dispatchEvent(new PointerEvent('pointercancel',{bubbles:true,pointerType:'touch'}));l.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))})()"); pg.wait_for_timeout(900)
+    chk(ev("document.querySelector('#mainTabRow .tab.active').id") == 'maintab-settings', '8: the browser long-press (contextmenu) alone must trigger it')
+    # moving the finger away cancels
+    ev("localStorage.removeItem('mh_max_found'); mhMaxTileApply(); switchTab('today', document.getElementById('maintab-today'))"); pg.wait_for_timeout(300)
+    ev("(()=>{const l=document.getElementById('appLogo');l.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:20,clientY:20,pointerType:'touch'}));setTimeout(()=>document.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,clientX:90,clientY:20,pointerType:'touch'})),150)})()")
+    pg.wait_for_timeout(1000)
+    chk(ev("document.querySelector('#mainTabRow .tab.active').id") != 'maintab-settings', '9: dragging away should cancel the hold')
     # still reachable the normal way
     chk(ev("SITE_SEARCH_SETTINGS.some(x => x.key === 'set-max')"), '6: not in search list')
     chk(not errs, 'page errors: ' + str(errs[:3]))
