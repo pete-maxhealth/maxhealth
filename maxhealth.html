@@ -311,6 +311,7 @@
   .mh-gd .mh-gl { display:none; font-size:9px; letter-spacing:0.04em; text-align:center; line-height:1.2; font-family:Space Mono,monospace; }
   .mh-gd a.on .mh-gl { display:block; }
   #mainTabRow .tab .mh-tl { display: none; }
+  html.mh-max-hidden #title-set-max, html.mh-max-hidden #set-max-wrap { display: none !important; }
   #mainTabRow .tab.active .mh-tl { display: block; }
   .sub-tab-row {
     display: flex;
@@ -7039,7 +7040,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1685'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1686'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -20372,7 +20373,6 @@ const SITE_SEARCH_SETTINGS = [
   { label: 'Steps (everyday baseline and typed steps)', key: 'set-stepsplan', subtab: 'manage', keywords: 'incidental baseline daily step target goal 7500 activity steps plan intention typed watch replaces pedometer health connect daily steps' },
   { label: 'Tableware & Portion Sizes (plates, bowls, spoons)', key: 'set-tableware', subtab: 'manage', keywords: 'crockery cutlery plate bowl mug glass spoon teaspoon tablespoon portion size holiday home work set tare weight photo estimate' },
   { label: 'Guided start', key: 'set-guide', subtab: 'manage', keywords: 'guided start guide tutorial hints tips help walkthrough tour onboarding arrows new user replay switch off on' },
-  { label: 'Max: playful replies and Easter eggs (switch on or off)', key: 'set-max', subtab: 'manage', keywords: 'max playful replies jokes name easter eggs hidden phrases fun humour switch on off miserable' },
   { label: 'This week at a glance (summary on Insights)', key: 'set-digest', subtab: 'manage', keywords: 'summary digest simple at a glance insights what changed this week see the details switch on off show hide' },
   { label: 'Timing suggestions', key: 'set-timingtips', subtab: 'manage', keywords: 'timing suggestions coach when you eat protein fasting goal care team losing weight muscle glioblastoma gbm cluster headache evidence proven early stage speculative' },
   { label: 'Fasting', key: 'set-fasting', subtab: 'manage', keywords: 'fast fasting overnight eating window intermittent hours goal meal timing' },
@@ -59882,7 +59882,13 @@ function mhMaxReportRange(w, cap) {
 // Max's light touches. Two separate switches (Pete, 8 Dec): Playful replies (your name, light jokes) and Easter eggs (hidden phrases). Both default on; saved as mh_* keys so they travel with the backup.
 function mhMaxPrefs() { let p = false, e = false; try { p = localStorage.getItem('mh_max_playful') === '1'; e = localStorage.getItem('mh_max_eggs') === '1'; } catch (_) {} return { playful: p, eggs: e }; }
 function mhMaxPrefLoad() { const a = document.getElementById('settingMaxPlayful'), b = document.getElementById('settingMaxEggs'); if (!a || !b) return; const p = mhMaxPrefs(); a.checked = p.playful; b.checked = p.eggs; }
-function mhMaxPrefSave() { const a = document.getElementById('settingMaxPlayful'), b = document.getElementById('settingMaxEggs'); if (!a || !b) return; try { localStorage.setItem('mh_max_playful', a.checked ? '1' : '0'); localStorage.setItem('mh_max_eggs', b.checked ? '1' : '0'); } catch (_) {} }
+function mhMaxPrefSave() { const a = document.getElementById('settingMaxPlayful'), b = document.getElementById('settingMaxEggs'); if (!a || !b) return; try { localStorage.setItem('mh_max_playful', a.checked ? '1' : '0'); localStorage.setItem('mh_max_eggs', b.checked ? '1' : '0'); localStorage.setItem('mh_max_found', '1'); } catch (_) {} mhMaxTileApply(); }
+// The Max tile stays out of Settings until someone finds it (press and hold the logo) or has already switched either option on (e.g. restored from a backup). Once found it stays, in Settings and in Settings search.
+function mhMaxTileApply() {
+  let found = false; try { found = localStorage.getItem('mh_max_found') === '1' || mhMaxPrefs().playful || mhMaxPrefs().eggs; } catch (_) {}
+  document.documentElement.classList.toggle('mh-max-hidden', !found);
+  try { if (found && typeof SITE_SEARCH_SETTINGS !== 'undefined' && !SITE_SEARCH_SETTINGS.some(x => x.key === 'set-max')) SITE_SEARCH_SETTINGS.push({ label: 'Max: playful replies and Easter eggs (switch on or off)', key: 'set-max', subtab: 'manage', keywords: 'max playful replies jokes name easter eggs hidden phrases fun humour switch on off' }); } catch (_) {}
+}
 function mhMaxFirstName() { try { return (localStorage.getItem('mh_name') || '').trim().split(/\s+/)[0] || ''; } catch (_) { return ''; } }
 // Hidden phrases. Only exact phrases, only when Easter eggs is on, never blocks or changes anything. Returns true when handled.
 function mhMaxEgg(lower, out, cap) {
@@ -61073,12 +61079,14 @@ let _insightActive = false;
     timer = setTimeout(() => {
       timer = null; fired = true;
       try { const ov = document.getElementById('insightOverlay'); if (ov && typeof dismissInsight === 'function') dismissInsight(); } catch (_) {}
+      try { localStorage.setItem('mh_max_found', '1'); mhMaxTileApply(); } catch (_) {}
       try { siteSearchOpenSettings('set-max', 'manage', 'settings', ''); } catch (_) {}
     }, 700);
   }, true);
   ['pointerup', 'pointercancel', 'pointerleave', 'pointermove'].forEach(ev => document.addEventListener(ev, e => { if (ev === 'pointermove' && !(e.target.closest && e.target.closest('#appLogo'))) clear(); if (ev !== 'pointermove') clear(); }, true));
   document.addEventListener('click', e => { if (fired && e.target.closest && e.target.closest('#appLogo')) { e.stopImmediatePropagation(); e.preventDefault(); fired = false; } }, true);
   document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('#appLogo')) e.preventDefault(); }, true);
+  try { mhMaxTileApply(); } catch (_) {}
 })();
 function triggerDailyInsight() {
   if (_insightActive) { dismissInsight(); return; }

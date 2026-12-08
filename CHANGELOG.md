@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1686 (8 Dec 2026)
+**The Max switches tile is now hidden until it is found. [roadmap:wake-word]** Pete: "put the setting in the same place as the switch", so the tile "Max: playful replies & Easter eggs" no longer shows in Settings or in Settings search by default. Press and hold the MaxedHealth logo on Today (about a second) and it appears and opens, and from then on it stays visible. It also shows at once if either option is already on (for example restored from a backup), so nobody can end up with jokes on and no way to find the switch. Both switches still start off.
+Tests: p678 extended (hidden and not in search before, shown after the hold, still shown after reload); p677 adjusted; p671, p586 and the Settings neighbours re-run. p198 (Move tab custom order) fails, but it fails the same way on v3.10.1673, before any of the Max work, so it is not from this change (added to BACKLOG).
+Not checked: a real phone. To undo: remove the `mh-max-hidden` rule; rollback branch backup/pre-v3.10.1686.
+
 ## v3.10.1685 (8 Dec 2026)
 **Max's two switches (Playful replies, Easter eggs) now start OFF. [roadmap:wake-word]** Pete: the fun is if people discover them. Until someone switches Easter eggs on (Settings, or press and hold the MaxedHealth logo), "open the pod bay doors" is simply not recognised and "open the shopping cart" just opens Shop. Anyone who already switched them on keeps their choice. Settings wording says "off by default".
 Tests: p677 updated (defaults off, phrase gets no joke while off, then the earlier on/off checks); p678, p671 re-run. Not checked: a real phone.

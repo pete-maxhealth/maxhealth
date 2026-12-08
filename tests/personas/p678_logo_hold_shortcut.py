@@ -1,4 +1,4 @@
-"""Persona 678 (v3.10.1684): press-and-hold the MaxedHealth logo opens Settings at Max's two switches; a normal tap still opens the daily insight; the hold does not also open the insight; the switches stay reachable from normal Settings search.
+"""Persona 678 (v3.10.1684, hidden-until-found v3.10.1686): press-and-hold the MaxedHealth logo opens Settings at Max's two switches; a normal tap still opens the daily insight; the hold does not also open the insight; the switches stay reachable from normal Settings search.
 NOT covered: a real finger on a real phone (long-press timing, Android context menu)."""
 import sys; sys.path.insert(0, __file__.rsplit('/',1)[0])
 from harness import *
@@ -9,6 +9,9 @@ with fresh_server() as root, sync_playwright() as pw:
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block', has_touch=True); pg = ctx.new_page(); ev = pg.evaluate
     pg.on('pageerror', lambda e: errs.append(str(e)[:150])); pg.on('dialog', lambda d: d.accept())
     pg.goto('http://localhost:5757/?demo=alex'); pg.wait_for_timeout(3000)
+    chk(ev("document.documentElement.classList.contains('mh-max-hidden')"), '0a: tile should be hidden until found')
+    chk(ev("(()=>{const e=document.getElementById('title-set-max');return !!e && getComputedStyle(e).display==='none'})()"), '0b: tile heading should not be displayed')
+    chk(ev("!SITE_SEARCH_SETTINGS.some(x => x.key === 'set-max')"), '0c: search list should not reveal it before it is found')
     box = pg.locator('#appLogo').bounding_box(); x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] / 2
     # short tap = insight
     pg.mouse.move(x, y); pg.mouse.down(); pg.wait_for_timeout(120); pg.mouse.up(); pg.wait_for_timeout(600)
@@ -20,6 +23,9 @@ with fresh_server() as root, sync_playwright() as pw:
     chk(ev("document.querySelector('#mainTabRow .tab.active').id") == 'maintab-settings', '3: hold did not open Settings')
     chk(ev("!!document.getElementById('settingMaxEggs') && document.getElementById('settingMaxEggs').offsetParent !== null"), '4: Max switches not visible after hold')
     chk(ev("!document.getElementById('insightOverlay')"), '5: hold also opened the insight')
+    chk(ev("localStorage.getItem('mh_max_found')") == '1' and ev("!document.documentElement.classList.contains('mh-max-hidden')"), '4b: found flag not set after the hold')
+    pg.reload(); pg.wait_for_timeout(3000)
+    chk(ev("!document.documentElement.classList.contains('mh-max-hidden')"), '4c: tile hidden again after reload (should stay once found)')
     # still reachable the normal way
     chk(ev("SITE_SEARCH_SETTINGS.some(x => x.key === 'set-max')"), '6: not in search list')
     chk(not errs, 'page errors: ' + str(errs[:3]))
