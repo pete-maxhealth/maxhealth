@@ -122,3 +122,5 @@ def synth(clip, role, text, path):
 
 # 8 Dec 2026: the weather tile clip (new, male narrator; Iapetus, so Charon and Iapetus stay balanced).
 MALE_NARRATOR['weather'] = 'Iapetus'; SWAP.add('weather')
+
+MALE_NARRATOR['drinks'] = 'Charon'; SWAP.add('drinks')
