@@ -32,6 +32,7 @@ SCREENS = [
  ('All help open: Log', "switchTab('log'); switchSubTab('log','foods'); "+OPENHELP),
  ('Today', "switchTabById('dash')"), ('Library list', "switchTab('log'); switchSubTab('log','library')"), ('Recipes list', "switchTab('log'); switchSubTab('log','recipes')"), ('Log foods', "switchTab('log'); switchSubTab('log','foods')"), ('Log', "switchTabById('chat')"), ('Library', "switchTabById('library')"), ('Shop', "switchTabById('shop')"),
  ('Reports', "switchTabById('reports')"), ('Manage', "switchTabById('manage')"), ('Settings Data', "switchTabById('import')"), ('Move', "switchTabById('move')"),
+ ('Badges pop-up', "mhBadgePopup([{def: MH_BADGE_DEFS[0], level: 7, date: ''}, {def: MH_BADGE_DEFS[0], level: 14, date: ''}, {def: MH_BADGE_DEFS[0], level: 30, date: ''}], true)"),
  ('Calories drill', "openMetricDrill('calories')"), ('Protein drill', "openMetricDrill('protein')"), ('Weight drill', "openMetricDrill('weight')"), ('Compare', "openMultiMetricOverlay()"),
  ('Amount sheet', """openFoodSearch(); document.getElementById('foodResults').innerHTML='<div class="food-result-item" data-name="Oats" data-brand="" data-kcal="380" data-prot="11" data-carb="60" data-fat="7" data-fibre="9" data-sugars="1" data-satfat="1" data-salt="0.01" data-polyols="0" data-ing="oats"></div>'; selectFoodResult(0)"""),
  ('Recipe builder', "openRecipeBuilder()"), ('Weight entry', "openWeightModal()"), ('Manage categories', "openManageCategoriesModal()"), ('Send/receive', "mhxOpen()"),
