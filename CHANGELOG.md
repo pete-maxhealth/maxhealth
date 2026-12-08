@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1668 (8 Dec 2026)
+**Overnight fixes.** The "My exercise" editor on the weather tile now uses the same grey Cancel and green Save buttons as other editors and pop-ups (p463). Some code comments now give the developer's full name (p64; comments only). tools/split_premium.py: three new internal notes are marked private so they are never published (p131).
+Tests: p463, p64, p131, p637, p642, p36, p31, p586 re-run. Not checked: a real phone. Rollback: branch backup/pre-v3.10.1668.
+
 ## v3.10.1667 (8 Dec 2026)
 **Show or hide the two Log chips (ships-with checklist for What next?).** Settings > Manage > "Log chips" has a switch each for What next? and Saved prompts. Hidden chips are only hidden, nothing is deleted; both hidden removes the empty row. The section has the same position, up/down and eye controls as every other Settings section, appears in the Me & targets filter pill and in the settings search, and has strings in all 8 languages. Default: both shown. [roadmap:snacks]
 Tests: new p665 (default shown, hide each, both hidden, reload, show again, switches reflect state); p658, p659, p567, p568, p119, p50, p72, p586 re-run; rendered at 360px light and dark. Rollback: branch backup/pre-v3.10.1667.
