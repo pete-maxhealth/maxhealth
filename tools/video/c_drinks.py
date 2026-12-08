@@ -25,6 +25,7 @@ def s3(h):
     h.tap('#mhDrinkChips [data-f="all"]', 1.0)
     h.tap('#mhDrinkChooseOverlay button:has-text("Cancel")', 1.0)
 def s4(h):
-    h.tap('#maintab-insights', 1.2); h.tap('#insightstab-trends', 1.2)
-    h.page.evaluate("""(()=>{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(/Weekly alcohol/i.test(n.nodeValue)&&n.parentElement.offsetParent){n.parentElement.scrollIntoView({behavior:'smooth',block:'start'});break;}}})()"""); h.wait(4.0)
+    h.tap('#maintab-insights', 1.2); h.tap('#insightstab-trends', 1.2); h.tap('#trendsBtn30', 1.5)
+    h.smooth('#mcAlcohol', 'center'); h.wait(4.0)
+    h.tap('#mcAlcohol .mh-q', 0.5); h.wait(5.0)
 run_clip('drinks', LINES, [s0, s1, s2, s3, s4], 'http://localhost:5757/?demo=alex', trim_lead=True)
