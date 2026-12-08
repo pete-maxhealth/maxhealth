@@ -6,7 +6,8 @@ LINES = [
  "Plan a meal before you eat it. Just say it, or type it, like I am planning on eating chicken and broccoli at one o'clock. It goes onto your Meal Plan card, with the numbers worked out.",
  "The day's tiles show what is planned on top of what you have eaten, so you can see how the day will close, and adjust before you eat.",
  "When the time comes, the app asks, did you eat this? One tap says yes, and it is logged. Changed your mind, or ate something different? Say so, and nothing is guessed.",
- "Prefer not to be asked? Switch on Trust my plan, and each planned meal is logged for you at its time. It stays off until you switch it on, and you can turn it off again whenever you like.",
+ "Prefer not to be asked? Switch on Trust my plan, and each planned meal is logged for you at its time.",
+ "It stays off until you switch it on, and you can turn it off whenever you like.",
  "Planned meals never count as eaten until you say so, and they stay out of your history. Sample data shown. Not medical advice.",
 ]
 SEED = """()=>{const lib=loadLibrary();const f=n=>{const x=lib.find(l=>l.name===n);return x?{name:x.name,amount:'150g',kcal:x.kcal,protein:x.protein,fat:x.fat||0,carbs:x.carbs}:null};
@@ -26,7 +27,9 @@ def s_trust(h):
     h.page.evaluate("document.getElementById('mealplanBodyIcon').scrollIntoView({block:'start',behavior:'smooth'})"); h.wait(1.2)
     h.tap('span[onclick*="mhCardInfo(\'mealplan\')"]', 1.2)
     h.page.evaluate("document.getElementById('mhPlanAuto').scrollIntoView({block:'center',behavior:'smooth'})"); h.wait(1.8)
-    h.tap('#mhPlanAuto', 3.0); h.tap('#mhPlanAuto', 1.5)
+    h.tap('#mhPlanAuto', 3.0)
+def s_trust2(h):
+    h.tap('#mhPlanAuto', 1.5)
     h.tap('span[onclick*="mhCardInfo(\'mealplan\')"]', 0.8)
 def s3(h): h.wait(4.0)
-run_clip('meal_plan', LINES, [s0, s1, s2, s_trust, s3], 'http://localhost:5757/?demo=harold', setup=setup)
+run_clip('meal_plan', LINES, [s0, s1, s2, s_trust, s_trust2, s3], 'http://localhost:5757/?demo=harold', setup=setup)

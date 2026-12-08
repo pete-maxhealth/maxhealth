@@ -8,7 +8,8 @@ LINES = [
  "One tap on plus logs a portion now. Tap minus to take one back. Nothing to type. A soft drink, tea or coffee adds its water to your water bar, and alcohol never does.",
  "This week's units are always in view, Monday to today, so you know before you decide. The question mark holds the drinking guidance for your country. The app adds no limit of its own.",
  "Choose your usual drinks from the starter list, or add your own. One filter shows only the zero sugar ones, worked out from the figures and never guessed.",
- "In Insights, the weekly alcohol chart shows units a week, from the strength you set in your Library. A drink with no strength is counted but not measured, and the card tells you. Sample data only. Not medical advice.",
+ "In Insights, the weekly alcohol chart shows units a week, from the strength you set in your Library.",
+ "A drink with no strength is counted but not measured, and the card tells you. Sample data only. Not medical advice.",
 ]
 def s0(h):
     h.tap('#maintab-today', 1.0); h.smooth('#drinksRows', 'center'); h.wait(2.0)
@@ -29,5 +30,7 @@ def s3(h):
 def s4(h):
     h.tap('#maintab-insights', 1.2); h.tap('#insightstab-trends', 1.2); h.tap('#trendsBtn30', 1.5)
     h.smooth('#mcAlcohol', 'center'); h.wait(4.0)
+    h.wait(2.0)
+def s5(h):
     h.tap('#mcAlcohol .mh-q', 0.5); h.wait(5.0)
-run_clip('drinks', LINES, [s0, s1, s2, s3, s4], 'http://localhost:5757/?demo=alex', trim_lead=True)
+run_clip('drinks', LINES, [s0, s1, s2, s3, s4, s5], 'http://localhost:5757/?demo=alex', trim_lead=True)
