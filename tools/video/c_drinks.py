@@ -5,7 +5,7 @@ import sys; sys.path.insert(0, '/home/claude/mh_main/tools/video')
 from clip_lib import run_clip
 LINES = [
  "Drinks get their own card on Today. Your usual drinks sit there, each with its portion and strength, and the units worked out from them.",
- "One tap on plus logs a portion now. Tap minus to take one back. Nothing to type, and the water in your tea or your pint counts towards your water target.",
+ "One tap on plus logs a portion now. Tap minus to take one back. Nothing to type. A soft drink, tea or coffee adds its water to your water bar, and alcohol never does.",
  "This week's units are always in view, Monday to today, so you know before you decide. The question mark holds the drinking guidance for your country. The app adds no limit of its own.",
  "Choose your usual drinks from the starter list, or add your own. One filter shows only the zero sugar ones, worked out from the figures and never guessed.",
  "In Insights, the weekly alcohol chart shows units a week, from the strength you set in your Library. A drink with no strength is counted but not measured, and the card tells you. Sample data only. Not medical advice.",
@@ -13,9 +13,11 @@ LINES = [
 def s0(h):
     h.tap('#maintab-today', 1.0); h.smooth('#drinksRows', 'center'); h.wait(2.0)
 def s1(h):
-    h.tap('#drinksRows button[onclick^="mhDrinkPlus"] >> nth=0', 1.6)
-    h.tap('#drinksRows button[onclick^="mhDrinkPlus"] >> nth=1', 1.6)
-    h.tap('#drinksRows button[onclick^="mhDrinkMinus"] >> nth=1', 1.8)
+    h.page.evaluate("document.getElementById('drinksRows').scrollIntoView({block:'end',behavior:'smooth'})"); h.wait(1.6)
+    h.tap('#drinksRows button[onclick^="mhDrinkPlus"] >> nth=0', 1.8)
+    h.tap('#drinksRows button[onclick^="mhDrinkPlus"] >> nth=3', 2.4)
+    h.page.evaluate("document.getElementById('drinksRows').scrollIntoView({block:'end',behavior:'smooth'})"); h.wait(2.2)
+    h.tap('#drinksRows button[onclick^="mhDrinkMinus"] >> nth=0', 1.8)
 def s2(h):
     h.smooth('#drinksWeekUnits', 'center'); h.wait(1.5)
     h.tap('#drinksRows >> xpath=ancestor::div[contains(@class,"water-card") or @id][1] >> .mh-q', 0.3) if False else h.tap('span[onclick="mhCardInfo(\'drinks\')"]', 3.5)
