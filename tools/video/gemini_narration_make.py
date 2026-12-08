@@ -13,7 +13,7 @@ or a script edit; only new or changed lines cost anything. Python standard libra
 
 Then zip the folder and send it to Max in chat:  cd <Download> && python3 -m zipfile -c gemini_narration.zip gemini_narration
 """
-import ast, base64, glob, json, os, re, sys, time, urllib.error, urllib.request, wave
+import ast, base64, glob, http.client, json, os, re, sys, time, urllib.error, urllib.request, wave
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -107,6 +107,9 @@ def make(voice, role, text, path, key, clip=None):
                 print('  rate limited, waiting %ds (attempt %d/10)' % (wait, attempt + 1), flush=True); time.sleep(wait); continue
             if e.code in (500, 503) and attempt < 9: time.sleep(5 * (attempt + 1)); continue
             raise SystemExit('Google said %s: %s' % (e.code, msg[:600]))
+        except (http.client.HTTPException, ConnectionError, TimeoutError, urllib.error.URLError, OSError) as e:   # 8 Dec 2026: a dropped connection (RemoteDisconnected) is retried, not fatal
+            if attempt < 9: print('  connection dropped (%s), retrying %d/10' % (type(e).__name__, attempt + 1), flush=True); time.sleep(5 * (attempt + 1)); continue
+            raise SystemExit('Connection kept dropping. Rerun later: it skips lines already made.')
         except (KeyError, IndexError):
             if attempt < 9: time.sleep(3); continue
             raise SystemExit('No audio returned for: ' + text[:60])
@@ -127,6 +130,8 @@ if __name__ == '__main__':
         v = narr.voice_for(clip, role); k = narr.key(v, text, role, clip)
         path = os.path.join(OUT, k + '.wav')
         if not os.path.isfile(path): todo.append((clip, role, text, v, k, path))
+    _m = [a[8:] for a in sys.argv if a.startswith('--match=')]   # 8 Dec 2026: --match="words" makes only the lines containing those words
+    if _m: todo = [t for t in todo if _m[0].lower() in t[2].lower()]
     print('%d lines in %d clips; %d already made; %d to make into %s' % (
         len(items), len({c for c, _, _ in items}), len(items) - len(todo), len(todo), OUT))
     if '--zip' in sys.argv:   # zip every already-made line of the named clip(s), nothing else (1 Dec 2026)
