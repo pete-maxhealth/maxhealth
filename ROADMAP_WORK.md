@@ -605,6 +605,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - Snacks: your own go-to list, sized to fit or to close a gap (playlist: Log; tour floor: ?)
 - Badges: your own milestones and streaks, from your own data (playlist: Insights; tour floor: ?)
 - Social mode: a relaxed day for weddings, holidays and nights out (playlist: Log; tour floor: ?)
+- Say "Max": hands-free voice commands (playlist: Log; tour floor: ?)
 
 ## User guide still to update
 - Phone setup backup: no guide keyword set
@@ -627,6 +628,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - Recipe swaps for your goal: user guide has no "recipe swaps"
 - Badges: your own milestones and streaks, from your own data: no guide keyword set
 - Social mode: a relaxed day for weddings, holidays and nights out: no guide keyword set
+- Say "Max": hands-free voice commands: no guide keyword set
 
 ## Translations still to add (lang packs)
 - "Memory & brain health" (Memory and brain health pack) missing in: de, es, fr, it, nl, pl, pt, tr
