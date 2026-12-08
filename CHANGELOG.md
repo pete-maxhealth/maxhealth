@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1674 (8 Dec 2026)
+**Badges, slice 2 (part): carer and clinician share (opt-in).** Settings > Carer and Clinician has a new **Streak badges** switch, offered only while badges are on. **Off by default, and none of the role presets switches it on.** When on, the link carries each badge's current run, best run and earned levels (numbers and titles only, no food names), and the carer page shows a "Streak badges" section; when off, the page's "not shown" line names it. The link still lasts seven days and can be previewed first. [roadmap:badges]
+Still to do (slice 3): translations in the eight languages, user guide row, video.
+Tests: new p670 (not offered while off, off by default, no preset, link and carer page, off again); p609, p529, p386, p398, p423, p518, p557, p118 re-run. Not checked: a real phone. Rollback: branch backup/pre-v3.10.1674.
+
 ## v3.10.1673 (8 Dec 2026)
 **Shopping > Quick list > Hidden suggestions: delete is now a real delete (Pete, from his phone).** Before, "delete" only appeared on some rows and, when pressed, simply moved the item back to Other. Now **every hidden row has both**: **show again** (puts it back in the suggestions) and **delete** (asks first, removes it from the hidden list and keeps it out of the suggestions for good, with an Undo). Your food library is never touched. The first row, which had no delete, now has one.
 Tests: p611 rewritten (all rows have both, ask first, gone for good and not back under Other, library untouched, Undo, reload, show again); p197, p201, p204, p224 re-run. Rendered in the dark theme (light not checked). Not checked: a real phone. Rollback: branch backup/pre-v3.10.1673.
