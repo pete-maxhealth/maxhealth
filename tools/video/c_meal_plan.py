@@ -24,6 +24,6 @@ def s2(h):
     h.tap('.mh-plan-row button.run-btn >> nth=0', 3.0)
 def s_trust(h):
     h.page.evaluate("document.getElementById('mhPlanAuto').scrollIntoView({block:'center',behavior:'smooth'})"); h.wait(1.5)
-    h.tap('#mhPlanAuto', 3.0); h.tap('#mhPlanAuto', 1.5)
+    h.page.evaluate("document.getElementById('mhPlanAuto').click()"); h.wait(3.0); h.page.evaluate("document.getElementById('mhPlanAuto').click()"); h.wait(1.5)
 def s3(h): h.wait(4.0)
 run_clip('meal_plan', LINES, [s0, s1, s2, s_trust, s3], 'http://localhost:5757/?demo=harold', setup=setup)
