@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1679 (8 Dec 2026)
+**Meal-row icons follow your icon pack.** On Today, each meal's copy-line, ate-out and delete icons, and the delete icon on History entries, are now drawn in the pack chosen in Settings (Classic keeps its emoji). Changing the pack redraws the rows straight away.
+Not yet: the same swap for the many other bin, clipboard and tick emoji elsewhere in the app (about 30 delete bins on other screens); translations unaffected.
+Tests: new p673 (six packs, templates use the helper, pack switch picked up); p507, p608, p671, p672, p586 re-run. Seen rendering for Classic, Outline, Bold and Neon at 3x. Not checked: a row on a real phone (the demo has no meals logged at this hour, so the rows were checked by template and by rendering the icons alone). Rollback: branch backup/pre-v3.10.1679.
+
 ## v3.10.1678 (8 Dec 2026)
 **Guides & Docs at the bottom of Today: icons only, in your chosen icon pack.** The four text buttons (How it works, Something confused me, GBM Protocol, Why this exists) are now one row of equal icon buttons like the footer. Each icon is drawn in the pack picked in Settings (Classic keeps its emoji; the YouTube button keeps its red logo). The word shows under the one you just tapped; every button has a tooltip and screen-reader label. The YouTube pill in this row now reads "Videos".
 Not yet: the clipboard, plate and bin icons on each meal row still use fixed emoji; the welcome banner's links are unchanged; translations of the short labels. [roadmap:wake-word] unaffected.
