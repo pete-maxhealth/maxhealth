@@ -119,3 +119,6 @@ def synth(clip, role, text, path):
     with wave.open(path, 'wb') as w:
         _piper_voice({'free': 'alan', 'prem': 'alba'}.get(role) or (('alba' if role == 'alan' else 'alan') if swapped(clip) else role)).synthesize_wav(text, w)
     return 'piper'
+
+# 8 Dec 2026: the weather tile clip (new, male narrator; Iapetus, so Charon and Iapetus stay balanced).
+MALE_NARRATOR['weather'] = 'Iapetus'; SWAP.add('weather')
