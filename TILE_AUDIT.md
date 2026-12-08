@@ -1,11 +1,12 @@
 # Tile audit
 
-87 tiles in the search registry. Candidates are ranked by shared label words, then shared keywords. A candidate is a question, not a verdict: merge, show in the same tile, link, or leave (say why).
+93 tiles in the search registry. Candidates are ranked by shared label words, then shared keywords. A candidate is a question, not a verdict: merge, show in the same tile, link, or leave (say why).
 
 ## Tiles by place
 
 ### today
 - dash: Dashboard Guides (`dash-guides`)
+- dash: Drinks (Today) (`dash-drinks`)
 - dash: How Are You Today? (Symptoms) (`dash-symptoms`)
 - dash: Macro Advice (`dash-macroadvice`)
 - dash: Treatment Sessions Today (`dash-treatment`)
@@ -14,11 +15,13 @@
 - move: Exercise over time (Move) (`move-exercise-wrap`)
 - move: Exercise today (Move) (`dash-activity`)
 - move: Resistance (Today) (`dash-strength-list`)
+- move: Weather and my exercise (Move) (`dash-weather`)
 - move: What if (Move) (`dash-plan`)
 - move: Workouts (Move) (`move-workouts-wrap`)
 - move: Your Journey (Move) (`move-journey-wrap`)
 
 ### log
+- foods: What next? Meal idea, Balance macros, Snacks (Log) (`log-treat`)
 - library: Ingredients (`lib-ingredients`)
 - library: Library A-Z (`lib-az`)
 - library: Recipes (`lib-recipes`)
@@ -40,10 +43,12 @@
 - reports: Treatment Analysis & Sessions (Reports) (`rpt-treatment`)
 - reports: Weight vs Protocol (`rpt-weightproto`)
 - stats: Statistics: charts from your saved queries (`stats-top`)
+- trends: Coach, Premium preview (Trends) (`trends-coach`)
 - trends: Compare Metrics (Trends) (`trends-compare-metrics`)
 - trends: Compare Two Periods (Trends) (`trends-periodcmp`)
 - trends: Patterns & routine (Trends) (`trends-patterns`)
 - trends: This week at a glance (Trends) (`trends-digest`)
+- trends: Weekly alcohol (Trends) (`trends-alcohol`)
 - trends: Weekly workouts (Trends) (`trends-workouts`)
 - trends: Wellness Balance (`trends-wellness`)
 
@@ -55,7 +60,11 @@
 - **🌙 Rollover Debug Log** (/manage) ↔ **🔍 Log Mutation Debug** (/manage): same tab, label words 2, similarity 0.33; shared: debug, log, troubleshooting
 - **Treatment Analysis & Sessions (Reports)** (insights/reports) ↔ **Treatment Sessions Today** (today/dash): ACROSS tabs, label words 2, similarity 0.28; shared: massage, pemf, physio, sessions, treatment
 - **Exercise today (Move)** (today/move) ↔ **Exercise over time (Move)** (today/move): same tab, label words 2, similarity 0.26; shared: effort, exercise, move, resistance, time
+- **Weather and my exercise (Move)** (today/move) ↔ **Exercise today (Move)** (today/move): same tab, label words 2, similarity 0.24; shared: cycling, exercise, move, running, time, walking
+- **Weekly alcohol (Trends)** (insights/trends) ↔ **Weekly workouts (Trends)** (insights/trends): same tab, label words 2, similarity 0.19; shared: bar, card, chart, trend, trends, weekly
+- **Weather and my exercise (Move)** (today/move) ↔ **Exercise over time (Move)** (today/move): same tab, label words 2, similarity 0.12; shared: exercise, move, time
 - **Compare Metrics (Trends)** (insights/trends) ↔ **Compare Two Periods (Trends)** (insights/trends): same tab, label words 2, similarity 0.1; shared: compare, trends, weight
+- **Log chips: show or hide What next? and Saved prompts** (/manage) ↔ **What next? Meal idea, Balance macros, Snacks (Log)** (log/foods): ACROSS tabs, label words 2, similarity 0.07; shared: log, next
 - **Sync Wearable Data** (/import) ↔ **Add New Device / Data Source** (/import): same tab, label words 1, similarity 0.69; shared: amazfit, android, connect, data, garmin, health, ringconn, withings
 - **Treatment Tracking** (/manage) ↔ **Treatment Sessions Today** (today/dash): ACROSS tabs, label words 1, similarity 0.5; shared: massage, pemf, physio, session, treatment
 - **Device Precedence (which wearable wins)** (/manage) ↔ **Sync Wearable Data** (/import): same tab, label words 1, similarity 0.4; shared: amazfit, garmin, ringconn, wearable, withings, zepp
@@ -79,6 +88,7 @@
 - **🔍 Log Mutation Debug** (/manage) ↔ **Label Read Log** (/manage): same tab, label words 1, similarity 0.18; shared: debug, log
 - **Resistance (Today)** (today/move) ↔ **Treatment Sessions Today** (today/dash): same tab, label words 1, similarity 0.18; shared: log, today
 - **Symptom Tracking** (/manage) ↔ **How Are You Today? (Symptoms)** (today/dash): ACROSS tabs, label words 0, similarity 0.36; shared: energy, mood, symptom, today
+- **Drinks (Today)** (today/dash) ↔ **Weekly alcohol (Trends)** (insights/trends): ACROSS tabs, label words 0, similarity 0.31; shared: alcohol, beer, drink, drinks, lager, spirits, units, wine
 - **Copy Diagnostics for Claude** (/manage) ↔ **💾 Save Debug Trace** (/manage): same tab, label words 0, similarity 0.3; shared: debug, trace, troubleshooting
 - **Manual Entry** (/import) ↔ **Wearable History** (/import): same tab, label words 0, similarity 0.28; shared: heart, rate, sleep, steps, weight
 - **AI Provider Settings** (/manage) ↔ **Ask AI (Reports)** (insights/reports): ACROSS tabs, label words 0, similarity 0.25; shared: anthropic, claude, gpt, openai
@@ -97,12 +107,12 @@
 - today/move: 9 titles; not matched: 🏋️ SESSIONS & ROUTINES; Nothing logged yet. Tap to open.
 - today/supplements: 0 titles
 - log/log: 0 titles
-- log/library: 4 titles; not matched: Library Tools; 📋 Ingredients (108)
+- log/library: 4 titles; not matched: Library Tools; 📋 Ingredients (188)
 - log/shop: 0 titles
 - log/hist: 0 titles
-- insights/trends: 8 titles; not matched: ACTIVITY & VITALS    👁; MEALS — BY CALORIE CONTRIBUTION    👁
+- insights/trends: 9 titles; not matched: ACTIVITY & VITALS    👁; MEALS — BY CALORIE CONTRIBUTION    👁; 🧭 Coach (Premium, coming soon)      👁
 - insights/stats: 3 titles; not matched: 🍽 FOOD (2); ⚖ BODY & WELLBEING (1)
 - insights/reports: 14 titles; not matched: Date Range; Ask about this period ✨ Ask AI · Full Summary      👁; QUERY BUILDER (BUILD YOUR OWN QUESTION FROM YOUR DATA)
 - settings/customise: 2 titles
-- settings/manage: 26 titles; not matched: ⚠ What changing these numbers actually does; 📐 Formulas & Technical Reference      👁; Carer & Clinician      👁; Supplements   Clear all + Add    👁; Symptom Tracking   Clear all + Add    👁; Treatment Tracking   Clear all + Add    👁; 🩸 Lab Results   + Log Panel    👁; ⚠ Advanced — Troubleshooting Tools
+- settings/manage: 27 titles; not matched: ⚠ What changing these numbers actually does; 📐 Formulas & Technical Reference      👁; Carer & Clinician      👁; Supplements   Clear all + Add    👁; Symptom Tracking   Clear all + Add    👁; Treatment Tracking   Clear all + Add    👁; 🩸 Lab Results   + Log Panel    👁; ⚠ Advanced — Troubleshooting Tools
 - settings/import: 10 titles; not matched: RUN A DEVICE BY HAND (ADVANCED)
