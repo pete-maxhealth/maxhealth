@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1669 (8 Dec 2026)
+**Demo Drinks card keeps its four sample drinks (found while filming the Drinks clip).** In a demo with no usual drinks chosen, the first tap on + made the card shrink to just that drink, because the sample list only applied until something had been used. It now stays at the four sample drinks. Real use is unchanged (your own usual list, or your most-used drinks).
+Tests: p652, p638, p656 re-run (see below). Not checked: a real phone. Rollback: branch backup/pre-v3.10.1669.
+
 ## v3.10.1668 (8 Dec 2026)
 **Overnight fixes.** The "My exercise" editor on the weather tile now uses the same grey Cancel and green Save buttons as other editors and pop-ups (p463). Some code comments now give the developer's full name (p64; comments only). tools/split_premium.py: three new internal notes are marked private so they are never published (p131).
 Tests: p463, p64, p131, p637, p642, p36, p31, p586 re-run. Not checked: a real phone. Rollback: branch backup/pre-v3.10.1668.
