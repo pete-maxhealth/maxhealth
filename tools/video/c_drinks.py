@@ -14,8 +14,8 @@ def s0(h):
     h.tap('#maintab-today', 1.0); h.smooth('#drinksRows', 'center'); h.wait(2.0)
 def s1(h):
     h.tap('#drinksRows button[onclick^="mhDrinkPlus"] >> nth=0', 1.6)
-    h.tap('#drinksRows button[onclick^="mhDrinkPlus"] >> nth=2', 1.6)
-    h.tap('#drinksRows button[onclick^="mhDrinkMinus"] >> nth=2', 1.8)
+    h.tap('#drinksRows button[onclick^="mhDrinkPlus"] >> nth=1', 1.6)
+    h.tap('#drinksRows button[onclick^="mhDrinkMinus"] >> nth=1', 1.8)
 def s2(h):
     h.smooth('#drinksWeekUnits', 'center'); h.wait(1.5)
     h.tap('#drinksRows >> xpath=ancestor::div[contains(@class,"water-card") or @id][1] >> .mh-q', 0.3) if False else h.tap('span[onclick="mhCardInfo(\'drinks\')"]', 3.5)
