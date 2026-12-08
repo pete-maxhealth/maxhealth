@@ -7024,7 +7024,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1679'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1680'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -59797,7 +59797,15 @@ function mhMaxSubmit() {
   const o = document.getElementById('mhMaxOut'); if (!o) return;
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   o.innerHTML = '<div style="color:var(--text3);font-size:12px;margin-bottom:6px;">' + esc(text) + '</div>' + r.bubbles.map(b => '<div class="mh-max-reply" style="font-size:14px;line-height:1.5;color:var(--text);margin-bottom:8px;">' + String(b.text).replace(/<(?!br\s*\/?>)/g, '&lt;').replace(/\n/g, '<br>') + '</div>').join('');
+  if (r.rows) o.innerHTML += r.rows.map(n => '<div class="mh-max-row" data-n="' + n.replace(/"/g, '&quot;') + '" onclick="mhMaxLogPick(this.getAttribute(\'data-n\'))" style="padding:10px 0;border-top:1px solid var(--border);font-size:14px;color:var(--text);cursor:pointer;display:flex;justify-content:space-between;"><span>' + esc(n) + '</span><span style="color:var(--accent);">→</span></div>').join('');
+  if (r.pick) { mhMaxClose(); mhMaxLogPick(r.pick); return; }
   if (r.closeSheet) mhMaxClose();
+}
+function mhMaxLogPick(name) {
+  const f = loadLibrary().find(x => x && x.name === name); if (!f) return;
+  mhMaxClose();
+  try { switchTab('log', document.getElementById('maintab-log')); switchSubTab('log', 'log'); } catch (_) {}
+  _openFoodAmountPanelForLibraryItem(f);
 }
 function mhMaxGo(sc) {
   switchTab(sc.tab, document.getElementById('maintab-' + sc.tab));
@@ -59818,6 +59826,20 @@ function mhMaxRoute(text) {
       // anything in the Settings/screen search list (label or keywords)
       const hit = (typeof SITE_SEARCH_SETTINGS !== 'undefined') && SITE_SEARCH_SETTINGS.find(s => s.label.toLowerCase().includes(want) || (' ' + (s.keywords || '').toLowerCase() + ' ').includes(' ' + want + ' '));
       if (hit) { mhMaxClose(); siteSearchOpenSettings(hit.key, hit.subtab, hit.tab || 'settings', hit.wrapId || ''); out.handled = true; out.closeSheet = true; return out; }
+    }
+    const lg = /^(?:log|add|i (?:had|ate|have had)|put in|eat|ate)(?: a| an| some| the| my)?(?: \d+(?:\.\d+)?\s*(?:g|ml|x)?)? ?(.+)$/.exec(lower);
+    if (lg && lg[1] && !/\b(card|section|screen|tab|settings|trends|reports|history)\b/.test(lg[1])) {
+      const q = lg[1].replace(/^(of|the|my)\s+/, '').trim();
+      const lib = loadLibrary().filter(x => x && x.name && !isMealEntry(x));
+      const nm = x => String(x.name).toLowerCase();
+      let hits = lib.filter(x => nm(x) === q);
+      if (!hits.length) hits = lib.filter(x => nm(x).startsWith(q));
+      if (!hits.length) hits = lib.filter(x => nm(x).includes(q));
+      out.handled = true;
+      if (!hits.length) cap.push({ text: mhLangT('I could not find that in your library. Add it from Log, then say it again.') + ' (' + q + ')', type: 'system' });
+      else if (hits.length === 1) { out.pick = hits[0].name; out.closeSheet = true; cap.push({ text: mhLangT('Opening the amount screen. Nothing is logged until you confirm.'), type: 'system' }); }
+      else { out.rows = hits.slice(0, 8).map(x => x.name); cap.push({ text: mhLangT('Which one? Tap it to set the amount. Nothing is logged until you confirm.'), type: 'system' }); }
+      return out;
     }
     if (/^(things you can say|what can i say|help|what can you do|what can i ask)$/.test(lower)) {
       out.handled = true; cap.push({ text: mhLangT('Tap any phrase below to run it. You can also say it in your own words if it is close.'), type: 'system' }); return out;
@@ -61929,6 +61951,7 @@ function mhHold(fn) {
       <div id="mhMaxOut" style="margin-top:14px;min-height:20px;"></div>
       <div style="display:flex;align-items:center;gap:6px;margin-top:14px;"><span style="font-size:12px;font-weight:700;color:var(--text2);">Things you can say</span><span class="mh-q" onclick="showToast('Tap a phrase to run it. Max answers from your own numbers on this phone. Nothing is sent anywhere.',null,null,5000)" style="cursor:pointer;">?</span></div>
       <div id="mhMaxSayings"></div>
+      <div style="font-size:12px;color:var(--text3);margin-top:12px;">Say "log" and part of a food name from your library, for example "log toast". You set the amount and confirm before anything is saved.</div>
     </div>
   </div>
 </div>

@@ -2,6 +2,12 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1680 (8 Dec 2026)
+**Max, slice 2 (part): log a food by phrase, with a confirm step. [roadmap:wake-word]** Say or type "log toast", "I had some tomato" or "add 2 eggs" in the Max sheet. Max looks in your own library only (exact name, then starts-with, then contains). One match opens the normal amount screen; several give a short pick list; none says it could not find it and invents nothing. Nothing is logged until you confirm the amount, and no nutrition is ever guessed. A number in the phrase is ignored for now (you set the amount on the screen).
+Still to do in slice 2: reports with a spoken date range, a "Things you can say" group in Saved prompts, search-list entry, translations, guide row, video.
+Tests: new p674 (one match, pick list, no match, leading number, screen words not mistaken for foods, nothing logged before confirm); p671, p586 re-run. Not checked: the phone microphone saying a food name, recipes and meals (library foods only).
+Rollback: branch backup/pre-v3.10.1680.
+
 ## v3.10.1679 (8 Dec 2026)
 **Meal-row icons follow your icon pack.** On Today, each meal's copy-line, ate-out and delete icons, and the delete icon on History entries, are now drawn in the pack chosen in Settings (Classic keeps its emoji). Changing the pack redraws the rows straight away.
 Not yet: the same swap for the many other bin, clipboard and tick emoji elsewhere in the app (about 30 delete bins on other screens); translations unaffected.
