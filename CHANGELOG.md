@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1685 (8 Dec 2026)
+**Max's two switches (Playful replies, Easter eggs) now start OFF. [roadmap:wake-word]** Pete: the fun is if people discover them. Until someone switches Easter eggs on (Settings, or press and hold the MaxedHealth logo), "open the pod bay doors" is simply not recognised and "open the shopping cart" just opens Shop. Anyone who already switched them on keeps their choice. Settings wording says "off by default".
+Tests: p677 updated (defaults off, phrase gets no joke while off, then the earlier on/off checks); p678, p671 re-run. Not checked: a real phone.
+Rollback: branch backup/pre-v3.10.1685.
+
 ## v3.10.1684 (8 Dec 2026)
 **Hidden shortcut: press and hold the MaxedHealth logo to reach Max's two switches. [roadmap:wake-word]** A normal tap on the logo still opens the daily insight card. Holding it for about a second jumps to Settings at "Max: playful replies & Easter eggs" and does not also open the insight. The switches stay in normal Settings and Settings search, so nothing is reachable only from the logo.
 Tests: new p678 (short tap still opens the insight, hold goes to Settings with the switches visible and no insight, search entry present); p677, p671, p586, p416 re-run. Not checked: a real finger on a real phone (hold timing, Android context menu).
