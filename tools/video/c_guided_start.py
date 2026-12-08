@@ -25,4 +25,4 @@ def s5(h):
     h.page.evaluate("mhGuideTourEnd()"); h.wait(0.8)
     nxt(h, 1.8); nxt(h, 2.4); nxt(h, 1.8)
 run_clip('guided_start', LINES, [s0, s1, s2, s3, s4, s5], 'http://localhost:5757/?demo=alex', setup=setup, trim_lead=True)
-sheet('guided_start', [2, 10, 18, 26, 34, 42, 50])
+sheet('guided_start', [2, 10, 18, 26, 34, 42, 48])
