@@ -1,0 +1,26 @@
+"""Persona 678 (v3.10.1684): press-and-hold the MaxedHealth logo opens Settings at Max's two switches; a normal tap still opens the daily insight; the hold does not also open the insight; the switches stay reachable from normal Settings search.
+NOT covered: a real finger on a real phone (long-press timing, Android context menu)."""
+import sys; sys.path.insert(0, __file__.rsplit('/',1)[0])
+from harness import *
+from playwright.sync_api import sync_playwright
+f = Findings(); chk = lambda ok, m: None if ok else f.add('BUG', m)
+with fresh_server() as root, sync_playwright() as pw:
+    b = pw.chromium.launch(); errs = []
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block', has_touch=True); pg = ctx.new_page(); ev = pg.evaluate
+    pg.on('pageerror', lambda e: errs.append(str(e)[:150])); pg.on('dialog', lambda d: d.accept())
+    pg.goto('http://localhost:5757/?demo=alex'); pg.wait_for_timeout(3000)
+    box = pg.locator('#appLogo').bounding_box(); x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] / 2
+    # short tap = insight
+    pg.mouse.move(x, y); pg.mouse.down(); pg.wait_for_timeout(120); pg.mouse.up(); pg.wait_for_timeout(600)
+    chk(ev("!!document.getElementById('insightOverlay')"), '1: a short tap should still open the daily insight')
+    ev("dismissInsight()"); pg.wait_for_timeout(400)
+    chk(ev("document.querySelector('#mainTabRow .tab.active').id") != 'maintab-settings', '2: short tap went to Settings')
+    # hold = Settings at the Max tile, no insight
+    pg.mouse.move(x, y); pg.mouse.down(); pg.wait_for_timeout(1000); pg.mouse.up(); pg.wait_for_timeout(900)
+    chk(ev("document.querySelector('#mainTabRow .tab.active').id") == 'maintab-settings', '3: hold did not open Settings')
+    chk(ev("!!document.getElementById('settingMaxEggs') && document.getElementById('settingMaxEggs').offsetParent !== null"), '4: Max switches not visible after hold')
+    chk(ev("!document.getElementById('insightOverlay')"), '5: hold also opened the insight')
+    # still reachable the normal way
+    chk(ev("SITE_SEARCH_SETTINGS.some(x => x.key === 'set-max')"), '6: not in search list')
+    chk(not errs, 'page errors: ' + str(errs[:3]))
+print('findings', len(f)); [print(x) for x in f] if f else None; sys.exit(1 if f else 0)
