@@ -9,6 +9,7 @@ want = sys.argv[1:]; sys.argv = [sys.argv[0]]
 import gemini_narration_make as g
 import hal_filter
 VOICE = 'Algieba'
+FILTER = os.environ.get('MAXVOICE_FILTER', 'synth1')   # 'synth1' (approved) or 'synthsoft' (softer, Pete 9 Dec). Run:  MAXVOICE_FILTER=synthsoft python3 tools/video/max_voice_make.py
 STYLE = "Say the following as a calm, quiet, polite computer: a soft, even, unhurried male voice with a bland, neutral mid-Atlantic accent (not strongly British or American), conversational rather than theatrical, almost flat, very little change in pitch, gentle and reasonable, faintly unsettling because it is so composed. Speak slowly and precisely, with exact enunciation and a long pause between the sentences, as if a machine is speaking quietly, a little too close to a small microphone. Never raise your voice and never sound emotional or warm: "
 # FIRM lines are said with more force: Pete 9 Dec, 'the last one is more forcefully said'. Same voice, same box; only the delivery changes.
 FIRM = set()   # (hear3 was firm for a while: a misreading. The firm, word-by-word line is Pete's own third ask, not Max's answer.)

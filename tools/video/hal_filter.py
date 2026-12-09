@@ -32,19 +32,20 @@ PRESETS = {
     'tin2':   {'hp': 450, 'lp': 3100, 'bits': 9,  'crush': 0.45, 'trem_hz': 80, 'trem': 0.10, 'echo_ms': 7,  'echo': 0.30, 'drive': 2.0, 'peak_hz': 2600, 'peak_db': 9},
     'mild':   {'hp': 300, 'lp': 3600, 'bits': 11, 'crush': 0.25, 'trem_hz': 0,  'trem': 0.0,  'echo_ms': 9,  'echo': 0.22, 'drive': 1.6},
     'synth1': {'hp': 420, 'lp': 2900, 'bits': 9,  'crush': 0.45, 'trem_hz': 55, 'trem': 0.12, 'echo_ms': 14, 'echo': 0.32, 'drive': 2.2, 'synth': True},
+    'synthsoft': {'hp': 360, 'lp': 2600, 'bits': 11, 'crush': 0.15, 'trem_hz': 0, 'trem': 0.0, 'echo_ms': 10, 'echo': 0.22, 'drive': 1.5, 'synth': 'soft'},
     'strong': {'hp': 420, 'lp': 2900, 'bits': 9,  'crush': 0.45, 'trem_hz': 55, 'trem': 0.12, 'echo_ms': 14, 'echo': 0.32, 'drive': 2.2},
 }
 
-def synthify(y, sr):
+def synthify(y, sr, soft=False):
     """The computer-voice pass: coarse sample rate, 8-bit grit, 4 ms metallic ring (list of floats in, list out)."""
     k = max(1, round(sr / 8000)); lo = [sum(y[i:i + k]) / len(y[i:i + k]) for i in range(0, len(y), k)]
-    lo = [0.5 * v + 0.5 * (round(v * 128) / 128) for v in lo]
+    mx = 0.25 if soft else 0.5; lo = [(1 - mx) * v + mx * (round(v * 128) / 128) for v in lo]
     z = []
     for i in range(len(lo)):
         nx = lo[i + 1] if i + 1 < len(lo) else lo[i]
         for j in range(k): z.append(lo[i] + (nx - lo[i]) * j / k)
     z = z[:len(y)]; d2 = max(1, int(sr * 0.004)); w = z[:]
-    for i in range(d2, len(z)): w[i] += 0.35 * z[i - d2]
+    for i in range(d2, len(z)): w[i] += (0.15 if soft else 0.35) * z[i - d2]
     pk = max(1e-9, max(abs(v) for v in w)); return [v * (0.9 / pk) for v in w]
 
 def tighten(src, dst, max_pause=0.5, lead=0.15, tail=0.3):
@@ -85,7 +86,7 @@ def boxify(src, dst, strength='mild'):
     d = max(1, int(sr * p['echo_ms'] / 1000)); y = x[:]
     for i in range(d, len(x)): y[i] += p['echo'] * x[i - d]                     # the hollow of a small box
     pk = max(1e-9, max(abs(v) for v in y)); y = [v * (0.89 / pk) for v in y]; g = 1.0
-    if p.get('synth'): y = synthify(y, sr)
+    if p.get('synth'): y = synthify(y, sr, p['synth'] == 'soft')
     out = array.array('h', [max(-32767, min(32767, int(v * g * 32767))) for v in y])
     with wave.open(dst, 'wb') as o:
         o.setnchannels(1); o.setsampwidth(2); o.setframerate(sr); o.writeframes(out.tobytes())
