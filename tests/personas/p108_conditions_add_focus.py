@@ -37,7 +37,7 @@ with fresh_server() as root, sync_playwright() as pw:
     if json.loads(ev("localStorage.getItem('mh_dashboard_hidden')")) != ids[:3]: f.add('BUG', 'A layout not applied')
     page.evaluate("(p)=>{ setTimeout(()=>mhFocusAdd(p),0) }", B); page.wait_for_timeout(2500)
     h = json.loads(ev("localStorage.getItem('mh_dashboard_hidden')") or '[]')
-    if sorted(h) != sorted(ids[1:3]): f.add('BUG', f'union hidden {h} expected {ids[1:3]}')
+    if sorted(x for x in h if x != 'badges') != sorted(ids[1:3]): f.add('BUG', f'union hidden {h} expected {ids[1:3]} (Badges may also be hidden: it is off until opened)')
     base = json.loads(ev("localStorage.getItem('mh_layout_base')") or '{}')
     if sorted(json.loads(base.get('mh_dashboard_hidden', '[]'))) != sorted(ids[1:3]): f.add('BUG', 'base not updated')
     if errs: f.add('BUG', f'page errors {errs[:2]}')

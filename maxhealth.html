@@ -301,7 +301,7 @@
     -webkit-backdrop-filter: blur(24px);
   }
   #mainTabRow .tab { flex: 1; font-size: 11px; padding: 12px 4px; -webkit-touch-callout: none; user-select: none; position: relative; }
-  /* Icons only; the small word shows under the tab you are on (Pete, Dec 2026). Hover tooltip on desktop, press-and-hold on phones. */
+  /* Icons only; the small word shows under the tab you are on (Pete Spence, Dec 2026). Hover tooltip on desktop, press-and-hold on phones. */
   .mh-gd { display:flex; gap:6px; }
   .mh-gd a { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:10px 2px; text-decoration:none; cursor:pointer; color:var(--accent); background:var(--accent-dim); border:1px solid var(--accent-glow); border-radius:8px; -webkit-touch-callout:none; user-select:none; }
   .mh-gd a[data-gk=why] { color:var(--text3); background:var(--surface); border-color:var(--border); }
@@ -7040,7 +7040,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1689'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1690'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -24940,7 +24940,7 @@ function mhWeekTogglePeriod(di, k) {
   let ps = d.periods.slice(); if (ps.includes(k)) { if (ps.length < 2) { try { showToast('Keep at least one meal on this day, or tap Away to skip the whole day'); } catch (_) {} return; } ps = ps.filter(x => x !== k); } else ps.push(k);
   d.periods = MH_WEEK_PERIODS.map(x => x.k).filter(x => ps.includes(x)); mhWeekFillDay(w.ctx, d); mhWeekDraw();
 }
-// v3.10.1675 (Pete, 8 Dec: "I wanted to miss Saturday and Sunday because we're away, but the planner doesn't let me"): the last meal of a day could never be switched off, so a whole day could not be skipped. Away skips the day: no meals, nothing for the shopping list. Tap it again, or any meal chip, to bring the day back.
+// v3.10.1675 (Pete Spence, 8 Dec: "I wanted to miss Saturday and Sunday because we're away, but the planner doesn't let me"): the last meal of a day could never be switched off, so a whole day could not be skipped. Away skips the day: no meals, nothing for the shopping list. Tap it again, or any meal chip, to bring the day back.
 function mhWeekToggleAway(di) {
   const w = window._mhWeek, d = w && w.days[di]; if (!d || d.skipped || !w.ctx) return;
   d.away = !d.away; mhWeekFillDay(w.ctx, d); mhWeekDraw();
@@ -25128,9 +25128,9 @@ function mhWeekAdd() {
     const id = 'p' + stamp + Math.floor(Math.random() * 1e6); ids.push(id);
     a.push({ id, date: d.date, time: p.time, text: p.name, foods: JSON.parse(JSON.stringify(p.foods)), createdAt: stamp, meal: p.kind === 'recipe' || p.foods.length === 1 ? p.name : '', auto: 'week', wt: mhWeekTargetStamp(), ...(mhWeekOpts().people > 1 ? { people: mhWeekOpts().people } : {}) }); }));
   mhPlanSave(a); mhWeekClose(); mhPlanRender();
-  // v3.10.1675 (Pete, 8 Dec: "nothing added itself to the basket when ingredients weren't in the cupboard"): the ingredients of the new week that your cupboards do not cover now go on the shopping list by themselves, the same as tapping "From my plan" (staples you always have and anything already on the list are left alone). Undo takes them off again.
+  // v3.10.1675 (Pete Spence, 8 Dec: "nothing added itself to the basket when ingredients weren't in the cupboard"): the ingredients of the new week that your cupboards do not cover now go on the shopping list by themselves, the same as tapping "From my plan" (staples you always have and anything already on the list are left alone). Undo takes them off again.
   const sh = mhWeekShopSync();
-  const nm = (sh.names || []), shown = nm.slice(0, 4).join(', ') + (nm.length > 4 ? ' and ' + (nm.length - 4) + ' more' : '');   // v3.10.1676: say which ingredients, not just how many (Pete, 8 Dec: "it added 13 items, but I've no idea what?")
+  const nm = (sh.names || []), shown = nm.slice(0, 4).join(', ') + (nm.length > 4 ? ' and ' + (nm.length - 4) + ' more' : '');   // v3.10.1676: say which ingredients, not just how many (Pete Spence, 8 Dec: "it added 13 items, but I've no idea what?")
   showToast(ids.length + ' meals planned ✓' + (sh.n ? ' · ' + sh.n + ' ingredient' + (sh.n === 1 ? '' : 's') + ' added to your shopping list: ' + shown : ''), 'Undo', () => { mhPlanSave(mhPlanLoad().filter(p => !ids.includes(p.id))); mhWeekShopUndo(sh); mhPlanRender(); showToast('Week plan removed' + (sh.n ? ' and its shopping items' : '')); }, 8000);
   try { mhShopCardRender(); } catch (_) {}
 }
@@ -27108,17 +27108,19 @@ function getDashboardHidden() {
   try {
     mhMoveMigrate();
     // Badges (v3.10.1670): off until opened, so the card starts hidden once; after that it stays wherever the person leaves it.
+    // v3.10.1690: a person who has never arranged the Dashboard keeps NO saved list (it is hidden virtually below), so a starter pack or first-run choice can still set its layout; writing ['badges'] here made every "unarranged" check fail.
+    let stored = JSON.parse(localStorage.getItem(DASHBOARD_HIDDEN_KEY) || 'null');
     if (localStorage.getItem('mh_badges_seeded') !== '1') {
-      let h0 = JSON.parse(localStorage.getItem(DASHBOARD_HIDDEN_KEY) || 'null'); if (!Array.isArray(h0)) h0 = [];
-      if (!h0.includes('badges')) h0.push('badges');
-      localStorage.setItem(DASHBOARD_HIDDEN_KEY, JSON.stringify(h0)); localStorage.setItem('mh_badges_seeded', '1');
+      if (Array.isArray(stored)) {
+        if (!stored.includes('badges')) { stored = [...stored, 'badges']; localStorage.setItem(DASHBOARD_HIDDEN_KEY, JSON.stringify(stored)); }
+        localStorage.setItem('mh_badges_seeded', '1');
+      } else stored = ['badges'];
     }
-    const stored = JSON.parse(localStorage.getItem(DASHBOARD_HIDDEN_KEY) || 'null');
     if (Array.isArray(stored)) { const pr = mhPruneHidden(DASHBOARD_HIDDEN_KEY, stored, DEFAULT_DASHBOARD_ORDER); return (typeof _demoMode !== 'undefined' && _demoMode && !(window._mhBadgesDemoHidden)) ? pr.filter(k => k !== 'badges') : pr; }
   } catch(e) {}
   return [];
 }
-function saveDashboardHidden(hidden) { localStorage.setItem(DASHBOARD_HIDDEN_KEY, JSON.stringify(hidden)); }
+function saveDashboardHidden(hidden) { localStorage.setItem(DASHBOARD_HIDDEN_KEY, JSON.stringify(hidden)); localStorage.setItem('mh_badges_seeded', '1'); }
 function toggleDashboardSectionHidden(key) {
   const hidden = getDashboardHidden();
   const idx = hidden.indexOf(key);
@@ -59879,7 +59881,7 @@ function mhMaxReportRange(w, cap) {
   } else setReportRange(days, document.getElementById(std[days]));
   return true;
 }
-// Max's light touches. Two separate switches (Pete, 8 Dec): Playful replies (your name, light jokes) and Easter eggs (hidden phrases). Both default on; saved as mh_* keys so they travel with the backup.
+// Max's light touches. Two separate switches (Pete Spence, 8 Dec): Playful replies (your name, light jokes) and Easter eggs (hidden phrases). Both default on; saved as mh_* keys so they travel with the backup.
 function mhMaxPrefs() { let p = false, e = false; try { p = localStorage.getItem('mh_max_playful') === '1'; e = localStorage.getItem('mh_max_eggs') === '1'; } catch (_) {} return { playful: p, eggs: e }; }
 function mhMaxPrefLoad() { const a = document.getElementById('settingMaxPlayful'), b = document.getElementById('settingMaxEggs'); if (!a || !b) return; const p = mhMaxPrefs(); a.checked = p.playful; b.checked = p.eggs; }
 function mhMaxPrefSave() { const a = document.getElementById('settingMaxPlayful'), b = document.getElementById('settingMaxEggs'); if (!a || !b) return; try { localStorage.setItem('mh_max_playful', a.checked ? '1' : '0'); localStorage.setItem('mh_max_eggs', b.checked ? '1' : '0'); localStorage.setItem('mh_max_found', '1'); } catch (_) {} mhMaxTileApply(); }
@@ -61068,8 +61070,8 @@ async function runAppHealthCheck() {
 // ─── DAILY INSIGHT ───────────────────────────────────────────────────────────
 let _insightActive = false;
 
-// Hidden shortcut (Pete, 8 Dec, final form): the MaxedHealth wordmark has two halves. Tap MAXED for the quote (the daily insight, as always);
-// tap HEALTH for Max's two switches. (Press-and-hold and triple-tap, tried in v3.10.1687/1688, did not work on Pete's phone and are gone.)
+// Hidden shortcut (Pete Spence, 8 Dec, final form): the MaxedHealth wordmark has two halves. Tap MAXED for the quote (the daily insight, as always);
+// tap HEALTH for Max's two switches. (Press-and-hold and triple-tap, tried in v3.10.1687/1688, did not work on Pete Spence's phone and are gone.)
 // The switches also stay in Settings and Settings search once found, so nothing is reachable only from here.
 function mhMaxFound() {
   try { if (navigator.vibrate) navigator.vibrate(35); } catch (_) {}

@@ -22,7 +22,7 @@ with fresh_server() as root, sync_playwright() as pw:
     # Today dashboard
     ev("switchTab('dashboard')"); page.wait_for_timeout(500)
     ev("localStorage.setItem('mh_dashboard_hidden', JSON.stringify(['gone-card'])); applyDashboardOrder(); mhEnsurePillsToolbars()"); page.wait_for_timeout(300)
-    if 'hidden' in (label('view-dash') or ''): f.add('BUG', f"stale dashboard key counted: {label('view-dash')}")
+    if '2 hidden' in (label('view-dash') or ''): f.add('BUG', f"stale dashboard key counted: {label('view-dash')}")   # Badges is hidden until opened, so '1 hidden' is the real card; the stale key must not make it 2
     # Trends metric cards
     ev("switchTab('insights'); switchSubTab('insights','trends')"); page.wait_for_timeout(500)
     ev("localStorage.setItem('mh_trend_cards_hidden', JSON.stringify(['mcNothing'])); applyTrendCardsOrderAndVisibility(); mhEnsurePillsToolbars()"); page.wait_for_timeout(300)
