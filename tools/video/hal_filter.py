@@ -47,6 +47,26 @@ def synthify(y, sr):
     for i in range(d2, len(z)): w[i] += 0.35 * z[i - d2]
     pk = max(1e-9, max(abs(v) for v in w)); return [v * (0.9 / pk) for v in w]
 
+def tighten(src, dst, max_pause=1.0, lead=0.15, tail=0.3):
+    """Shortens the long silences Gemini leaves: any pause over max_pause seconds is cut back to it, and the start and end are trimmed to lead / tail seconds. 16-bit PCM in, same format out (mono)."""
+    with wave.open(src, 'rb') as w:
+        sr, ch, n = w.getframerate(), w.getnchannels(), w.getnframes(); raw = w.readframes(n)
+    s = array.array('h'); s.frombytes(raw)
+    x = [s[i] for i in range(0, len(s), ch)] if ch == 1 else [sum(s[i:i + ch]) // ch for i in range(0, len(s), ch)]
+    win = max(1, int(sr * 0.02)); nw = len(x) // win
+    e = [math.sqrt(sum(v * v for v in x[i * win:(i + 1) * win]) / win) for i in range(nw)]
+    thr = max(0.02 * max(e + [1]), 150); loud = [v > thr for v in e]
+    if not any(loud): return
+    first = loud.index(True); last = len(loud) - 1 - loud[::-1].index(True)
+    keep = []; i = max(0, first - int(lead / 0.02)); end = min(nw, last + 1 + int(tail / 0.02)); run = 0; cap = int(max_pause / 0.02)
+    while i < end:
+        run = 0 if loud[i] else run + 1
+        if run <= cap: keep.append(i)
+        i += 1
+    out = array.array('h'); [out.extend(x[j * win:(j + 1) * win]) for j in keep]
+    with wave.open(dst, 'wb') as o:
+        o.setnchannels(1); o.setsampwidth(2); o.setframerate(sr); o.writeframes(out.tobytes())
+
 def boxify(src, dst, strength='mild'):
     p = PRESETS[strength]
     with wave.open(src, 'rb') as w:
