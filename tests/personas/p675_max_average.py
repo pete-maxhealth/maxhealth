@@ -30,6 +30,6 @@ with fresh_server() as root, sync_playwright() as pw:
     chk(ev("state.todayLog.length") == n0 and ev("JSON.stringify(state.history)") == h0, '7: something was logged or changed')
     ev("state.history=[]"); o = say('how is my protein average against the target')
     chk('no logged days' in o.lower(), '8: empty history message: ' + o[:200])
-    o = say('I did not say anything real'); chk('did not catch' in o.lower(), '9: unrelated text should still fall through')
+    o = say('banana purple window thing'); chk('did not catch' in o.lower(), '9: unrelated text should still fall through')
     chk(not errs, '10: page errors ' + str(errs))
 print('findings', len(f)); [print(x) for x in f] if f else None; sys.exit(1 if f else 0)
