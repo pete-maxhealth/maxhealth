@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1695 (9 Dec 2026)
+**Free Max is honest that writing a report is Premium. [roadmap:wake-word]** "Max, open reports, run a clinical report for last week and let me read it" (Pete's example) now sets Reports to the spoken range if there is one, opens Reports, and says "Writing and reading a report out to you is part of the full Max (Premium). I have opened Reports for you." Nothing is generated. Eight languages (tools/lang_add_max_premium_report.py). The Premium version (run the report, read it aloud) goes on the wake-word roadmap entry.
+Tests: new p683; p676, p682, p680, p671 re-run. Not checked: seen on a real phone.
+Rollback: branch backup/pre-v3.10.1695.
+
 ## v3.10.1694 (9 Dec 2026)
 **Max hands open questions to Ask AI. [roadmap:wake-word]** If you ask Max a real question it has no fixed answer for (it starts with how, what, why, can, with, given, tell me and so on, or ends in a question mark, and is four words or more), it now opens Insights > Reports with your words already in the Ask AI box and says "That one is for Ask AI. I have put your question there. Tap Ask AI to send it." Nothing is sent for you. Commands, short nonsense and anything Max already answers behave as before ("I did not catch that" for those). Eight languages (tools/lang_add_max_askai.py).
 Tests: new p682 (question lands in the box, sheet closes, box visible, command phrase and nonsense not diverted, handled question not diverted); p675 line updated, p671, p677 re-run. Rendered and looked at in the demo. Not checked: a real AI answer after tapping Ask AI; the Premium conversation will replace this hand-off later.
