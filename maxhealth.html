@@ -1193,10 +1193,13 @@
   .occasion-tag.chemo { border-color:rgba(168,85,247,0.4); color:#a855f7; }
   .occasion-tag.chemo.active { background:rgba(168,85,247,0.15); border-color:#a855f7; color:#a855f7; }
 
+  /* Max button, bottom of every screen (Pete, 9 Dec: "a mic at the bottom of each screen is a good idea, especially for free users"). On Log it sits above the entry bar so it never covers where food is typed. */
+  #mhMaxFab { position: fixed; left: 12px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface2); color: var(--accent); font-size: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 90; opacity: 0.92; padding: 0; }
+  body:has(#maintab-log.active) #mhMaxFab { bottom: calc(172px + env(safe-area-inset-bottom, 0px)); }
   /* Toast */
   .toast {
     position: fixed;
-    bottom: 100px;
+    bottom: calc(150px + env(safe-area-inset-bottom, 0px)); /* v3.10.1717 (Pete, 9 Dec): the Undo sat over the box where the food is typed; moved up about 50px */
     left: 50%;
     transform: translateX(-50%) translateY(20px);
     background: var(--surface3);
@@ -5853,6 +5856,17 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
     </div>
     </div>
 
+    <div class="section-title" id="title-set-maxfab" style="cursor:pointer;" onclick="toggleSection('set-maxfab','set-maxfab-wrap','set-maxfab-icon')">Max button <span id="set-maxfab-icon" style="font-size:12px;color:var(--text3);">▾ hide</span></div>
+    <div id="set-maxfab-wrap">
+    <div class="settings-card" style="padding:14px 16px;">
+      <div style="font-size:12px;color:var(--text3);margin-bottom:12px;">A round microphone button at the bottom of every screen. Tap it, say what you want (for example "open history" or "log 200 g chicken"), and it happens, with no need to open Max first.<span class="help-slot" data-id="maxfabhelp" data-text="Tap the round microphone button at the bottom of the screen, then say what you want. Max does it straight away and shows a short note. It only opens the Max screen when there is an answer to read or a choice to make. Needs a browser with voice input. Nothing is recorded or stored."></span></div>
+      <label style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text2);cursor:pointer;">
+        <input type="checkbox" id="settingMaxFab" onchange="mhMaxFabPrefSave()" style="width:16px;height:16px;accent-color:var(--green);">
+        Show the Max button on every screen
+      </label>
+    </div>
+    </div>
+
     <div class="section-title" id="title-set-max" style="cursor:pointer;" onclick="toggleSection('set-max','set-max-wrap','set-max-icon')">Max: playful replies &amp; Easter eggs <span id="set-max-icon" style="font-size:12px;color:var(--text3);">▾ hide</span></div>
     <div id="set-max-wrap">
     <div class="settings-card" style="padding:14px 16px;">
@@ -7047,7 +7061,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1716'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1717'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -20372,6 +20386,7 @@ function logSuggestedCombo(comboIndex) {
 // exist elsewhere in the app - this doesn't duplicate any of them, just
 // gives one place to find which one you actually wanted.
 const SITE_SEARCH_SETTINGS = [
+  { label: 'Max button (talk to Max from any screen)', key: 'set-maxfab', subtab: 'manage', keywords: 'max voice microphone mic button any screen hands free talk say open history' },
   { label: 'Language', key: 'set-language', subtab: 'manage', keywords: 'translate spanish german french turkish portuguese italian polish dutch flag voice read aloud speak speech' },
   { label: 'Profile (condition, weight, height, age)', key: 'set-profile', subtab: 'manage', keywords: 'sex activity level goal condition diagnosis tdee calories burn what you really burn maintenance expenditure weight trend' },
   { label: 'Carb Ceilings', key: 'set-carbceilings', subtab: 'manage', keywords: 'exercise offset carb overage over ceiling burn net gross total polyols fibre fill missing nutrition figures automatically iron auto-fill verify' },
@@ -60039,7 +60054,9 @@ function mhMaxRenderSayings() {
 function mhMaxSay(text) { const i = document.getElementById('mhMaxInput'); if (i) i.value = text; mhMaxSubmit(); }
 function mhMaxSubmit() {
   const i = document.getElementById('mhMaxInput'); const text = (i && i.value || '').trim(); if (!text) return;
-  const r = mhMaxRoute(text);
+  mhMaxRender(text, mhMaxRoute(text));
+}
+function mhMaxRender(text, r) {
   const o = document.getElementById('mhMaxOut'); if (!o) return;
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   o.innerHTML = '<div style="color:var(--text3);font-size:12px;margin-bottom:6px;">' + esc(text) + '</div>' + r.bubbles.map(b => '<div class="mh-max-reply" style="font-size:14px;line-height:1.5;color:var(--text);margin-bottom:8px;">' + String(b.text).replace(/<(?!br\s*\/?>)/g, '&lt;').replace(/\n/g, '<br>') + '</div>').join('');
@@ -60138,10 +60155,11 @@ function mhMaxVoicePlay(text) {
   } catch (_) {}
 }
 function mhMaxPrefs() { let p = false, e = false; try { p = localStorage.getItem('mh_max_playful') === '1'; e = localStorage.getItem('mh_max_eggs') === '1'; } catch (_) {} return { playful: p, eggs: e }; }
-function mhMaxPrefLoad() { const a = document.getElementById('settingMaxPlayful'), b = document.getElementById('settingMaxEggs'); if (!a || !b) return; const p = mhMaxPrefs(); a.checked = p.playful; b.checked = p.eggs; const v = document.getElementById('settingMaxVoice'); if (v) { try { v.checked = localStorage.getItem('mh_max_voice') === '1'; } catch (_) {} } }
+function mhMaxPrefLoad() { const a = document.getElementById('settingMaxPlayful'), b = document.getElementById('settingMaxEggs'); if (!a || !b) return; const p = mhMaxPrefs(); a.checked = p.playful; b.checked = p.eggs; const v = document.getElementById('settingMaxVoice'); if (v) { try { v.checked = localStorage.getItem('mh_max_voice') === '1'; } catch (_) {} } mhMaxFabPrefLoad(); }
 function mhMaxPrefSave() { const a = document.getElementById('settingMaxPlayful'), b = document.getElementById('settingMaxEggs'); if (!a || !b) return; try { localStorage.setItem('mh_max_playful', a.checked ? '1' : '0'); localStorage.setItem('mh_max_eggs', b.checked ? '1' : '0'); localStorage.setItem('mh_max_found', '1'); const v = document.getElementById('settingMaxVoice'); if (v) localStorage.setItem('mh_max_voice', v.checked ? '1' : '0'); } catch (_) {} mhMaxTileApply(); }
 // The Max tile stays out of Settings until someone finds it (press and hold the logo) or has already switched either option on (e.g. restored from a backup). Once found it stays, in Settings and in Settings search.
 function mhMaxTileApply() {
+  try { mhMaxFabApply(); } catch (_) {}
   let found = false; try { found = localStorage.getItem('mh_max_found') === '1' || mhMaxPrefs().playful || mhMaxPrefs().eggs; } catch (_) {}
   document.documentElement.classList.toggle('mh-max-hidden', !found);
   try { if (found && typeof SITE_SEARCH_SETTINGS !== 'undefined' && !SITE_SEARCH_SETTINGS.some(x => x.key === 'set-max')) SITE_SEARCH_SETTINGS.push({ label: 'Max: playful replies and Easter eggs (switch on or off)', key: 'set-max', subtab: 'manage', keywords: 'max playful replies jokes name easter eggs hidden phrases fun humour switch on off' }); } catch (_) {}
@@ -60404,6 +60422,32 @@ function mhMaxStockQuery(lower) {
 }
 // Dictation into the Max box (same one-shot pattern as the other mics)
 let _mhMaxRec = null;
+// Max from ANY screen (Pete, 9 Dec: "What's the point of opening the Max screen if I want history, I'd click on history. The function needs to be able to be used from any screen!").
+// One tap on the round mic button: it listens, runs what was said straight away (open a screen, log a food, a settings tile) and shows only a short toast. The Max sheet opens only
+// when there is an answer to read or a choice to make. Free for everyone; the button can be hidden in Settings.
+window.addEventListener('DOMContentLoaded', () => { try { mhMaxFabApply(); } catch (_) {} });
+function mhMaxFabApply() { const el = document.getElementById('mhMaxFab'); if (!el) return; let on = true; try { on = localStorage.getItem('mh_max_fab') !== '0'; } catch (_) {} el.style.display = on ? 'flex' : 'none'; }
+function mhMaxFabPrefSave() { const c = document.getElementById('settingMaxFab'); if (!c) return; try { localStorage.setItem('mh_max_fab', c.checked ? '1' : '0'); } catch (_) {} mhMaxFabApply(); }
+function mhMaxFabPrefLoad() { const c = document.getElementById('settingMaxFab'); if (!c) return; let on = true; try { on = localStorage.getItem('mh_max_fab') !== '0'; } catch (_) {} c.checked = on; }
+function mhMaxFabTap() {
+  if (_mhMaxRec) { mhMaxStopMic(); mhMaxFabRing(false); return; }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { mhMaxOpen(); showToast(mhLangT('Voice input not supported on this browser. Type what you want.')); return; }
+  const rec = new SR(); rec.lang = mhSpeechLang(); rec.continuous = false; rec.interimResults = false; _mhMaxRec = rec;
+  rec.onstart = () => { mhMaxFabRing(true); showToast(mhLangT('Listening... say what you want'), null, null, 4000); };
+  rec.onresult = e => { const t = ((e.results[0] || [])[0] || {}).transcript; if (t && t.trim()) mhMaxHandsFree(t.trim()); };
+  rec.onerror = e => { if (e.error === 'not-allowed') showToast(mhLangT('Microphone permission denied')); else if (e.error === 'no-speech') showToast(mhLangT('I did not hear anything.')); };
+  rec.onend = () => { _mhMaxRec = null; mhMaxFabRing(false); };
+  try { rec.start(); } catch (_) { _mhMaxRec = null; mhMaxFabRing(false); }
+}
+function mhMaxFabRing(on) { const el = document.getElementById('mhMaxFab'); if (el) el.style.boxShadow = on ? '0 0 0 3px rgba(45,235,143,0.45)' : ''; }
+function mhMaxHandsFree(text) {
+  const r = mhMaxRoute(text), first = (r.bubbles || [])[0];
+  if (r.pick) { mhMaxLogPick(r.pick); return; }
+  if (r.askAi) { mhMaxAskAi(r.askAi); return; }
+  if (r.closeSheet && !r.rows) { if (first) { showToast(first.text); try { mhMaxVoicePlay(first.text); } catch (_) {} } return; }
+  mhMaxOpen(); mhMaxRender(text, r);      // an answer to read or a choice to make: show it in the Max sheet
+}
 function mhMaxStopMic() { try { if (_mhMaxRec) _mhMaxRec.stop(); } catch (_) {} _mhMaxRec = null; const b = document.getElementById('mhMaxMic'); if (b) b.style.background = ''; }
 function mhMaxMic() {
   if (_mhMaxRec) { mhMaxStopMic(); return; }
@@ -64265,5 +64309,6 @@ function mhHold(fn) {
   });
 })();
 </script>
+<button id="mhMaxFab" type="button" aria-label="Talk to Max from any screen" title="Talk to Max: tap, then say what you want (for example open history)" onclick="mhMaxFabTap()">🎤</button>
 </body>
 </html>
