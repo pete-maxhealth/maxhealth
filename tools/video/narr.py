@@ -41,6 +41,9 @@ MALE_NARRATOR.update(CHAINS); SWAP |= set(CHAINS)
 # 7 Dec 2026: the What next? / My snacks clip (new, so a male narrator; Charon and Iapetus alternate).
 MALE_NARRATOR['snacks'] = 'Charon'; SWAP.add('snacks')
 
+# 9 Dec 2026: the Ask Max clip (new, so a male narrator).
+MALE_NARRATOR['ask_max'] = 'Iapetus'; SWAP.add('ask_max')
+
 
 def swapped(clip):
     return clip in SWAP
