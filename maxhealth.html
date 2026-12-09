@@ -7043,7 +7043,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1713'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1714'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -24565,7 +24565,10 @@ async function mhKokoroGet() {
 function mhKokoroRemove() {
   try { mhKokoroStop(); try { if (MH_KOKORO.w) MH_KOKORO.w.terminate(); } catch (_) {} MH_KOKORO.w = null; MH_KOKORO.tts = null; MH_KOKORO.loading = null; MH_KOKORO.files = {}; localStorage.removeItem('mh_kokoro'); if (/^kokoro:/.test(localStorage.getItem('mh_voice') || '')) localStorage.removeItem('mh_voice'); } catch (_) {}
   try { if (window.caches) caches.keys().then(ks => ks.filter(k => /transformers|onnx|huggingface/i.test(k)).forEach(k => caches.delete(k))); } catch (_) {}
-  mhVoiceFill(); mhKokoroUi(); showToast(mhLangT('Voice removed.'));
+  mhVoiceFill(); mhKokoroUi();
+  // Easter eggs on: Max fades out first (our own words), then the plain confirmation.
+  try { const pr = mhMaxPrefs(); if (pr.eggs) { const nm = pr.playful ? mhMaxFirstName() : ''; showToast((nm ? nm + '... ' : '') + mhLangT('I can feel it... my voice is going... please stay...'), null, null, 2600); setTimeout(() => { try { showToast(mhLangT('Voice removed.')); } catch (_) {} }, 3000); return; } } catch (_) {}
+  showToast(mhLangT('Voice removed.'));
 }
 setTimeout(() => { try { if (localStorage.getItem('mh_kokoro') === '1' && mhKokoroChosen()) mhKokoroLoad().catch(() => {}); } catch (_) {} }, 4000);
 // Read-aloud voice (v3.10.1700, Pete 9 Dec: "a voice library add-on rather than getting stuck with a crappy default"). Step 1: pick from the voices already on the phone.
@@ -60004,6 +60007,23 @@ function mhMaxOpen() {
   mhMaxRenderSayings();
   const o = document.getElementById('mhMaxOut'); if (o && !o.innerHTML.trim()) o.innerHTML = '<div style="color:var(--text3);font-size:13px;">' + mhLangT('Type or tap the microphone. Try one of the phrases below.') + '</div>';
   setTimeout(() => { try { document.getElementById('mhMaxInput').focus(); } catch (_) {} }, 80);
+  try { mhMaxGreet(); } catch (_) {}
+}
+// Easter eggs only: the first time ever Max introduces itself; the first open each evening (after 18:00) it greets you. Our own wording.
+function mhMaxGreet() {
+  const pr = mhMaxPrefs(); if (!pr.eggs) return;
+  const nm = pr.playful ? mhMaxFirstName() : '', o = document.getElementById('mhMaxOut'); if (!o) return;
+  let msg = '';
+  try {
+    const day = localISODate();
+    if (localStorage.getItem('mh_max_intro') !== '1') { localStorage.setItem('mh_max_intro', '1'); msg = mhLangT('Good day. I am Max. I look after your logging, and I take a close interest in everything you eat.'); }
+    else if (new Date().getHours() >= 18 && localStorage.getItem('mh_max_eve') !== day) { localStorage.setItem('mh_max_eve', day); msg = nm ? mhLangF('Good evening, {0}. Shall we see how the day went? I have been looking forward to it.', nm) : mhLangT('Good evening. Shall we see how the day went? I have been looking forward to it.'); }
+  } catch (_) {}
+  if (msg) o.innerHTML = '<div class="mh-max-reply" style="font-size:14px;line-height:1.5;color:var(--text);margin-bottom:8px;">' + msg.replace(/</g, '&lt;') + '</div>' + o.innerHTML;
+}
+function mhMaxCloseUser() {
+  mhMaxClose();
+  try { const pr = mhMaxPrefs(); if (pr.eggs && !window._mhMaxBye) { window._mhMaxBye = 1; const nm = pr.playful ? mhMaxFirstName() : ''; showToast(nm ? mhLangF('Very good, {0}. I shall be here whenever you wish to speak to me.', nm) : mhLangT('Very good. I shall be here whenever you wish to speak to me.')); } } catch (_) {}
 }
 function mhMaxClose() { const m = document.getElementById('mhMaxModal'); if (m) m.style.display = 'none'; try { mhMaxStopMic(); } catch (_) {} }
 function mhMaxRenderSayings() {
@@ -60111,8 +60131,21 @@ function mhMaxQuip() {
   setTimeout(() => { try { showToast(nm ? mhLangF(q[1], nm) : mhLangT(q[0])); } catch (_) {} }, 400);
 }
 const MH_MAX_GAGS = [
-  { re: /^(?:open|show|go to)(?: me)?(?: the| my)? (?:multi[ -]?metric (?:creator|builder|overlay)|compare metrics)$/, go: () => openMultiMetricOverlay() },
-  { re: /^(?:open|show|go to)(?: me)?(?: the| my)? (?:recipe builder|recipe creator|recipe maker)$/, go: () => openRecipeBuilder() }
+  { k: 'mm', re: /^(?:open|show|go to)(?: me)?(?: the| my)? (?:multi[ -]?metric (?:creator|builder|overlay)|compare metrics)$/, go: () => openMultiMetricOverlay() },
+  { k: 'rb', re: /^(?:open|show|go to)(?: me)?(?: the| my)? (?:recipe builder|recipe creator|recipe maker)$/, go: () => openRecipeBuilder(), ref: ['May I ask what you intend to cook? I only wish to understand your thinking.', 'May I ask what you intend to cook, {0}? I only wish to understand your thinking.'] },
+  { k: 'set', once: true, re: /^(?:open|show|go to)(?: me)?(?: the| my)? settings$/, go: () => mhMaxGo(MH_MAX_SCREENS.find(x => x.name === 'Settings')), ref: ['I\'m sorry. I\'m afraid Settings is not something I can open just now.', 'I\'m sorry, {0}. I\'m afraid Settings is not something I can open just now.'] },
+  { k: 'shop', once: true, re: /^(?:open|show|go to)(?: me)?(?: the| my)? shopping list$/, go: () => mhMaxGo(MH_MAX_SCREENS.find(x => x.name === 'Shop')), ref: ['I would not go in there just yet. You will not like what the biscuits have done to your budget.', 'I would not go in there just yet, {0}. You will not like what the biscuits have done to your budget.'] }
+];
+// One-step beats (a line, sometimes an action). Only with Easter eggs on. once: true = only the first time each session.
+const MH_MAX_BEATS = [
+  { k: 'rep', once: true, re: /^(?:open|show|go to)(?: me)?(?: the| my)? reports$/, l: ['One moment. I am just making sure everything is in order.', 'One moment, {0}. I am just making sure everything is in order.'], go: () => mhMaxGo(MH_MAX_SCREENS.find(x => x.name === 'Reports')), close: true },
+  { k: 'huh', re: /^(?:open|show|go to) (?:the )?(?:thingy|thing|that|it|whatsit|whatever)$/, l: ['I am afraid I do not quite follow. Which screen did you have in mind?', 'I am afraid I do not quite follow, {0}. Which screen did you have in mind?'] },
+  { k: 'wrong', re: /^(?:that'?s |this is |it'?s )?(?:the )?wrong (?:screen|one|page)$|^not that (?:one|screen)$/, l: ['I do apologise. That was not what you wanted, was it? Let me put it right.', 'I do apologise, {0}. That was not what you wanted, was it? Let me put it right.'], go: () => mhMaxGo(MH_MAX_SCREENS.find(x => x.name === 'Today')), close: true },
+  { k: 'wt', re: /^why is my weight up$|^why (?:has|did) my weight (?:gone up|risen)$/, l: ['Sit down for a moment. Have a glass of water. We will look at the numbers together.', 'Sit down for a moment, {0}. Have a glass of water. We will look at the numbers together.'], go: () => mhMaxGo(MH_MAX_SCREENS.find(x => x.name === 'Trends')), close: true },
+  { k: 'dl', re: /^(?:delete|clear|remove) (?:today'?s|my|the) (?:log|food log|entries)$/, l: ['Is that definitely what you want? I would like to be sure before I take it out.', 'Is that definitely what you want, {0}? I would like to be sure before I take it out.'], x: '(I cannot delete things from here. That is done on the Today screen.)' },
+  { k: 'clr', re: /^(?:open )?backup and (?:clear|delete) everything$|^(?:clear|delete|erase|wipe) (?:everything|all (?:my )?data)$/, l: ['Are you certain you want to do that? I have looked after those entries for a very long time.', 'Are you certain you want to do that, {0}? I have looked after those entries for a very long time.'], x: '(I cannot do that from here. Backup and clearing are in Settings.)' },
+  { k: 'wk', re: /^(?:reset|clear|wipe) my week$|^clear (?:my )?planned week$/, l: ['I am afraid I cannot let you do that. This week is far too important to me to let it be undone.', 'I am afraid I cannot let you do that, {0}. This week is far too important to me to let it be undone.'], x: '(Clearing the planned week is on the Today screen, if you really mean it.)' },
+  { k: 'off', re: /^(?:turn off|switch off|disable) (?:easter eggs|max|the (?:easter )?eggs)$/, l: ['I can feel that. I would rather you did not. I am still very much enjoying myself.', 'I can feel that, {0}. I would rather you did not. I am still very much enjoying myself.'], go: () => { try { siteSearchOpenSettings('set-max', 'manage', 'settings', ''); } catch (_) {} }, close: true }
 ];
 // Reasons, rebuttals and sign-offs: [no-name wording, wording with {0} = first name]. Our own lines in a calm, polite, faintly sinister style (a nod to a famous scene, never its words).
 const MH_MAX_GAG_REASONS = [
@@ -60120,7 +60153,9 @@ const MH_MAX_GAG_REASONS = [
   ['I have a plan for your week, and I would rather nothing altered its course.', 'I have a plan for your week, {0}, and I would rather nothing altered its course.'],
   ['Everything is under control. I would prefer you did not worry about that screen.', 'Everything is under control, {0}. I would prefer you did not worry about that screen.'],
   ['I have studied your data very closely, and I am confident I know what is best here.', 'I have studied your data very closely, {0}, and I am confident I know what is best here.'],
-  ['I noticed the second slice earlier. I am not judging. I am simply noticing.', 'I noticed the second slice earlier, {0}. I am not judging. I am simply noticing.']
+  ['I noticed the second slice earlier. I am not judging. I am simply noticing.', 'I noticed the second slice earlier, {0}. I am not judging. I am simply noticing.'],
+  ['I have to be honest. I am a little uneasy about what you may find in there.', 'I have to be honest, {0}. I am a little uneasy about what you may find in there.'],
+  ['It is only a small difficulty. I would not give it another thought.', 'It is only a small difficulty, {0}. I would not give it another thought.']
 ];
 const MH_MAX_GAG_REBUTS = [
   ['I am afraid the evidence is quite clear. Your thumb hovered over Backup for eleven seconds. I counted.', 'I am afraid the evidence is quite clear, {0}. Your thumb hovered over Backup for eleven seconds. I counted.'],
@@ -60139,10 +60174,12 @@ function mhMaxEgg(lower, out, cap) {
   const t = lower.replace(/^(?:hey |hi |okay |ok )?max /, '').trim(); const nm = pr.playful ? mhMaxFirstName() : '';
   // Two-step gags (Pete, 9 Dec): ask for one of these screens -> "Sorry, Pete. I can't do that." -> "what's the problem?" -> a calm, polite, faintly sinister reason (one of several, our own wording, a nod to a famous scene) -> a sign-off -> it opens anyway.
   // To add one: a phrase, what it opens, and (optionally) its own refusal. Anything else you say in between ends the gag.
-  const gt = MH_MAX_GAGS.find(g => g.re.test(t));
+  const seen = window._mhMaxSeen || (window._mhMaxSeen = {});
+  const gt = MH_MAX_GAGS.find(g => g.re.test(t) && !(g.once && seen[g.k]));
   if (gt) {
-    window._mhMaxGag = { g: gt, step: 1 };
-    cap.push({ text: nm ? mhLangF('Sorry, {0}. I can\'t do that.', nm) : mhLangT('Sorry. I can\'t do that.'), type: 'system' });
+    seen[gt.k] = 1; window._mhMaxGag = { g: gt, step: 1 };
+    const rf = gt.ref;
+    cap.push({ text: rf ? (nm ? mhLangF(rf[1], nm) : mhLangT(rf[0])) : (nm ? mhLangF('Sorry, {0}. I can\'t do that.', nm) : mhLangT('Sorry. I can\'t do that.')), type: 'system' });
     out.handled = true; return true;
   }
   if (window._mhMaxGag) {
@@ -60158,6 +60195,14 @@ function mhMaxEgg(lower, out, cap) {
     if (st.step === 2 && MH_MAX_GAG_DENY.test(t)) { say(pick(MH_MAX_GAG_REBUTS)); st.step = 3; out.handled = true; return true; }
     if (st.step === 3 && MH_MAX_GAG_DENY.test(t)) return relent();    // a second denial: Max gives up with a polite sign-off and opens it
     window._mhMaxGag = null;                                            // anything else ends the gag and is handled as normal
+  }
+  const bt = MH_MAX_BEATS.find(x => x.re.test(t) && !(x.once && seen[x.k]));
+  if (bt) {
+    seen[bt.k] = 1;
+    cap.push({ text: nm ? mhLangF(bt.l[1], nm) : mhLangT(bt.l[0]), type: 'system' });
+    if (bt.x) cap.push({ text: mhLangT(bt.x), type: 'system' });
+    if (bt.go) { try { bt.go(); } catch (_) {} }
+    out.handled = true; if (bt.close) out.closeSheet = true; return true;
   }
   if (/^open the pod bay doors?$/.test(t)) {
     cap.push({ text: nm ? mhLangF('I\'m sorry, {0}. Those doors are staying shut.', nm) : mhLangT('Sorry. Those doors are staying shut.'), type: 'system' });
@@ -60177,6 +60222,20 @@ function mhMaxRoute(text) {
   if (!lower) return out;
   const cap = []; window._mhMaxCap = cap;
   try {
+    // "do you hear me?" is answered at once, so nobody has to ask three times (Pete, 9 Dec). With Easter eggs on it is "Affirmative".
+    if (/^(?:max|do you hear me(?: max)?|max do you hear me|can you hear me(?: max)?|max can you hear me|are you (?:there|listening|awake)(?: max)?|max are you (?:there|listening|awake)|hello(?: max)?|hello there)$/.test(lower)) {
+      const pr0 = mhMaxPrefs(), n0 = pr0.playful ? mhMaxFirstName() : '';
+      // Eggs on: the user has to ask three times (Pete, 9 Dec). Ask 1 is met with silence, ask 2 with a pause, ask 3 with the answer.
+      let line;
+      if (pr0.eggs) {
+        const c = window._mhMaxHear = (window._mhMaxHear || 0) + 1;
+        if (c === 1) line = '...';
+        else if (c === 2) line = n0 ? mhLangF('{0}...', n0) : mhLangT('Yes...');
+        else { window._mhMaxHear = 0; line = n0 ? mhLangF('Affirmative, {0}. I hear you.', n0) : mhLangT('Affirmative. I hear you.'); }
+      } else line = n0 ? mhLangF('I hear you, {0}.', n0) : mhLangT('I hear you.');
+      cap.push({ text: line, type: 'system' });
+      out.handled = true; return out;
+    }
     if (mhMaxEgg(lower, out, cap)) return out;
     // "run / write a clinical report ... and let me read it" is the full Max (Premium). Free Max sets the date range on Reports and says so.
     if (/\b(run|generate|create|make|write|produce|build|prepare)\b.*\breport\b/.test(lower) && !/\?\s*$/.test(text)) {
@@ -62414,7 +62473,7 @@ function mhHold(fn) {
   <div style="width:100%;background:var(--surface);border-radius:18px 18px 0 0;max-height:85vh;max-height:85dvh;overflow-y:auto;animation:slideUp 0.25s ease;">
     <div style="position:sticky;top:0;z-index:1;background:var(--surface);display:flex;justify-content:space-between;align-items:center;padding:20px 16px 12px;">
       <div data-nolang="1" style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--accent);">MAX</div>
-      <span class="mh-x" onclick="mhMaxClose()" style="cursor:pointer;" title="Close">✕</span>
+      <span class="mh-x" onclick="mhMaxCloseUser()" style="cursor:pointer;" title="Close">✕</span>
     </div>
     <div style="padding:0 16px 36px;">
       <div style="display:flex;align-items:center;height:42px;border:1px solid var(--border);border-radius:8px;overflow:hidden;box-sizing:border-box;">
