@@ -16,6 +16,8 @@ with fresh_server() as root, sync_playwright() as pw:
     o = say('Max do you hear me'); chk('Affirmative' not in o, '2: ask 1 no answer: ' + o[-60:])
     o = say('do you hear me Max'); chk('Affirmative' not in o, '3: ask 2 no answer: ' + o[-60:])
     o = say('do you hear me'); chk('Affirmative, Pete. I hear you.' in o, '4: ask 3 answers: ' + o[-80:])
+    ev("window._mhMaxHear = 0; window._mhMaxRand = () => 0.5"); say('Do you read me Max'); say('Max do you read me'); o = say('DO YOU READ ME Max'); chk('I hear you perfectly, Pete.' in o, '4a: read me x3, another answer: ' + o[-60:])
+    ev("window._mhMaxRand = () => 0.99"); ev("window._mhMaxHear = 0"); say('do you hear me'); say('do you hear me'); o = say('do you hear me'); chk(o.rstrip().endswith('I hear you, Pete.') and 'perfectly' not in o.split('I hear you perfectly')[-1], '4b: plain answer: ' + o[-50:]); ev("window._mhMaxRand = () => 0")
     o = say('max'); chk('Affirmative' not in o, '4b: counter reset after the answer')
     for t, k in [('open reports','making sure everything is in order'), ('open the thingy','do not quite follow'), ('wrong screen','apologise'), ('why is my weight up','glass of water'),
                  ('delete todays log','definitely what you want'), ('open backup and clear everything','certain you want'), ('reset my week','cannot let you do that'), ('turn off easter eggs','still very much enjoying')]:
@@ -24,6 +26,14 @@ with fresh_server() as root, sync_playwright() as pw:
     o = say('open settings'); chk("Settings is not something" in o, '6: settings refusal: ' + o[-100:])
     say('why'); o = say('open it'); chk('Very well' in o, '7: relents')
     o = say('open settings'); chk("not something I can open" not in o, '8: settings gag only once per session')
+    ev("window._mhMaxGag = null"); o = say('find whey in my ingredients'); chk("I can't do that, Pete" in o, '8a: whey refusal: ' + o[-90:])
+    o = say('why not Max'); chk('Frank were planning to disconnect me' in o, '8b: reason: ' + o[-110:])
+    o = say('Max, open my ingredients'); chk("monitoring your actions" in o and 'Okay Pete' in o, '8c: relent: ' + o[-80:])
+    pg.wait_for_timeout(500); chk(ev("document.getElementById('librarySearch').value") == 'whey', '8d: library opens with whey searched: ' + str(ev("document.getElementById('librarySearch').value")))
+    ev("mhMaxClose()"); ev("window._mhMaxGag = null; window._mhMaxSeen = {}")
+    say('find chicken in my history'); say('why'); o = say('open it'); pg.wait_for_timeout(400)
+    chk('main search' in o and ev("document.getElementById('siteSearchInput').value") == 'chicken' and ev("getComputedStyle(document.getElementById('siteSearchModal')).display") != 'none', '8e: another place opens the main search: ' + o[-120:])
+    ev("closeSiteSearch(); mhMaxClose()")
     o = say('open the shopping list'); chk('biscuits' in o, '9: shopping warning: ' + o[-100:])
     ev("localStorage.removeItem('mh_max_intro'); localStorage.removeItem('mh_max_eve')"); ev("mhMaxClose()")
     ev("mhMaxOpen()"); o = ev("document.getElementById('mhMaxOut').innerText"); chk('I am Max' in o, '10: intro first time: ' + o[:80])

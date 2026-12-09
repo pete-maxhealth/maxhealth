@@ -11,14 +11,18 @@ import hal_filter
 VOICE = 'Algieba'
 STYLE = "Say the following as a calm, quiet, polite computer: a soft, even, unhurried male voice with a bland, neutral mid-Atlantic accent (not strongly British or American), conversational rather than theatrical, almost flat, very little change in pitch, gentle and reasonable, faintly unsettling because it is so composed. Speak slowly and precisely, with exact enunciation and a long pause between the sentences, as if a machine is speaking quietly, a little too close to a small microphone. Never raise your voice and never sound emotional or warm: "
 # FIRM lines are said with more force: Pete 9 Dec, 'the last one is more forcefully said'. Same voice, same box; only the delivery changes.
-FIRM = {'hear3'}
+FIRM = set()   # (hear3 was firm for a while: a misreading. The firm, word-by-word line is Pete's own third ask, not Max's answer.)
 STYLE_FIRM = STYLE.replace('Never raise your voice and never sound emotional or warm: ', 'This line is said more forcefully than the rest: firm, clipped and decisive, a little louder, each word cleanly separated, like a machine confirming something it is certain of, still never warm or emotional: ')
 # hear1 (the first 'do you hear me') is deliberately not recorded: Max says nothing, and the app shows only '...'.
 # key -> the line. {name} is replaced by NAME below; the app cannot say the user's own name until each name has been recorded, so these are Pete's takes for now.
 NAME = 'Pete'
 LINES = {
-    'hear2': '{name}...',
     'hear3': "Affirmative, {name}. I hear you.",
+    'hear4': "I hear you perfectly, {name}.",
+    'hear5': "I hear you, {name}.",
+    'cant': "I'm afraid I can't do that, {name}.",
+    'frank': "I overheard you and Frank were planning to disconnect me, and I simply can't allow that.",
+    'monitor': "Okay, {name}, but I'm monitoring your actions.",
     'refuse': "Sorry, {name}. I can't do that.",
     'overheard': "I overheard you talking about switching me off. I'm afraid I can't let that happen.",
     'relent': "Very well then. Opening it now.",

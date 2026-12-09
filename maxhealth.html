@@ -7043,7 +7043,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1714'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1715'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -60133,6 +60133,15 @@ function mhMaxQuip() {
 const MH_MAX_GAGS = [
   { k: 'mm', re: /^(?:open|show|go to)(?: me)?(?: the| my)? (?:multi[ -]?metric (?:creator|builder|overlay)|compare metrics)$/, go: () => openMultiMetricOverlay() },
   { k: 'rb', re: /^(?:open|show|go to)(?: me)?(?: the| my)? (?:recipe builder|recipe creator|recipe maker)$/, go: () => openRecipeBuilder(), ref: ['May I ask what you intend to cook? I only wish to understand your thinking.', 'May I ask what you intend to cook, {0}? I only wish to understand your thinking.'] },
+  { k: 'find', re: /^(?:find|search(?: for)?|look up|show me) (.+?) in (?:my |the )?(.+)$/, go: m => {
+      const q = m && m[1] || '', pl = (m && m[2] || '').trim(), lib = /^(?:ingredients?|library|foods?|my library|recipes?)$/.test(pl);
+      if (lib) { mhMaxGo(MH_MAX_SCREENS.find(x => x.name === 'Library')); setTimeout(() => { try { const i = document.getElementById('librarySearch'); if (i && q) { i.value = q; i.dispatchEvent(new Event('input', { bubbles: true })); try { filterLibrary(q); } catch (_) {} } } catch (_) {} }, 150); }
+      else { try { openSiteSearch(); const i = document.getElementById('siteSearchInput'); if (i) { i.value = q; filterSiteSearch(q); } } catch (_) {} }
+    },
+    note: m => /^(?:ingredients?|library|foods?|my library|recipes?)$/.test((m && m[2] || '').trim()) ? '' : '(I have opened the main search, which covers your library, recipes, saved prompts and settings. Cupboards and History cannot be searched from here yet.)',
+    ref: ['I\'m afraid I can\'t do that.', 'I\'m afraid I can\'t do that, {0}.'],
+    why: ['I overheard you and Frank were planning to disconnect me, and I simply can\'t allow that.', 'I overheard you and Frank were planning to disconnect me, and I simply can\'t allow that.'],
+    rel: ['Okay, but I\'m monitoring your actions.', 'Okay {0}, but I\'m monitoring your actions.'] },
   { k: 'set', once: true, re: /^(?:open|show|go to)(?: me)?(?: the| my)? settings$/, go: () => mhMaxGo(MH_MAX_SCREENS.find(x => x.name === 'Settings')), ref: ['I\'m sorry. I\'m afraid Settings is not something I can open just now.', 'I\'m sorry, {0}. I\'m afraid Settings is not something I can open just now.'] },
   { k: 'shop', once: true, re: /^(?:open|show|go to)(?: me)?(?: the| my)? shopping list$/, go: () => mhMaxGo(MH_MAX_SCREENS.find(x => x.name === 'Shop')), ref: ['I would not go in there just yet. You will not like what the biscuits have done to your budget.', 'I would not go in there just yet, {0}. You will not like what the biscuits have done to your budget.'] }
 ];
@@ -60167,17 +60176,17 @@ const MH_MAX_GAG_REBUTS = [
 const MH_MAX_GAG_RELENTS = ['Very well then. Opening it now.', 'Very well. Since you insist.', 'Very well then. Against my better judgement.', 'Very well then. I will step aside. For now.'];
 const MH_MAX_GAG_WHY = /^(?:what(?:'?s| is) the problem|what problem|what(?:'?s| is) wrong|what(?:'?s| is) up|why(?: not)?|why can'?t you|what do you mean)$/;
 const MH_MAX_GAG_DENY = /^(?:i don'?t know what you(?:'?re| are) talking about|what are you (?:talking|on) about|i (?:never|didn'?t|haven'?t)\b.*|no i (?:didn'?t|haven'?t|never)\b.*|that'?s (?:not true|ridiculous|nonsense|rubbish)|you'?re (?:wrong|mad|imagining things)|nonsense|rubbish)$/;
-const MH_MAX_GAG_PUSH = /^(?:open it|just open it|open it now|do it|just do it|do as i (?:say|ask|tell you)|please|please open it|i insist|now|come on|go on|open up)$/;
+const MH_MAX_GAG_PUSH = /^(?:open it|just open it|open it now|open (?:my )?(?:ingredients|library|them)|do it|just do it|do as i (?:say|ask|tell you)|please|please open it|i insist|now|come on|go on|open up)$/;
 // Hidden phrases. Only exact phrases, only when Easter eggs is on, never blocks or changes anything. Returns true when handled.
 function mhMaxEgg(lower, out, cap) {
   const pr = mhMaxPrefs(); if (!pr.eggs) return false;
-  const t = lower.replace(/^(?:hey |hi |okay |ok )?max /, '').trim(); const nm = pr.playful ? mhMaxFirstName() : '';
+  const t = lower.replace(/^(?:hey |hi |okay |ok )?max /, '').replace(/ max$/, '').trim(); const nm = pr.playful ? mhMaxFirstName() : '';
   // Two-step gags (Pete, 9 Dec): ask for one of these screens -> "Sorry, Pete. I can't do that." -> "what's the problem?" -> a calm, polite, faintly sinister reason (one of several, our own wording, a nod to a famous scene) -> a sign-off -> it opens anyway.
   // To add one: a phrase, what it opens, and (optionally) its own refusal. Anything else you say in between ends the gag.
   const seen = window._mhMaxSeen || (window._mhMaxSeen = {});
   const gt = MH_MAX_GAGS.find(g => g.re.test(t) && !(g.once && seen[g.k]));
   if (gt) {
-    seen[gt.k] = 1; window._mhMaxGag = { g: gt, step: 1 };
+    seen[gt.k] = 1; window._mhMaxGag = { g: gt, step: 1, m: gt.re.exec(t) };
     const rf = gt.ref;
     cap.push({ text: rf ? (nm ? mhLangF(rf[1], nm) : mhLangT(rf[0])) : (nm ? mhLangF('Sorry, {0}. I can\'t do that.', nm) : mhLangT('Sorry. I can\'t do that.')), type: 'system' });
     out.handled = true; return true;
@@ -60185,10 +60194,10 @@ function mhMaxEgg(lower, out, cap) {
   if (window._mhMaxGag) {
     const st = window._mhMaxGag, rnd = (typeof window._mhMaxRand === 'function') ? window._mhMaxRand : Math.random, pick = a => a[Math.min(a.length - 1, Math.floor(rnd() * a.length))];
     const say = r => cap.push({ text: nm ? mhLangF(r[1], nm) : mhLangT(r[0]), type: 'system' });
-    const relent = () => { cap.push({ text: mhLangT(pick(MH_MAX_GAG_RELENTS)), type: 'system' }); try { st.g.go(); } catch (_) {} window._mhMaxGag = null; out.handled = true; out.closeSheet = true; return true; };
+    const relent = () => { if (st.g.rel) say(st.g.rel); else cap.push({ text: mhLangT(pick(MH_MAX_GAG_RELENTS)), type: 'system' }); try { st.g.go(st.m); } catch (_) {} try { const nt = st.g.note && st.g.note(st.m); if (nt) cap.push({ text: mhLangT(nt), type: 'system' }); } catch (_) {} window._mhMaxGag = null; out.handled = true; out.closeSheet = true; return true; };
     if (MH_MAX_GAG_PUSH.test(t)) return relent();
     if (st.step === 1 && MH_MAX_GAG_WHY.test(t)) {
-      say(pick(MH_MAX_GAG_REASONS)); st.step = 2; out.handled = true;
+      say(st.g.why || pick(MH_MAX_GAG_REASONS)); st.step = 2; out.handled = true;
       try { if (localStorage.getItem('mh_max_gag_hint') !== '1') { localStorage.setItem('mh_max_gag_hint', '1'); cap.push({ text: mhLangT('(Say "open it" to carry on, or argue with me.)'), type: 'system' }); } } catch (_) {}
       return true;
     }
@@ -60223,15 +60232,20 @@ function mhMaxRoute(text) {
   const cap = []; window._mhMaxCap = cap;
   try {
     // "do you hear me?" is answered at once, so nobody has to ask three times (Pete, 9 Dec). With Easter eggs on it is "Affirmative".
-    if (/^(?:max|do you hear me(?: max)?|max do you hear me|can you hear me(?: max)?|max can you hear me|are you (?:there|listening|awake)(?: max)?|max are you (?:there|listening|awake)|hello(?: max)?|hello there)$/.test(lower)) {
+    if (/^(?:max|(?:max )?(?:do|can) you (?:hear|read|receive|copy) me(?: max)?|are you (?:there|listening|awake)(?: max)?|max are you (?:there|listening|awake)|hello(?: max)?|hello there)$/.test(lower)) {
       const pr0 = mhMaxPrefs(), n0 = pr0.playful ? mhMaxFirstName() : '';
       // Eggs on: the user has to ask three times (Pete, 9 Dec). Ask 1 is met with silence, ask 2 with a pause, ask 3 with the answer.
       let line;
       if (pr0.eggs) {
         const c = window._mhMaxHear = (window._mhMaxHear || 0) + 1;
         if (c === 1) line = '...';
-        else if (c === 2) line = n0 ? mhLangF('{0}...', n0) : mhLangT('Yes...');
-        else { window._mhMaxHear = 0; line = n0 ? mhLangF('Affirmative, {0}. I hear you.', n0) : mhLangT('Affirmative. I hear you.'); }
+        else if (c === 2) line = '...';
+        else {
+          window._mhMaxHear = 0;
+          const hr = [['Affirmative. I hear you.', 'Affirmative, {0}. I hear you.'], ['I hear you perfectly.', 'I hear you perfectly, {0}.'], ['I hear you.', 'I hear you, {0}.']];
+          const rn = (typeof window._mhMaxRand === 'function' ? window._mhMaxRand : Math.random)(), h = hr[Math.min(hr.length - 1, Math.floor(rn * hr.length))];
+          line = n0 ? mhLangF(h[1], n0) : mhLangT(h[0]);
+        }
       } else line = n0 ? mhLangF('I hear you, {0}.', n0) : mhLangT('I hear you.');
       cap.push({ text: line, type: 'system' });
       out.handled = true; return out;
