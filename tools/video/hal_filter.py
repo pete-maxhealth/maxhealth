@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Makes a clean voice sound like it is speaking from a small box: a narrow band (no deep bass, no sparkle), a slight hollow room, a little electronic grit and a faint metallic wobble.
+Plain Python (wave + math), so it runs on the phone with nothing installed. Used for Max's Hal-flavoured lines (Pete, 9 Dec: "speaking into a small box, slightly electronically artificial, even, sinister").
+boxify(src_wav, dst_wav, strength) with strength 'mild' or 'strong'. PCM 16-bit mono or stereo in, 16-bit mono out, same sample rate."""
+import wave, math, struct, array
+
+def _biquad(x, kind, fc, sr, q=0.707):
+    w0 = 2 * math.pi * fc / sr; cw, sw = math.cos(w0), math.sin(w0); al = sw / (2 * q)
+    if kind == 'hp': b0, b1, b2 = (1 + cw) / 2, -(1 + cw), (1 + cw) / 2
+    else: b0, b1, b2 = (1 - cw) / 2, 1 - cw, (1 - cw) / 2
+    a0, a1, a2 = 1 + al, -2 * cw, 1 - al
+    b0, b1, b2, a1, a2 = b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0
+    y = [0.0] * len(x); x1 = x2 = y1 = y2 = 0.0
+    for i, v in enumerate(x):
+        o = b0 * v + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2
+        x2, x1, y2, y1 = x1, v, y1, o; y[i] = o
+    return y
+
+PRESETS = {
+    'mild':   {'hp': 300, 'lp': 3600, 'bits': 11, 'crush': 0.25, 'trem_hz': 0,  'trem': 0.0,  'echo_ms': 9,  'echo': 0.22, 'drive': 1.6},
+    'strong': {'hp': 420, 'lp': 2900, 'bits': 9,  'crush': 0.45, 'trem_hz': 55, 'trem': 0.12, 'echo_ms': 14, 'echo': 0.32, 'drive': 2.2},
+}
+
+def boxify(src, dst, strength='mild'):
+    p = PRESETS[strength]
+    with wave.open(src, 'rb') as w:
+        sr, ch, sw, n = w.getframerate(), w.getnchannels(), w.getsampwidth(), w.getnframes(); raw = w.readframes(n)
+    if sw != 2: raise ValueError('16-bit PCM only')
+    s = array.array('h'); s.frombytes(raw)
+    x = [s[i] / 32768.0 for i in range(0, len(s), ch)] if ch == 1 else [sum(s[i:i + ch]) / (32768.0 * ch) for i in range(0, len(s), ch)]
+    x = _biquad(_biquad(x, 'hp', p['hp'], sr), 'lp', p['lp'], sr)
+    x = _biquad(_biquad(x, 'lp', p['lp'], sr), 'hp', p['hp'], sr)              # a second pass makes the edges steeper: a small speaker
+    x = [math.tanh(v * p['drive']) for v in x]                                  # soft squash, like a cheap amplifier
+    lv = 2 ** (p['bits'] - 1)
+    x = [(1 - p['crush']) * v + p['crush'] * (round(v * lv) / lv) for v in x]    # a little digital grit
+    if p['trem']:
+        x = [v * (1 - p['trem'] + p['trem'] * math.sin(2 * math.pi * p['trem_hz'] * i / sr)) for i, v in enumerate(x)]   # faint metallic wobble
+    d = max(1, int(sr * p['echo_ms'] / 1000)); y = x[:]
+    for i in range(d, len(x)): y[i] += p['echo'] * x[i - d]                     # the hollow of a small box
+    pk = max(1e-9, max(abs(v) for v in y)); g = 0.89 / pk
+    out = array.array('h', [max(-32767, min(32767, int(v * g * 32767))) for v in y])
+    with wave.open(dst, 'wb') as o:
+        o.setnchannels(1); o.setsampwidth(2); o.setframerate(sr); o.writeframes(out.tobytes())
+
+if __name__ == '__main__':
+    import sys
+    if len(sys.argv) < 3: sys.exit('usage: hal_filter.py in.wav out.wav [mild|strong]')
+    boxify(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else 'mild')
