@@ -16,6 +16,11 @@ FIRM = set()   # (hear3 was firm for a while: a misreading. The firm, word-by-wo
 STYLE_FIRM = STYLE.replace('Never raise your voice and never sound emotional or warm: ', 'This line is said more forcefully than the rest: firm, clipped and decisive, a little louder, each word cleanly separated, like a machine confirming something it is certain of, still never warm or emotional: ')
 if os.environ.get('MAXVOICE_MENACE') == '1':     # Pete 9 Dec: 'the box_strong take is closest, just not as sinister or menacing'. Same delivery, with one added sentence of intent; off by default.
     STYLE = STYLE.replace('Never raise your voice', 'Beneath the perfect politeness there is a cold, quiet menace, a calm certainty that you will not be argued with, every sentence a gentle threat. Never raise your voice',1)
+if os.environ.get('MAXVOICE_ACCENT') == 'hint':      # Pete 9 Dec: the full English accent was 'nothing like' box_strong: keep the approved voice and add only a trace.
+    STYLE = STYLE.replace("a bland, neutral mid-Atlantic accent (not strongly British or American)", "a bland, neutral mid-Atlantic accent with just a faint hint of English in the vowels", 1)
+if os.environ.get('MAXVOICE_MELLOW') == '1':         # Pete 9 Dec: 'a touch more mellow in tone'
+    STYLE = STYLE.replace('Never raise your voice', 'A touch more mellow and relaxed in tone, smooth and rounded rather than crisp, with the same slow, soft, even delivery. Never raise your voice', 1)
+TAG = os.environ.get('MAXVOICE_TAG', '')              # adds _<tag> to the file names, so several versions of a line can sit side by side
 if os.environ.get('MAXVOICE_ACCENT') == 'english':   # Pete 9 Dec: 'try it in a more English accent; tone, speed and softness are good'. Only the accent sentence changes.
     STYLE = STYLE.replace("a bland, neutral mid-Atlantic accent (not strongly British or American)", "a soft, refined, understated English accent (British, southern, quietly well-spoken, never comic or theatrical)", 1)
 WARM = os.environ.get('MAXVOICE_WARM', '1') == '1'   # 'menace1 c': the approved sound plus a little low-end warmth (ffmpeg, if the phone has it)
@@ -49,11 +54,10 @@ g.MODEL = models[0]; print('Using', g.MODEL)
 g.narr.STYLE['narrator'] = STYLE
 for k, line in LINES.items():
     if want and k not in want: continue
-    raw = os.path.join(OUT, k + '_clean.wav'); fin = os.path.join(OUT, k + '.wav'); print('making', k, flush=True)
+    raw = os.path.join(OUT, k + ('_' + TAG if TAG else '') + '_clean.wav'); fin = os.path.join(OUT, k + ('_' + TAG if TAG else '') + '.wav'); print('making', k, flush=True)
     g.narr.STYLE['narrator'] = STYLE_FIRM if k in FIRM else STYLE
     g.make(VOICE, 'narrator', line.replace('{name}', NAME), raw, VOICE)
     hal_filter.tighten(raw, raw)                 # Gemini leaves long silences; cut any pause back to half a second
-    clean = os.path.join(OUT, k + '_clean.wav')        # the clean take is KEPT so the sound can be changed later without recording again
     hal_filter.boxify(raw, fin, FILTER)
     if WARM:
         import shutil, subprocess
