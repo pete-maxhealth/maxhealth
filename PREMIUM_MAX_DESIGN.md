@@ -1,0 +1,43 @@
+# Premium Max: design (internal, 9 Dec 2026, Pete + Max)
+
+Source of truth for the idea is `roadmap.json` entry `wake-word` (notes_internal). This is the one-page summary for building and for the promo.
+
+## The line between free and Premium
+The tier is the ANSWER, not the way in.
+- Free: tap the mic button on the Max sheet, or type. Fixed phrases, read-outs from your own numbers, tap-to-run "Things you can say", logging by phrase with an amount (you tap to confirm). An open question is handed to Ask AI with your words already in the box (one answer, no follow-up).
+- Premium: any wording; follow-ups that refer back ("add another 2"); your whole history, condition and targets in the answer; works from any screen (takes you there, fills the box in, presses Enter); actions across the app; answers in the app's own charts.
+- Trigger word (Max / Hey Max / Okay Max / Hi Max) is a SWITCH inside Premium: off by default, clear listening indicator, easy off. Turn it off and the mic button and typing still give the full Premium Max. Web page listens only while the app is open and on screen; screen-off needs the Android launcher (later).
+
+## Rules for anything Premium does
+1. Log or add straight away only when the food/item and amount are unambiguous; show the usual Undo toast.
+2. Ask first when ambiguous (two matches, no amount, brand unclear), when it would change or delete existing data, or when it repeats something already done today.
+3. Reuse the existing code path for each action (same totals, locked values, Undo, water, History, share), never a second copy of the logic.
+4. Every figure traces to logged data; nothing guessed; general guidance is labelled as such.
+5. Nothing shared by default; no audio recorded; conversation memory is per session unless the person saves it.
+
+## The sales story (examples from Pete)
+1. "How many tins of chopped tomatoes do I have in my cupboard?" then "add another 2 to my shopping list." (read-out + follow-up)
+2. "Hi Max, add / remove Marmite to / from my Asda shopping list." (named shop lists, several items per sentence)
+3. "Okay Max, open my full body workout routine." (open = show; "start" = begin; start saves, so Undo)
+4. "Hey Max, add Asda double cream, 150g for today" from any screen. (anywhere + Enter)
+5. "Okay Max, open history from yesterday and copy the chicken stew to today's log." (two-step, duplicate-safe)
+6. "Max, open reports, run a clinical report for last week and let me read it." (generate + read aloud)
+7. After a long conversation: "Max, save this prompt to my library and create a graphic for a report." (summarise into a reusable prompt with no personal numbers, confirm before saving; graphic built from the app's own charts and the Reports date range, not AI-drawn)
+
+## Build order
+1. Premium conversation, typed (session memory, history/condition/targets context, labelled guidance).
+2. Mic on that conversation.
+3. Actions with the rules above: shopping list (named shops), cupboard, log with amount, copy from History, open/start routine.
+4. Save-as-prompt and report graphic.
+5. Clinical report read aloud.
+6. Listening mode (trigger word) last.
+Each action ships with a persona test that walks it end to end (do, Undo, reload, neighbouring screens) and a "Things you can say" entry.
+
+## Open questions for Pete
+- Named shop on free: should a spoken shop move the item to that shop's list (overrides the app's own shop filing)?
+- "Open my routine": show it, or start it? (Premium: "start" begins; "open" shows.)
+- AI cost per question and the Premium fair-use limit (needs a number before the page can promise "unlimited").
+- Read aloud and the recipe builder: one family with Max as the front door; existing buttons stay as the manual route.
+
+## Promo
+A storyboard only until it works. No public page links to Premium before it is live; no claim of anything not built. Film each example the day it is real, male narrator, no typing.
