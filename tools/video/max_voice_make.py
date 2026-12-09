@@ -14,6 +14,8 @@ STYLE = "Say the following as a calm, quiet, polite computer: a soft, even, unhu
 # FIRM lines are said with more force: Pete 9 Dec, 'the last one is more forcefully said'. Same voice, same box; only the delivery changes.
 FIRM = set()   # (hear3 was firm for a while: a misreading. The firm, word-by-word line is Pete's own third ask, not Max's answer.)
 STYLE_FIRM = STYLE.replace('Never raise your voice and never sound emotional or warm: ', 'This line is said more forcefully than the rest: firm, clipped and decisive, a little louder, each word cleanly separated, like a machine confirming something it is certain of, still never warm or emotional: ')
+if os.environ.get('MAXVOICE_MENACE') == '2':     # Pete 9 Dec: 'not got that edgy, menacing undertone'. A stronger line of intent; goes with MAXVOICE_MELLOW=1 for a mellow surface.
+    STYLE = STYLE.replace('Never raise your voice', 'Under the soft, mellow surface there is an edgy, cold undertone of menace: a velvet-wrapped threat, calm, patient and almost kindly, yet every phrase lands like a quiet warning that you are being watched and will not be allowed to get your way. Never raise your voice', 1)
 if os.environ.get('MAXVOICE_MENACE') == '1':     # Pete 9 Dec: 'the box_strong take is closest, just not as sinister or menacing'. Same delivery, with one added sentence of intent; off by default.
     STYLE = STYLE.replace('Never raise your voice', 'Beneath the perfect politeness there is a cold, quiet menace, a calm certainty that you will not be argued with, every sentence a gentle threat. Never raise your voice',1)
 if os.environ.get('MAXVOICE_ACCENT') == 'hint':      # Pete 9 Dec: the full English accent was 'nothing like' box_strong: keep the approved voice and add only a trace.
