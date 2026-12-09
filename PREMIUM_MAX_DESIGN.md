@@ -39,10 +39,15 @@ Each action ships with a persona test that walks it end to end (do, Undo, reload
 - Premium is conversational: more commands, and commands that continue a conversation, e.g. in the recipe builder "Max, add step 4, whisk the eggs until they form a stiff peak, step done" (adds step 4 with that text; "step done" closes the entry).
 - Free keeps working as it does now: Max sheet with fixed phrases, the recipe builder's own buttons and dictation. No rewrite of free is needed for the new model; Max just becomes a second way in.
 
+## Where Max plugs in today (read-only survey, 9 Dec)
+- Recipe builder: steps are a plain list (`_recipeSteps`, each `{id, text}`) with `addRecipeStepManual()` and `editRecipeStep(i)`. "Add step 4 ..." = insert at position and render; "step done" = close the entry. Small and safe to call from Max.
+- Read aloud has two separate places: chat/recipe bubbles (`speakRecipeBubble`, browser speech) and Cook mode (own mic with spoken commands: pause, resume, read step N, repeat, make it for N, timer for N minutes, end/save). Cook mode already IS a small voice assistant, so the join point is Max handing a recipe to Cook mode ("Max, cook the chicken stew"), not rebuilding it.
+- So the family: Max opens a recipe, starts Cook mode, adds or edits steps; the existing buttons and Cook mode's own commands stay exactly as they are.
+
 ## Open questions for Pete
 - Named shop on free: should a spoken shop move the item to that shop's list (overrides the app's own shop filing)?
 - Fair-use limit for Premium AI questions (a number).
-- Read aloud and the recipe builder: one family with Max as the front door (buttons stay). Max to check how each works today before proposing the join points.
+- Read aloud and the recipe builder: one family with Max as the front door (buttons stay). Join points surveyed above; no change to either screen needed to start.
 
 ## Promo
 A storyboard only until it works. No public page links to Premium before it is live; no claim of anything not built. Film each example the day it is real, male narrator, no typing.
