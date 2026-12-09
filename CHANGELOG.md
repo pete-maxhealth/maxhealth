@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1711 (9 Dec 2026)
+**More Max gags, with a pool of replies and a more sinister sign-off (Pete: use more of the lines; not "only joking"). [roadmap:wake-word]** With Easter eggs on, "open the multi metric creator" and now "open the recipe builder" both get "Sorry, Pete. I can't do that." After "what's the problem?" Max picks one of five calm, polite, faintly sinister replies (overheard talk of switching it off, a plan for your week it would rather nothing altered, everything under control, having studied your data, noticing the second slice), then a sign-off such as "Very well then. Opening it now." and opens the screen. Adding a gag is one line in MH_MAX_GAGS; the lines are in MH_MAX_GAG_REPLIES. Wording is our own.
+Tests: p690 extended (pool, recipe builder), p683, p685. Not checked: spoken aloud (Max is still silent).
+Rollback: branch backup/pre-v3.10.1711.
+
 ## v3.10.1710 (9 Dec 2026)
 **Max's two-step gag (Pete's idea). [roadmap:wake-word]** With Easter eggs on, "open the multi metric creator" (or Compare Metrics) gets "Sorry, Pete. I can't do that." (name only if Playful is on). Ask "what's the problem?" and Max says it overheard talk of switching it off and can't let that happen, then "Only joking. Opening it now." and opens Compare Metrics. Anything else you say in between ends the gag. Wording is our own, a nod to a famous scene rather than its lines. With Easter eggs off nothing changes.
 Tests: p690 (new), p683, p685, p675. Not checked: Max speaking it aloud (Max is still silent).

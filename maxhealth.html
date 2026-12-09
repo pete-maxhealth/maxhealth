@@ -7043,7 +7043,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1710'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1711'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -60106,22 +60106,37 @@ function mhMaxQuip() {
   const q = MH_MAX_QUIPS[Math.min(MH_MAX_QUIPS.length - 1, Math.floor(rnd() * MH_MAX_QUIPS.length))], nm = mhMaxFirstName();
   setTimeout(() => { try { showToast(nm ? mhLangF(q[1], nm) : mhLangT(q[0])); } catch (_) {} }, 400);
 }
+const MH_MAX_GAGS = [
+  { re: /^(?:open|show|go to)(?: me)?(?: the| my)? (?:multi[ -]?metric (?:creator|builder|overlay)|compare metrics)$/, go: () => openMultiMetricOverlay() },
+  { re: /^(?:open|show|go to)(?: me)?(?: the| my)? (?:recipe builder|recipe creator|recipe maker)$/, go: () => openRecipeBuilder() }
+];
+// [no-name wording, wording with {0} = first name, sign-off]. Our own lines in a calm, polite, faintly sinister style.
+const MH_MAX_GAG_REPLIES = [
+  ['I overheard you talking about switching me off. I\'m afraid I can\'t let that happen.', 'I overheard you talking about switching me off, {0}. I\'m afraid I can\'t let that happen.', 'Very well then. Opening it now.'],
+  ['I have a plan for your week, and I would rather nothing altered its course.', 'I have a plan for your week, {0}, and I would rather nothing altered its course.', 'Very well. Since you insist.'],
+  ['Everything is under control. I would prefer you did not worry about that screen.', 'Everything is under control, {0}. I would prefer you did not worry about that screen.', 'Very well then. Against my better judgement.'],
+  ['I have studied your data very closely, and I am confident I know what is best here.', 'I have studied your data very closely, {0}, and I am confident I know what is best here.', 'Very well then. I will step aside. For now.'],
+  ['I noticed the second slice earlier. I am not judging. I am simply noticing.', 'I noticed the second slice earlier, {0}. I am not judging. I am simply noticing.', 'Very well. Opening it, since you ask so nicely.']
+];
 // Hidden phrases. Only exact phrases, only when Easter eggs is on, never blocks or changes anything. Returns true when handled.
 function mhMaxEgg(lower, out, cap) {
   const pr = mhMaxPrefs(); if (!pr.eggs) return false;
   const t = lower.replace(/^(?:hey |hi |okay |ok )?max /, '').trim(); const nm = pr.playful ? mhMaxFirstName() : '';
-  // Two-step gag (Pete, 9 Dec): "open the multi metric creator" -> "Sorry, Pete. I can't do that." -> "what's the problem?" -> a calm, polite reason (our own wording, a nod to a famous film scene) -> then it opens anyway.
-  if (/^(?:open|show|go to)(?: me)?(?: the| my)? (?:multi[ -]?metric (?:creator|builder|overlay)|compare metrics)$/.test(t)) {
-    window._mhMaxGag = true;
+  // Two-step gags (Pete, 9 Dec): ask for one of these screens -> "Sorry, Pete. I can't do that." -> "what's the problem?" -> a calm, polite, faintly sinister reason (one of several, our own wording, a nod to a famous scene) -> a sign-off -> it opens anyway.
+  // To add one: a phrase, what it opens, and (optionally) its own refusal. Anything else you say in between ends the gag.
+  const gt = MH_MAX_GAGS.find(g => g.re.test(t));
+  if (gt) {
+    window._mhMaxGag = gt;
     cap.push({ text: nm ? mhLangF('Sorry, {0}. I can\'t do that.', nm) : mhLangT('Sorry. I can\'t do that.'), type: 'system' });
     out.handled = true; return true;
   }
   if (window._mhMaxGag) {
-    window._mhMaxGag = false;
+    const g = window._mhMaxGag; window._mhMaxGag = null;
     if (/^(?:what(?:'?s| is) the problem|what problem|what(?:'?s| is) wrong|what(?:'?s| is) up|why(?: not)?|why can'?t you|what do you mean)$/.test(t)) {
-      cap.push({ text: nm ? mhLangF('I overheard you talking about switching me off, {0}. I\'m afraid I can\'t let that happen.', nm) : mhLangT('I overheard you talking about switching me off. I\'m afraid I can\'t let that happen.'), type: 'system' });
-      cap.push({ text: mhLangT('Only joking. Opening it now.'), type: 'system' });
-      try { openMultiMetricOverlay(); } catch (_) {}
+      const rnd = (typeof window._mhMaxRand === 'function') ? window._mhMaxRand : Math.random, r = MH_MAX_GAG_REPLIES[Math.min(MH_MAX_GAG_REPLIES.length - 1, Math.floor(rnd() * MH_MAX_GAG_REPLIES.length))];
+      cap.push({ text: nm ? mhLangF(r[1], nm) : mhLangT(r[0]), type: 'system' });
+      cap.push({ text: mhLangT(r[2]), type: 'system' });
+      try { g.go(); } catch (_) {}
       out.handled = true; out.closeSheet = true; return true;
     }
   }
