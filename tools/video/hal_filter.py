@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Makes a clean voice sound like it is speaking from a small box: a narrow band (no deep bass, no sparkle), a slight hollow room, a little electronic grit and a faint metallic wobble.
 Plain Python (wave + math), so it runs on the phone with nothing installed. Used for Max's Hal-flavoured lines (Pete, 9 Dec: "speaking into a small box, slightly electronically artificial, even, sinister").
-boxify(src_wav, dst_wav, strength) with strength 'mild' or 'strong'. PCM 16-bit mono or stereo in, 16-bit mono out, same sample rate."""
+boxify(src_wav, dst_wav, strength) with strength 'mild', 'strong', 'tin1' or 'tin2'. PCM 16-bit mono or stereo in, 16-bit mono out, same sample rate."""
 import wave, math, struct, array
 
 def _biquad(x, kind, fc, sr, q=0.707):
@@ -16,7 +16,20 @@ def _biquad(x, kind, fc, sr, q=0.707):
         x2, x1, y2, y1 = x1, v, y1, o; y[i] = o
     return y
 
+def _peak(x, fc, sr, gain_db, q=1.0):
+    A = 10 ** (gain_db / 40.0); w0 = 2 * math.pi * fc / sr; cw, sw = math.cos(w0), math.sin(w0); al = sw / (2 * q)
+    b0, b1, b2, a0, a1, a2 = 1 + al * A, -2 * cw, 1 - al * A, 1 + al / A, -2 * cw, 1 - al / A
+    b0, b1, b2, a1, a2 = b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0
+    y = [0.0] * len(x); x1 = x2 = y1 = y2 = 0.0
+    for i, v in enumerate(x):
+        o = b0 * v + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2
+        x2, x1, y2, y1 = x1, v, y1, o; y[i] = o
+    return y
+
 PRESETS = {
+    # Pete 9 Dec, on the mild box: "a bit more synthesised, tinny": narrower, a boost around 2.5 kHz, more grit and a light metallic wobble.
+    'tin1':   {'hp': 380, 'lp': 3300, 'bits': 10, 'crush': 0.35, 'trem_hz': 70, 'trem': 0.06, 'echo_ms': 8,  'echo': 0.26, 'drive': 1.8, 'peak_hz': 2500, 'peak_db': 6},
+    'tin2':   {'hp': 450, 'lp': 3100, 'bits': 9,  'crush': 0.45, 'trem_hz': 80, 'trem': 0.10, 'echo_ms': 7,  'echo': 0.30, 'drive': 2.0, 'peak_hz': 2600, 'peak_db': 9},
     'mild':   {'hp': 300, 'lp': 3600, 'bits': 11, 'crush': 0.25, 'trem_hz': 0,  'trem': 0.0,  'echo_ms': 9,  'echo': 0.22, 'drive': 1.6},
     'strong': {'hp': 420, 'lp': 2900, 'bits': 9,  'crush': 0.45, 'trem_hz': 55, 'trem': 0.12, 'echo_ms': 14, 'echo': 0.32, 'drive': 2.2},
 }
@@ -30,6 +43,7 @@ def boxify(src, dst, strength='mild'):
     x = [s[i] / 32768.0 for i in range(0, len(s), ch)] if ch == 1 else [sum(s[i:i + ch]) / (32768.0 * ch) for i in range(0, len(s), ch)]
     x = _biquad(_biquad(x, 'hp', p['hp'], sr), 'lp', p['lp'], sr)
     x = _biquad(_biquad(x, 'lp', p['lp'], sr), 'hp', p['hp'], sr)              # a second pass makes the edges steeper: a small speaker
+    if p.get('peak_db'): x = _peak(x, p['peak_hz'], sr, p['peak_db'])      # the tinny edge
     x = [math.tanh(v * p['drive']) for v in x]                                  # soft squash, like a cheap amplifier
     lv = 2 ** (p['bits'] - 1)
     x = [(1 - p['crush']) * v + p['crush'] * (round(v * lv) / lv) for v in x]    # a little digital grit
