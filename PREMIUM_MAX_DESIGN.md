@@ -56,6 +56,8 @@ Each action ships with a persona test that walks it end to end (do, Undo, reload
 - Free Max: pre-recorded clips for the fixed lines (small, works offline, no model), English first. Premium Max: answers read aloud by Emma (downloaded Kokoro) or by Gemini through the person's own key.
 - Max is silent today; the speaking part is a separate release once the voice is chosen.
 
+- DECISION (Pete, 9 Dec): Max's male voice comes from the SAME Kokoro set as Emma (George, Lewis or Daniel; Pete to pick by ear). It is UNLOCKED by the Easter egg (tapping HEALTH on the logo, flag `mh_max_found`), then stays a normal choice in the voice list afterwards. Before the egg is found only Emma and the phone voices are offered. Needs the Kokoro download (the same one as Emma); the Gemini voices stay for video narration.
+
 ## Open questions for Pete
 - Named shop on free: should a spoken shop move the item to that shop's list (overrides the app's own shop filing)?
 - Fair-use limit for Premium AI questions (a number).
