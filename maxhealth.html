@@ -7040,7 +7040,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1690'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1691'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -20528,6 +20528,14 @@ function filterSiteSearch(query) {
     });
   }
 
+  // Max (v3.10.1691): "talk to Max" plus any of Max's fixed phrases that match; tap one to open Max and say it
+  {
+    const maxRows = [];
+    if (/\b(max|talk|voice|speak|say|microphone|mic|assistant)\b/.test(q) || 'talk to max'.includes(q)) maxRows.push(`<div style="padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer;" onclick="closeSiteSearch();mhMaxOpen()"><span style="font-size:13px;color:var(--text);">${escape(mhLangT('Talk to Max'))}</span></div>`);
+    MH_MAX_SAYINGS.forEach((g, i) => g.items.forEach((t, j) => { if (t.toLowerCase().includes(q)) maxRows.push(`<div style="padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer;" onclick="closeSiteSearch();mhSayRun(${i},${j})"><span style="font-size:13px;color:var(--text);">${escape(t)}</span></div>`); }));
+    if (maxRows.length) sections.push({ title: '🎙 ' + mhLangT('Max'), rows: maxRows.join('') });
+  }
+
   // Settings
   const settings = SITE_SEARCH_SETTINGS.filter(s => !(s.key === 'set-premium' && mhIsPlayBuild()) &&
     (s.label.toLowerCase().includes(q) || (s.keywords || '').toLowerCase().includes(q))
@@ -20906,7 +20914,8 @@ function renderSavedPromptsManagerList(filterText) {
     : '';
 
   if (!filtered.length) {
-    el.innerHTML = toggleHtml + classifyHtml + `<div style="color:var(--text3);font-size:13px;padding:20px 0;text-align:center;">${q ? `No saved prompts match "${filterText}"` : 'No saved prompts here yet — add one below, or tap above to see prompts from the other tab.'}</div>`;
+    const sayHtmlE = mhSayingsGroupHtml(q);
+    el.innerHTML = toggleHtml + classifyHtml + `<div style="color:var(--text3);font-size:13px;padding:20px 0;text-align:center;">${q ? `No saved prompts match "${filterText}"` : 'No saved prompts here yet — add one below, or tap above to see prompts from the other tab.'}</div>` + sayHtmlE;
     return;
   }
 
@@ -20929,7 +20938,28 @@ function renderSavedPromptsManagerList(filterText) {
       <span style="color:var(--text3);cursor:pointer;padding:4px 6px;flex-shrink:0;font-size:14px;" onclick="editSavedPromptStart(${p.id})" title="Edit">✏️</span>
       <span style="cursor:pointer;padding:4px 6px;flex-shrink:0;font-size:14px;line-height:1;" onclick="deleteSavedPromptConfirm(${p.id})" title="Delete">🗑</span>
     </div>`;
-  }).join('');
+  }).join('') + mhSayingsGroupHtml(q);
+}
+// "Things you can say to Max" (v3.10.1691): the same phrases the Max sheet lists, shown with the saved prompts so they are easy to find.
+// Tap Run to open Max and say it. They are fixed phrases, not saved prompts, so they cannot be edited or deleted here. The group stays open or shut
+// wherever it was left (Pete, 4 Nov: collapsed groups never reset themselves).
+function mhSayOpen() { try { return localStorage.getItem('mh_say_open') === '1'; } catch (_) { return false; } }
+function mhSayToggle() { try { localStorage.setItem('mh_say_open', mhSayOpen() ? '0' : '1'); } catch (_) {} renderSavedPromptsManagerList(document.getElementById('savedPromptsSearch').value); }
+function mhSayRun(i, j) { const t = (MH_MAX_SAYINGS[i] || {}).items && MH_MAX_SAYINGS[i].items[j]; if (!t) return; try { closeSavedPromptsManager(); } catch (_) {} mhMaxOpen(); mhMaxSay(t); }
+function mhSayingsGroupHtml(q) {
+  const open = mhSayOpen() || !!q;
+  const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  let body = '';
+  if (open) {
+    MH_MAX_SAYINGS.forEach((g, i) => {
+      const rows = g.items.map((t, j) => ({ t, j })).filter(r => !q || r.t.toLowerCase().includes(q) || mhLangT(g.g).toLowerCase().includes(q));
+      if (!rows.length) return;
+      body += '<div style="font-size:10px;color:var(--text3);font-family:Space Mono,monospace;margin:10px 0 2px;">' + esc(mhLangT(g.g)).toUpperCase() + '</div>' +
+        rows.map(r => '<div class="mh-say-row" style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);"><div style="flex:1;min-width:0;font-size:13px;color:var(--text);">' + esc(r.t) + '</div><button class="run-btn" style="font-size:11px;padding:6px 12px;width:auto;flex-shrink:0;" onclick="mhSayRun(' + i + ',' + r.j + ')">Run</button></div>').join('');
+    });
+    if (!body) return '';
+  }
+  return '<div id="mhSayGroup" style="margin-top:14px;"><div onclick="mhSayToggle()" style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:600;color:var(--accent);padding:6px 0;">' + '🎙 ' + esc(mhLangT('Things you can say to Max')) + '<span style="font-size:10px;color:var(--text3);font-weight:400;margin-left:auto;">' + (open ? '▾ hide' : '▸ show') + '</span></div>' + body + '</div>';
 }
 
 function runSavedPromptFromManager(id) {
