@@ -7040,7 +7040,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1698'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1699'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -59852,6 +59852,7 @@ function mhMaxSubmit() {
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   o.innerHTML = '<div style="color:var(--text3);font-size:12px;margin-bottom:6px;">' + esc(text) + '</div>' + r.bubbles.map(b => '<div class="mh-max-reply" style="font-size:14px;line-height:1.5;color:var(--text);margin-bottom:8px;">' + String(b.text).replace(/<(?!br\s*\/?>)/g, '&lt;').replace(/\n/g, '<br>') + '</div>').join('');
   if (r.rows) o.innerHTML += r.rows.map(n => '<div class="mh-max-row" data-n="' + n.replace(/"/g, '&quot;') + '" onclick="mhMaxLogPick(this.getAttribute(\'data-n\'))" style="padding:10px 0;border-top:1px solid var(--border);font-size:14px;color:var(--text);cursor:pointer;display:flex;justify-content:space-between;"><span>' + esc(n) + '</span><span style="color:var(--accent);">→</span></div>').join('');
+  if (r.shopRows) o.innerHTML += r.shopRows.map((n, k) => '<div class="mh-max-row" onclick="mhMaxShopPick(' + k + ')" style="padding:10px 0;border-top:1px solid var(--border);font-size:14px;color:var(--text);cursor:pointer;">' + esc(n) + '</div>').join('');
   if (r.pick) { mhMaxClose(); mhMaxLogPick(r.pick); return; }
   if (r.askAi) { mhMaxClose(); mhMaxAskAi(r.askAi); return; }
   if (r.closeSheet) mhMaxClose();
@@ -60021,22 +60022,53 @@ function mhMaxRoute(text) {
   return out;
 }
 
-// Free Max and the shopping list (v3.10.1698): "add 2 chopped tomatoes to my shopping list", "remove Marmite from my Asda shopping list".
-// Same add path as the list's own box. A shop named in the sentence is only said back (the list files each item under its own shop); removing asks first.
+// Free Max and the shopping list (v3.10.1698, shops v3.10.1699): "add 2 chopped tomatoes to my shopping list", "remove Marmite from my Asda shopping list".
+// Same add path as the list's own box. Shop rule (Pete 9 Dec): it goes on the shop you name if that shop is open, else on the shop that is open now; if the food is
+// sold at more than one OPEN shop and no shop was named (or said in front of the food, "Tesco baked beans"), Max asks which. Removing asks first.
+function mhMaxOpenShops(s) { const off = mhShopOffLoad().map(x => x.toLowerCase()); return (s.shops || []).filter(x => !off.includes(String(x).toLowerCase())); }
+function mhMaxShopAdd(nice, qty, shop) {
+  const s = mhShopLoad(); s.pantry = (s.pantry || []).filter(k => k !== mhShopKey(nice));
+  const prev = s.shop;
+  if (shop && s.shops.includes(shop)) s.shop = shop;
+  const added = mhShopSetAdd(s, nice, 'own', '', null, { nonFood: false, amount: '', qty: qty || 0 }), it = s.items.find(i => i.key === mhShopKey(nice));
+  s.shop = prev;
+  if (it && it.hidden) it.hidden = false;
+  mhShopSave(s); try { mhShopRender(); } catch (_) {}
+  return added ? mhLangF('Added {0} to your shopping list ({1}).', nice, it ? it.shop : '') : mhLangF('{0} is already on your shopping list.', nice);
+}
+function mhMaxShopPick(i) {
+  const p = window._mhMaxShopPending; window._mhMaxShopPending = null; if (!p || !p.shops[i]) return;
+  const msg = mhMaxShopAdd(p.name, p.qty, p.shops[i]);
+  const o = document.getElementById('mhMaxOut'); if (o) o.innerHTML = '<div class="mh-max-reply" style="font-size:14px;line-height:1.5;color:var(--text);">' + String(msg).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</div>';
+}
 function mhMaxShopRoute(lower, cap, out) {
-  const ad = /^(?:add|put)\s+(?:(\d{1,2})\s*(?:x\s*)?)?(.+?)\s+(?:to|on|onto)\s+(?:my |the )?(?:(.+?)\s+)?shopping\s*list$/.exec(lower);
-  const rm = !ad && /^(?:remove|take|delete)\s+(.+?)\s+(?:from|off|off of)\s+(?:my |the )?(?:(.+?)\s+)?shopping\s*list$/.exec(lower);
+  const ad = /^(?:add|put)\s+(?:(\d{1,2})\s*(?:x\s*)?)?(.+?)\s+(?:to|on|onto)\s+(?:my |the )?(?:(?!shopping\b)(.+?)\s+)?(?:shopping\s*)?list$/.exec(lower);
+  const rm = !ad && /^(?:remove|take|delete)\s+(.+?)\s+(?:from|off|off of)\s+(?:my |the )?(?:(?!shopping\b)(.+?)\s+)?(?:shopping\s*)?list$/.exec(lower);
   if (!ad && !rm) return false;
   out.handled = true;
-  const s = mhShopLoad();
+  const s = mhShopLoad(), open = mhMaxOpenShops(s), same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
   if (ad) {
-    const name = ad[2].replace(/^(?:a |an |some |the )/, '').trim(); if (!name) return false;
-    const nice = name.charAt(0).toUpperCase() + name.slice(1);
-    s.pantry = (s.pantry || []).filter(k => k !== mhShopKey(nice));
-    const added = mhShopSetAdd(s, nice, 'own', '', null, { nonFood: false, amount: '', qty: ad[1] ? parseInt(ad[1]) : 0 }), it = s.items.find(i => i.key === mhShopKey(nice));
-    if (it && it.hidden) it.hidden = false;
-    mhShopSave(s); try { mhShopRender(); } catch (_) {}
-    cap.push({ text: added ? mhLangF('Added {0} to your shopping list ({1}).', nice, it ? it.shop : '') : mhLangF('{0} is already on your shopping list.', nice), type: 'system' });
+    let name = ad[2].replace(/^(?:a |an |some |the )/, '').trim(); if (!name) return false;
+    let want = ad[3] ? ad[3].trim() : '';
+    // a shop said in front of the food: "tesco baked beans"
+    if (!want) { const lead = (s.shops || []).find(sh => name.toLowerCase().startsWith(String(sh).toLowerCase() + ' ') && name.length > sh.length + 1); if (lead) { want = lead; name = name.slice(lead.length + 1).trim(); } }
+    let shop = null;
+    if (want) {
+      const hit = (s.shops || []).find(sh => same(sh, want));
+      if (!hit) { cap.push({ text: mhLangF('I do not have a shop called {0}.', want), type: 'system' }); return true; }
+      if (!open.some(x => same(x, hit))) { cap.push({ text: mhLangF('{0} is not open on your shopping list at the moment.', hit), type: 'system' }); return true; }
+      shop = hit;
+    }
+    const nice = name.charAt(0).toUpperCase() + name.slice(1), qty = ad[1] ? parseInt(ad[1]) : 0;
+    if (!shop) {
+      const sold = mhShopLibShops(mhShopKey(nice)).filter(x => open.some(o => same(o, x)));
+      if (sold.length > 1) {
+        window._mhMaxShopPending = { name: nice, qty, shops: sold };
+        out.shopRows = sold; cap.push({ text: mhLangF('Which shop is {0} for? Tap one.', nice), type: 'system' }); return true;
+      }
+      if (sold.length === 1) shop = sold[0];
+    }
+    cap.push({ text: mhMaxShopAdd(nice, qty, shop), type: 'system' });
     return true;
   }
   const q = mhShopKey(rm[1].replace(/^(?:a |an |some |the )/, '').trim());
