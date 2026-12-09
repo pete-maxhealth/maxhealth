@@ -42,6 +42,6 @@ for k, line in LINES.items():
     raw = os.path.join(OUT, k + '_clean.wav'); fin = os.path.join(OUT, k + '.wav'); print('making', k, flush=True)
     g.narr.STYLE['narrator'] = STYLE_FIRM if k in FIRM else STYLE
     g.make(VOICE, 'narrator', line.replace('{name}', NAME), raw, VOICE)
-    hal_filter.tighten(raw, raw)                 # Gemini leaves long silences; cut pauses back to 1 second
+    hal_filter.tighten(raw, raw)                 # Gemini leaves long silences; cut any pause back to half a second
     hal_filter.boxify(raw, fin, 'synth1'); os.remove(raw)
 print('Done. Files are in', OUT)

@@ -47,7 +47,7 @@ def synthify(y, sr):
     for i in range(d2, len(z)): w[i] += 0.35 * z[i - d2]
     pk = max(1e-9, max(abs(v) for v in w)); return [v * (0.9 / pk) for v in w]
 
-def tighten(src, dst, max_pause=1.0, lead=0.15, tail=0.3):
+def tighten(src, dst, max_pause=0.5, lead=0.15, tail=0.3):
     """Shortens the long silences Gemini leaves: any pause over max_pause seconds is cut back to it, and the start and end are trimmed to lead / tail seconds. 16-bit PCM in, same format out (mono)."""
     with wave.open(src, 'rb') as w:
         sr, ch, n = w.getframerate(), w.getnchannels(), w.getnframes(); raw = w.readframes(n)
