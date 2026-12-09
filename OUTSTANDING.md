@@ -4,7 +4,8 @@
 - [ ] Before Premium launch: add an email alert on the Anthropic spend limit (e.g. $10 of the $20 monthly limit; Console, Spending, Spend limits) and review the $20 limit. Checked 9 Dec: limit $20/month, $0.97 spent, no alerts set, last-24h usage tiny. Plus build the proxy-side caps and monthly allowances (PREMIUM_MAX_DESIGN.md, "Cost and fair use").
 - [ ] 9 Dec (Pete): Ask AI box hidden for Premium (Max replaces it); build with Premium Max.
 - [ ] 9 Dec: large-text pass v3.10.1705 shipped; p688 still flags the Reports Ask AI textarea (probably a measuring quirk) and one narrow saved-queries row. Look at them rendered, then decide.
-- [ ] 9 Dec: translations for the v3.10.1706 Ask AI web-search sentence (8 languages), with the next language batch.
+- [ ] 9 Dec: translations for the v3.10.1706 Ask AI web-search sentence and the v3.10.1707 voice status sentences (8 languages), with the next language batch.
+- [ ] 9 Dec (Pete): voices: default + Emma + a normal male + Max's own. v3.10.1707 has George and Lewis-slowed as provisional picks; Pete to listen and choose (samples already sent), and to tell me what the status line under Try says on the phone.
 
 ## 8 Dec 2026 afternoon (Pete, from his phone)
 - [x] 8 Dec: v3.10.1675 Plan my week: Away chip skips a whole day (weekend away); adding the week now puts uncovered ingredients on the shopping list by itself, Undo removes them too (test p671). Open question for Pete: should single meals planned one at a time also add to the list automatically? Today they still use the "From my plan" tile.

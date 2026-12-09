@@ -7043,7 +7043,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1706'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1707'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -24466,15 +24466,46 @@ function mhLangPickerOnboarding() {
 // Pete 9 Dec: the phone voices are poor and Chrome only lists Google's engine, so an opt-in download (about 90 MB, Wi-Fi advised) runs the free open-source Kokoro
 // model inside the app (kokoro-js 1.2.1 loaded on demand from jsDelivr, model from Hugging Face, cached by the browser). English only; the phone voice is always the fallback.
 // mh_voice = 'kokoro:bf_emma' selects it; mh_kokoro = '1' means it was downloaded once. Speech goes through the same speechSynthesis.speak wrapper, so read aloud and Cook mode use it.
-const MH_KOKORO = { tts: null, loading: null, token: 0, ctx: null, src: null, files: {} };
-function mhKokoroChosen() { try { return localStorage.getItem('mh_voice') === 'kokoro:bf_emma' && /^en/i.test(String(mhSpeechLang() || 'en')); } catch (_) { return false; } }
+const MH_KOKORO = { tts: null, loading: null, token: 0, ctx: null, src: null, files: {}, log: [], pend: {}, w: null, mode: '' };
+// The downloaded voices (v3.10.1707). One table: change a name, a Kokoro voice id or a speed here and nowhere else. 'Max' is Max's own voice (slower, calm), listed only after the Easter egg is found.
+// Provisional picks until Pete chooses by ear: George for the normal male, Lewis slowed down for Max.
+const MH_KOKORO_VOICES = { 'kokoro:bf_emma': { id: 'bf_emma', name: 'Emma', speed: 0.95 }, 'kokoro:bm_george': { id: 'bm_george', name: 'George', speed: 0.95 }, 'kokoro:bm_lewis': { id: 'bm_lewis', name: 'Max', speed: 0.85, egg: true } };
+function mhKokoroVoice() { let v = ''; try { v = localStorage.getItem('mh_voice') || ''; } catch (_) {} return MH_KOKORO_VOICES[v] || null; }
+function mhKokoroChosen() { try { return !!mhKokoroVoice() && /^en/i.test(String(mhSpeechLang() || 'en')); } catch (_) { return false; } }
+function mhVoiceStatus(t) { const e = document.getElementById('mhVoiceStatus'); if (e) { e.style.display = t ? '' : 'none'; e.textContent = t || ''; } }
+// The engine runs in a Web Worker so that making speech never freezes the screen (on a phone, generating on the main thread froze the page and the toast never cleared). If a worker cannot start, it falls back to the main thread.
+const MH_KOKORO_WORKER = `let tts = null;
+onmessage = async e => { const m = e.data;
+  try {
+    if (m.t === 'load') { const k = await import(m.url); tts = await k.KokoroTTS.from_pretrained(m.model, { dtype: 'q8', device: 'wasm', progress_callback: p => postMessage({ t: 'prog', p }) }); postMessage({ t: 'ready' }); }
+    else if (m.t === 'gen') { const a = await tts.generate(m.text, { voice: m.voice, speed: m.speed }); postMessage({ t: 'audio', id: m.id, audio: a.audio, sr: a.sampling_rate }, [a.audio.buffer]); }
+  } catch (err) { postMessage({ t: 'err', id: m.id, msg: String((err && err.message) || err) }); }
+};`;
+const MH_KOKORO_URL = 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js', MH_KOKORO_MODEL = 'onnx-community/Kokoro-82M-v1.0-ONNX';
+function mhKokoroProg(p) { if (p && p.file && p.total) { MH_KOKORO.files[p.file] = [p.loaded || 0, p.total]; if (MH_KOKORO._cb) MH_KOKORO._cb(Object.values(MH_KOKORO.files).reduce((a, x) => a + x[0], 0) / 1e6); } }
+function mhKokoroViaWorker() {
+  return new Promise((resolve, reject) => {
+    const w = new Worker(URL.createObjectURL(new Blob([MH_KOKORO_WORKER], { type: 'text/javascript' })), { type: 'module' });
+    w.onerror = ev => { try { w.terminate(); } catch (_) {} MH_KOKORO.w = null; reject(new Error('worker: ' + ((ev && ev.message) || 'could not start'))); };
+    w.onmessage = ev => { const m = ev.data || {};
+      if (m.t === 'prog') mhKokoroProg(m.p);
+      else if (m.t === 'ready') { MH_KOKORO.w = w; MH_KOKORO.tts = { generate: (text, o) => new Promise((res, rej) => { const id = ++MH_KOKORO.n || (MH_KOKORO.n = 1); MH_KOKORO.pend[id] = [res, rej]; MH_KOKORO.log.push({ t: text, v: o.voice, s: o.speed }); w.postMessage({ t: 'gen', id, text, voice: o.voice, speed: o.speed }); }) }; MH_KOKORO.mode = 'worker'; resolve(); }
+      else if (m.t === 'audio') { const pr = MH_KOKORO.pend[m.id]; delete MH_KOKORO.pend[m.id]; if (pr) pr[0]({ audio: m.audio, sampling_rate: m.sr }); }
+      else if (m.t === 'err') { const pr = m.id && MH_KOKORO.pend[m.id]; if (pr) { delete MH_KOKORO.pend[m.id]; pr[1](new Error(m.msg)); } else { try { w.terminate(); } catch (_) {} MH_KOKORO.w = null; reject(new Error(m.msg)); } }
+    };
+    w.postMessage({ t: 'load', url: MH_KOKORO_URL, model: MH_KOKORO_MODEL });
+  });
+}
 async function mhKokoroLoad(cb) {
   if (MH_KOKORO.tts) return;
   if (!MH_KOKORO.loading) MH_KOKORO.loading = (async () => {
-    const m = await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js')   // the self-contained browser bundle (the +esm rewrite was a guess);
-    MH_KOKORO.tts = await m.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', { dtype: 'q8', device: 'wasm', progress_callback: p => {
-      if (p && p.file && p.total) { MH_KOKORO.files[p.file] = [p.loaded || 0, p.total]; if (MH_KOKORO._cb) MH_KOKORO._cb(Object.values(MH_KOKORO.files).reduce((a, x) => a + x[0], 0) / 1e6); }
-    } });
+    try { await mhKokoroViaWorker(); }
+    catch (e1) {
+      MH_KOKORO.workerErr = String((e1 && e1.message) || e1).slice(0, 100);   // worker did not work: do it the old way on the main thread (slower, may freeze the screen while speaking)
+      const m = await import(MH_KOKORO_URL);
+      const real = await m.KokoroTTS.from_pretrained(MH_KOKORO_MODEL, { dtype: 'q8', device: 'wasm', progress_callback: mhKokoroProg });
+      MH_KOKORO.tts = { generate: (text, o) => { MH_KOKORO.log.push({ t: text, v: o.voice, s: o.speed }); return real.generate(text, o); } }; MH_KOKORO.mode = 'main';
+    }
     try { localStorage.setItem('mh_kokoro', '1'); } catch (_) {}
   })().catch(e => { MH_KOKORO.loading = null; throw e; });
   MH_KOKORO._cb = cb || null;
@@ -24482,18 +24513,25 @@ async function mhKokoroLoad(cb) {
 }
 function mhKokoroStop() { MH_KOKORO.token++; try { if (MH_KOKORO.src) MH_KOKORO.src.stop(); } catch (_) {} MH_KOKORO.src = null; }
 async function mhKokoroSpeak(u, fallback) {
-  const tok = ++MH_KOKORO.token;
+  const tok = ++MH_KOKORO.token, vd = mhKokoroVoice() || MH_KOKORO_VOICES['kokoro:bf_emma'], t0 = Date.now(), say = t => { try { if (MH_KOKORO.onStatus) MH_KOKORO.onStatus(t); } catch (_) {} };
   try {
     if (!MH_KOKORO.ctx) MH_KOKORO.ctx = new (window.AudioContext || window.webkitAudioContext)();
     try { MH_KOKORO.ctx.resume(); } catch (_) {}   // inside the tap that started the reading, so the browser allows sound
     if (u.onstart) u.onstart({});
-    const a = await MH_KOKORO.tts.generate(u.text, { voice: 'bf_emma', speed: 0.95 });
-    if (tok !== MH_KOKORO.token) return;
-    const buf = MH_KOKORO.ctx.createBuffer(1, a.audio.length, a.sampling_rate); buf.copyToChannel(a.audio, 0);
-    const src = MH_KOKORO.ctx.createBufferSource(); src.buffer = buf; src.connect(MH_KOKORO.ctx.destination); MH_KOKORO.src = src;
-    await new Promise(res => { src.onended = res; src.start(); });
-    if (tok === MH_KOKORO.token && u.onend) u.onend({});
-  } catch (e) { if (tok === MH_KOKORO.token) { try { fallback(); } catch (_) {} } }
+    // one sentence at a time, the next being made while this one plays, so the first words come quickly
+    const parts = (String(u.text).match(/[^.!?\n]+[.!?]*/g) || [String(u.text)]).map(x => x.trim()).filter(Boolean);
+    const make = i => { const pr = MH_KOKORO.tts.generate(parts[i], { voice: vd.id, speed: vd.speed }); pr.catch(() => {}); return pr; };
+    let next = make(0);
+    for (let i = 0; i < parts.length; i++) {
+      const a = await next; if (tok !== MH_KOKORO.token) return;
+      if (i + 1 < parts.length) next = make(i + 1);
+      if (i === 0) say(mhLangF('Playing {0}. First words after {1} s.', vd.name, ((Date.now() - t0) / 1000).toFixed(1)));
+      const buf = MH_KOKORO.ctx.createBuffer(1, a.audio.length, a.sampling_rate); buf.copyToChannel(a.audio, 0);
+      const src = MH_KOKORO.ctx.createBufferSource(); src.buffer = buf; src.connect(MH_KOKORO.ctx.destination); MH_KOKORO.src = src;
+      await new Promise(res => { src.onended = res; src.start(); });
+    }
+    if (tok === MH_KOKORO.token) { say(mhLangF('{0} finished. Total {1} s.', vd.name, ((Date.now() - t0) / 1000).toFixed(1))); if (u.onend) u.onend({}); }
+  } catch (e) { if (tok === MH_KOKORO.token) { MH_KOKORO.lastErr = String((e && e.message) || e).slice(0, 100); say(mhLangF('{0} could not speak ({1}). Used the phone voice instead.', vd.name, MH_KOKORO.lastErr)); try { fallback(); } catch (_) {} } }
 }
 function mhKokoroUi() {
   const b = document.getElementById('mhKokoroBtn'), r = document.getElementById('mhKokoroRemove'), have = (() => { try { return localStorage.getItem('mh_kokoro') === '1'; } catch (_) { return false; } })();
@@ -24522,7 +24560,7 @@ async function mhKokoroGet() {
   if (b) b.textContent = mhLangT('Get a better voice (Emma, about 90 MB)'); mhKokoroUi();
 }
 function mhKokoroRemove() {
-  try { mhKokoroStop(); MH_KOKORO.tts = null; MH_KOKORO.loading = null; MH_KOKORO.files = {}; localStorage.removeItem('mh_kokoro'); if (localStorage.getItem('mh_voice') === 'kokoro:bf_emma') localStorage.removeItem('mh_voice'); } catch (_) {}
+  try { mhKokoroStop(); try { if (MH_KOKORO.w) MH_KOKORO.w.terminate(); } catch (_) {} MH_KOKORO.w = null; MH_KOKORO.tts = null; MH_KOKORO.loading = null; MH_KOKORO.files = {}; localStorage.removeItem('mh_kokoro'); if (/^kokoro:/.test(localStorage.getItem('mh_voice') || '')) localStorage.removeItem('mh_voice'); } catch (_) {}
   try { if (window.caches) caches.keys().then(ks => ks.filter(k => /transformers|onnx|huggingface/i.test(k)).forEach(k => caches.delete(k))); } catch (_) {}
   mhVoiceFill(); mhKokoroUi(); showToast(mhLangT('Voice removed.'));
 }
@@ -24544,7 +24582,8 @@ function mhVoiceTry() {
   if (!('speechSynthesis' in window)) { showToast(mhLangT('Read-aloud isn\'t supported on this browser')); return; }
   try { speechSynthesis.cancel(); } catch (_) {}
   const u = new SpeechSynthesisUtterance(mhLangT('Hello, this is how I will sound when I read to you.')); try { u.lang = mhSpeechLang(); } catch (_) {}
-  const pv = mhVoicePicked(); showToast(mhLangF('Speaking with: {0}', mhKokoroChosen() && MH_KOKORO.tts ? 'Emma' : (pv ? pv.name : mhLangT('Phone default'))));   // so you can see what was asked for
+  const pv = mhVoicePicked(), kv = mhKokoroChosen() && MH_KOKORO.tts ? mhKokoroVoice() : null; showToast(mhLangF('Speaking with: {0}', kv ? kv.name : (pv ? pv.name : mhLangT('Phone default'))));   // so you can see what was asked for
+  MH_KOKORO.onStatus = mhVoiceStatus; mhVoiceStatus(kv ? mhLangF('Making {0}\'s voice… the first words can take a few seconds.', kv.name) + ' [' + APP_VERSION + (MH_KOKORO.mode ? ', ' + MH_KOKORO.mode : '') + ']' : (mhKokoroChosen() ? mhLangT('The downloaded voice is still loading. Try again in a moment.') : ''));
   speechSynthesis.speak(u);
 }
 function mhVoiceCard() {
@@ -24552,12 +24591,12 @@ function mhVoiceCard() {
   const d = document.createElement('div'); d.id = 'mhVoiceCard'; d.className = 'settings-card';
   d.innerHTML = '<div class="settings-label">' + mhLangT('Read-aloud voice') + helpToggle('voicenote', mhLangT('Choose the voice that reads recipes and answers to you. These are the voices installed on this phone; phones differ, and a better one can usually be added in the phone\'s own text-to-speech settings. The first choice is your phone\'s own default voice.')) + '</div>'
     + '<div style="display:flex;gap:8px;align-items:center;margin-top:6px;"><select id="mhVoiceSel" data-nolang="1" class="settings-input" style="flex:1;min-width:0;" onchange="mhVoiceSet(this.value)"></select><button type="button" class="copy-btn" style="width:auto;flex-shrink:0;" onclick="mhVoiceTry()">' + mhLangT('Try') + '</button></div>'
-    + '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;"><button type="button" id="mhKokoroBtn" class="copy-btn" style="width:auto;" onclick="mhKokoroGet()">' + mhLangT('Get a better voice (Emma, about 90 MB)') + '</button><button type="button" id="mhKokoroRemove" class="copy-btn" style="width:auto;display:none;" onclick="mhKokoroRemove()">' + mhLangT('Remove downloaded voice') + '</button></div><div id="mhKokoroStatus" data-nolang="1" style="display:none;margin-top:8px;font-size:12px;line-height:1.5;color:var(--text3);"></div>';
+    + '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;"><button type="button" id="mhKokoroBtn" class="copy-btn" style="width:auto;" onclick="mhKokoroGet()">' + mhLangT('Get a better voice (Emma, about 90 MB)') + '</button><button type="button" id="mhKokoroRemove" class="copy-btn" style="width:auto;display:none;" onclick="mhKokoroRemove()">' + mhLangT('Remove downloaded voice') + '</button></div><div id="mhKokoroStatus" data-nolang="1" style="display:none;margin-top:8px;font-size:12px;line-height:1.5;color:var(--text3);"></div><div id="mhVoiceStatus" data-nolang="1" style="display:none;margin-top:8px;font-size:12px;line-height:1.5;color:var(--text3);"></div>';
   w.appendChild(d);
   const fill = () => {
     const sel = document.getElementById('mhVoiceSel'); if (!sel) return;
     let cur = ''; try { cur = localStorage.getItem('mh_voice') || ''; } catch (_) {}
-    sel.innerHTML = '<option value="">' + mhLangT('Phone default') + '</option>' + ((() => { try { return localStorage.getItem('mh_kokoro') === '1'; } catch (_) { return false; } })() && /^en/i.test(String(mhSpeechLang() || 'en')) ? '<option value="kokoro:bf_emma"' + (cur === 'kokoro:bf_emma' ? ' selected' : '') + '>' + mhLangT('Emma (downloaded)') + '</option>' : '') + mhVoiceList().map(v => '<option value="' + mhVoiceKey(v).replace(/"/g, '&quot;') + '"' + (mhVoiceKey(v) === cur ? ' selected' : '') + '>' + v.name.replace(/</g, '&lt;') + ' (' + v.lang + (v.localService ? '' : ', online') + ')</option>').join('');
+    sel.innerHTML = '<option value="">' + mhLangT('Phone default') + '</option>' + ((() => { try { return localStorage.getItem('mh_kokoro') === '1'; } catch (_) { return false; } })() && /^en/i.test(String(mhSpeechLang() || 'en')) ? Object.keys(MH_KOKORO_VOICES).filter(k => !MH_KOKORO_VOICES[k].egg || (() => { try { return localStorage.getItem('mh_max_found') === '1'; } catch (_) { return false; } })()).map(k => '<option value="' + k + '"' + (cur === k ? ' selected' : '') + '>' + MH_KOKORO_VOICES[k].name + ' ' + mhLangT('(downloaded)') + '</option>').join('') : '') + mhVoiceList().map(v => '<option value="' + mhVoiceKey(v).replace(/"/g, '&quot;') + '"' + (mhVoiceKey(v) === cur ? ' selected' : '') + '>' + v.name.replace(/</g, '&lt;') + ' (' + v.lang + (v.localService ? '' : ', online') + ')</option>').join('');
   };
   window._mhVoiceFillFn = fill; fill(); mhKokoroUi(); try { speechSynthesis.addEventListener('voiceschanged', fill); } catch (_) {}
 }
@@ -61337,6 +61376,7 @@ function mhMaxFound() {
   try { if (navigator.vibrate) navigator.vibrate(35); } catch (_) {}
   try { const ov = document.getElementById('insightOverlay'); if (ov && typeof dismissInsight === 'function') dismissInsight(); } catch (_) {}
   try { localStorage.setItem('mh_max_found', '1'); mhMaxTileApply(); } catch (_) {}
+  try { mhVoiceFill(); } catch (_) {}
   try { siteSearchOpenSettings('set-max', 'manage', 'settings', ''); } catch (_) {}
   // the search scroll lands on the card and leaves its heading under the top bar: centre it once that scroll has finished, and say "you found it"
   setTimeout(() => {
