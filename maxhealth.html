@@ -7040,7 +7040,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1696'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1697'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -59862,9 +59862,12 @@ function mhMaxAskAi(text) {
 }
 function mhMaxLogPick(name) {
   const f = loadLibrary().find(x => x && x.name === name); if (!f) return;
+  const amt = window._mhMaxAmt || 0; window._mhMaxAmt = 0;
   mhMaxClose();
   try { switchTab('log', document.getElementById('maintab-log')); switchSubTab('log', 'log'); } catch (_) {}
   _openFoodAmountPanelForLibraryItem(f);
+  // a spoken amount only pre-fills the box; the person still taps to log it
+  if (amt > 0) setTimeout(() => { try { const g = document.getElementById('foodAmountGrams'); if (g) { g.value = amt; updateFoodAmountScaled(); } } catch (_) {} }, 250);
 }
 function mhMaxGo(sc) {
   switchTab(sc.tab, document.getElementById('maintab-' + sc.tab));
@@ -59955,7 +59958,8 @@ function mhMaxEgg(lower, out, cap) {
   return false;
 }
 function mhMaxRoute(text) {
-  const lower = String(text).toLowerCase().replace(/[?!.,]/g, ' ').replace(/\s+/g, ' ').trim();
+  let lower = String(text).toLowerCase().replace(/[?!.,]/g, ' ').replace(/\s+/g, ' ').trim();
+  lower = lower.replace(/^(?:(?:hey|hi|okay|ok) max|max) (?=\S)/, '');   // a spoken wake word in front is just ignored (the sheet is already listening)
   const out = { handled: false, bubbles: [], closeSheet: false };
   if (!lower) return out;
   const cap = []; window._mhMaxCap = cap;
@@ -59984,12 +59988,17 @@ function mhMaxRoute(text) {
     }
     const lg = /^(?:log|add|i (?:had|ate|have had)|put in|eat|ate)(?: a| an| some| the| my)?(?: \d+(?:\.\d+)?\s*(?:g|ml|x)?)? ?(.+)$/.exec(lower);
     if (lg && lg[1] && !/\b(card|section|screen|tab|settings|trends|reports|history)\b/.test(lg[1])) {
-      const q = lg[1].replace(/^(of|the|my)\s+/, '').trim();
+      let q = lg[1].replace(/^(of|the|my)\s+/, '').trim(), amt = 0;
+      const am = /(?:^|\s)(\d+(?:\.\d+)?)\s*(g|gm|grams?|ml|millilitres?|milliliters?)\b/.exec(' ' + q);
+      if (am) { amt = parseFloat(am[1]); q = (' ' + q).replace(am[0], ' '); }
+      q = q.replace(/\b(for|to|in|into) (today|my day|the day|my log|the log)\b/g, ' ').replace(/\btoday\b/g, ' ').replace(/^(of|the|my)\s+/, '').replace(/\s+/g, ' ').trim();
       const lib = loadLibrary().filter(x => x && x.name && !isMealEntry(x));
       const nm = x => String(x.name).toLowerCase();
-      let hits = lib.filter(x => nm(x) === q);
-      if (!hits.length) hits = lib.filter(x => nm(x).startsWith(q));
-      if (!hits.length) hits = lib.filter(x => nm(x).includes(q));
+      const find = t => { let h = lib.filter(x => nm(x) === t); if (!h.length) h = lib.filter(x => nm(x).startsWith(t)); if (!h.length) h = lib.filter(x => nm(x).includes(t)); return h; };
+      let hits = find(q);
+      // a brand said in front ("Asda double cream"): drop leading words until the library has a match, at most two
+      for (let w = q.split(' '), k = 0; !hits.length && k < 2 && w.length > 1; k++) { w.shift(); hits = find(w.join(' ')); }
+      window._mhMaxAmt = amt || 0;
       out.handled = true;
       if (!hits.length) cap.push({ text: mhLangT('I could not find that in your library. Add it from Log, then say it again.') + ' (' + q + ')', type: 'system' });
       else if (hits.length === 1) { out.pick = hits[0].name; out.closeSheet = true; cap.push({ text: mhLangT('Opening the amount screen. Nothing is logged until you confirm.'), type: 'system' }); }

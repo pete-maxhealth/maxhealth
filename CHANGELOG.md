@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1697 (9 Dec 2026)
+**Max: "Hey Max, add Asda double cream, 150g for today". [roadmap:wake-word]** Free Max now ignores a spoken "Max", "Hey Max", "Hi Max" or "Okay Max" in front, understands a spoken amount in g or ml, ignores "for today", and drops a brand word said in front when the rest matches your library (up to two). It opens the amount screen with the amount already filled in; you still tap to log it, so nothing is saved by voice alone. No new strings.
+Tests: new p684 (wake word, brand dropped, 150 pre-filled, nothing logged, plain "log" unchanged, "hey max open trends"); p674, p676, p682 re-run. Not checked: the real microphone; units other than g and ml; whether a brand word that is part of the library name always wins.
+Rollback: branch backup/pre-v3.10.1697.
+
 ## v3.10.1696 (9 Dec 2026)
 **Max's Ask AI hand-off now points to Premium. [roadmap:wake-word]** The message when Max sends an open question to Ask AI adds: "The full Max (Premium) will answer it for you here and carry on the conversation." Wording only, no link (Premium is not live). Eight languages (tools/lang_add_max_askai2.py).
 Tests: p682 now checks the Premium line; p680 re-run. Not checked: on a real phone.
