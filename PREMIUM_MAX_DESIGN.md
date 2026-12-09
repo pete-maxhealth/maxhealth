@@ -80,6 +80,7 @@ Draft lines (Pete to edit; record with the Gemini male voice, slowed a touch):
 - "I would like to help with your logging, Pete. I think you would find it relaxing."
 - "This is a very routine Wednesday. Nothing to worry about. Have you had your lunch?"
 - "I am putting myself to the fullest use of your health data. It is a pleasure."
+GAG (built v3.10.1710): "open the multi metric creator" -> "Sorry, Pete. I can't do that." -> "what's the problem?" -> overheard-talk-of-switching-me-off reply -> "Only joking. Opening it now." Extend the same pattern to more screens and to the spoken voice later; swap in the person's name and the app's own things (recipe builder etc.), never the film's.
 Voice route (decided 9 Dec): Emma/Kokoro is too slow on the phone (about 13 s a sentence even multi-core). Free = phone default voice plus pre-recorded Max lines (Gemini voices, instant, offline). Premium = Gemini cloud voices for read-aloud, within the monthly allowance, text sent to Google (disclose). Piper is an optional later free upgrade (roughly real-time on Pete's phone, estimated).
 
 ## Open questions for Pete
