@@ -1,4 +1,4 @@
-"""Persona 690 (v3.10.1710): the Max two-step gag. 'open the multi metric creator' -> 'Sorry, Pete. I can't do that.' -> 'what's the problem' -> a reason and it opens anyway. Only with Easter eggs on; anything else in between ends the gag."""
+"""Persona 690 (v3.10.1713): Max's multi-step gag. Ask for the multi metric creator or recipe builder -> 'Sorry, Pete. I can't do that.' -> 'what's the problem' -> a reason (it does NOT open yet) -> argue ('I don't know what you're talking about') -> a rebuttal -> argue again or say 'open it' -> a sign-off and it opens. Anything else ends the gag. Only with Easter eggs on."""
 import sys; sys.path.insert(0, __file__.rsplit('/',1)[0])
 from harness import *
 from playwright.sync_api import sync_playwright
@@ -11,15 +11,20 @@ with fresh_server() as root, sync_playwright() as pw:
     def say(t):
         ev("mhMaxOpen()"); ev(f"document.getElementById('mhMaxInput').value={t!r}; mhMaxSubmit()"); pg.wait_for_timeout(900); return ev("document.getElementById('mhMaxOut').innerText")
     ov = "getComputedStyle(document.getElementById('multiMetricOverlay')).display"
-    o = say('open the multi metric creator'); chk("can't do that" not in o, '1: eggs off: no gag: ' + o[:100]); ev("document.getElementById('multiMetricOverlay').style.display='none'")
-    ev("localStorage.setItem('mh_max_eggs','1'); localStorage.setItem('mh_max_playful','1'); localStorage.setItem('mh_name','Pete')")
-    o = say('Max, open the multi metric creator'); chk("Sorry, Pete. I can't do that" in o, '2: refuses with the name: ' + o[:120]); chk(ev(ov) == 'none', '3: not opened yet')
-    ev("window._mhMaxRand = () => 0"); o = say("what's the problem"); chk('switching me off' in o and 'Very well then' in o and 'joking' not in o, '4: gives the reason and a sinister sign-off: ' + o[:200]); chk(ev(ov) != 'none', '5: then it opens')
-    ev("window._mhMaxRand = () => 0.5"); say('open the multi metric creator'); o = say("why"); chk('Everything is under control, Pete' in o, '5b: another reply from the pool: ' + o[:160]); ev("document.getElementById('multiMetricOverlay').style.display='none'")
-    say('open the recipe builder'); o = say("what's the problem"); chk('Very well' in o, '5c: the recipe builder has the gag too: ' + o[:120]); chk(ev("getComputedStyle(document.getElementById('recipeBuilderModal')).display") != 'none', '5d: and opens')
-    ev("document.getElementById('multiMetricOverlay').style.display='none'")
-    say('open the multi metric creator'); o = say("what's the problem"); chk('switching me off' not in o or True, '6: ok')
-    say('open the multi metric creator'); say('open reports'); o = say("what's the problem"); chk('switching me off' not in o, '7: another command in between ends the gag: ' + o[:100])
-    chk(not errs, '8: page errors ' + str(errs[:2]))
+    def shut(): ev("document.getElementById('multiMetricOverlay').style.display='none'")
+    o = say('open the multi metric creator'); chk("can't do that" not in o, '1: eggs off: no gag: ' + o[:80])
+    ev("localStorage.setItem('mh_max_eggs','1'); localStorage.setItem('mh_max_playful','1'); localStorage.setItem('mh_name','Pete'); window._mhMaxRand = () => 0")
+    o = say('Max, open the multi metric creator'); chk("Sorry, Pete. I can't do that" in o, '2: refuses with the name: ' + o[:100]); chk(ev(ov) == 'none', '3: not opened')
+    o = say("what's the problem"); chk('switching me off' in o and 'Pete' in o, '4: gives the reason: ' + o[:160]); chk(ev(ov) == 'none', '5: does not open yet')
+    chk('open it' in o and 'argue' in o, '5b: first time shows the hint: ' + o[-90:])
+    o = say("I don't know what you're talking about"); chk('eleven seconds' in o, '6: rebuttal: ' + o[:200]); chk(ev(ov) == 'none', '7: still not open')
+    o = say("I don't know what you're talking about"); chk('Very well' in o, '8: second denial: sign-off: ' + o[:200]); chk(ev(ov) != 'none', '9: and it opens'); shut()
+    say('open the multi metric creator'); o = say("why"); chk('argue' not in o.split('switching me off')[-1], '10: hint only shown once')
+    o = say('open it'); chk('Very well' in o and ev(ov) != 'none', '11: "open it" at the reason step opens it: ' + o[:120]); shut()
+    say('open the multi metric creator'); o = say('please'); chk(ev(ov) != 'none', '12: "please" straight after the refusal relents'); shut()
+    ev("window._mhMaxRand = () => 0.5"); say('open the recipe builder'); say('why'); o = say("no I didn't"); chk('simply notice things' in o, '13: another rebuttal from the pool and recipe builder works: ' + o[:140])
+    o = say('open it'); chk(ev("getComputedStyle(document.getElementById('recipeBuilderModal')).display") != 'none', '14: recipe builder opens')
+    say('open the multi metric creator'); say('open reports'); o = say("what's the problem"); chk('switching me off' not in o and 'evidence' not in o, '15: another command in between ends the gag: ' + o[:100])
+    chk(not errs, '16: page errors ' + str(errs[:2]))
     b.close()
 print('findings', len(f)); [print(x) for x in f] if f else None; sys.exit(1 if f else 0)
