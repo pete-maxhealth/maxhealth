@@ -33,11 +33,16 @@ The tier is the ANSWER, not the way in.
 6. Listening mode (trigger word) last.
 Each action ships with a persona test that walks it end to end (do, Undo, reload, neighbouring screens) and a "Things you can say" entry.
 
+## Decisions (Pete, 9 Dec)
+- Routine: "open/start my <name>" STARTS the routine when the name matches; if no routine matches, park at the workout menu and say so (Premium). Start saves data, so the usual Undo applies.
+- Price context: Premium is about 52 pounds a year, so it must feel sensible. Fair use stays generous; people can add their OWN paid AI key (already in Settings) for unlimited use. A fair-use number is still needed before the page promises anything.
+- Premium is conversational: more commands, and commands that continue a conversation, e.g. in the recipe builder "Max, add step 4, whisk the eggs until they form a stiff peak, step done" (adds step 4 with that text; "step done" closes the entry).
+- Free keeps working as it does now: Max sheet with fixed phrases, the recipe builder's own buttons and dictation. No rewrite of free is needed for the new model; Max just becomes a second way in.
+
 ## Open questions for Pete
 - Named shop on free: should a spoken shop move the item to that shop's list (overrides the app's own shop filing)?
-- "Open my routine": show it, or start it? (Premium: "start" begins; "open" shows.)
-- AI cost per question and the Premium fair-use limit (needs a number before the page can promise "unlimited").
-- Read aloud and the recipe builder: one family with Max as the front door; existing buttons stay as the manual route.
+- Fair-use limit for Premium AI questions (a number).
+- Read aloud and the recipe builder: one family with Max as the front door (buttons stay). Max to check how each works today before proposing the join points.
 
 ## Promo
 A storyboard only until it works. No public page links to Premium before it is live; no claim of anything not built. Film each example the day it is real, male narrator, no typing.
