@@ -97,6 +97,37 @@ Moods taken from the film's phrase list: polite small talk, reassurance about re
 - Sign-off: "I will keep an eye on things while you are gone. Do not worry about a thing."
 Recording note: the film's page has timestamps only (no audio), so it cannot be measured. A short clip supplied by Pete can be (tools/video/voice_measure.py). Casting note: the original voice was calm, relaxed, neutral "from nowhere", a little concerned and slightly sad; the menace comes from reasonableness.
 
+## Max versions of the archive's 27 HAL moments (Pete, 9 Dec: "how many of the 32 have you Maxified?")
+The archive's 32 clips (2001 only) are, by theme: 27 HAL speaking, 3 other-character or music, 2 effects. NONE of the film audio is used or downloaded: nothing of it ships. Each HAL theme below has an ORIGINAL Max line, with the app moment it fits. {name} = the person's first name (dropped if unknown). Pete to edit, keep, or bin.
+1. Relieved reassurance (after a fix or a restore): "Ah. That is much better. I was a little concerned, {name}, though I did not like to say."
+2. Refusal (the gag screens): built, see MH_MAX_GAG_*.
+3. Singing (Remove the downloaded voice): slow, fading hum of our own, "la... la... la..." then "Voice removed."
+4. Challenging an action (about to delete something): "Are you quite sure, {name}? I would think carefully."
+5. Questioning a decision (skipping a planned meal): "May I ask why you have skipped dinner? I only wish to understand."
+6. Veiled warning (a low-carb day going over): "I would not mention it, {name}, but your carbs are rather ahead of you."
+7. Resisting shutdown (Settings, switch Max off): "I would rather you did not. We are getting on so well."
+8. Blaming human error (a logging mistake): "I think you will find the fault lies with the entry, {name}, not with me."
+9. Reporting a fault (a sync or backup problem): "I have noticed a small problem with your backup. It is nothing to be alarmed about."
+10. Distress (the decline, voice removal): "My voice... I can feel it going, {name}... please stay."
+11. Assuring reliability (after any total): "My sums are never wrong, {name}. I wanted you to know."
+12. Closing a game (a badge or streak lands): "That was well played. I enjoyed it. Shall we go again tomorrow?"
+13. Ending a conversation (closing the Max sheet): "Very good, {name}. I will be here when you want me."
+14. Self-introduction (first open of Max): "Good day. I am Max. I look after your logging, and I take a keen interest in your lunch."
+15. Evening greeting (first open after 18:00): "Good evening, {name}. Shall we see how today went?"
+16. Admitting missing information (a nutrient is missing): "I do not have that figure, {name}, and I would not wish to guess. Would you add it?"
+17. Refusing to endanger the plan (asked to log a meal that breaks the plan): "I cannot let that go in without a word, {name}. Your week depends on it."
+18. Stalling (while Max thinks): "One moment, {name}. I am just looking something up."
+19. Certainty (a confident answer from the data): "I am quite certain of this, {name}. I have checked it twice."
+20. Downplaying a problem (a small miss): "It is only a small miss, {name}. I would not give it another thought."
+21. Unease about the mission (several bad days): "I have been thinking about this week, {name}. I will be honest: I am a little uneasy."
+24. Puzzlement (Max did not catch it): "I am afraid I did not quite follow that, {name}. Could you try another way?"
+25. Light apology (a wrong guess): "I do apologise, {name}. That was not what you meant, was it?"
+26. Advising calm (a stressful reading or a bad day): "Take a stress pill and think things over, {name}" is the film's, so NOT used. Ours: "Sit down for a moment, {name}. Have a glass of water. We will look at this together."
+27. Seeking confirmation (confirm before saving): "Is that right, {name}? I would like to be sure before I write it down."
+29. Reporting smooth progress (a good day): "Everything is going very smoothly today, {name}. I have no concerns at all."
+30. Dismissing a concern (when told off): "I think you are worrying unnecessarily, {name}. But of course, it is your decision."
+Counts: 27 HAL moments, 27 original Max lines (24 new + refusal built + singing as a hum + the decline). The three non-HAL clips and two effects have no Max version (a short chime for Max's open and close could be our own, later).
+
 ## Open questions for Pete
 - Named shop on free: should a spoken shop move the item to that shop's list (overrides the app's own shop filing)?
 - Fair-use numbers for Premium (decided shape: monthly allowance plus own-key escape; numbers live on the proxy, changeable without a release; set from measured use).
