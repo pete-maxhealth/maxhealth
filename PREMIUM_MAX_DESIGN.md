@@ -50,6 +50,12 @@ Each action ships with a persona test that walks it end to end (do, Undo, reload
 - If that fails: in-app opt-in download of Kokoro as a Premium extra (about 90 MB, phone voice as fallback; cannot be tested from the sandbox, which cannot reach the model host).
 - Gemini voices (already used in the videos) could be a Premium option through the person's OWN key (online, per-use cost). Kokoro can also be generated in the workspace as a free backup for video narration; Gemini stays the main video voice.
 
+## Max's own voice (Pete, 9 Dec: "one decent male and one decent female voice for you, Hal-like")
+- Two choices in Settings: a calm, slow, Hal-like MALE and one FEMALE (Emma, from Kokoro, is the female pick so far).
+- Male candidates: Gemini Enceladus / Umbriel / Charon from tools/video/gemini_voice_trial.py (Pete has not run it yet); Kokoro George / Lewis / Daniel already sent as samples.
+- Free Max: pre-recorded clips for the fixed lines (small, works offline, no model), English first. Premium Max: answers read aloud by Emma (downloaded Kokoro) or by Gemini through the person's own key.
+- Max is silent today; the speaking part is a separate release once the voice is chosen.
+
 ## Open questions for Pete
 - Named shop on free: should a spoken shop move the item to that shop's list (overrides the app's own shop filing)?
 - Fair-use limit for Premium AI questions (a number).
