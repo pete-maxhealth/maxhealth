@@ -2626,7 +2626,7 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
 
 <div class="app-wrapper">
 <div class="header">
-  <div class="logo" id="appLogo" onclick="triggerDailyInsight()" style="cursor:pointer;user-select:none;display:flex;align-items:center;">
+  <div class="logo" id="appLogo" onclick="mhLogoTap(event)" style="cursor:pointer;user-select:none;display:flex;align-items:center;padding:16px 0;margin-top:-16px;margin-bottom:-16px;">
     <span id="appLogoDefault" style="color:var(--accent);text-shadow:0 0 24px var(--accent-glow);font-size:10px;">MAXED<span>HEALTH</span></span>
     <span id="appLogoBranded" style="display:none;flex-direction:column;line-height:1.2;">
       <img id="appLogoBrandedImg" style="display:block;max-height:26px;max-width:150px;object-fit:contain;">
@@ -7040,7 +7040,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1688'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1689'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -61068,40 +61068,28 @@ async function runAppHealthCheck() {
 // ─── DAILY INSIGHT ───────────────────────────────────────────────────────────
 let _insightActive = false;
 
-// Hidden shortcut (Pete, 8 Dec): press and hold the MaxedHealth logo to jump to Max's two switches (Playful replies, Easter eggs).
-// A normal tap still opens the daily insight. The switches also stay in normal Settings (once found) and Settings search.
-// v3.10.1687: phones (Chrome on Android) cancel the pointer when a long press starts and fire a contextmenu instead, so the hold is
-// taken from EITHER: our own 600 ms timer (a pointercancel no longer stops it; only lifting the finger or moving away does) or the
-// browser's own long-press (contextmenu). A tiny buzz and a wobble of the logo say it registered.
-(function () {
-  let timer = null, fired = false, sx = 0, sy = 0;
-  const onLogo = e => !!(e.target && e.target.closest && e.target.closest('#appLogo'));
-  const clear = () => { if (timer) { clearTimeout(timer); timer = null; } };
-  function fire() {
-    if (fired) return; fired = true; clear();
-    try { if (navigator.vibrate) navigator.vibrate(35); } catch (_) {}
-    try { const l = document.getElementById('appLogo'); if (l) { l.style.transform = 'scale(1.15) rotate(-3deg)'; setTimeout(() => { l.style.transform = ''; }, 250); } } catch (_) {}
-    try { const ov = document.getElementById('insightOverlay'); if (ov && typeof dismissInsight === 'function') dismissInsight(); } catch (_) {}
-    try { localStorage.setItem('mh_max_found', '1'); mhMaxTileApply(); } catch (_) {}
-    try { siteSearchOpenSettings('set-max', 'manage', 'settings', ''); } catch (_) {}
-  }
-  document.addEventListener('pointerdown', e => { if (!onLogo(e)) return; fired = false; clear(); sx = e.clientX; sy = e.clientY; timer = setTimeout(fire, 600); }, true);
-  document.addEventListener('pointermove', e => { if (timer && Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 24) clear(); }, true);
-  document.addEventListener('pointerup', () => { clear(); }, true);
-  document.addEventListener('contextmenu', e => { if (!onLogo(e)) return; e.preventDefault(); fire(); }, true);
-  document.addEventListener('click', e => { if (fired && onLogo(e)) { e.stopImmediatePropagation(); e.preventDefault(); fired = false; } }, true);
-  // v3.10.1688: three quick taps on the logo (within 1.2 s) do the same. The insight card's overlay covers the logo after the first tap,
-  // so taps are counted by where they land (inside the logo's box), not by what they hit.
-  let taps = [];
-  document.addEventListener('click', e => {
-    const l = document.getElementById('appLogo'); if (!l || e.clientX === undefined) return;
-    const r = l.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) { taps = []; return; }
-    const now = Date.now(); taps = taps.filter(t => now - t < 1200); taps.push(now);
-    if (taps.length >= 3) { taps = []; e.stopImmediatePropagation(); e.preventDefault(); fired = false; fire(); fired = false; }
-  }, true);
-  try { const l = document.getElementById('appLogo'); if (l) { l.style.webkitTouchCallout = 'none'; l.style.webkitUserSelect = 'none'; l.style.touchAction = 'manipulation'; l.style.transition = 'transform 0.2s'; } } catch (_) {}
-  try { mhMaxTileApply(); } catch (_) {}
-})();
+// Hidden shortcut (Pete, 8 Dec, final form): the MaxedHealth wordmark has two halves. Tap MAXED for the quote (the daily insight, as always);
+// tap HEALTH for Max's two switches. (Press-and-hold and triple-tap, tried in v3.10.1687/1688, did not work on Pete's phone and are gone.)
+// The switches also stay in Settings and Settings search once found, so nothing is reachable only from here.
+function mhMaxFound() {
+  try { if (navigator.vibrate) navigator.vibrate(35); } catch (_) {}
+  try { const ov = document.getElementById('insightOverlay'); if (ov && typeof dismissInsight === 'function') dismissInsight(); } catch (_) {}
+  try { localStorage.setItem('mh_max_found', '1'); mhMaxTileApply(); } catch (_) {}
+  try { siteSearchOpenSettings('set-max', 'manage', 'settings', ''); } catch (_) {}
+  // the search scroll lands on the card and leaves its heading under the top bar: centre it once that scroll has finished, and say "you found it"
+  setTimeout(() => {
+    try { const t = document.getElementById('title-set-max'); if (t) t.scrollIntoView({ block: 'center', behavior: 'instant' }); } catch (_) {}
+    try { showToast('\u{1F95A} You found Max\'s hidden switches. Tick them to switch the jokes on.'); } catch (_) {}
+  }, 1400);
+}
+function mhLogoTap(e) {
+  try {
+    const h = document.querySelector('#appLogoDefault > span');
+    if (h && e && e.clientX !== undefined && h.offsetParent !== null) { const r = h.getBoundingClientRect(); if (e.clientX >= r.left - 3) { mhMaxFound(); return; } }
+  } catch (_) {}
+  triggerDailyInsight();
+}
+try { mhMaxTileApply(); } catch (_) {}
 function triggerDailyInsight() {
   if (_insightActive) { dismissInsight(); return; }
   _insightActive = true;
