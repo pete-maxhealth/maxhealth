@@ -9,7 +9,7 @@ STUB = """export class KokoroTTS { static async from_pretrained(id, o) { o.progr
 with fresh_server() as root, sync_playwright() as pw:
     b = pw.chromium.launch(); errs = []
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block'); pg = ctx.new_page(); ev = pg.evaluate
-    pg.route('**/kokoro-js@1.2.1/**', lambda r: r.fulfill(status=200, content_type='application/javascript', headers={'access-control-allow-origin': '*'}, body=STUB))
+    pg.route('**/kokoro-js@1.2.1/dist/kokoro.web.js', lambda r: r.fulfill(status=200, content_type='application/javascript', headers={'access-control-allow-origin': '*'}, body=STUB))
     pg.on('pageerror', lambda e: errs.append(str(e)[:150])); pg.on('dialog', lambda d: d.accept())
     pg.goto('http://localhost:5757/?demo=alex'); pg.wait_for_timeout(3000)
     ev("var d=document.getElementById('mhVoiceCard'); if(d) d.remove(); mhVoiceCard()")
