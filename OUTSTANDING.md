@@ -1,6 +1,7 @@
 # Outstanding work (kept by Max; tick and delete as cleared). Last updated 4 Dec 2026.
 
 ## 9 Dec 2026 evening
+- [ ] 9 Dec: translations for 'Day / time', 'Change the day or time' (v3.10.1712) in the next language batch.
 - [ ] Before Premium launch: add an email alert on the Anthropic spend limit (e.g. $10 of the $20 monthly limit; Console, Spending, Spend limits) and review the $20 limit. Checked 9 Dec: limit $20/month, $0.97 spent, no alerts set, last-24h usage tiny. Plus build the proxy-side caps and monthly allowances (PREMIUM_MAX_DESIGN.md, "Cost and fair use").
 - [ ] 9 Dec (Pete): Ask AI box hidden for Premium (Max replaces it); build with Premium Max.
 - [ ] 9 Dec: large-text pass v3.10.1705 shipped; p688 still flags the Reports Ask AI textarea (probably a measuring quirk) and one narrow saved-queries row. Look at them rendered, then decide.

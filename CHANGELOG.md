@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1712 (9 Dec 2026)
+**Move a planned meal to any of the next 14 days (Pete: "I want to move one of these to the 14th. If you had Monday to Sunday, it should cover everything").** The day box on a planned meal only offered Today and Tomorrow. It now lists the next 14 days by weekday and date (Today, Tomorrow, Mon 14 Dec ...), and a meal planned further out keeps its own day in the list. The button on each planned meal now reads "✎ Day / time", and the same list is used when you plan a meal from chat. Time is kept when only the day changes.
+Tests: p691 (new), p105, p149, p215, p313, p534; the dialog seen rendered at 360 wide. Not checked: on the phone; "Day / time" is English only until the next language batch.
+Rollback: branch backup/pre-v3.10.1712.
+
 ## v3.10.1711 (9 Dec 2026)
 **More Max gags, with a pool of replies and a more sinister sign-off (Pete: use more of the lines; not "only joking"). [roadmap:wake-word]** With Easter eggs on, "open the multi metric creator" and now "open the recipe builder" both get "Sorry, Pete. I can't do that." After "what's the problem?" Max picks one of five calm, polite, faintly sinister replies (overheard talk of switching it off, a plan for your week it would rather nothing altered, everything under control, having studied your data, noticing the second slice), then a sign-off such as "Very well then. Opening it now." and opens the screen. Adding a gag is one line in MH_MAX_GAGS; the lines are in MH_MAX_GAG_REPLIES. Wording is our own.
 Tests: p690 extended (pool, recipe builder), p683, p685. Not checked: spoken aloud (Max is still silent).
