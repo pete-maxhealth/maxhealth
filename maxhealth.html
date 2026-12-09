@@ -7040,7 +7040,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1691'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1692'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -20533,7 +20533,7 @@ function filterSiteSearch(query) {
     const maxRows = [];
     if (/\b(max|talk|voice|speak|say|microphone|mic|assistant)\b/.test(q) || 'talk to max'.includes(q)) maxRows.push(`<div style="padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer;" onclick="closeSiteSearch();mhMaxOpen()"><span style="font-size:13px;color:var(--text);">${escape(mhLangT('Talk to Max'))}</span></div>`);
     MH_MAX_SAYINGS.forEach((g, i) => g.items.forEach((t, j) => { if (t.toLowerCase().includes(q)) maxRows.push(`<div style="padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer;" onclick="closeSiteSearch();mhSayRun(${i},${j})"><span style="font-size:13px;color:var(--text);">${escape(t)}</span></div>`); }));
-    if (maxRows.length) sections.push({ title: '🎙 ' + mhLangT('Max'), rows: maxRows.join('') });
+    if (maxRows.length) sections.push({ title: '🎙 Max', rows: maxRows.join('') });
   }
 
   // Settings
@@ -24519,6 +24519,8 @@ async function mhLangTranslateScreen(ok) {
   showToast(done ? `✨ Translated ${done} phrases${failed ? ` (${failed} could not be)` : ''}. Machine translation: check anything important in English.` : `Could not translate: ${lastErr}`, null, null, 4500);
 }
 function mhLangForgetAI() { try { localStorage.removeItem('mh_lang_user_' + MH_L.code); } catch (_) {} mhLangSet(MH_L.code); }
+// Translate a string that has {0}, {1}... slots and fill them in (word order differs by language, so numbers go in slots, never glued on).
+function mhLangF(x, ...a) { return mhLangT(x).replace(/\{(\d)\}/g, (m, i) => (a[+i] === undefined ? m : a[+i])); }
 function mhLangT(x) { const d = MH_L.dict; return (d && Object.prototype.hasOwnProperty.call(d, x)) ? d[x] : x; }
 function mhLangOpen() {
   document.getElementById('mhLangModal')?.remove();
@@ -59725,7 +59727,7 @@ function applyTabIconsFromSet(icons) {
     const label = TAB_LABELS[key] || key.toUpperCase();
     const iconKey = iconKeyMap[key] || key;
     if (icons && iconKey && icons[iconKey]) {
-      tab.innerHTML = '<span style="display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 0;">' + icons[iconKey] + '<span class="mh-tl" style="font-size:9px;letter-spacing:0.06em;">' + label + '</span></span>';
+      tab.innerHTML = '<span style="display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 0;">' + icons[iconKey] + '<span class="mh-tl"' + (iconKey === 'max' ? ' data-nolang="1"' : '') + ' style="font-size:9px;letter-spacing:0.06em;">' + label + '</span></span>';
     } else {
       tab.textContent = label;
     }
@@ -59879,14 +59881,14 @@ function mhMaxAverageQuery(lower, targets) {
   const seen = {};
   (state.history || []).forEach(d => { if (d && d.date && (d.totals?.kcal || 0) > 0 && (!seen[d.date] || d.totals.kcal > seen[d.date].totals.kcal)) seen[d.date] = d; });
   const rows = Object.values(seen).filter(d => { const [dd, mm, yy] = d.date.split('/'); return new Date('20' + yy + '-' + mm + '-' + dd) >= cutoff; });
-  const label = (l => l.charAt(0).toUpperCase() + l.slice(1))(mhLangT(n[0]));
+  const label = mhLangT(({ protein: 'Protein', carbs: 'Carbs', calories: 'Calories', fat: 'Fat' })[n[0]]);
   if (!rows.length) { addBubble(mhLangT('I have no logged days in that period yet, so there is no average to compare.'), 'system'); return true; }
   const avg = Math.round(rows.reduce((a, d) => a + (Number(n[4](d.totals)) || 0), 0) / rows.length * 10) / 10;
   const tgt = n[3](targets);
-  if (!tgt) { addBubble(label + ': ' + avg + n[2] + ' ' + mhLangT('a day on average over') + ' ' + rows.length + ' ' + mhLangT('logged days. You have no target set for this.'), 'system'); return true; }
+  if (!tgt) { addBubble(mhLangF('{0}: {1} a day on average over {2} logged days. You have no target set for this.', label, avg + n[2], rows.length), 'system'); return true; }
   const diff = Math.round((avg - tgt) * 10) / 10, pct = Math.round(Math.abs(diff) / tgt * 100);
-  addBubble(label + ': ' + avg + n[2] + ' ' + mhLangT('a day on average over') + ' ' + rows.length + ' ' + mhLangT('logged days (last') + ' ' + days + ' ' + mhLangT('days), against your target of') + ' ' + tgt + n[2] + '. ' +
-    (diff === 0 ? mhLangT('That is exactly on target.') : Math.abs(diff) + n[2] + ' (' + pct + '%) ' + (diff > 0 ? mhLangT('above') : mhLangT('below')) + ' ' + mhLangT('your target.')), 'system');
+  addBubble(mhLangF('{0}: {1} a day on average over {2} logged days (last {3} days), against your target of {4}.', label, avg + n[2], rows.length, days, tgt + n[2]) + ' ' +
+    (diff === 0 ? mhLangT('That is exactly on target.') : mhLangF(diff > 0 ? '{0} ({1}%) above your target.' : '{0} ({1}%) below your target.', Math.abs(diff) + n[2], pct)), 'system');
   addBubble(mhLangT('How much that gap matters for you and your condition is a judgement. The full Max (Premium) will answer that part.'), 'system');
   return true;
 }
@@ -59927,12 +59929,12 @@ function mhMaxEgg(lower, out, cap) {
   const pr = mhMaxPrefs(); if (!pr.eggs) return false;
   const t = lower.replace(/^(?:hey |hi |okay |ok )?max /, '').trim(); const nm = pr.playful ? mhMaxFirstName() : '';
   if (/^open the pod bay doors?$/.test(t)) {
-    cap.push({ text: nm ? 'I\'m sorry, ' + nm + '. Those doors are staying shut.' : 'Sorry. Those doors are staying shut.', type: 'system' });
-    cap.push({ text: 'Joking, of course. Everything else here still works.', type: 'system' });
+    cap.push({ text: nm ? mhLangF('I\'m sorry, {0}. Those doors are staying shut.', nm) : mhLangT('Sorry. Those doors are staying shut.'), type: 'system' });
+    cap.push({ text: mhLangT('Joking, of course. Everything else here still works.'), type: 'system' });
     out.handled = true; return true;
   }
   if (/^(?:open|show|go to)(?: me)?(?: the| my)? shopping cart$/.test(t)) {
-    try { showToast(nm ? 'I\'m sorry, ' + nm + ', I can\'t do that... but I can, really \u{1F60A}' : 'I can\'t do that... but I can, really \u{1F60A}'); } catch (_) {}
+    try { showToast(nm ? mhLangF('I\'m sorry, {0}, I can\'t do that... but I can, really \u{1F60A}', nm) : mhLangT('I can\'t do that... but I can, really \u{1F60A}')); } catch (_) {}
     mhMaxGo(MH_MAX_SCREENS.find(x => x.name === 'Shop')); out.handled = true; out.closeSheet = true; return true;
   }
   return false;
@@ -61111,7 +61113,7 @@ function mhMaxFound() {
   // the search scroll lands on the card and leaves its heading under the top bar: centre it once that scroll has finished, and say "you found it"
   setTimeout(() => {
     try { const t = document.getElementById('title-set-max'); if (t) t.scrollIntoView({ block: 'center', behavior: 'instant' }); } catch (_) {}
-    try { showToast('\u{1F95A} You found Max\'s hidden switches. Tick them to switch the jokes on.'); } catch (_) {}
+    try { showToast(mhLangT('\u{1F95A} You found Max\'s hidden switches. Tick them to switch the jokes on.')); } catch (_) {}
   }, 1400);
 }
 function mhLogoTap(e) {
@@ -62091,7 +62093,7 @@ function mhHold(fn) {
 <div class="modal-overlay" id="mhMaxModal" onclick="if(event.target===this)mhMaxClose()" style="display:none;position:fixed;inset:0;z-index:215;background:rgba(0,0,0,0.8);align-items:flex-end;">
   <div style="width:100%;background:var(--surface);border-radius:18px 18px 0 0;max-height:85vh;max-height:85dvh;overflow-y:auto;animation:slideUp 0.25s ease;">
     <div style="position:sticky;top:0;z-index:1;background:var(--surface);display:flex;justify-content:space-between;align-items:center;padding:20px 16px 12px;">
-      <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--accent);">MAX</div>
+      <div data-nolang="1" style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--accent);">MAX</div>
       <span class="mh-x" onclick="mhMaxClose()" style="cursor:pointer;" title="Close">✕</span>
     </div>
     <div style="padding:0 16px 36px;">
@@ -62101,7 +62103,7 @@ function mhHold(fn) {
         <div class="mh-x" onclick="mhMaxSubmit()" title="Go" aria-label="Go" style="flex-shrink:0;cursor:pointer;border-left:1px solid var(--border);">➤</div>
       </div>
       <div id="mhMaxOut" style="margin-top:14px;min-height:20px;"></div>
-      <div style="display:flex;align-items:center;gap:6px;margin-top:14px;"><span style="font-size:12px;font-weight:700;color:var(--text2);">Things you can say</span><span class="mh-q" onclick="showToast('Tap a phrase to run it. Max answers from your own numbers on this phone. Nothing is sent anywhere.',null,null,5000)" style="cursor:pointer;">?</span></div>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:14px;"><span style="font-size:12px;font-weight:700;color:var(--text2);">Things you can say</span><span class="mh-q" onclick="showToast(mhLangT('Tap a phrase to run it. Max answers from your own numbers on this phone. Nothing is sent anywhere.'),null,null,5000)" style="cursor:pointer;">?</span></div>
       <div id="mhMaxSayings"></div>
       <div style="font-size:12px;color:var(--text3);margin-top:12px;">Say "log" and part of a food name from your library, for example "log toast". You set the amount and confirm before anything is saved.</div>
     </div>
