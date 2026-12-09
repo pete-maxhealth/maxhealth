@@ -14,7 +14,8 @@ STYLE = "Say the following as a calm, quiet, polite computer: a soft, even, unhu
 # FIRM lines are said with more force: Pete 9 Dec, 'the last one is more forcefully said'. Same voice, same box; only the delivery changes.
 FIRM = set()   # (hear3 was firm for a while: a misreading. The firm, word-by-word line is Pete's own third ask, not Max's answer.)
 STYLE_FIRM = STYLE.replace('Never raise your voice and never sound emotional or warm: ', 'This line is said more forcefully than the rest: firm, clipped and decisive, a little louder, each word cleanly separated, like a machine confirming something it is certain of, still never warm or emotional: ')
-if os.environ.get('MAXVOICE_MENACE') == '2':     # Pete 9 Dec: 'not got that edgy, menacing undertone'. A stronger line of intent; goes with MAXVOICE_MELLOW=1 for a mellow surface.
+# DEFAULTS since 9 Dec (Pete: "we'll go with it as is"): mellow + the stronger menace, i.e. frank_d_mellow_menace. MAXVOICE_MELLOW=0 / MAXVOICE_MENACE=0 turn them off.
+if os.environ.get('MAXVOICE_MENACE', '2') == '2':     # Pete 9 Dec: 'not got that edgy, menacing undertone'. A stronger line of intent; goes with MAXVOICE_MELLOW=1 for a mellow surface.
     STYLE = STYLE.replace('Never raise your voice', 'Under the soft, mellow surface there is an edgy, cold undertone of menace: a velvet-wrapped threat, calm, patient and almost kindly, yet every phrase lands like a quiet warning that you are being watched and will not be allowed to get your way. Never raise your voice', 1)
 if os.environ.get('MAXVOICE_MENACE') == '1':     # Pete 9 Dec: 'the box_strong take is closest, just not as sinister or menacing'. Same delivery, with one added sentence of intent; off by default.
     STYLE = STYLE.replace('Never raise your voice', 'Beneath the perfect politeness there is a cold, quiet menace, a calm certainty that you will not be argued with, every sentence a gentle threat. Never raise your voice',1)
@@ -22,7 +23,7 @@ if os.environ.get('MAXVOICE_ACCENT') == 'hint':      # Pete 9 Dec: the full Engl
     STYLE = STYLE.replace("a bland, neutral mid-Atlantic accent (not strongly British or American)", "a bland, neutral mid-Atlantic accent with just a faint hint of English in the vowels", 1)
 if os.environ.get('MAXVOICE_ACCENT') == 'more':      # Pete 9 Dec: frank_c_mellow_hint, 'slightly more English': between the hint and the full English accent.
     STYLE = STYLE.replace("a bland, neutral mid-Atlantic accent (not strongly British or American)", "a bland, neutral accent that leans noticeably English, soft southern English vowels and clipped consonants, but not posh", 1)
-if os.environ.get('MAXVOICE_MELLOW') == '1':         # Pete 9 Dec: 'a touch more mellow in tone'
+if os.environ.get('MAXVOICE_MELLOW', '1') == '1':         # Pete 9 Dec: 'a touch more mellow in tone'
     STYLE = STYLE.replace('Never raise your voice', 'A touch more mellow and relaxed in tone, smooth and rounded rather than crisp, with the same slow, soft, even delivery. Never raise your voice', 1)
 TAG = os.environ.get('MAXVOICE_TAG', '')              # adds _<tag> to the file names, so several versions of a line can sit side by side
 if os.environ.get('MAXVOICE_ACCENT') == 'english':   # Pete 9 Dec: 'try it in a more English accent; tone, speed and softness are good'. Only the accent sentence changes.
