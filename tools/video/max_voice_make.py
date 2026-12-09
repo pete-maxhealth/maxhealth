@@ -20,6 +20,8 @@ if os.environ.get('MAXVOICE_MENACE') == '1':     # Pete 9 Dec: 'the box_strong t
     STYLE = STYLE.replace('Never raise your voice', 'Beneath the perfect politeness there is a cold, quiet menace, a calm certainty that you will not be argued with, every sentence a gentle threat. Never raise your voice',1)
 if os.environ.get('MAXVOICE_ACCENT') == 'hint':      # Pete 9 Dec: the full English accent was 'nothing like' box_strong: keep the approved voice and add only a trace.
     STYLE = STYLE.replace("a bland, neutral mid-Atlantic accent (not strongly British or American)", "a bland, neutral mid-Atlantic accent with just a faint hint of English in the vowels", 1)
+if os.environ.get('MAXVOICE_ACCENT') == 'more':      # Pete 9 Dec: frank_c_mellow_hint, 'slightly more English': between the hint and the full English accent.
+    STYLE = STYLE.replace("a bland, neutral mid-Atlantic accent (not strongly British or American)", "a bland, neutral accent that leans noticeably English, soft southern English vowels and clipped consonants, but not posh", 1)
 if os.environ.get('MAXVOICE_MELLOW') == '1':         # Pete 9 Dec: 'a touch more mellow in tone'
     STYLE = STYLE.replace('Never raise your voice', 'A touch more mellow and relaxed in tone, smooth and rounded rather than crisp, with the same slow, soft, even delivery. Never raise your voice', 1)
 TAG = os.environ.get('MAXVOICE_TAG', '')              # adds _<tag> to the file names, so several versions of a line can sit side by side
