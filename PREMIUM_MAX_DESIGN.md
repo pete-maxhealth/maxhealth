@@ -66,12 +66,13 @@ DECISION:
 - Escape hatch: use your own API key for unlimited use.
 - Cheaper model for routine Max answers, the larger one for reports. Send a trimmed history (about 90 days) unless the question needs more. Web search only when asked, never automatic.
 - Web search in Max: trial it on the GBM research digest first (an in-app attempt was unreliable before). Until then the copy-the-prompt route stays, and Ask AI explains that (v3.10.1706).
-- Ask AI box: stays for free (Max hands open questions to it). Whether it is retired on Premium once Max does everything is still open.
+- Ask AI box: stays for free (Max hands open questions to it). DECIDED (Pete, 9 Dec): it does NOT show for Premium users; Max replaces it.
+- Web search allowance on Premium is deliberately lower than the plain-question allowance (agreed).
+- The allowance figures are SERVER-SIDE settings on the proxy (Worker), not baked into the app or the Android launcher, so they can be changed any time without an app release and watched as real use comes in. The app asks the proxy for the current figures and shows what is left.
 
 ## Open questions for Pete
 - Named shop on free: should a spoken shop move the item to that shop's list (overrides the app's own shop filing)?
-- Fair-use numbers for Premium (decided shape: monthly allowance plus own-key escape; numbers to be set from measured use).
-- Retire the Reports Ask AI box on Premium once Max replaces it?
+- Fair-use numbers for Premium (decided shape: monthly allowance plus own-key escape; numbers live on the proxy, changeable without a release; set from measured use).
 - Read aloud and the recipe builder: one family with Max as the front door (buttons stay). Join points surveyed above; no change to either screen needed to start.
 
 ## Promo
