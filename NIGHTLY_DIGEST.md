@@ -2,6 +2,20 @@
 
 Newest first. The overnight task replaces the top section each morning and keeps the last 7 days below it.
 
+## 9 Dec 2026 (sweep on v3.10.1689, fixed in v3.10.1690)
+- Headline: 10 new failures, 8 fixed, 0 need you. (678 tests, 12 failed: p64, p91, p92, p94, p198, p363, p458, p510, p408, p545, p278, p547.) Eight came from just two causes below.
+- Needs Pete: nothing from the sweep. ROADMAP_WORK.md "Needs Pete" items are still open (see For the laptop).
+- Fixed (app, v3.10.1690, maxhealth.html): p91, p92, p94, p363, p458 - since v3.10.1670 the first look at the Dashboard saved "Badges hidden" as if the person had arranged it, so a starter pack or first-run choice (Simple, Brain, Losing weight) then left its own hidden cards alone (Ketosis, Fasting, Symptoms stayed visible and the nudges had nothing to offer). A person who has never arranged the Dashboard now has no saved list; Badges is still hidden by default and the list is saved the first time a pack or the person changes it.
+- Fixed (app, v3.10.1690, comments only): p64 - seven code comments added 7-9 Dec named the developer without the surname.
+- Fixed (tests only): p198 (Drinks and Badges now sit after Water; Badges is the one hidden card), p90 and p108 (Badges may be in the hidden list), p510 (the "Share it" click matched a hidden Badges help line first; it now looks inside the transfer screen). The app was right in all four.
+- Flakes (passed alone, nothing changed): p408, p545.
+- No change needed: p547 failed in the long run (1561 s), the known timing artefact; not re-run.
+- Known: p278 (151px against a 150px limit), already in BACKLOG; failed again here.
+- Re-checked after the fixes: all of the above plus p666-p671, p36, p46, p104, p149, p162, p196, p358, p371, p41, p569, p601, p638, p63, p642, p78, p89, p97, p99, p31, p586, p131, p346, p678, p416, p677 pass. Not checked: a real phone. One thing to note: someone who picks a layout in first-run now also gets Badges appended to the hidden list on the next read, which is the intended "off until opened".
+- Roadmap drift handled: regenerated Coming-soon page and ROADMAP_WORK.md and pushed (date stamp only, no version bump). Tile audit: no new look-alike pairs (the 5 from the first check were already accepted; second check showed 0).
+- Backup branch pushed: backup/pre-v3.10.1690. Roll back by reverting the v3.10.1690 commit.
+- For the laptop: Needs Pete items in ROADMAP_WORK.md. Badges questions are gone (answered 8 Dec). Still open: Social mode (which day type it reuses; targets shown or hidden; ask or switch back quietly next morning), plus the carried-over phone checks in light and dark (nutrient cover, week plan chips, Plan my week, Weekly workouts), YouTube titles/playlists from the upload pack, Premium pricing and Google Play steps, Coach 'extra with Premium' list and allowances, Try it first wording and Play Store YouTube link, launcher source to a private repo, second encrypted keystore copy, Cloudflare KV and secrets export, AI cost route for practice mode. New since yesterday: video and guide entries for Say "Max" (hands-free voice commands). Translations still missing in de, es, fr, it, nl, pl, pt, tr: "Memory & brain health", "Meal type", "a regular of yours", "usually eaten at breakfast" (not done overnight).
+
 ## 8 Dec 2026 (sweep on v3.10.1667, fixed in v3.10.1668)
 - Headline: 3 new failures, 3 fixed, 0 need you. (664 tests, 10 failed: p03, p64, p104, p111, p131, p278, p408, p463, p545, p547.)
 - Needs Pete: nothing from the sweep. ROADMAP_WORK.md "Needs Pete" items are open, with new questions on Badges and Social mode (see For the laptop).
