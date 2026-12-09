@@ -14,6 +14,8 @@ STYLE = "Say the following as a calm, quiet, polite computer: a soft, even, unhu
 # FIRM lines are said with more force: Pete 9 Dec, 'the last one is more forcefully said'. Same voice, same box; only the delivery changes.
 FIRM = set()   # (hear3 was firm for a while: a misreading. The firm, word-by-word line is Pete's own third ask, not Max's answer.)
 STYLE_FIRM = STYLE.replace('Never raise your voice and never sound emotional or warm: ', 'This line is said more forcefully than the rest: firm, clipped and decisive, a little louder, each word cleanly separated, like a machine confirming something it is certain of, still never warm or emotional: ')
+if os.environ.get('MAXVOICE_MENACE') == '1':     # Pete 9 Dec: 'the box_strong take is closest, just not as sinister or menacing'. Same delivery, with one added sentence of intent; off by default.
+    STYLE = STYLE.replace('Never raise your voice', 'Beneath the perfect politeness there is a cold, quiet menace, a calm certainty that you will not be argued with, every sentence a gentle threat. Never raise your voice',1)
 # hear1 (the first 'do you hear me') is deliberately not recorded: Max says nothing, and the app shows only '...'.
 # key -> the line. {name} is replaced by NAME below; the app cannot say the user's own name until each name has been recorded, so these are Pete's takes for now.
 NAME = 'Pete'
