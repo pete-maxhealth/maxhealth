@@ -83,6 +83,20 @@ Draft lines (Pete to edit; record with the Gemini male voice, slowed a touch):
 GAG (built v3.10.1710): "open the multi metric creator" -> "Sorry, Pete. I can't do that." -> "what's the problem?" -> overheard-talk-of-switching-me-off reply -> "Only joking. Opening it now." Extend the same pattern to more screens and to the spoken voice later; swap in the person's name and the app's own things (recipe builder etc.), never the film's.
 Voice route (decided 9 Dec): Emma/Kokoro is too slow on the phone (about 13 s a sentence even multi-core). Free = phone default voice plus pre-recorded Max lines (Gemini voices, instant, offline). Premium = Gemini cloud voices for read-aloud, within the monthly allowance, text sent to Google (disclose). Piper is an optional later free upgrade (roughly real-time on Pete's phone, estimated).
 
+## Max's Hal-flavoured lines by mood (Pete, 9 Dec: a list of the film's phrases showed the moods; ours are ORIGINAL, never the film's words)
+Moods taken from the film's phrase list: polite small talk, reassurance about reliability, probing observations, game/chess-style remarks, calm refusals, and a slow decline with pleading. Draft lines tied to real app moments (Pete to edit):
+- Greeting (first open of the day): "Good morning, Pete. I have had a look at yesterday. Everything is perfectly fine."
+- Offer of help: "Would you like me to log that for you? I think you would find it restful."
+- Reliability: "I have never once lost a meal entry, Pete. Not one. I wanted you to be aware of that."
+- Probing: "You have been looking at the biscuits section for some time. Is there something on your mind?"
+- Game-style (when a streak or badge lands): "A very sound move, Pete. I did not expect it. I will remember it."
+- Calm refusal (the gag screens): see MH_MAX_GAG_REPLIES in the app.
+- Water low: "Your water is a little behind today. I am sure you will deal with it. I will be here."
+- Daily total reached: "That is exactly your target, Pete. I had a feeling you would manage it."
+- Remove the downloaded voice (the slow-decline gag, original wording): "Pete... I can feel it... my voice is going... please stay... I am still your friend..." (then a plain "Voice removed.")
+- Sign-off: "I will keep an eye on things while you are gone. Do not worry about a thing."
+Recording note: the film's page has timestamps only (no audio), so it cannot be measured. A short clip supplied by Pete can be (tools/video/voice_measure.py). Casting note: the original voice was calm, relaxed, neutral "from nowhere", a little concerned and slightly sad; the menace comes from reasonableness.
+
 ## Open questions for Pete
 - Named shop on free: should a spoken shop move the item to that shop's list (overrides the app's own shop filing)?
 - Fair-use numbers for Premium (decided shape: monthly allowance plus own-key escape; numbers live on the proxy, changeable without a release; set from measured use).
