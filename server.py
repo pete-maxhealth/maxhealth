@@ -187,6 +187,11 @@ CORS = {
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
 }
+# v3.10.1709: lets the browser run the in-app voice engine on several processor cores (cross-origin isolation). 'credentialless' keeps outside images and fonts loading.
+# Set MH_ISOLATE=0 in the environment to turn it off if it ever causes trouble.
+if os.environ.get('MH_ISOLATE', '1') != '0':
+    CORS['Cross-Origin-Opener-Policy'] = 'same-origin'
+    CORS['Cross-Origin-Embedder-Policy'] = 'credentialless'
 
 # ─── PIPELINE STATE ───────────────────────────────────────────────────────────
 pipeline_lock    = threading.Lock()

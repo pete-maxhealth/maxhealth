@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1709 (9 Dec 2026)
+**Voice engine can use several processor cores (Pete's phone: 15 s per sentence plus 5 s warm-up, one core). [roadmap:wake-word]** server.py now sends two extra headers (Cross-Origin-Opener-Policy same-origin, Cross-Origin-Embedder-Policy credentialless) so the browser can turn on multi-threaded WebAssembly; outside images and fonts still load. Set MH_ISOLATE=0 in the server's environment to switch it off. The status line under Try now ends with "multi-core N" or "1 core" so we can see whether it took effect.
+Tests: p687, p686, p586, p683 with the headers on; page is cross-origin isolated; same console errors as with them off. Not checked: the speed gain (phone only), and outside images/fonts/links on the phone (this workspace has no outside network). server.py changes only take effect after the server restarts.
+Rollback: branch backup/pre-v3.10.1709, or set MH_ISOLATE=0.
+
 ## v3.10.1708 (9 Dec 2026)
 **Downloaded voice: warm-up, and timings in the status line (Pete: it works now, but 12 seconds before it speaks). [roadmap:wake-word]** The first sentence the engine makes is far slower than later ones, so a short throw-away sentence is now made in the background as soon as the voice has loaded. The status line under Try now also shows how long the engine itself took and how long the warm-up took, so we can see whether 12 s was a one-off or every time.
 Tests: p687 re-run. Not checked: the speed on a phone. If every sentence is slow, the next options are a lighter model setting or turning on faster threading (a bigger change to how the app is served).
