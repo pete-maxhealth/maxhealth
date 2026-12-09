@@ -7043,7 +7043,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1707'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1708'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -24489,7 +24489,7 @@ function mhKokoroViaWorker() {
     w.onerror = ev => { try { w.terminate(); } catch (_) {} MH_KOKORO.w = null; reject(new Error('worker: ' + ((ev && ev.message) || 'could not start'))); };
     w.onmessage = ev => { const m = ev.data || {};
       if (m.t === 'prog') mhKokoroProg(m.p);
-      else if (m.t === 'ready') { MH_KOKORO.w = w; MH_KOKORO.tts = { generate: (text, o) => new Promise((res, rej) => { const id = ++MH_KOKORO.n || (MH_KOKORO.n = 1); MH_KOKORO.pend[id] = [res, rej]; MH_KOKORO.log.push({ t: text, v: o.voice, s: o.speed }); w.postMessage({ t: 'gen', id, text, voice: o.voice, speed: o.speed }); }) }; MH_KOKORO.mode = 'worker'; resolve(); }
+      else if (m.t === 'ready') { MH_KOKORO.w = w; MH_KOKORO.tts = { generate: (text, o) => new Promise((res, rej) => { const id = ++MH_KOKORO.n || (MH_KOKORO.n = 1); MH_KOKORO.pend[id] = [res, rej]; MH_KOKORO.log.push({ t: text, v: o.voice, s: o.speed }); const t0 = Date.now(); MH_KOKORO.pend[id] = [x => { MH_KOKORO.genMs = Date.now() - t0; res(x); }, rej]; w.postMessage({ t: 'gen', id, text, voice: o.voice, speed: o.speed }); }) }; MH_KOKORO.mode = 'worker'; resolve(); }
       else if (m.t === 'audio') { const pr = MH_KOKORO.pend[m.id]; delete MH_KOKORO.pend[m.id]; if (pr) pr[0]({ audio: m.audio, sampling_rate: m.sr }); }
       else if (m.t === 'err') { const pr = m.id && MH_KOKORO.pend[m.id]; if (pr) { delete MH_KOKORO.pend[m.id]; pr[1](new Error(m.msg)); } else { try { w.terminate(); } catch (_) {} MH_KOKORO.w = null; reject(new Error(m.msg)); } }
     };
@@ -24507,10 +24507,13 @@ async function mhKokoroLoad(cb) {
       MH_KOKORO.tts = { generate: (text, o) => { MH_KOKORO.log.push({ t: text, v: o.voice, s: o.speed }); return real.generate(text, o); } }; MH_KOKORO.mode = 'main';
     }
     try { localStorage.setItem('mh_kokoro', '1'); } catch (_) {}
+    mhKokoroWarm();
   })().catch(e => { MH_KOKORO.loading = null; throw e; });
   MH_KOKORO._cb = cb || null;
   return MH_KOKORO.loading;
 }
+// Warm-up (v3.10.1708): the first sentence the engine makes is much slower than the rest (Pete: 12 s before the first words), so make one short throw-away sentence as soon as it is loaded, in the background.
+function mhKokoroWarm() { try { const vd = mhKokoroVoice() || MH_KOKORO_VOICES['kokoro:bf_emma'], t0 = Date.now(); MH_KOKORO.tts.generate('Hello.', { voice: vd.id, speed: vd.speed }).then(() => { MH_KOKORO.warmMs = Date.now() - t0; }).catch(() => {}); } catch (_) {} }
 function mhKokoroStop() { MH_KOKORO.token++; try { if (MH_KOKORO.src) MH_KOKORO.src.stop(); } catch (_) {} MH_KOKORO.src = null; }
 async function mhKokoroSpeak(u, fallback) {
   const tok = ++MH_KOKORO.token, vd = mhKokoroVoice() || MH_KOKORO_VOICES['kokoro:bf_emma'], t0 = Date.now(), say = t => { try { if (MH_KOKORO.onStatus) MH_KOKORO.onStatus(t); } catch (_) {} };
@@ -24525,7 +24528,7 @@ async function mhKokoroSpeak(u, fallback) {
     for (let i = 0; i < parts.length; i++) {
       const a = await next; if (tok !== MH_KOKORO.token) return;
       if (i + 1 < parts.length) next = make(i + 1);
-      if (i === 0) say(mhLangF('Playing {0}. First words after {1} s.', vd.name, ((Date.now() - t0) / 1000).toFixed(1)));
+      if (i === 0) say(mhLangF('Playing {0}. First words after {1} s.', vd.name, ((Date.now() - t0) / 1000).toFixed(1)) + (MH_KOKORO.genMs ? ' (engine ' + (MH_KOKORO.genMs / 1000).toFixed(1) + ' s' + (MH_KOKORO.warmMs ? ', warm-up ' + (MH_KOKORO.warmMs / 1000).toFixed(1) + ' s' : '') + ')' : ''));
       const buf = MH_KOKORO.ctx.createBuffer(1, a.audio.length, a.sampling_rate); buf.copyToChannel(a.audio, 0);
       const src = MH_KOKORO.ctx.createBufferSource(); src.buffer = buf; src.connect(MH_KOKORO.ctx.destination); MH_KOKORO.src = src;
       await new Promise(res => { src.onended = res; src.start(); });
