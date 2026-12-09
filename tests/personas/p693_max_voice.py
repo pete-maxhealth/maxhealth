@@ -11,7 +11,7 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("window._pl = []; window.Audio = function(src) { this.src = src; this.play = () => { window._pl.push(src); return Promise.resolve(); }; this.pause = () => {}; }")
     def say(t):
         ev("mhMaxOpen()"); ev(f"document.getElementById('mhMaxInput').value={t!r}; mhMaxSubmit()"); pg.wait_for_timeout(500); return ev("document.getElementById('mhMaxOut').innerText")
-    pl = lambda: ev("window._pl")
+    pl = lambda: [x.split('?')[0] for x in ev("window._pl")]
     ev("localStorage.setItem('mh_max_eggs','1'); localStorage.setItem('mh_max_playful','1'); localStorage.setItem('mh_name','Pete'); window._mhMaxRand = () => 0; window._mhMaxHear = 0")
     say('do you hear me'); say('do you hear me'); say('do you hear me'); chk(pl() == [], '1: voice switch off: nothing plays: ' + str(pl()))
     ev("localStorage.setItem('mh_max_voice','1'); window._mhMaxHear = 0"); say('do you hear me'); say('do you read me'); chk(pl() == [], '2: asks 1 and 2 are silent')
