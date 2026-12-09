@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1706 (9 Dec 2026)
+**Ask AI no longer sends a "use web search" prompt to a model that cannot search (Pete: the GBM trial-watch prompt "didn't work" in Ask AI but was fine in Gemini).** The Reports Ask AI box is the in-app data analyst: no web search, and it attaches your own history. It answered the trial-watch prompt with "I can't search" and a list from memory. It now spots a prompt that asks for web search, sends nothing, copies the prompt to the clipboard and says to paste it into a chat with web search on. The research digest itself is unchanged (it was always meant to be copied out).
+Tests: p689 (new). Not checked: translations of the new sentence (shows in English until added); on the phone.
+Rollback: branch backup/pre-v3.10.1706.
+
 ## v3.10.1705 (9 Dec 2026)
 **Large text no longer pushes the bottom of the screen off the phone (accessibility pass).** At the biggest in-app text size the whole app box was 20% taller than the screen, so the bottom of every screen and sheet could not be reached. The box and the Add food/drink sheet now divide their height by the zoom. Also fixed at large text: Library rows squeezing item names into a sliver and pushing the 📦 button off the side, the On/Off pair in Manage running off the edge, the Drill 7D/30D/90D/All pills, and Saved Queries rows. New test p688 repeats the reachability sweep at the largest text size.
 Tests: p688 (new), p586 re-run. Not checked: a real phone with TalkBack; one Reports textarea is flagged by p688 as a measuring quirk, not a visible fault.
