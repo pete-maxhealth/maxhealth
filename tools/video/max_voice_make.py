@@ -16,6 +16,9 @@ FIRM = set()   # (hear3 was firm for a while: a misreading. The firm, word-by-wo
 STYLE_FIRM = STYLE.replace('Never raise your voice and never sound emotional or warm: ', 'This line is said more forcefully than the rest: firm, clipped and decisive, a little louder, each word cleanly separated, like a machine confirming something it is certain of, still never warm or emotional: ')
 if os.environ.get('MAXVOICE_MENACE') == '1':     # Pete 9 Dec: 'the box_strong take is closest, just not as sinister or menacing'. Same delivery, with one added sentence of intent; off by default.
     STYLE = STYLE.replace('Never raise your voice', 'Beneath the perfect politeness there is a cold, quiet menace, a calm certainty that you will not be argued with, every sentence a gentle threat. Never raise your voice',1)
+if os.environ.get('MAXVOICE_ACCENT') == 'english':   # Pete 9 Dec: 'try it in a more English accent; tone, speed and softness are good'. Only the accent sentence changes.
+    STYLE = STYLE.replace("a bland, neutral mid-Atlantic accent (not strongly British or American)", "a soft, refined, understated English accent (British, southern, quietly well-spoken, never comic or theatrical)", 1)
+WARM = os.environ.get('MAXVOICE_WARM', '1') == '1'   # 'menace1 c': the approved sound plus a little low-end warmth (ffmpeg, if the phone has it)
 # hear1 (the first 'do you hear me') is deliberately not recorded: Max says nothing, and the app shows only '...'.
 # key -> the line. {name} is replaced by NAME below; the app cannot say the user's own name until each name has been recorded, so these are Pete's takes for now.
 NAME = 'Pete'
@@ -50,5 +53,12 @@ for k, line in LINES.items():
     g.narr.STYLE['narrator'] = STYLE_FIRM if k in FIRM else STYLE
     g.make(VOICE, 'narrator', line.replace('{name}', NAME), raw, VOICE)
     hal_filter.tighten(raw, raw)                 # Gemini leaves long silences; cut any pause back to half a second
-    hal_filter.boxify(raw, fin, 'synth1'); os.remove(raw)
+    clean = os.path.join(OUT, k + '_clean.wav')        # the clean take is KEPT so the sound can be changed later without recording again
+    hal_filter.boxify(raw, fin, FILTER)
+    if WARM:
+        import shutil, subprocess
+        if shutil.which('ffmpeg'):
+            tmp = fin + '.tmp.wav'; subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', fin, '-af', 'equalizer=f=180:t=q:w=1:g=3', tmp], check=False)
+            if os.path.isfile(tmp): os.replace(tmp, fin)
+        else: print('(ffmpeg not found: warmth step skipped)')
 print('Done. Files are in', OUT)
