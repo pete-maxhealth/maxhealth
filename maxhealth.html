@@ -7040,7 +7040,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1699'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1700'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -20365,7 +20365,7 @@ function logSuggestedCombo(comboIndex) {
 // exist elsewhere in the app - this doesn't duplicate any of them, just
 // gives one place to find which one you actually wanted.
 const SITE_SEARCH_SETTINGS = [
-  { label: 'Language', key: 'set-language', subtab: 'manage', keywords: 'translate spanish german french turkish portuguese italian polish dutch flag' },
+  { label: 'Language', key: 'set-language', subtab: 'manage', keywords: 'translate spanish german french turkish portuguese italian polish dutch flag voice read aloud speak speech' },
   { label: 'Profile (condition, weight, height, age)', key: 'set-profile', subtab: 'manage', keywords: 'sex activity level goal condition diagnosis tdee calories burn what you really burn maintenance expenditure weight trend' },
   { label: 'Carb Ceilings', key: 'set-carbceilings', subtab: 'manage', keywords: 'exercise offset carb overage over ceiling burn net gross total polyols fibre fill missing nutrition figures automatically iron auto-fill verify' },
   { label: 'Target Formulas', key: 'set-formulas', subtab: 'manage', keywords: 'weather heat hot temperature feels like water hydration exercise effort BMR basal metabolic rate mifflin st jeor TDEE total daily energy expenditure MET exercise calorie walking pace activity level auto switch macro ratio percentage protein fat carb fat calculation net carbs how calculated where AI is used artificial intelligence claude gemini chatgpt label reading barcode verify 3 AIs' },
@@ -24433,6 +24433,7 @@ async function mhLangInit() {
   try { const h = document.getElementById('mhLangHdr'); if (h) h.innerHTML = mhFlagImg(MH_L.code, 15) + (MH_L.code !== 'en' ? '<span onclick="event.stopPropagation();mhLangOpen();setTimeout(()=>mhLangTranslateScreen(false),50)" title="Translate this screen with AI" style="margin-left:4px;font-size:13px;">✨</span>' : ''); } catch (_) {}
   mhLangPickerOnboarding();
   mhLangSettingsCard();
+  try { mhVoiceCard(); } catch (_) {}
   if (MH_L.code === 'en') return;
   document.documentElement.lang = MH_L.code;
   mhLangButton();
@@ -24455,6 +24456,38 @@ function mhLangPickerOnboarding() {
   d.innerHTML = `<style>#mhLangOb .copy-btn{width:auto !important;}</style><button type="button" id="mhLangObBtn" class="copy-btn" aria-expanded="false" onclick="const s=document.getElementById('mhLangObSel');const o=s.style.display==='none';s.style.display=o?'':'none';this.setAttribute('aria-expanded',o)" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;font-size:13px;">${mhFlagImg(mhLangCode(), 14)} 🌐 Language ▾</button>`
     + `<div id="mhLangObSel" style="display:none;text-align:left;margin-top:8px;">${mhLangButtonsHtml(true)}</div>`;
   ov.insertBefore(d, ov.firstChild);
+}
+
+// Read-aloud voice (v3.10.1700, Pete 9 Dec: "a voice library add-on rather than getting stuck with a crappy default"). Step 1: pick from the voices already on the phone.
+// Default stays the phone's own voice (what you tested); the choice is stored as mh_voice (voiceURI), so it is in every backup. Only voices for the app language are listed.
+function mhVoiceList() {
+  if (!('speechSynthesis' in window)) return [];
+  const pre = String(mhSpeechLang() || 'en').slice(0, 2).toLowerCase();
+  return (speechSynthesis.getVoices() || []).filter(v => String(v.lang || '').toLowerCase().startsWith(pre)).sort((a, b) => (b.localService ? 1 : 0) - (a.localService ? 1 : 0) || a.name.localeCompare(b.name));
+}
+function mhVoicePicked() {
+  let id = ''; try { id = localStorage.getItem('mh_voice') || ''; } catch (_) {} if (!id) return null;
+  return (speechSynthesis.getVoices() || []).find(v => v.voiceURI === id) || null;
+}
+function mhVoiceSet(id) { try { if (id) localStorage.setItem('mh_voice', id); else localStorage.removeItem('mh_voice'); } catch (_) {} }
+function mhVoiceTry() {
+  if (!('speechSynthesis' in window)) { showToast(mhLangT('Read-aloud isn\'t supported on this browser')); return; }
+  try { speechSynthesis.cancel(); } catch (_) {}
+  const u = new SpeechSynthesisUtterance(mhLangT('Hello, this is how I will sound when I read to you.')); try { u.lang = mhSpeechLang(); } catch (_) {}
+  speechSynthesis.speak(u);
+}
+function mhVoiceCard() {
+  const w = document.getElementById('set-language-wrap'); if (!w || document.getElementById('mhVoiceCard')) return;
+  const d = document.createElement('div'); d.id = 'mhVoiceCard'; d.className = 'settings-card';
+  d.innerHTML = '<div class="settings-label">' + mhLangT('Read-aloud voice') + helpToggle('voicenote', mhLangT('Choose the voice that reads recipes and answers to you. These are the voices installed on this phone; phones differ, and a better one can usually be added in the phone\'s own text-to-speech settings. The first choice is your phone\'s own default voice.')) + '</div>'
+    + '<div style="display:flex;gap:8px;align-items:center;margin-top:6px;"><select id="mhVoiceSel" data-nolang="1" class="settings-input" style="flex:1;min-width:0;" onchange="mhVoiceSet(this.value)"></select><button type="button" class="copy-btn" style="width:auto;flex-shrink:0;" onclick="mhVoiceTry()">' + mhLangT('Try') + '</button></div>';
+  w.appendChild(d);
+  const fill = () => {
+    const sel = document.getElementById('mhVoiceSel'); if (!sel) return;
+    let cur = ''; try { cur = localStorage.getItem('mh_voice') || ''; } catch (_) {}
+    sel.innerHTML = '<option value="">' + mhLangT('Phone default') + '</option>' + mhVoiceList().map(v => '<option value="' + v.voiceURI.replace(/"/g, '&quot;') + '"' + (v.voiceURI === cur ? ' selected' : '') + '>' + v.name.replace(/</g, '&lt;') + ' (' + v.lang + (v.localService ? '' : ', online') + ')</option>').join('');
+  };
+  fill(); try { speechSynthesis.addEventListener('voiceschanged', fill); } catch (_) {}
 }
 function mhLangSettingsCard() {
   const w = document.getElementById('set-language-wrap'); if (!w || document.getElementById('mhLangCard')) return;
@@ -39794,6 +39827,7 @@ if ('speechSynthesis' in window) {
   let _ttsKeepAliveTimer = null;
   window._clearTTSKeepAlive = () => { clearInterval(_ttsKeepAliveTimer); };
   window.speechSynthesis.speak = function(utterance) {
+    try { const v = mhVoicePicked(); if (v && !utterance.voice) utterance.voice = v; } catch (_) {}
     const origOnStart = utterance.onstart;
     const origOnEnd = utterance.onend;
     const origOnError = utterance.onerror;
