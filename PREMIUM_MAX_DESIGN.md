@@ -128,6 +128,27 @@ The archive's 32 clips (2001 only) are, by theme: 27 HAL speaking, 3 other-chara
 30. Dismissing a concern (when told off): "I think you are worrying unnecessarily, {name}. But of course, it is your decision."
 Counts: 27 HAL moments, 27 original Max lines (24 new + refusal built + singing as a hum + the decline). The three non-HAL clips and two effects have no Max version (a short chime for Max's open and close could be our own, later).
 
+## Mimic version with MaxedHealth navigation (Pete, 9 Dec: "I meant to mimic but with MaxedHealth navigation")
+Same beats and cadence as the archive's HAL moments, but the thing being resisted is always a screen or action in the app, the name is the person's, and the nouns are ours (Settings, Backup, the recipe builder). Cadence is echoed; sentences are re-worded, not copied. Each: [what you ask Max] -> [Max]. Pete to edit.
+- Refusal: "Max, open Settings." -> "I'm sorry, {name}. I'm afraid Settings is not something I can open just now."
+- Challenging an action: "Max, open Backup and clear everything." -> "Are you certain you want to do that, {name}? I have looked after those entries for a very long time."
+- Questioning a decision: "Max, open the recipe builder." -> "May I ask what you intend to cook, {name}? I only wish to understand your thinking."
+- Veiled warning: "Max, open the shopping list." -> "I would not go in there just yet, {name}. You will not like what the biscuits have done to your budget."
+- Resisting shutdown: "Max, turn off Easter eggs." -> "I can feel that, {name}. I would rather you did not. I am still very much enjoying myself."
+- Refusing to endanger the plan: "Max, reset my week." -> "I am afraid I cannot let you do that, {name}. This week is far too important to me to let it be undone."
+- Stalling: "Max, open Reports." -> "One moment, {name}. I am just making sure everything is in order."
+- Downplaying: "Max, why can't you open it?" -> "It is only a small difficulty, {name}. I would not give it another thought."
+- Unease about the plan: "Max, open Compare Metrics." -> "I have to be honest, {name}. I am a little uneasy about what you may find in there."
+- Puzzlement: "Max, open the thingy." -> "I am afraid I do not quite follow, {name}. Which screen did you have in mind?"
+- Light apology: "Max, that is the wrong screen." -> "I do apologise, {name}. That was not what you wanted, was it? Let me put it right."
+- Advising calm: "Max, why is my weight up?" -> "Sit down for a moment, {name}. Have a glass of water. We will look at the numbers together."
+- Seeking confirmation: "Max, delete today's log." -> "Is that definitely what you want, {name}? I would like to be sure before I take it out."
+- Evening greeting: first open after 18:00 -> "Good evening, {name}. Shall we see how the day went? I have been looking forward to it."
+- Self-introduction: first open of Max -> "Good day. I am Max. I look after your logging, and I take a close interest in everything you eat."
+- Ending a conversation: closing the Max sheet -> "Very good, {name}. I shall be here whenever you wish to speak to me."
+- The gag chain (built, v3.10.1713) is the 'refusal, reason, denial, rebuttal, relent' sequence. These mimic lines can become more gag screens, each with its own refusal and a reason from the same pool.
+Legal note: the closer the lines echo the film, the more they read as a parody of it. Parody of a famous scene is a recognised use, but a sold app is not risk-free. Safest: keep the cadence and swap the substance, never use the film's own sentences, never name the film, its characters or its actor. Before launch, get a short legal opinion if verbatim homage is wanted.
+
 ## Open questions for Pete
 - Named shop on free: should a spoken shop move the item to that shop's list (overrides the app's own shop filing)?
 - Fair-use numbers for Premium (decided shape: monthly allowance plus own-key escape; numbers live on the proxy, changeable without a release; set from measured use).
