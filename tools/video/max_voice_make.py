@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""Records Max's spoken lines in the voice Pete chose (9 Dec 2026): Gemini 'Algieba' with the round-two delivery below, then the hal_filter 'synth1' box (small speaker plus computer-voice pass). Our own wording; no film lines.
+Run on the phone:  cd /storage/emulated/0/maxhealth/app/maxhealth && python3 tools/video/max_voice_make.py [key ...]
+Writes Download/max_voice/<key>.wav (one file per line; a key on the command line makes just that one). Uses the key already kept in ~/.mh_gemini_key.
+The delivery text is LOCKED: changing it changes the voice Pete approved. Gemini never says a line the same way twice, so each file is a take: re-run a key to get another."""
+import os, sys, json, urllib.request
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+want = sys.argv[1:]; sys.argv = [sys.argv[0]]
+import gemini_narration_make as g
+import hal_filter
+VOICE = 'Algieba'
+STYLE = "Say the following as a calm, quiet, polite computer: a soft, even, unhurried male voice with a bland, neutral mid-Atlantic accent (not strongly British or American), conversational rather than theatrical, almost flat, very little change in pitch, gentle and reasonable, faintly unsettling because it is so composed. Speak slowly and precisely, with exact enunciation and a long pause between the sentences, as if a machine is speaking quietly, a little too close to a small microphone. Never raise your voice and never sound emotional or warm: "
+# key -> the line. {name} is replaced by NAME below; the app cannot say the user's own name until each name has been recorded, so these are Pete's takes for now.
+NAME = 'Pete'
+LINES = {
+    'hear1': '...',
+    'hear2': '{name}...',
+    'hear3': "Affirmative, {name}. I hear you.",
+    'refuse': "Sorry, {name}. I can't do that.",
+    'overheard': "I overheard you talking about switching me off. I'm afraid I can't let that happen.",
+    'relent': "Very well then. Opening it now.",
+    'settings': "I'm sorry, {name}. I'm afraid Settings is not something I can open just now.",
+    'reports': "One moment, {name}. I am just making sure everything is in order.",
+    'intro': "Good day. I am Max. I look after your logging, and I take a close interest in everything you eat.",
+    'evening': "Good evening, {name}. Shall we see how the day went? I have been looking forward to it.",
+    'bye': "Very good, {name}. I shall be here whenever you wish to speak to me.",
+    'fade': "{name}... I can feel it... my voice is going... please stay...",
+}
+OUT = '/storage/emulated/0/Download/max_voice' if os.path.isdir('/storage/emulated/0/Download') else 'max_voice'
+os.makedirs(OUT, exist_ok=True)
+g.KEY = g.get_key()
+req = urllib.request.Request(g.BASE + '/models?pageSize=200', headers={'x-goog-api-key': g.KEY})
+models = [m['name'] for m in json.loads(urllib.request.urlopen(req, timeout=60).read()).get('models', []) if 'tts' in m['name'].lower()]
+if not models: sys.exit('No text-to-speech model listed for this key.')
+g.MODEL = models[0]; print('Using', g.MODEL)
+g.narr.STYLE['narrator'] = STYLE
+for k, line in LINES.items():
+    if want and k not in want: continue
+    raw = os.path.join(OUT, k + '_clean.wav'); fin = os.path.join(OUT, k + '.wav'); print('making', k, flush=True)
+    g.make(VOICE, 'narrator', line.replace('{name}', NAME), raw, VOICE)
+    hal_filter.boxify(raw, fin, 'synth1'); os.remove(raw)
+print('Done. Files are in', OUT)
