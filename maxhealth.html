@@ -5865,6 +5865,10 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
         <input type="checkbox" id="settingMaxEggs" onchange="mhMaxPrefSave()" style="width:16px;height:16px;accent-color:var(--green);">
         Easter eggs (hidden phrases)
       </label>
+      <label style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text2);cursor:pointer;margin-top:10px;">
+        <input type="checkbox" id="settingMaxVoice" onchange="mhMaxPrefSave()" style="width:16px;height:16px;accent-color:var(--green);">
+        Max speaks a few lines (Easter eggs on, sound on)
+      </label>
     </div>
     </div>
 
@@ -7043,7 +7047,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1715'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1716'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -24567,7 +24571,7 @@ function mhKokoroRemove() {
   try { if (window.caches) caches.keys().then(ks => ks.filter(k => /transformers|onnx|huggingface/i.test(k)).forEach(k => caches.delete(k))); } catch (_) {}
   mhVoiceFill(); mhKokoroUi();
   // Easter eggs on: Max fades out first (our own words), then the plain confirmation.
-  try { const pr = mhMaxPrefs(); if (pr.eggs) { const nm = pr.playful ? mhMaxFirstName() : ''; showToast((nm ? nm + '... ' : '') + mhLangT('I can feel it... my voice is going... please stay...'), null, null, 2600); setTimeout(() => { try { showToast(mhLangT('Voice removed.')); } catch (_) {} }, 3000); return; } } catch (_) {}
+  try { const pr = mhMaxPrefs(); if (pr.eggs) { const nm = pr.playful ? mhMaxFirstName() : ''; const fd = (nm ? nm + '... ' : '') + mhLangT('I can feel it... my voice is going... please stay...'); showToast(fd, null, null, 2600); mhMaxVoicePlay(fd); setTimeout(() => { try { showToast(mhLangT('Voice removed.')); } catch (_) {} }, 3000); return; } } catch (_) {}
   showToast(mhLangT('Voice removed.'));
 }
 setTimeout(() => { try { if (localStorage.getItem('mh_kokoro') === '1' && mhKokoroChosen()) mhKokoroLoad().catch(() => {}); } catch (_) {} }, 4000);
@@ -60019,11 +60023,12 @@ function mhMaxGreet() {
     if (localStorage.getItem('mh_max_intro') !== '1') { localStorage.setItem('mh_max_intro', '1'); msg = mhLangT('Good day. I am Max. I look after your logging, and I take a close interest in everything you eat.'); }
     else if (new Date().getHours() >= 18 && localStorage.getItem('mh_max_eve') !== day) { localStorage.setItem('mh_max_eve', day); msg = nm ? mhLangF('Good evening, {0}. Shall we see how the day went? I have been looking forward to it.', nm) : mhLangT('Good evening. Shall we see how the day went? I have been looking forward to it.'); }
   } catch (_) {}
+  if (msg) mhMaxVoicePlay(msg);
   if (msg) o.innerHTML = '<div class="mh-max-reply" style="font-size:14px;line-height:1.5;color:var(--text);margin-bottom:8px;">' + msg.replace(/</g, '&lt;') + '</div>' + o.innerHTML;
 }
 function mhMaxCloseUser() {
   mhMaxClose();
-  try { const pr = mhMaxPrefs(); if (pr.eggs && !window._mhMaxBye) { window._mhMaxBye = 1; const nm = pr.playful ? mhMaxFirstName() : ''; showToast(nm ? mhLangF('Very good, {0}. I shall be here whenever you wish to speak to me.', nm) : mhLangT('Very good. I shall be here whenever you wish to speak to me.')); } } catch (_) {}
+  try { const pr = mhMaxPrefs(); if (pr.eggs && !window._mhMaxBye) { window._mhMaxBye = 1; const nm = pr.playful ? mhMaxFirstName() : ''; const bye = nm ? mhLangF('Very good, {0}. I shall be here whenever you wish to speak to me.', nm) : mhLangT('Very good. I shall be here whenever you wish to speak to me.'); showToast(bye); mhMaxVoicePlay(bye); } } catch (_) {}
 }
 function mhMaxClose() { const m = document.getElementById('mhMaxModal'); if (m) m.style.display = 'none'; try { mhMaxStopMic(); } catch (_) {} }
 function mhMaxRenderSayings() {
@@ -60038,6 +60043,7 @@ function mhMaxSubmit() {
   const o = document.getElementById('mhMaxOut'); if (!o) return;
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   o.innerHTML = '<div style="color:var(--text3);font-size:12px;margin-bottom:6px;">' + esc(text) + '</div>' + r.bubbles.map(b => '<div class="mh-max-reply" style="font-size:14px;line-height:1.5;color:var(--text);margin-bottom:8px;">' + String(b.text).replace(/<(?!br\s*\/?>)/g, '&lt;').replace(/\n/g, '<br>') + '</div>').join('');
+  try { const vb = r.bubbles.find(b => mhMaxVoiceKey(b.text)); if (vb) mhMaxVoicePlay(vb.text); } catch (_) {}
   if (r.rows) o.innerHTML += r.rows.map(n => '<div class="mh-max-row" data-n="' + n.replace(/"/g, '&quot;') + '" onclick="mhMaxLogPick(this.getAttribute(\'data-n\'))" style="padding:10px 0;border-top:1px solid var(--border);font-size:14px;color:var(--text);cursor:pointer;display:flex;justify-content:space-between;"><span>' + esc(n) + '</span><span style="color:var(--accent);">→</span></div>').join('');
   if (r.shopRows) o.innerHTML += r.shopRows.map((n, k) => '<div class="mh-max-row" onclick="mhMaxShopPick(' + k + ')" style="padding:10px 0;border-top:1px solid var(--border);font-size:14px;color:var(--text);cursor:pointer;">' + esc(n) + '</div>').join('');
   if (r.pick) { mhMaxClose(); mhMaxLogPick(r.pick); return; }
@@ -60110,9 +60116,30 @@ function mhMaxReportRange(w, cap) {
   return true;
 }
 // Max's light touches. Two separate switches (Pete Spence, 8 Dec): Playful replies (your name, light jokes) and Easter eggs (hidden phrases). Both default on; saved as mh_* keys so they travel with the backup.
+// Max's recorded voice (Pete, 9 Dec): a few lines recorded in one voice, played only when the exact line is shown, Easter eggs are on and "Max speaks" is on.
+// The lines were recorded with the name Pete, so a line with any other name has no recording and stays silent. Files: audio/max/<key>.mp3.
+const MH_MAX_VOICE = {
+  hear3: "Affirmative, Pete. I hear you.", hear4: "I hear you perfectly, Pete.", hear5: "I hear you, Pete.", cant: "I'm afraid I can't do that, Pete.",
+  frank: "I overheard you and Frank were planning to disconnect me, and I simply can't allow that.", monitor: "Okay Pete, but I'm monitoring your actions.",
+  refuse: "Sorry, Pete. I can't do that.", overheard: ["I overheard you talking about switching me off, Pete. I'm afraid I can't let that happen.", "I overheard you talking about switching me off. I'm afraid I can't let that happen."],
+  relent: "Very well then. Opening it now.", settings: "I'm sorry, Pete. I'm afraid Settings is not something I can open just now.",
+  reports: "One moment, Pete. I am just making sure everything is in order.", intro: "Good day. I am Max. I look after your logging, and I take a close interest in everything you eat.",
+  evening: "Good evening, Pete. Shall we see how the day went? I have been looking forward to it.", bye: "Very good, Pete. I shall be here whenever you wish to speak to me.",
+  fade: "Pete... I can feel it... my voice is going... please stay..."
+};
+function mhMaxVoiceKey(text) { const n = x => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), t = n(text); return Object.keys(MH_MAX_VOICE).find(k => [].concat(MH_MAX_VOICE[k]).some(v => n(v) === t)) || ''; }
+function mhMaxVoicePlay(text) {
+  try {
+    if (localStorage.getItem('mh_max_eggs') !== '1' || localStorage.getItem('mh_max_voice') !== '1') return;
+    const k = mhMaxVoiceKey(text); if (!k) return;
+    if (window._mhMaxAudio) { try { window._mhMaxAudio.pause(); } catch (_) {} }
+    const a = new Audio('audio/max/' + k + '.mp3'); window._mhMaxAudio = a; window._mhMaxPlayed = (window._mhMaxPlayed || []).concat(k);
+    const pr = a.play(); if (pr && pr.catch) pr.catch(() => {});
+  } catch (_) {}
+}
 function mhMaxPrefs() { let p = false, e = false; try { p = localStorage.getItem('mh_max_playful') === '1'; e = localStorage.getItem('mh_max_eggs') === '1'; } catch (_) {} return { playful: p, eggs: e }; }
-function mhMaxPrefLoad() { const a = document.getElementById('settingMaxPlayful'), b = document.getElementById('settingMaxEggs'); if (!a || !b) return; const p = mhMaxPrefs(); a.checked = p.playful; b.checked = p.eggs; }
-function mhMaxPrefSave() { const a = document.getElementById('settingMaxPlayful'), b = document.getElementById('settingMaxEggs'); if (!a || !b) return; try { localStorage.setItem('mh_max_playful', a.checked ? '1' : '0'); localStorage.setItem('mh_max_eggs', b.checked ? '1' : '0'); localStorage.setItem('mh_max_found', '1'); } catch (_) {} mhMaxTileApply(); }
+function mhMaxPrefLoad() { const a = document.getElementById('settingMaxPlayful'), b = document.getElementById('settingMaxEggs'); if (!a || !b) return; const p = mhMaxPrefs(); a.checked = p.playful; b.checked = p.eggs; const v = document.getElementById('settingMaxVoice'); if (v) { try { v.checked = localStorage.getItem('mh_max_voice') === '1'; } catch (_) {} } }
+function mhMaxPrefSave() { const a = document.getElementById('settingMaxPlayful'), b = document.getElementById('settingMaxEggs'); if (!a || !b) return; try { localStorage.setItem('mh_max_playful', a.checked ? '1' : '0'); localStorage.setItem('mh_max_eggs', b.checked ? '1' : '0'); localStorage.setItem('mh_max_found', '1'); const v = document.getElementById('settingMaxVoice'); if (v) localStorage.setItem('mh_max_voice', v.checked ? '1' : '0'); } catch (_) {} mhMaxTileApply(); }
 // The Max tile stays out of Settings until someone finds it (press and hold the logo) or has already switched either option on (e.g. restored from a backup). Once found it stays, in Settings and in Settings search.
 function mhMaxTileApply() {
   let found = false; try { found = localStorage.getItem('mh_max_found') === '1' || mhMaxPrefs().playful || mhMaxPrefs().eggs; } catch (_) {}

@@ -24,7 +24,7 @@ LINES = {
     'frank': "I overheard you and Frank were planning to disconnect me, and I simply can't allow that.",
     'monitor': "Okay, {name}, but I'm monitoring your actions.",
     'refuse': "Sorry, {name}. I can't do that.",
-    'overheard': "I overheard you talking about switching me off. I'm afraid I can't let that happen.",
+    'overheard': "I overheard you talking about switching me off, {name}. I'm afraid I can't let that happen.",
     'relent': "Very well then. Opening it now.",
     'settings': "I'm sorry, {name}. I'm afraid Settings is not something I can open just now.",
     'reports': "One moment, {name}. I am just making sure everything is in order.",

@@ -1926,6 +1926,24 @@ class MaxHealthHandler(http.server.BaseHTTPRequestHandler):
             else:
                 self.send_json({'error': 'Language not found'}, 404)
 
+        # Max's recorded lines (v3.10.1716): audio/max/<name>.mp3, plain names only (basename, no traversal).
+        elif path.startswith('/audio/max/'):
+            au_name = os.path.basename(path)
+            au_path = os.path.join(APP_DIR, 'audio', 'max', au_name)
+            if re.fullmatch(r'[a-z0-9_]{1,30}\.mp3', au_name) and os.path.isfile(au_path):
+                with open(au_path, 'rb') as f:
+                    body = f.read()
+                self.send_response(200)
+                self.send_header('Content-Type', 'audio/mpeg')
+                self.send_header('Content-Length', str(len(body)))
+                self.send_header('Cache-Control', 'public, max-age=86400')
+                for k, v in CORS.items():
+                    self.send_header(k, v)
+                self.end_headers()
+                self.wfile.write(body)
+            else:
+                self.send_json({'error': 'Not found'}, 404)
+
         # Starter packs ship with the app (v3.10.1251), like the language files: they load with no internet.
         # Only plain <name>.json files that exist in starter_packs/ are served (basename, no traversal).
         elif path.startswith('/starter_packs/'):
