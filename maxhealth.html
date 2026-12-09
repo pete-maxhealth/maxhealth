@@ -7040,7 +7040,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1700'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1701'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -24465,15 +24465,17 @@ function mhVoiceList() {
   const pre = String(mhSpeechLang() || 'en').slice(0, 2).toLowerCase();
   return (speechSynthesis.getVoices() || []).filter(v => String(v.lang || '').toLowerCase().startsWith(pre)).sort((a, b) => (b.localService ? 1 : 0) - (a.localService ? 1 : 0) || a.name.localeCompare(b.name));
 }
+function mhVoiceKey(v) { return v.voiceURI || (v.name + '|' + v.lang); }   // some Android voices have an empty voiceURI
 function mhVoicePicked() {
   let id = ''; try { id = localStorage.getItem('mh_voice') || ''; } catch (_) {} if (!id) return null;
-  return (speechSynthesis.getVoices() || []).find(v => v.voiceURI === id) || null;
+  return (speechSynthesis.getVoices() || []).find(v => mhVoiceKey(v) === id) || null;
 }
 function mhVoiceSet(id) { try { if (id) localStorage.setItem('mh_voice', id); else localStorage.removeItem('mh_voice'); } catch (_) {} }
 function mhVoiceTry() {
   if (!('speechSynthesis' in window)) { showToast(mhLangT('Read-aloud isn\'t supported on this browser')); return; }
   try { speechSynthesis.cancel(); } catch (_) {}
   const u = new SpeechSynthesisUtterance(mhLangT('Hello, this is how I will sound when I read to you.')); try { u.lang = mhSpeechLang(); } catch (_) {}
+  const pv = mhVoicePicked(); showToast(mhLangF('Speaking with: {0}', pv ? pv.name : mhLangT('Phone default')));   // so you can see what was asked for
   speechSynthesis.speak(u);
 }
 function mhVoiceCard() {
@@ -24485,7 +24487,7 @@ function mhVoiceCard() {
   const fill = () => {
     const sel = document.getElementById('mhVoiceSel'); if (!sel) return;
     let cur = ''; try { cur = localStorage.getItem('mh_voice') || ''; } catch (_) {}
-    sel.innerHTML = '<option value="">' + mhLangT('Phone default') + '</option>' + mhVoiceList().map(v => '<option value="' + v.voiceURI.replace(/"/g, '&quot;') + '"' + (v.voiceURI === cur ? ' selected' : '') + '>' + v.name.replace(/</g, '&lt;') + ' (' + v.lang + (v.localService ? '' : ', online') + ')</option>').join('');
+    sel.innerHTML = '<option value="">' + mhLangT('Phone default') + '</option>' + mhVoiceList().map(v => '<option value="' + mhVoiceKey(v).replace(/"/g, '&quot;') + '"' + (mhVoiceKey(v) === cur ? ' selected' : '') + '>' + v.name.replace(/</g, '&lt;') + ' (' + v.lang + (v.localService ? '' : ', online') + ')</option>').join('');
   };
   fill(); try { speechSynthesis.addEventListener('voiceschanged', fill); } catch (_) {}
 }
@@ -39827,7 +39829,7 @@ if ('speechSynthesis' in window) {
   let _ttsKeepAliveTimer = null;
   window._clearTTSKeepAlive = () => { clearInterval(_ttsKeepAliveTimer); };
   window.speechSynthesis.speak = function(utterance) {
-    try { const v = mhVoicePicked(); if (v && !utterance.voice) utterance.voice = v; } catch (_) {}
+    try { const v = mhVoicePicked(); if (v && !utterance.voice) { utterance.voice = v; if (v.lang) utterance.lang = v.lang; } } catch (_) {}   // Android picks the engine voice by LANG, so the voice's own lang must win over the app's
     const origOnStart = utterance.onstart;
     const origOnEnd = utterance.onend;
     const origOnError = utterance.onerror;
