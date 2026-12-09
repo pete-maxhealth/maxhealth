@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1719 (9 Dec 2026)
+**Four of Max's lines re-recorded (Pete's new takes of hear3, cant, frank and monitor), sped up to about 4 syllables a second like the rest. [roadmap:wake-word]** Audio only. Not checked: by ear.
+Rollback: branch backup/pre-v3.10.1719.
+
 ## v3.10.1718 (9 Dec 2026)
 **Max's voice sped up (Pete: "too slow and sounds different to what we'd heard earlier"). [roadmap:wake-word]** Measured: the lines you approved (strong_synth1) ran at about 4.2 syllables a second; the recorded takes ran at 1.7 to 3.3. Each line is now sped up (pitch kept) to about 4 syllables a second, by at most 1.5 times; the fading-voice line is left slow on purpose. The sound itself is the same recording and filter, but Gemini never says a line the same way twice, so the takes differ from the sample you chose; if a line still sounds wrong, say which and I will re-record it. Audio URLs now carry the app version and the server stops caching them, so an updated line is always picked up.
 Tests: p693. Not checked: by ear.
