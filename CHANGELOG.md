@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1720 (9 Dec 2026)
+**Max's "I hear you" lines (hear3, hear4) replaced with the final voice (mellow + menace) from Pete's kept takes, finished here: pauses cut, pace timed, small-box sound and warmth added (new tool tools/video/max_voice_process.py). [roadmap:wake-word]** Audio only. Not checked: by ear.
+Rollback: branch backup/pre-v3.10.1720.
+
 ## v3.10.1719 (9 Dec 2026)
 **Four of Max's lines re-recorded (Pete's new takes of hear3, cant, frank and monitor), sped up to about 4 syllables a second like the rest. [roadmap:wake-word]** Audio only. Not checked: by ear.
 Rollback: branch backup/pre-v3.10.1719.
