@@ -7040,7 +7040,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1703'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1704'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -24496,15 +24496,27 @@ function mhKokoroUi() {
   const b = document.getElementById('mhKokoroBtn'), r = document.getElementById('mhKokoroRemove'), have = (() => { try { return localStorage.getItem('mh_kokoro') === '1'; } catch (_) { return false; } })();
   if (b) b.style.display = have ? 'none' : ''; if (r) r.style.display = have ? '' : 'none';
 }
-function mhKokoroGet() {
-  appConfirm(mhLangT('Download about 90 MB now? Best on Wi-Fi. The voice stays on this phone and reads English only.'), async () => {
-    const b = document.getElementById('mhKokoroBtn'); const old = b ? b.textContent : ''; if (b) b.textContent = mhLangF('Downloading the voice… {0} MB', 0);
-    try {
-      await mhKokoroLoad(mb => { if (b) b.textContent = mhLangF('Downloading the voice… {0} MB', Math.round(mb)); });
-      mhVoiceSet('kokoro:bf_emma'); mhVoiceFill(); mhKokoroUi(); showToast(mhLangT('Emma is ready. She is now your reading voice.')); mhVoiceTry();
-    } catch (e) { MH_KOKORO.lastErr = String((e && e.message) || e).slice(0, 90); showToast(mhLangT('The voice could not be downloaded. Your phone voice still works.') + ' (' + MH_KOKORO.lastErr + ')'); }
-    if (b) b.textContent = old;
-  });
+// Two taps instead of a pop-up box (v3.10.1704: on Pete's phone the confirm box never appeared): the first tap explains and changes the button to "Download now", the second starts.
+// A status line under the button says each step, with the app version, so a silent failure cannot happen again.
+function mhKokoroSay(t) { const e = document.getElementById('mhKokoroStatus'); if (e) { e.style.display = ''; e.textContent = t; } }
+async function mhKokoroGet() {
+  const b = document.getElementById('mhKokoroBtn');
+  try {
+    if (!MH_KOKORO.armed) {
+      MH_KOKORO.armed = true; if (b) b.textContent = mhLangT('Download now');
+      mhKokoroSay(mhLangT('About 90 MB. Best on Wi-Fi. The voice stays on this phone and reads English only. Tap Download now to start.') + ' [' + APP_VERSION + ']');
+      return;
+    }
+    if (MH_KOKORO.busy) return; MH_KOKORO.busy = true;
+    mhKokoroSay(mhLangT('Starting the download…') + ' [' + APP_VERSION + ']');
+    await mhKokoroLoad(mb => { const t = mhLangF('Downloading the voice… {0} MB', Math.round(mb)); if (b) b.textContent = t; mhKokoroSay(t); });
+    mhVoiceSet('kokoro:bf_emma'); mhVoiceFill(); mhKokoroUi(); mhKokoroSay(mhLangT('Emma is ready. She is now your reading voice.')); mhVoiceTry();
+  } catch (e) {
+    MH_KOKORO.lastErr = String((e && e.message) || e).slice(0, 120);
+    mhKokoroSay(mhLangT('The voice could not be downloaded. Your phone voice still works.') + ' (' + MH_KOKORO.lastErr + ') [' + APP_VERSION + ']');
+  }
+  MH_KOKORO.busy = false; MH_KOKORO.armed = false;
+  if (b) b.textContent = mhLangT('Get a better voice (Emma, about 90 MB)'); mhKokoroUi();
 }
 function mhKokoroRemove() {
   try { mhKokoroStop(); MH_KOKORO.tts = null; MH_KOKORO.loading = null; MH_KOKORO.files = {}; localStorage.removeItem('mh_kokoro'); if (localStorage.getItem('mh_voice') === 'kokoro:bf_emma') localStorage.removeItem('mh_voice'); } catch (_) {}
@@ -24537,7 +24549,7 @@ function mhVoiceCard() {
   const d = document.createElement('div'); d.id = 'mhVoiceCard'; d.className = 'settings-card';
   d.innerHTML = '<div class="settings-label">' + mhLangT('Read-aloud voice') + helpToggle('voicenote', mhLangT('Choose the voice that reads recipes and answers to you. These are the voices installed on this phone; phones differ, and a better one can usually be added in the phone\'s own text-to-speech settings. The first choice is your phone\'s own default voice.')) + '</div>'
     + '<div style="display:flex;gap:8px;align-items:center;margin-top:6px;"><select id="mhVoiceSel" data-nolang="1" class="settings-input" style="flex:1;min-width:0;" onchange="mhVoiceSet(this.value)"></select><button type="button" class="copy-btn" style="width:auto;flex-shrink:0;" onclick="mhVoiceTry()">' + mhLangT('Try') + '</button></div>'
-    + '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;"><button type="button" id="mhKokoroBtn" class="copy-btn" style="width:auto;" onclick="mhKokoroGet()">' + mhLangT('Get a better voice (Emma, about 90 MB)') + '</button><button type="button" id="mhKokoroRemove" class="copy-btn" style="width:auto;display:none;" onclick="mhKokoroRemove()">' + mhLangT('Remove downloaded voice') + '</button></div>';
+    + '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;"><button type="button" id="mhKokoroBtn" class="copy-btn" style="width:auto;" onclick="mhKokoroGet()">' + mhLangT('Get a better voice (Emma, about 90 MB)') + '</button><button type="button" id="mhKokoroRemove" class="copy-btn" style="width:auto;display:none;" onclick="mhKokoroRemove()">' + mhLangT('Remove downloaded voice') + '</button></div><div id="mhKokoroStatus" data-nolang="1" style="display:none;margin-top:8px;font-size:12px;line-height:1.5;color:var(--text3);"></div>';
   w.appendChild(d);
   const fill = () => {
     const sel = document.getElementById('mhVoiceSel'); if (!sel) return;
