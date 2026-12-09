@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 sys.argv = [sys.argv[0]]                      # keep the narration script's own flags out of this run
 import gemini_narration_make as g
 LINES = "Sorry, Pete. I can't do that. ... I overheard you talking about switching me off. I'm afraid I can't let that happen. ... Very well then. Opening it now."
-STYLE = "Say the following as a calm, quiet, polite computer: a soft, even, unhurried male voice, almost flat, very little change in pitch, gentle and reasonable, faintly unsettling because it is so composed. Speak slowly with a long pause between the sentences. Never raise your voice and never sound emotional: "
+STYLE = "Say the following as a calm, quiet, polite computer: a soft, even, unhurried male voice with a bland, neutral mid-Atlantic accent (not strongly British or American), conversational rather than theatrical, almost flat, very little change in pitch, gentle and reasonable, faintly unsettling because it is so composed. Speak slowly with a long pause between the sentences. Never raise your voice and never sound emotional: "
 VOICES = ['Enceladus', 'Umbriel', 'Charon', 'Algieba', 'Gacrux']
 OUT = '/storage/emulated/0/Download/hal_trial' if os.path.isdir('/storage/emulated/0/Download') else 'hal_trial'
 os.makedirs(OUT, exist_ok=True)
