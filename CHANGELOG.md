@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1696 (9 Dec 2026)
+**Max's Ask AI hand-off now points to Premium. [roadmap:wake-word]** The message when Max sends an open question to Ask AI adds: "The full Max (Premium) will answer it for you here and carry on the conversation." Wording only, no link (Premium is not live). Eight languages (tools/lang_add_max_askai2.py).
+Tests: p682 now checks the Premium line; p680 re-run. Not checked: on a real phone.
+Rollback: branch backup/pre-v3.10.1696.
+
 ## v3.10.1695 (9 Dec 2026)
 **Free Max is honest that writing a report is Premium. [roadmap:wake-word]** "Max, open reports, run a clinical report for last week and let me read it" (Pete's example) now sets Reports to the spoken range if there is one, opens Reports, and says "Writing and reading a report out to you is part of the full Max (Premium). I have opened Reports for you." Nothing is generated. Eight languages (tools/lang_add_max_premium_report.py). The Premium version (run the report, read it aloud) goes on the wake-word roadmap entry.
 Tests: new p683; p676, p682, p680, p671 re-run. Not checked: seen on a real phone.

@@ -16,7 +16,7 @@ with fresh_server() as root, sync_playwright() as pw:
     chk(ev("(document.getElementById('rptAskInput')||{}).value") == Q, '1: question is in the Ask AI box')
     chk(ev("document.getElementById('mhMaxModal').style.display") == 'none', '2: Max sheet closed')
     chk(ev("document.getElementById('rptAskInput').offsetParent !== null"), '3: Ask box visible on Reports')
-    chk('ask ai' in ev("document.body.innerText").lower(), '4: message mentions Ask AI')
+    chk('ask ai' in ev("document.body.innerText").lower() and 'premium' in ev("document.body.innerText").lower(), '4: message mentions Ask AI and Premium')
     ev("document.getElementById('rptAskInput').value=''")
     say('open the pod bay doors'); chk(ev("document.getElementById('rptAskInput').value") == '', '5: command-like phrase is not sent to Ask AI')
     say('purple monkey dishwasher'); chk('did not catch' in ev("document.getElementById('mhMaxOut').innerText").lower(), '6: short nonsense still falls through')
