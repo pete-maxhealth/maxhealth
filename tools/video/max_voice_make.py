@@ -52,12 +52,38 @@ models = [m['name'] for m in json.loads(urllib.request.urlopen(req, timeout=60).
 if not models: sys.exit('No text-to-speech model listed for this key.')
 g.MODEL = models[0]; print('Using', g.MODEL)
 g.narr.STYLE['narrator'] = STYLE
+
+# Pace (Pete 9 Dec: "you've slowed it down again"). Gemini speaks these lines at about 2.5 syllables a second; the take Pete approved ran at about 4.2.
+# After recording, the speech time is measured and the take is sped up (pitch kept, needs ffmpeg) to MAXVOICE_RATE syllables a second, at most 1.6 times.
+import re, math, wave, array, shutil, subprocess
+RATE = float(os.environ.get('MAXVOICE_RATE', '4.2'))
+def syllables(text):
+    n = 0
+    for w in re.findall(r"[a-z']+", text.lower()):
+        g = len(re.findall(r'[aeiouy]+', w)); g -= 1 if w.endswith('e') and g > 1 and not w.endswith(('le', 'ee')) else 0; n += max(1, g)
+    return n
+def speech_seconds(path):
+    with wave.open(path, 'rb') as w:
+        sr, ch, nf = w.getframerate(), w.getnchannels(), w.getnframes(); raw = w.readframes(nf)
+    s = array.array('h'); s.frombytes(raw); x = s[::ch]; win = max(1, int(sr * 0.02)); e = []
+    for i in range(0, len(x) - win, win): e.append(math.sqrt(sum(v * v for v in x[i:i + win]) / win))
+    thr = max(0.02 * max(e + [1]), 150); return sum(1 for v in e if v > thr) * 0.02
+def speed_up(path, text):
+    if not shutil.which('ffmpeg'): print('(ffmpeg not found: pace step skipped)'); return 1.0
+    sp = speech_seconds(path)
+    if sp <= 0.3: return 1.0
+    f = min(1.6, max(1.0, RATE / (syllables(text) / sp)))
+    if f > 1.02:
+        tmp = path + '.tmp.wav'; subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', path, '-af', 'atempo=%.3f' % f, tmp], check=False)
+        if os.path.isfile(tmp): os.replace(tmp, path)
+    return f
 for k, line in LINES.items():
     if want and k not in want: continue
     raw = os.path.join(OUT, k + ('_' + TAG if TAG else '') + '_clean.wav'); fin = os.path.join(OUT, k + ('_' + TAG if TAG else '') + '.wav'); print('making', k, flush=True)
     g.narr.STYLE['narrator'] = STYLE_FIRM if k in FIRM else STYLE
     g.make(VOICE, 'narrator', line.replace('{name}', NAME), raw, VOICE)
     hal_filter.tighten(raw, raw)                 # Gemini leaves long silences; cut any pause back to half a second
+    f = speed_up(raw, line.replace('{name}', NAME)); print('  speeded up x%.2f' % f)
     hal_filter.boxify(raw, fin, FILTER)
     if WARM:
         import shutil, subprocess
