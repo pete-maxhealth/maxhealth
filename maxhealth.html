@@ -7040,7 +7040,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1697'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1698'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -59986,6 +59986,7 @@ function mhMaxRoute(text) {
       const hit = (typeof SITE_SEARCH_SETTINGS !== 'undefined') && SITE_SEARCH_SETTINGS.find(s => s.label.toLowerCase().includes(want) || (' ' + (s.keywords || '').toLowerCase() + ' ').includes(' ' + want + ' '));
       if (hit) { mhMaxClose(); siteSearchOpenSettings(hit.key, hit.subtab, hit.tab || 'settings', hit.wrapId || ''); out.handled = true; out.closeSheet = true; return out; }
     }
+    { const sh = mhMaxShopRoute(lower, cap, out); if (sh) return out; }
     const lg = /^(?:log|add|i (?:had|ate|have had)|put in|eat|ate)(?: a| an| some| the| my)?(?: \d+(?:\.\d+)?\s*(?:g|ml|x)?)? ?(.+)$/.exec(lower);
     if (lg && lg[1] && !/\b(card|section|screen|tab|settings|trends|reports|history)\b/.test(lg[1])) {
       let q = lg[1].replace(/^(of|the|my)\s+/, '').trim(), amt = 0;
@@ -60011,12 +60012,51 @@ function mhMaxRoute(text) {
     const totals = calcTotals(state.todayLog), targets = TARGETS[state.dayMode];
     const fns = [() => handleLayoutQuery(lower), () => handleRemainingQuery(lower, totals, targets), () => handleKetoStatusQuery(lower, totals, targets, false), () => handleTodaySummaryQuery(lower, totals, targets), () => handleNextMealQuery(lower, totals, targets), () => handleWeightQuery(lower)];
     for (const f of fns) { try { if (f()) { out.handled = true; break; } } catch (_) {} }
+    if (!out.handled) { try { if (mhMaxStockQuery(lower)) out.handled = true; } catch (_) {} }
     if (!out.handled) { try { if (mhMaxAverageQuery(lower, targets)) out.handled = true; } catch (_) {} }
     // An open question the fixed phrases cannot answer goes to Ask AI (Reports), pre-filled; nothing is sent until the person taps Ask AI.
     if (!out.handled && lower.split(/\s+/).length >= 4 && (/\?\s*$/.test(text) || /^(how|what|why|when|which|where|should|can|could|is|are|am|do|does|did|will|would|with|given|compare|tell me|explain)\b/.test(lower))) { out.handled = true; out.askAi = text; out.closeSheet = true; cap.push({ text: mhLangT('That one is for Ask AI. I have put your question there. Tap Ask AI to send it. The full Max (Premium) will answer it for you here and carry on the conversation.'), type: 'system' }); }
     if (!out.handled) cap.push({ text: mhLangT('I did not catch that. Try one of these:'), type: 'system' });
   } finally { window._mhMaxCap = null; out.bubbles = cap; }
   return out;
+}
+
+// Free Max and the shopping list (v3.10.1698): "add 2 chopped tomatoes to my shopping list", "remove Marmite from my Asda shopping list".
+// Same add path as the list's own box. A shop named in the sentence is only said back (the list files each item under its own shop); removing asks first.
+function mhMaxShopRoute(lower, cap, out) {
+  const ad = /^(?:add|put)\s+(?:(\d{1,2})\s*(?:x\s*)?)?(.+?)\s+(?:to|on|onto)\s+(?:my |the )?(?:(.+?)\s+)?shopping\s*list$/.exec(lower);
+  const rm = !ad && /^(?:remove|take|delete)\s+(.+?)\s+(?:from|off|off of)\s+(?:my |the )?(?:(.+?)\s+)?shopping\s*list$/.exec(lower);
+  if (!ad && !rm) return false;
+  out.handled = true;
+  const s = mhShopLoad();
+  if (ad) {
+    const name = ad[2].replace(/^(?:a |an |some |the )/, '').trim(); if (!name) return false;
+    const nice = name.charAt(0).toUpperCase() + name.slice(1);
+    s.pantry = (s.pantry || []).filter(k => k !== mhShopKey(nice));
+    const added = mhShopSetAdd(s, nice, 'own', '', null, { nonFood: false, amount: '', qty: ad[1] ? parseInt(ad[1]) : 0 }), it = s.items.find(i => i.key === mhShopKey(nice));
+    if (it && it.hidden) it.hidden = false;
+    mhShopSave(s); try { mhShopRender(); } catch (_) {}
+    cap.push({ text: added ? mhLangF('Added {0} to your shopping list ({1}).', nice, it ? it.shop : '') : mhLangF('{0} is already on your shopping list.', nice), type: 'system' });
+    return true;
+  }
+  const q = mhShopKey(rm[1].replace(/^(?:a |an |some |the )/, '').trim());
+  const it = s.items.find(i => i.key === q) || s.items.find(i => i.key.includes(q) || (q.includes(i.key) && i.key.length > 3));
+  if (!it) { cap.push({ text: mhLangF('I could not find {0} on your shopping list.', rm[1]), type: 'system' }); return true; }
+  out.closeSheet = true;
+  appConfirm(mhLangF('Remove {0} from your shopping list?', it.name), () => { const s2 = mhShopLoad(); s2.items = s2.items.filter(i => i.id !== it.id); mhShopSave(s2); try { mhShopRender(); } catch (_) {} showToast(mhLangF('Removed {0} from your shopping list.', it.name)); });
+  return true;
+}
+// Free Max and My cupboards (v3.10.1698): "how many tins of chopped tomatoes do I have". A read-out of the number you hold; no amount set means it says so.
+function mhMaxStockQuery(lower) {
+  const m = /^how (?:many|much) (?:(?:tins?|cans?|packs?|packets?|jars?|bottles?|bags?|boxes|box) of )?(.+?)(?: do i (?:have|got)| have i (?:got|left)| are there| is there| do we have| have i)(?: left)?(?: in (?:my |the )?(?:cupboards?|pantry|stock|kitchen))?$/.exec(lower);
+  if (!m) return false;
+  const so = mhStockLoad(); if (!so.enabled && !Object.keys(so.items).length) return false;
+  const want = mhShopKey(m[1].replace(/^(?:the |any |my )/, '').trim()); if (!want) return false;
+  const items = Object.values(so.items).filter(x => x && x.name && !x.held);
+  const it = items.find(x => mhShopKey(x.name) === want) || items.find(x => mhShopKey(x.name).includes(want) || (want.includes(mhShopKey(x.name)) && mhShopKey(x.name).length > 3));
+  if (!it) { addBubble(mhLangF('I do not have {0} in My cupboards.', m[1]), 'system'); return true; }
+  if (it.level == null) { addBubble(mhLangF('{0} is in My cupboards but no amount is set yet.', it.name), 'system'); return true; }
+  addBubble(mhLangF('{0}: {1} in your cupboards.', it.name, mhStockFmt(it, it.level)), 'system'); return true;
 }
 // Dictation into the Max box (same one-shot pattern as the other mics)
 let _mhMaxRec = null;
