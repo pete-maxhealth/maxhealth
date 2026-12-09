@@ -44,6 +44,12 @@ Each action ships with a persona test that walks it end to end (do, Undo, reload
 - Read aloud has two separate places: chat/recipe bubbles (`speakRecipeBubble`, browser speech) and Cook mode (own mic with spoken commands: pause, resume, read step N, repeat, make it for N, timer for N minutes, end/save). Cook mode already IS a small voice assistant, so the join point is Max handing a recipe to Cook mode ("Max, cook the chicken stew"), not rebuilding it.
 - So the family: Max opens a recipe, starts Cook mode, adds or edits steps; the existing buttons and Cook mode's own commands stay exactly as they are.
 
+## Voices (9 Dec, Pete)
+- Phone voices (picker in Settings > Language, v3.10.1701) are poor on Pete's phone; he chose Kokoro "Emma" (British female) from samples.
+- Route to try first, zero app code: the free F-Droid "Kokoro Android system TTS driver" (dev.kokoro.tts) installs Kokoro as a phone speech engine, so its voices appear in the picker. Unverified that Chrome/our app lists them; Pete installing it to test.
+- If that fails: in-app opt-in download of Kokoro as a Premium extra (about 90 MB, phone voice as fallback; cannot be tested from the sandbox, which cannot reach the model host).
+- Gemini voices (already used in the videos) could be a Premium option through the person's OWN key (online, per-use cost). Kokoro can also be generated in the workspace as a free backup for video narration; Gemini stays the main video voice.
+
 ## Open questions for Pete
 - Named shop on free: should a spoken shop move the item to that shop's list (overrides the app's own shop filing)?
 - Fair-use limit for Premium AI questions (a number).
