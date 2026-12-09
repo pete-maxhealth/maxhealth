@@ -58,9 +58,20 @@ Each action ships with a persona test that walks it end to end (do, Undo, reload
 
 - DECISION (Pete, 9 Dec): Max's male voice comes from the SAME Kokoro set as Emma (George, Lewis or Daniel; Pete to pick by ear). It is UNLOCKED by the Easter egg (tapping HEALTH on the logo, flag `mh_max_found`), then stays a normal choice in the voice list afterwards. Before the egg is found only Emma and the phone voices are offered. Needs the Kokoro download (the same one as Emma); the Gemini voices stay for video narration.
 
+## Cost and fair use (Pete, 9 Dec: "I'll go with that")
+Rough cost (estimates, check the price list): plain AI question with history about 5-10p; with web search about 15-30p. A £52 plan nets about £35-40 after VAT and fees. Typical use (about 10 questions a month) is about £6 a year; heavy search use (about 30 a month) can reach about £90 a year, so search is the risk, not the chat.
+DECISION:
+- Build with a cap on the PROXY (Worker) itself before launch: the client-side daily cap can be cleared, and free users on the shared proxy currently bill Pete's own account.
+- Premium gets a monthly allowance: a number of AI questions and a smaller number with web search. Set the numbers after a couple of months of measured real use.
+- Escape hatch: use your own API key for unlimited use.
+- Cheaper model for routine Max answers, the larger one for reports. Send a trimmed history (about 90 days) unless the question needs more. Web search only when asked, never automatic.
+- Web search in Max: trial it on the GBM research digest first (an in-app attempt was unreliable before). Until then the copy-the-prompt route stays, and Ask AI explains that (v3.10.1706).
+- Ask AI box: stays for free (Max hands open questions to it). Whether it is retired on Premium once Max does everything is still open.
+
 ## Open questions for Pete
 - Named shop on free: should a spoken shop move the item to that shop's list (overrides the app's own shop filing)?
-- Fair-use limit for Premium AI questions (a number).
+- Fair-use numbers for Premium (decided shape: monthly allowance plus own-key escape; numbers to be set from measured use).
+- Retire the Reports Ask AI box on Premium once Max replaces it?
 - Read aloud and the recipe builder: one family with Max as the front door (buttons stay). Join points surveyed above; no change to either screen needed to start.
 
 ## Promo
