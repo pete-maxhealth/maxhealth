@@ -10,6 +10,9 @@ import gemini_narration_make as g
 import hal_filter
 VOICE = 'Algieba'
 STYLE = "Say the following as a calm, quiet, polite computer: a soft, even, unhurried male voice with a bland, neutral mid-Atlantic accent (not strongly British or American), conversational rather than theatrical, almost flat, very little change in pitch, gentle and reasonable, faintly unsettling because it is so composed. Speak slowly and precisely, with exact enunciation and a long pause between the sentences, as if a machine is speaking quietly, a little too close to a small microphone. Never raise your voice and never sound emotional or warm: "
+# FIRM lines are said with more force: Pete 9 Dec, 'the last one is more forcefully said'. Same voice, same box; only the delivery changes.
+FIRM = {'hear3'}
+STYLE_FIRM = STYLE.replace('Never raise your voice and never sound emotional or warm: ', 'This line is said more forcefully than the rest: firm, clipped and decisive, a little louder, each word cleanly separated, like a machine confirming something it is certain of, still never warm or emotional: ')
 # hear1 (the first 'do you hear me') is deliberately not recorded: Max says nothing, and the app shows only '...'.
 # key -> the line. {name} is replaced by NAME below; the app cannot say the user's own name until each name has been recorded, so these are Pete's takes for now.
 NAME = 'Pete'
@@ -37,6 +40,7 @@ g.narr.STYLE['narrator'] = STYLE
 for k, line in LINES.items():
     if want and k not in want: continue
     raw = os.path.join(OUT, k + '_clean.wav'); fin = os.path.join(OUT, k + '.wav'); print('making', k, flush=True)
+    g.narr.STYLE['narrator'] = STYLE_FIRM if k in FIRM else STYLE
     g.make(VOICE, 'narrator', line.replace('{name}', NAME), raw, VOICE)
     hal_filter.tighten(raw, raw)                 # Gemini leaves long silences; cut pauses back to 1 second
     hal_filter.boxify(raw, fin, 'synth1'); os.remove(raw)
