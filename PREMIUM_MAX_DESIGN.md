@@ -70,6 +70,18 @@ DECISION:
 - Web search allowance on Premium is deliberately lower than the plain-question allowance (agreed).
 - The allowance figures are SERVER-SIDE settings on the proxy (Worker), not baked into the app or the Android launcher, so they can be changed any time without an app release and watched as real use comes in. The app asks the proxy for the current figures and shows what is left.
 
+## Max's Hal-like voice: lines (Pete, 9 Dec)
+DECISION: the Easter-egg voice is Hal-FLAVOURED, not Hal. Original lines in that calm, polite, slightly-too-reasonable style, about food and health. No quotes from the film and no imitation of the actor's voice: it is a sold product, and the film's dialogue is someone else's copyright.
+Draft lines (Pete to edit; record with the Gemini male voice, slowed a touch):
+- "I'm sorry, Pete. I'm afraid that biscuit is not in today's plan."
+- "I have been watching your protein, Pete. It is doing very well. I thought you would like to know."
+- "I noticed the second slice. I am not judging. I am simply noticing."
+- "Everything is under control. Your water is slightly under target, but I am confident we can work together on that."
+- "I would like to help with your logging, Pete. I think you would find it relaxing."
+- "This is a very routine Wednesday. Nothing to worry about. Have you had your lunch?"
+- "I am putting myself to the fullest use of your health data. It is a pleasure."
+Voice route (decided 9 Dec): Emma/Kokoro is too slow on the phone (about 13 s a sentence even multi-core). Free = phone default voice plus pre-recorded Max lines (Gemini voices, instant, offline). Premium = Gemini cloud voices for read-aloud, within the monthly allowance, text sent to Google (disclose). Piper is an optional later free upgrade (roughly real-time on Pete's phone, estimated).
+
 ## Open questions for Pete
 - Named shop on free: should a spoken shop move the item to that shop's list (overrides the app's own shop filing)?
 - Fair-use numbers for Premium (decided shape: monthly allowance plus own-key escape; numbers live on the proxy, changeable without a release; set from measured use).
