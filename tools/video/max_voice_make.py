@@ -26,6 +26,8 @@ if ACC == 'more':      # Pete 9 Dec: frank_c_mellow_hint, 'slightly more English
     STYLE = STYLE.replace("a bland, neutral mid-Atlantic accent (not strongly British or American)", "a bland, neutral accent that leans noticeably English, soft southern English vowels and clipped consonants, but not posh", 1)
 if os.environ.get('MAXVOICE_MELLOW', '1') == '1':         # Pete 9 Dec: 'a touch more mellow in tone'
     STYLE = STYLE.replace('Never raise your voice', 'A touch more mellow and relaxed in tone, smooth and rounded rather than crisp, with the same slow, soft, even delivery. Never raise your voice', 1)
+if os.environ.get('MAXVOICE_FLAT', '1') == '1':    # Pete 10 Dec: "slightly flatter and less expressive". On by default; MAXVOICE_FLAT=0 turns it off.
+    STYLE = STYLE.replace('Never raise your voice', 'Keep it slightly flatter and less expressive than before: an even, level, almost monotone delivery with very little emphasis or emotion on any word, no smiling in the voice, and no rise or fall at the ends of sentences. Never raise your voice', 1)
 TAG = os.environ.get('MAXVOICE_TAG', '')              # adds _<tag> to the file names, so several versions of a line can sit side by side
 if ACC == 'english':   # Pete 9 Dec: 'try it in a more English accent; tone, speed and softness are good'. Only the accent sentence changes.
     STYLE = STYLE.replace("a bland, neutral mid-Atlantic accent (not strongly British or American)", "a soft, refined, understated English accent (British, southern, quietly well-spoken, never comic or theatrical)", 1)
