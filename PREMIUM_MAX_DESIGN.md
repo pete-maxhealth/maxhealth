@@ -154,5 +154,11 @@ Legal note: the closer the lines echo the film, the more they read as a parody o
 - Fair-use numbers: left unset for now. No number on any page; they live on the proxy and change without a release.
 - Read aloud and the recipe builder: one family, Max is the front door, the buttons stay. No change to either screen to start.
 
+## Proxy cap: what the Worker already does and what was added (10 Dec 2026)
+Already in worker.js: a per-licence DAILY cap (15), a shared monthly pool for all licensed users (10,000), a per-token ceiling (2,500), weights (a multi-check counts 3), a free starter allowance and a per-IP cap; every number is changeable with POST /admin/limits (no deploy).
+Added (default OFF, tested): `licenceMonthlyEach`, a monthly allowance for EACH licence, so one heavy user cannot drain the shared pool. It stays 0 until a number is chosen from measured use (decision 2: leave for now); no number appears on any page.
+Still open, for when Premium Max is close to launch: (1) a Max conversation sends the whole data block every turn, so a six-turn chat uses six calls of the daily 15; options are a lighter weight for follow-ups or a smaller data block after the first turn; (2) web search has no allowance in the Worker yet (the client has the switch, the Worker has nothing to count); (3) the Anthropic spend email alert (Pete).
+Deploying worker.js is a Cloudflare step for Pete; it changes nothing until a limit is set.
+
 ## Promo
 A storyboard only until it works. No public page links to Premium before it is live; no claim of anything not built. Film each example the day it is real, male narrator, no typing.

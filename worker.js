@@ -29,7 +29,7 @@ const CORS_HEADERS = {
 // overrides in KV under "cfg:limits" with the admin command (POST /admin/limits, header
 // X-MH-Admin = the ADMIN_SECRET secret on this Worker). If nothing is stored, or KV is
 // unavailable, the defaults apply.
-const LIMIT_DEFAULTS = { licenceDaily: LICENCE_DAILY, licenceMonthly: LICENCE_MONTHLY_CAP, freeMonthly: MONTHLY_CALL_CAP, perIpDaily: PER_IP_DAILY_CAP, starterTotal: STARTER_TOTAL, starterTopup: STARTER_TOPUP };
+const LIMIT_DEFAULTS = { licenceDaily: LICENCE_DAILY, licenceMonthly: LICENCE_MONTHLY_CAP, freeMonthly: MONTHLY_CALL_CAP, perIpDaily: PER_IP_DAILY_CAP, starterTotal: STARTER_TOTAL, starterTopup: STARTER_TOPUP, licenceMonthlyEach: 0 };   // licenceMonthlyEach: calls per MONTH for each licence on its own (10 Dec 2026, Premium Max). 0 = off until a number is chosen from measured use; set it with POST /admin/limits, no deploy needed.
 let limitCache = null;   // { t, v } kept per Worker instance for 30 seconds to save KV reads
 async function getLimits(env) {
 	if (limitCache && Date.now() - limitCache.t < 30000) return limitCache.v;
@@ -185,6 +185,11 @@ async function allowance(request, env, weight) {
 		const k = `lic:${lic.id}:${today}`;
 		const used = parseInt((await env.RATE_LIMIT_KV.get(k)) || '0', 10);
 		if (used + weight > L.licenceDaily) return { block: limited(`Daily AI limit for your licence reached (${L.licenceDaily}). It resets tomorrow.`, 0) };
+		if (L.licenceMonthlyEach > 0) {   // each licence's own monthly allowance, so one heavy user cannot drain the shared pool
+			const mk = `lic:${lic.id}:m:${today.slice(0, 7)}`, mu = parseInt((await env.RATE_LIMIT_KV.get(mk)) || '0', 10);
+			if (mu + weight > L.licenceMonthlyEach) return { block: limited(`Your monthly AI allowance is used up (${L.licenceMonthlyEach}). It resets next month. You can add your own AI key in Settings to carry on.`, 0) };
+			await env.RATE_LIMIT_KV.put(mk, String(mu + weight), { expirationTtl: 60 * 60 * 24 * 40 });
+		}
 		await env.RATE_LIMIT_KV.put(k, String(used + weight), { expirationTtl: 60 * 60 * 36 });
 		return { remaining: L.licenceDaily - used - weight, tier: lic.tier || 'premium' };
 	}

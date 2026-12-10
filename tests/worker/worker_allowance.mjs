@@ -76,6 +76,14 @@ const lic9 = mk({ id: 'L9', tier: 'premium', exp: Math.floor(Date.now() / 1000) 
 let ok9 = 0; for (let i = 0; i < 4; i++) { r = await call({ 'X-MH-Licence': lic9 }); if (r.status === 200) ok9++; }
 if (ok9 !== 2) bad('new licence daily limit not applied: ' + ok9);
 if (!store.get('cfg:limits')) bad('limits not stored in KV');
+// 6. per-licence monthly allowance (10 Dec 2026): off by default, then each licence has its own count
+r = await adm(A, { action: 'get' }); j = await r.json(); if (j.limits.licenceMonthlyEach !== 0) bad('licenceMonthlyEach should default to 0 (off): ' + JSON.stringify(j.limits));
+r = await adm(A, { action: 'set', limits: { licenceDaily: 15, licenceMonthlyEach: 3 } }); j = await r.json(); if (!j.ok || j.limits.licenceMonthlyEach !== 3) bad('could not set licenceMonthlyEach');
+const licM1 = mk({ id: 'M1', tier: 'premium', exp: Math.floor(Date.now() / 1000) + 3600 }), licM2 = mk({ id: 'M2', tier: 'premium', exp: Math.floor(Date.now() / 1000) + 3600 });
+let okM = 0; for (let i = 0; i < 5; i++) { r = await call({ 'X-MH-Licence': licM1 }); if (r.status === 200) okM++; }
+if (okM !== 3 || r.status !== 429) bad(`monthly allowance gave ${okM} ok, last ${r.status}`);
+r = await call({ 'X-MH-Licence': licM2 }); if (r.status !== 200) bad('a second licence must not be stopped by the first one: ' + r.status);
+r = await adm(A, { action: 'set', limits: { licenceMonthlyEach: 0 } }); r = await call({ 'X-MH-Licence': licM1 }); if (r.status !== 200) bad('monthly allowance not off again at 0');
 r = await adm(A, { action: 'reset' }); j = await r.json(); if (j.limits.licenceDaily !== 15) bad('reset failed');
 r = await call({ 'X-MH-Licence': mk({ id: 'L10', tier: 'premium', exp: Math.floor(Date.now() / 1000) + 3600 }) }); if (r.headers.get('X-MH-Remaining') !== '14') bad('default not back after reset');
 console.log('worker findings', fails); process.exit(fails ? 1 : 0);
