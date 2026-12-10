@@ -406,7 +406,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
   - [-] History
   - [ ] Backup / export
   - [-] Carer/clinician share (opt-in only)
-  - [ ] Language strings in all packs
+  - [x] Language strings in all packs
   - [ ] Demo personas carry sample data
   - [x] User guide
   - [ ] Video: clip, tour floor, playlist
@@ -632,10 +632,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - Search your History: no guide keyword set
 
 ## Translations still to add (lang packs)
-- "Memory & brain health" (Memory and brain health pack) missing in: de, es, fr, it, nl, pl, pt, tr
-- "Meal type" (Week plan: knows breakfasts and your regulars) missing in: de, es, fr, it, nl, pl, pt, tr
-- "a regular of yours" (Week plan: knows breakfasts and your regulars) missing in: de, es, fr, it, nl, pl, pt, tr
-- "usually eaten at breakfast" (Week plan: knows breakfasts and your regulars) missing in: de, es, fr, it, nl, pl, pt, tr
+Nothing open.
 
 ## Gaps against competitors
 - A week of meals from what you already have: Fitia AI weekly plans; Carb Manager Premium meal plans
