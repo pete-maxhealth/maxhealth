@@ -83,6 +83,17 @@ def speed_up(path, text):
         tmp = path + '.tmp.wav'; subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', path, '-af', 'atempo=%.3f' % f, tmp], check=False)
         if os.path.isfile(tmp): os.replace(tmp, path)
     return f
+# BATCH mode (10 Dec 2026, Pete: the lines "sound like they've been narrated by different people"): ALL the lines in ONE request, so Gemini keeps one voice, accent and tone from start to finish. Writes Download/max_voice_batch/batch_<n>.wav, untouched; the lines are cut apart (and sped up, warmed) afterwards by tools/video/max_voice_split.py.
+if os.environ.get('MAXVOICE_BATCH'):
+    keys = [k for k in LINES if not want or k in want]; names = ', '.join(keys)
+    body = '\n\n'.join((LINES[k] if isinstance(LINES[k], str) else LINES[k][0]).replace('{name}', NAME) for k in keys)
+    g.narr.STYLE['narrator'] = STYLE + ' Read each of the following separate lines in exactly the same voice, accent and delivery, one after the other, and leave a clear silence of about four seconds between one line and the next. '
+    os.makedirs(OUT, exist_ok=True)
+    for n in range(1, int(os.environ.get('MAXVOICE_TAKES', '1')) + 1):
+        fn = os.path.join(OUT, 'batch_%d.wav' % n)
+        if os.path.isfile(fn): print('have', fn); continue
+        print('making', fn, '(%d lines in one go: %s)' % (len(keys), names), flush=True); g.make(VOICE, 'narrator', body, fn, VOICE)
+    print('Done. Send the batch files in', OUT); sys.exit(0)
 TAKES = int(os.environ.get('MAXVOICE_TAKES', '1'))     # Gemini varies take to take (pace, accent): make several of each line and pick the closest to Frank_d
 for k, line in LINES.items():
     if want and k not in want: continue
