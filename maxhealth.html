@@ -7125,7 +7125,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1752'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1753'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -60798,6 +60798,7 @@ function mhMaxRoute(text) {
     if (mhMaxFollowAdd(lower, cap, out)) return out;
     if (mhMaxCopyFrom(lower, cap, out)) return out;
     if (mhMaxRoutineVoice(lower, cap, out)) return out;
+    if (mhMaxSavePromptVoice(lower, cap, out)) return out;
     { const sh = mhMaxShopRoute(lower, cap, out); if (sh) return out; }
     const lg = /^(?:log|add|i (?:had|ate|have had)|put in|eat|ate)(?: a| an| some| the| my)?(?: \d+(?:\.\d+)?\s*(?:g|ml|x)?)? ?(.+)$/.exec(lower);
     if (lg && lg[1] && !/\b(card|section|screen|tab|settings|trends|reports|history)\b/.test(lg[1])) {
@@ -60971,6 +60972,40 @@ function mhMaxRoutineVoice(lower, cap, out) {
   setTimeout(() => { try { if (start) applyRoutine(r.id); else { mhOpenResistance(); editRoutine(r.id); } } catch (_) {} }, 200);
   cap.push({ text: start ? mhLangF('Starting {0}. Nothing is saved until you finish and save the session.', r.name) : mhLangF('Opening {0}. Nothing changes unless you save.', r.name), type: 'system' });
   return true;
+}
+// Premium Max: "save this as a prompt" (sales story 7). Max writes a reusable question from the conversation WITHOUT any of your own numbers, dates or names, shows it, and saves it
+// to Saved prompts only after you confirm. Nothing is saved without the confirmation.
+function mhMaxSavePromptVoice(lower, cap, out) {
+  const m = /^save (?:this|that|it|our|the)\b.*\b(?:prompt|prompts|library)\b(?:.*?\b(?:called|named)\s+(.+))?$/.exec(lower);
+  if (!m) return false;
+  out.handled = true;
+  if (!mhMaxIsPremium()) { cap.push({ text: mhLangT('Writing a saved prompt from a conversation is part of the full Max (Premium). You can add your own in Saved prompts on Reports.'), type: 'system' }); return true; }
+  const th = window._mhMaxThread || [];
+  if (!th.some(x => x.r === 'you')) { cap.push({ text: mhLangT('We have not talked about anything yet, so there is nothing to turn into a prompt. Ask me something first.'), type: 'system' }); return true; }
+  cap.push({ text: mhLangT('Writing a reusable prompt from our conversation. It will not contain your own numbers. You can check it before it is saved.'), type: 'system' });
+  setTimeout(() => { mhMaxSavePromptRun(m[1] ? m[1].trim() : ''); }, 50);
+  return true;
+}
+async function mhMaxSavePromptRun(wantName) {
+  const o = document.getElementById('mhMaxOut'), say = s => { if (o) o.insertAdjacentHTML('beforeend', '<div class="mh-max-reply" style="font-size:14px;line-height:1.5;color:var(--text);margin:8px 0;">' + String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</div>'); };
+  const convo = (window._mhMaxThread || []).slice(-12).map(x => (x.r === 'you' ? 'Person: ' : 'Max: ') + String(x.t).slice(0, 700)).join('\n');
+  const prompt = `Below is a conversation between a person and Max, a health-data assistant. Write ONE reusable question or request the person could ask again on any day, capturing what they were trying to find out.
+Rules: no personal figures (no weights, dates, readings, targets or amounts from the conversation), no names, no medical condition or treatment names; keep generic periods such as "the last 30 days" if useful; one to three sentences; plain English.
+Reply with JSON only: {"name":"a short title of at most 5 words","text":"the prompt"}.
+
+${convo}`;
+  let j = null;
+  try { const r = await callHealthAI(prompt + mhLangAINote(), { maxTokens: 300, system: 'You write reusable, personal-data-free prompts. Reply with JSON only.' }); if (r && r.ok) { const mm = /\{[\s\S]*\}/.exec(r.text || ''); if (mm) j = JSON.parse(mm[0]); } } catch (_) {}
+  if (!j || !j.text || !String(j.text).trim()) { say(mhLangT('I could not write that prompt just now. Try again in a moment.')); return; }
+  let name = String(wantName || j.name || 'Saved from Max').trim().slice(0, 40), text = String(j.text).trim().slice(0, 500);
+  // a last check: anything that looks like a date, a decimal reading or an email is taken out of the wording before the person even sees it
+  text = text.replace(/\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b/g, '').replace(/\b\d+\.\d+\s*(?:kg|g|kcal|mmol\/?l?|%)?/gi, '').replace(/\S+@\S+/g, '').replace(/\s{2,}/g, ' ').trim();
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  appConfirm(mhLangF('Save this prompt as "{0}"? {1}', esc(name), esc(text)), () => {
+    const list = loadSavedPrompts(); const id = list.reduce((a, x) => Math.max(a, +x.id || 0), 0) + 1;
+    list.push({ id, name, text, pinned: false, scope: 'history' }); saveSavedPrompts(list);
+    say(mhLangF('Saved "{0}" to your Saved prompts on Reports.', name));
+  });
 }
 // Free Max and My cupboards (v3.10.1698): "how many tins of chopped tomatoes do I have". A read-out of the number you hold; no amount set means it says so.
 function mhMaxStockQuery(lower) {

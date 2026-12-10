@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1753
+- Premium Max actions, part three [roadmap:wake-word]: "save this prompt to my library" (or "save this as a prompt called X") after a conversation. Max writes a reusable question with none of your own figures, dates or names (anything that still looks like a date or a reading is stripped), shows it, and saves it to Saved prompts only after you confirm. Cancel, an empty conversation or a failed AI call save nothing. Free Max explains it is Premium. In all eight language packs. Test p708 (AI stubbed). The report graphic is still to do. Rollback: branch backup/pre-v3.10.1753.
+
 ## v3.10.1752
 - Premium Max actions, part two [roadmap:wake-word]: "open my full body routine" shows that routine's template (nothing changes unless you save) and "start my full body routine" or "start a free workout" begins a session on the Train screen (nothing saved until you finish). A name that matches two routines asks for the full name; a name that is not a routine is left to the usual replies; free Max explains it is Premium. In all eight language packs. Test p707. Rollback: branch backup/pre-v3.10.1752.
 
