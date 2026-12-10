@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1722 (10 Dec 2026)
+**Eleven more of Max's lines in the final voice (bye, cant, evening, fade, frank, hear5, intro, monitor, overheard, refuse, relent, reports), finished from Pete's kept takes with pauses cut and the box sound only, no speed-up, to match Frank_d. Only 'settings' is still the old recording. [roadmap:wake-word]** Audio only. Not checked: by ear.
+Rollback: branch backup/pre-v3.10.1722.
+
 ## v3.10.1721 (10 Dec 2026)
 **Max's hear3/hear4 redone without the speed-up or warmth step, to match the approved Frank_d sample (which was never sped up). [roadmap:wake-word]** Audio only. Not checked: by ear.
 Rollback: branch backup/pre-v3.10.1721.
