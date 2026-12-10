@@ -7101,7 +7101,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1733'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1734'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -41602,7 +41602,7 @@ function updateOccasionBanner() {
 // A wedding, holiday, conference or night out: chosen days become an Occasion or Holiday day with the user's own carb ceiling. Nothing is hidden; it ends by itself.
 // Stored in mh_social as [{id,name,type:'occasion'|'holiday',start:'YYYY-MM-DD',end:'YYYY-MM-DD',carbs:number|null}]. The weight-phase auto-switch ignores these days (mhSocialCovers).
 function mhSocialIso(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-function mhSocialNice(iso) { const p = String(iso).split('-'); const d = new Date(+p[0], +p[1] - 1, +p[2]); return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); }
+function mhSocialNice(iso) { const p = String(iso).split('-'); const d = new Date(+p[0], +p[1] - 1, +p[2]); let lc = 'en-GB'; try { if (typeof MH_L !== 'undefined' && MH_L.code && MH_L.code !== 'en') lc = MH_L.code; } catch (_) {} return d.toLocaleDateString(lc, { weekday: 'short', day: 'numeric', month: 'short' }); }
 function mhSocialList() { try { const a = JSON.parse(localStorage.getItem('mh_social') || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } }
 function mhSocialSave(a) { localStorage.setItem('mh_social', JSON.stringify(a)); }
 function mhSocialActive(iso) { iso = iso || mhSocialIso(); return mhSocialList().find(o => o.start <= iso && iso <= o.end) || null; }
@@ -41626,10 +41626,10 @@ function mhSocialRenderBanner() {
   const act = mhSocialActive(), note = (() => { try { return JSON.parse(localStorage.getItem('mh_social_note') || 'null'); } catch (_) { return null; } })();
   if (act) {
     const t = getTargets()[act.type];
-    el.innerHTML = '🎉 <strong>' + String(act.name).replace(/[<>&]/g, '') + '</strong> · ' + (act.type === 'holiday' ? 'Holiday' : 'Occasion') + ' day until ' + mhSocialNice(act.end) + ' · carbs under ' + t.carbs + ' g as a guide <span style="margin-left:8px;cursor:pointer;text-decoration:underline;font-weight:700;" onclick="mhSocialEndNow()">End now</span>';
+    el.innerHTML = '🎉 <strong>' + String(act.name).replace(/[<>&]/g, '') + '</strong> · ' + mhLangF(act.type === 'holiday' ? 'Holiday day until {0} · carbs under {1} g as a guide' : 'Occasion day until {0} · carbs under {1} g as a guide', mhSocialNice(act.end), t.carbs) + ' <span style="margin-left:8px;cursor:pointer;text-decoration:underline;font-weight:700;" onclick="mhSocialEndNow()">' + mhLangT('End now') + '</span>';
     el.style.display = 'block';
   } else if (note) {
-    el.innerHTML = 'Social mode ended (' + String(note.name).replace(/[<>&]/g, '') + '). Back to normal. <span style="margin-left:8px;cursor:pointer;text-decoration:underline;" onclick="mhSocialUndoEnd()">Undo</span> <span style="margin-left:8px;cursor:pointer;" onclick="mhSocialDismissNote()">✕</span>';
+    el.innerHTML = mhLangF('Social mode ended ({0}). Back to normal.', String(note.name).replace(/[<>&]/g, '')) + ' <span style="margin-left:8px;cursor:pointer;text-decoration:underline;" onclick="mhSocialUndoEnd()">' + mhLangT('Undo') + '</span> <span style="margin-left:8px;cursor:pointer;" onclick="mhSocialDismissNote()">✕</span>';
     el.style.display = 'block';
   } else { el.style.display = 'none'; el.innerHTML = ''; }
 }
@@ -41643,7 +41643,7 @@ function mhSocialEndNow() {
   if (state.dayMode === act.type) setDayMode('standard', true);
   localStorage.setItem('mh_social_note', JSON.stringify({ id: o.id, name: o.name, end: o.end }));
   window._mhSocialUndo = prev; mhSocialRenderBanner(); mhSocialRenderList();
-  showToast('Social mode ended', 'Undo', mhSocialUndoEnd, 6000);
+  showToast(mhLangT('Social mode ended'), mhLangT('Undo'), mhSocialUndoEnd, 6000);
 }
 function mhSocialUndoEnd() {
   const prev = window._mhSocialUndo, iso = mhSocialIso(); let list = mhSocialList();
@@ -41656,29 +41656,29 @@ function mhSocialPick(name, type) { const n = document.getElementById('socialNam
 function mhSocialAdd() {
   const g = id => document.getElementById(id), msg = g('socialMsg'); const say = m => { if (msg) msg.textContent = m; };
   const name = (g('socialName').value || '').trim(), type = g('socialType').value, start = g('socialStart').value, end = g('socialEnd').value || start, carbs = parseInt(g('socialCarbs').value) || null;
-  if (!name) return say('Give it a name, for example Wedding.');
-  if (!start) return say('Choose the first day.');
-  if (end < start) return say('The last day cannot be before the first day.');
-  if (carbs !== null && carbs < 5) return say('A carb ceiling under 5 g is too low to use.');
+  if (!name) return say(mhLangT('Give it a name, for example Wedding.'));
+  if (!start) return say(mhLangT('Choose the first day.'));
+  if (end < start) return say(mhLangT('The last day cannot be before the first day.'));
+  if (carbs !== null && carbs < 5) return say(mhLangT('A carb ceiling under 5 g is too low to use.'));
   const list = mhSocialList();
-  if (list.some(o => !(end < o.start || start > o.end))) return say('That overlaps another occasion. Change its dates first.');
+  if (list.some(o => !(end < o.start || start > o.end))) return say(mhLangT('That overlaps another occasion. Change its dates first.'));
   list.push({ id: 's' + Date.now().toString(36), name: name.slice(0, 30), type: type === 'holiday' ? 'holiday' : 'occasion', start, end, carbs });
   mhSocialSave(list); say(''); ['socialName', 'socialStart', 'socialEnd', 'socialCarbs'].forEach(id => { g(id).value = ''; });
   mhSocialSync(); mhSocialRenderList(); try { updateDashboard(); } catch (_) {}
-  showToast('✓ Social mode added', 'Undo', () => { mhSocialSave(mhSocialList().filter(o => o.name !== name.slice(0, 30) || o.start !== start)); mhSocialRenderList(); try { updateDashboard(); } catch (_) {} }, 6000);
+  showToast('✓ ' + mhLangT('Social mode added'), mhLangT('Undo'), () => { mhSocialSave(mhSocialList().filter(o => o.name !== name.slice(0, 30) || o.start !== start)); mhSocialRenderList(); try { updateDashboard(); } catch (_) {} }, 6000);
 }
 function mhSocialDelete(id) {
   const list = mhSocialList(), o = list.find(x => x.id === id); if (!o) return;
   mhSocialSave(list.filter(x => x.id !== id)); if (localStorage.getItem('mh_social_day') === mhSocialIso() + '|' + id) localStorage.removeItem('mh_social_day');
   mhSocialRenderList(); try { updateDashboard(); } catch (_) {}
-  showToast('Removed ' + String(o.name).replace(/[<>&]/g, ''), 'Undo', () => { const l = mhSocialList(); l.push(o); mhSocialSave(l); mhSocialRenderList(); try { updateDashboard(); } catch (_) {} }, 6000);
+  showToast(mhLangF('Removed {0}', String(o.name).replace(/[<>&]/g, '')), mhLangT('Undo'), () => { const l = mhSocialList(); l.push(o); mhSocialSave(l); mhSocialRenderList(); try { updateDashboard(); } catch (_) {} }, 6000);
 }
 function mhSocialRenderList() {
   const el = document.getElementById('socialList'); if (!el) return;
   const iso = mhSocialIso(), list = mhSocialList().sort((a, b) => a.start.localeCompare(b.start));
   el.innerHTML = list.length ? list.map(o => {
     const st = o.end < iso ? 'past' : (o.start <= iso ? 'on now' : 'coming');
-    return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;"><span class="mh-x" style="flex-shrink:0;cursor:pointer;" onclick="mhSocialDelete(\'' + o.id + '\')">✕</span><div style="flex:1;min-width:0;"><strong>' + String(o.name).replace(/[<>&]/g, '') + '</strong> · ' + (String(o.name).toLowerCase() === (o.type === 'holiday' ? 'holiday' : 'occasion') ? '' : (o.type === 'holiday' ? 'Holiday' : 'Occasion') + ' · ') + st + '<div style="color:var(--text3);">' + mhSocialNice(o.start) + (o.end !== o.start ? ' to ' + mhSocialNice(o.end) : '') + (o.carbs ? ' · carbs under ' + o.carbs + ' g' : '') + '</div></div></div>';
+    return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;"><span class="mh-x" style="flex-shrink:0;cursor:pointer;" onclick="mhSocialDelete(\'' + o.id + '\')">✕</span><div style="flex:1;min-width:0;"><strong>' + String(o.name).replace(/[<>&]/g, '') + '</strong> · ' + (String(o.name).toLowerCase() === (o.type === 'holiday' ? 'holiday' : 'occasion') ? '' : mhLangT(o.type === 'holiday' ? 'Holiday' : 'Occasion') + ' · ') + mhLangT(st) + '<div style="color:var(--text3);">' + (o.end !== o.start ? mhLangF('{0} to {1}', mhSocialNice(o.start), mhSocialNice(o.end)) : mhSocialNice(o.start)) + (o.carbs ? ' · ' + mhLangF('carbs under {0} g', o.carbs) : '') + '</div></div></div>';
   }).join('') : '<div style="font-size:12px;color:var(--text3);">No occasions yet.</div>';
 }
 

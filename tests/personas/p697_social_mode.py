@@ -73,6 +73,17 @@ with fresh_server() as root, sync_playwright() as pw:
         ev("""(() => { const g = i => document.getElementById(i); mhSocialPick('Holiday','holiday'); g('socialStart').value = '2031-01-10'; g('socialEnd').value = '2031-01-17'; mhSocialAdd(); })()""")
         ev("setDayMode('standard', true)"); ev("updateDashboard()")
         chk(ev("state.dayMode") == 'standard' and ev("document.getElementById('socialBanner').style.display") == 'none', f'{w}: a future occasion changes nothing today')
+        # banner and list run through the language dictionary (v3.10.1733): load the real German pack and check the wording
+        import json as _j
+        de = _j.load(open(root + '/lang/de.json')) if False else _j.load(open('lang/de.json'))
+        ev("mhSocialSave([])")
+        ev("(d => { MH_L.dict = d; })(%s)" % _j.dumps(de))
+        ev("""(() => { const g = i => document.getElementById(i); mhSocialPick('Wedding','occasion'); g('socialStart').value = mhSocialIso(new Date()); g('socialEnd').value = mhSocialIso(new Date()); mhSocialAdd(); })()""")
+        pg.wait_for_timeout(300)
+        bt = ev("document.getElementById('socialBanner').textContent")
+        chk('Anlasstag bis' in bt and 'Jetzt beenden' in bt and 'Kohlenhydrate unter' in bt, f'{w}: banner in German ({bt[:80]})')
+        chk('Sozial-Modus beendet' in ev("(mhSocialEndNow(), document.getElementById('socialBanner').textContent)") , f'{w}: ended note in German')
+        ev("MH_L.dict = null")
         ctx.close()
     chk(not errs, 'page errors ' + str(errs[:2]))
     b.close()

@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1734 (10 Dec 2026)
+**Social mode wording translated.** The banner ("Occasion day until ... carbs under ... g as a guide", End now), the ended note, Undo toasts, the list statuses (past / on now / coming), the five form messages and the dates now follow the chosen language (18 new strings in de, es, fr, it, nl, pl, pt, tr). [roadmap:social-mode]
+Tests: p697 extended (German banner and ended note); neighbours p111, p139, p586, p688. Not checked: by a native speaker; the wording is mine.
+Rollback: branch backup/pre-v3.10.1734.
+
 ## v3.10.1733 (10 Dec 2026)
 **Social mode in the demos.** Every demo persona now carries one upcoming sample occasion ("Friend's wedding", 30 days ahead, ceiling 1.5x the persona's carbs), so Settings > Manage > Social mode shows it working. It is in the future, so no banner and no effect on today or on the weight-phase gap logic. [roadmap:social-mode]
 Tests: p697 extended (sample seeded, not active, listed in Settings); neighbours p586, p688, p111, p139. Not checked: on a phone.
