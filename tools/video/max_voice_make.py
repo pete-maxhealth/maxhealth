@@ -19,7 +19,7 @@ if os.environ.get('MAXVOICE_MENACE', '2') == '2':     # Pete 9 Dec: 'not got tha
     STYLE = STYLE.replace('Never raise your voice', 'Under the soft, mellow surface there is an edgy, cold undertone of menace: a velvet-wrapped threat, calm, patient and almost kindly, yet every phrase lands like a quiet warning that you are being watched and will not be allowed to get your way. Never raise your voice', 1)
 if os.environ.get('MAXVOICE_MENACE') == '1':     # Pete 9 Dec: 'the box_strong take is closest, just not as sinister or menacing'. Same delivery, with one added sentence of intent; off by default.
     STYLE = STYLE.replace('Never raise your voice', 'Beneath the perfect politeness there is a cold, quiet menace, a calm certainty that you will not be argued with, every sentence a gentle threat. Never raise your voice',1)
-ACC = os.environ.get('MAXVOICE_ACCENT', 'more')   # default 'more' since 10 Dec (Pete: frank_c_mellow_hint 'is the one')
+ACC = os.environ.get('MAXVOICE_ACCENT', 'hint')   # default 'hint' (frank_c_mellow_hint, Pete 'is the one'). 'more' was tried 10 Dec and was 'too English, not sinister or mellow'
 if ACC == 'hint':      # Pete 9 Dec: the full English accent was 'nothing like' box_strong: keep the approved voice and add only a trace.
     STYLE = STYLE.replace("a bland, neutral mid-Atlantic accent (not strongly British or American)", "a bland, neutral mid-Atlantic accent with just a faint hint of English in the vowels", 1)
 if ACC == 'more':      # Pete 9 Dec: frank_c_mellow_hint, 'slightly more English': between the hint and the full English accent.
