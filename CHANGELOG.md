@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1743 (10 Dec 2026)
+**Medal metals.** The badge celebration medal now changes metal as you climb each badge's own levels: bronze, then silver, then gold, and platinum at the top level (the glow and rays take the colour too, and the metal is named under the title). Custom badges use their own level lists. Still our own CSS artwork with the badge's emoji; illustrated icons would need a designer.
+Tests: p666, p667, p668, p669, p699, p586 (0 findings). Looked at in a rendered screenshot of four levels, dark theme only; not checked on a phone or in the light theme.
+Rollback: branch backup/pre-v3.10.1743.
+
 ## v3.10.1742 (10 Dec 2026)
 **Max's voice lines: faster, one even pace.** All 15 recorded lines sped up (pitch kept) to the pace Pete chose on the "frank" line (20% faster), evened out so no line drags: about 1.1x to 1.5x depending on the line, `fade` a little slower on purpose. The recordings themselves are unchanged. New tools for making and finishing takes: batch mode, splitter, post-processing and ranking (tools/video/max_voice_*.py); the next recording asks for a flatter, less expressive delivery. The lines still do not sound like one voice; a fresh set is waiting on Gemini's daily limit.
 Tests: p693, p677, p681, p692 (0 findings). Not checked: how it sounds on a phone; the 1.2x was judged by Pete on one line, so the others are by measurement only.
