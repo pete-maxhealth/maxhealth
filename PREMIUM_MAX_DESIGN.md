@@ -149,10 +149,10 @@ Same beats and cadence as the archive's HAL moments, but the thing being resiste
 - The gag chain (built, v3.10.1713) is the 'refusal, reason, denial, rebuttal, relent' sequence. These mimic lines can become more gag screens, each with its own refusal and a reason from the same pool.
 Legal note: the closer the lines echo the film, the more they read as a parody of it. Parody of a famous scene is a recognised use, but a sold app is not risk-free. Safest: keep the cadence and swap the substance, never use the film's own sentences, never name the film, its characters or its actor. Before launch, get a short legal opinion if verbatim homage is wanted.
 
-## Open questions for Pete
-- Named shop on free: should a spoken shop move the item to that shop's list (overrides the app's own shop filing)?
-- Fair-use numbers for Premium (decided shape: monthly allowance plus own-key escape; numbers live on the proxy, changeable without a release; set from measured use).
-- Read aloud and the recipe builder: one family with Max as the front door (buttons stay). Join points surveyed above; no change to either screen needed to start.
+## Decisions (Pete, 10 Dec 2026)
+- Named shop on free: a spoken shop files the item under that shop ("add beans to the Tesco list", "Tesco baked beans"). Already how the free route behaves; covered by a test.
+- Fair-use numbers: left unset for now. No number on any page; they live on the proxy and change without a release.
+- Read aloud and the recipe builder: one family, Max is the front door, the buttons stay. No change to either screen to start.
 
 ## Promo
 A storyboard only until it works. No public page links to Premium before it is live; no claim of anything not built. Film each example the day it is real, male narrator, no typing.
