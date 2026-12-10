@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1744 (10 Dec 2026)
+**Premium Max: lighter follow-ups.** The first message in a Max conversation still sends all your history; follow-ups send the most recent 120 days, which keeps each turn smaller and cheaper. Earlier turns still go with it. [roadmap:wake-word]
+Tests: p702 (0 findings; the demo data is under 120 days, so the smaller block itself was not measured). AI stubbed.
+Rollback: branch backup/pre-v3.10.1744.
+
 ## v3.10.1743 (10 Dec 2026)
 **Medal metals.** The badge celebration medal now changes metal as you climb each badge's own levels: bronze, then silver, then gold, and platinum at the top level (the glow and rays take the colour too, and the metal is named under the title). Custom badges use their own level lists. Still our own CSS artwork with the badge's emoji; illustrated icons would need a designer.
 Tests: p666, p667, p668, p669, p699, p586 (0 findings). Looked at in a rendered screenshot of four levels, dark theme only; not checked on a phone or in the light theme.
