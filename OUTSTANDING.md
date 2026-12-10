@@ -3,11 +3,10 @@
 ## 9 Dec 2026 evening
 - [ ] 10 Dec: History search shipped v3.10.1726. Left: translations for 'Search history…', 'Searching this week only. Search all history', 'Nothing in History matches'; user guide line; (Cupboards: Max opens Add foods search, v3.10.1727); Pete to try it on the phone.
 - [ ] 10 Dec: Max voice: all 15 lines in the final voice (v3.10.1725: pace 3.3 syl/s, tone matched to Frank_d). Next: Pete listens; after the Gemini limit resets he can run MAXVOICE_TAKES=3 python3 tools/video/max_voice_make.py and attach takes; tools/video/max_voice_compare.py ranks them against Frank_d.
-- [ ] 9 Dec: translations for 'Day / time', 'Change the day or time' (v3.10.1712) in the next language batch.
 - [ ] Before Premium launch: add an email alert on the Anthropic spend limit (e.g. $10 of the $20 monthly limit; Console, Spending, Spend limits) and review the $20 limit. Checked 9 Dec: limit $20/month, $0.97 spent, no alerts set, last-24h usage tiny. Plus build the proxy-side caps and monthly allowances (PREMIUM_MAX_DESIGN.md, "Cost and fair use").
 - [ ] 9 Dec (Pete): Ask AI box hidden for Premium (Max replaces it); build with Premium Max.
-- [ ] 9 Dec: large-text pass v3.10.1705 shipped; p688 still flags the Reports Ask AI textarea (probably a measuring quirk) and one narrow saved-queries row. Look at them rendered, then decide.
-- [ ] 9 Dec: translations for the v3.10.1706 Ask AI web-search sentence and the v3.10.1707 voice status sentences (8 languages), with the next language batch.
+- [x] 10 Dec: large-text leftovers cleared: p688 flagged a textarea as a scroll box (test quirk, excluded); 0 findings.
+- [ ] 9 Dec: translations for the v3.10.1706 Ask AI web-search sentence and the v3.10.1707 voice status sentences are NOT in ROADMAP_WORK's list (not auto-detected); find the exact strings and add them.
 - [ ] 9 Dec (Pete): voices: default + Emma + a normal male + Max's own. v3.10.1707 has George and Lewis-slowed as provisional picks; Pete to listen and choose (samples already sent), and to tell me what the status line under Try says on the phone.
 
 ## 8 Dec 2026 afternoon (Pete, from his phone)

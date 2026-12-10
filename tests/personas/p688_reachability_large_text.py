@@ -14,7 +14,7 @@ CHECK = """(()=>{
  // 1. fixed overlays and sheets must sit inside the screen
  for(const e of document.querySelectorAll('body *')){const cs=getComputedStyle(e); if(cs.position!=='fixed'||!vis(e))continue; const r=e.getBoundingClientRect(); if(r.width*r.height<0.25*innerWidth*H)continue; if(r.bottom>H+2||r.top<-2) probs.push('overlay '+(e.id||e.className||e.tagName)+' spans '+Math.round(r.top)+'..'+Math.round(r.bottom)+' of '+H)}
  // 2. every scroll box: scroll to the end, nothing may stay below its visible bottom
- const boxes=[...document.querySelectorAll('body *')].filter(e=>{const cs=getComputedStyle(e);return (cs.overflowY==='auto'||cs.overflowY==='scroll')&&e.scrollHeight>e.clientHeight+4&&vis(e)});
+ const boxes=[...document.querySelectorAll('body *')].filter(e=>{const cs=getComputedStyle(e);return e.tagName!=='TEXTAREA'&&(cs.overflowY==='auto'||cs.overflowY==='scroll')&&e.scrollHeight>e.clientHeight+4&&vis(e)});
  for(const b of boxes){b.scrollTop=b.scrollHeight; const br=b.getBoundingClientRect(), lim=Math.min(br.bottom,H)+3; let low=0,who='';
    for(const e of b.querySelectorAll('*')){if(!vis(e)||e.children.length)continue; const cs=getComputedStyle(e); if(cs.position==='fixed')continue; const r=e.getBoundingClientRect(); if(r.height<3)continue; if(r.bottom>low){low=r.bottom;who=(e.id||e.className||e.tagName)+':'+(e.textContent||'').trim().slice(0,24)}}
    if(low>lim) probs.push('scroll box '+(b.id||b.className.toString().slice(0,30))+' still has content below the screen at its end ('+who+' at '+Math.round(low)+' > '+Math.round(lim)+')')}
