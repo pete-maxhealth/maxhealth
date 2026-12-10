@@ -5,7 +5,7 @@
 - [ ] 10 Dec: Hey Max: Pete keeps testing (Hey / Hi / Okay / bare Max); send the "heard:" line on any miss and tune the word list from it.
 - [ ] 10 Dec: read aloud with the downloaded voices took 11 s to first words (v3.10.1748 cuts a long first sentence at its first comma); Pete to send the "First words after X s (engine, warm-up)" line. Premium route stays Gemini cloud voice.
 - [x] 10 Dec: free Max phrases (v1749: nutrient left/had today, date range, history for a day, records, mic off), "why not" with Easter eggs on (v1750).
-- [x] 10 Dec: Premium Max actions: follow-up "add another 2" and copy from History (v1751), open/start a routine (v1752). Save-as-prompt shipped v1753. Left in actions: report graphic; clinical report read aloud; "Things you can say" entries for Premium actions (not added: free users would tap them).
+- [x] 10 Dec: Premium Max actions: follow-up "add another 2" and copy from History (v1751), open/start a routine (v1752). Save-as-prompt shipped v1753. Clinical report read aloud shipped v1754. Left in actions: report graphic; "Things you can say" entries for Premium actions (not added: free users would tap them).
 - [ ] 10 Dec: Max voice 15 lines re-record once Gemini resets (about 08:00 11 Dec): flatter, slightly faster, several takes per line.
 
 ## 9 Dec 2026 evening

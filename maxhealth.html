@@ -7125,7 +7125,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1753'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1754'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -60773,6 +60773,29 @@ function mhMaxRoute(text) {
       out.handled = true; return out;
     }
     if (mhMaxEgg(lower, out, cap)) return out;
+    // Premium: "run a clinical report for last week and let me read it". The same clinical report as Reports > Export, built from your own saved data (no AI needed), shown here with a Read aloud button. Nothing is sent or shared.
+    if (mhMaxIsPremium() && /\b(clinical|clinic|doctor|oncology|consultant)\b.*\breport\b|\breport\b.*\b(clinical|clinic|doctor|oncology|consultant)\b/.test(lower) && /\b(run|generate|create|make|write|produce|build|prepare|read|show)\b/.test(lower) && !/\?\s*$/.test(text)) {
+      out.handled = true;
+      const per = /\b(?:for|over|covering|from)\s+(?:the\s+)?(.+?)\s*$/.exec(lower), w = per ? per[1] : '';
+      let days = 30, k;
+      if ((k = /(\d+)\s*(day|days|week|weeks|month|months)/.exec(w))) days = +k[1] * ({ day: 1, week: 7, month: 30 })[k[2].replace(/s$/, '')];
+      else if (/week/.test(w)) days = 7; else if (/fortnight/.test(w)) days = 14; else if (/month/.test(w)) days = 30;
+      const opts = [7, 14, 30, 90], pick = opts.reduce((best, x) => Math.abs(x - days) < Math.abs(best - days) ? x : best, 30);
+      const sel = document.getElementById('oncologyPeriod'); if (sel) sel.value = String(pick);
+      window._oncologyText = ''; try { generateOncologyView(); } catch (_) {}
+      const txt = window._oncologyText || '';
+      if (!txt) { cap.push({ text: mhLangT('I have no logged days in that period, so there is no report to write.'), type: 'system' }); return out; }
+      cap.push({ text: mhLangF('Here is your clinical report for the last {0} days. Tap Read aloud to hear it. It is not shared with anyone.', pick), type: 'system' });
+      window._mhMaxReportText = txt;
+      setTimeout(() => { try {
+        const o = document.getElementById('mhMaxOut'); if (!o) return;
+        const card = document.createElement('div'); card.id = 'mhMaxReportCard'; card.style.cssText = 'margin:10px 0;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);';
+        const pre = document.createElement('div'); pre.style.cssText = 'font-size:12px;line-height:1.5;color:var(--text);white-space:pre-wrap;max-height:40vh;max-height:40dvh;overflow:auto;'; pre.textContent = window._mhMaxReportText;
+        const btn = document.createElement('button'); btn.id = 'mhMaxReportRead'; btn.className = 'btn-neutral'; btn.style.cssText = 'margin-top:8px;padding:6px 12px;border-radius:6px;font-size:12px;'; btn.textContent = '🔊 ' + mhLangT('Read aloud'); btn.onclick = () => { try { toggleSpeakText(btn, window._mhMaxReportText); } catch (_) {} };
+        card.appendChild(pre); card.appendChild(btn); o.appendChild(card);
+      } catch (_) {} }, 150);
+      return out;
+    }
     // "run / write a clinical report ... and let me read it" is the full Max (Premium). Free Max sets the date range on Reports and says so.
     if (/\b(run|generate|create|make|write|produce|build|prepare)\b.*\breport\b/.test(lower) && !/\?\s*$/.test(text)) {
       out.handled = true;
