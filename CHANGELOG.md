@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1748
+- Read aloud with the downloaded voices (Emma, George, Max): a long first sentence is now cut at its first comma so a short opening is made and played first, to bring the first words sooner (Pete reported 11 s). The status line still shows the real time, so the change can be measured. Rollback: branch backup/pre-v3.10.1748.
+
 ## v3.10.1747 (10 Dec 2026)
 **Hey Max: hears more, shows what it heard.** Pete's first real try: 5 attempts, 1 pickup. Fixes: after Hey/Hi/Okay (also "hay"), anything that sounds like Max now counts (Mac, Marks, Mix, Makes, Mags...), while "Hey mum" and a bare unrelated word still do not; listening restarts after 0.3 s instead of 1.2 s so less speech falls in the gap; and the Listening note now shows the last thing the phone heard ("heard: hey mac open reports"), so a miss can be seen and the word list tuned from real mishearings. [roadmap:wake-word]
 Tests: p703 (new look-alikes, "hey mum" and "hey there max" ignored), p111, p680, p586 (0 findings). Stubbed recogniser: whether the real phone now hears it reliably is NOT checked; Pete's next try decides.
