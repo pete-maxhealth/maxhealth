@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1737 (10 Dec 2026)
+**Your own badges.** On the Badges card, "+ Add your own badge": choose a name, an emoji, what to improve (steps, sleep, water, protein, carbs or weight), at least or at most a number, and whether levels are days in a row or days hit in a month. Up to six. Past days can count or not. Levels are kept once earned, with the same pop-up as the built-in badges, remove has Undo. A target outside the usual range (for example 100,000 steps) shows a warning and adds on the second press; a weight target more than 15% below your latest weight warns about losing too much or too fast and to talk to your care team. The "?" explains it. 20 new strings in all eight language packs. [roadmap:badges]
+Tests: new p699 (add, earn from history, count-past off, warnings, cap of 6, remove and Undo, German form); neighbours p666-p670, p586, p688, p111, p139. Not checked: on a phone; the translations by a native speaker; backup/AI/share paths beyond the existing badge tests.
+Rollback: branch backup/pre-v3.10.1737.
+
 ## v3.10.1736 (10 Dec 2026)
 **Social mode quick-add on Today.** Pick Occasion or Holiday for today and the day-type picker now offers "Run this for more days": 2 days, 3 days or 1 week. One tap starts Social mode from today (named after your first tag, or Occasion / Holiday), with Undo. The row hides on Standard days and while Social mode is already running. Three new strings in all eight language packs. [roadmap:social-mode]
 Tests: new p698 (hidden on Standard, three buttons, 3-day and 1-week entries, Undo, no sideways overflow, German labels); neighbours p697, p586, p688, p111, p139. Not checked: on a phone; the translations by a native speaker.

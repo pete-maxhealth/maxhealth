@@ -3107,7 +3107,7 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
           <span id="badgesBodyIcon" onclick="mhCardBody('badges')" style="cursor:pointer;color:var(--text3);font-size:12px;padding:2px 4px;">▾ hide</span>
         </div>
       </div>
-      <div id="badgesDetail" style="display:none;font-size:12px;color:var(--text3);margin-top:4px;line-height:1.5;">A bit of fun and motivation, and entirely optional. Each badge counts days in a row from your own history (for example days with something logged). Once you earn a level you keep it for good. If a run is broken, only that badge starts again, and your best run is remembered. Nothing here is shared unless you choose to share it. Turn badges off any time in Settings.</div>
+      <div id="badgesDetail" style="display:none;font-size:12px;color:var(--text3);margin-top:4px;line-height:1.5;">A bit of fun and motivation, and entirely optional. Each badge counts days in a row from your own history (for example days with something logged). Once you earn a level you keep it for good. If a run is broken, only that badge starts again, and your best run is remembered. Nothing here is shared unless you choose to share it. Turn badges off any time in Settings.<br><br>You can add your own badges: choose what to improve, a target, how it is rewarded and an emoji. Targets far outside the usual range show a warning first, and a weight target warns about losing too much or too fast.</div>
       <div id="badgesBody"><div id="badgesRows"></div></div>
     </div>
 
@@ -7102,7 +7102,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1736'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1737'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -44830,7 +44830,7 @@ function mhBadgeDateFor(cur, level) { const d = new Date(); d.setDate(d.getDate(
 // Works out the earned levels. Returns the list of newly earned { def, level, date }. Never removes anything that was earned.
 function mhBadgesEvaluate(o) {
   const fresh = [];
-  MH_BADGE_DEFS.forEach(def => {
+  mhBadgeDefs().forEach(def => {
     if (!def.show()) return;
     let cur = 0; try { cur = def.cur() || 0; } catch (_) {}
     const it = o.items[def.id] || (o.items[def.id] = { best: 0, earned: {} });
@@ -44856,10 +44856,101 @@ function mhBadgesSyncSettings() { const c = document.getElementById('settingBadg
 function mhBadgePopup(list, retro) {
   if (!list || !list.length) return;
   document.getElementById('mhBadgeOverlay')?.remove();
-  const rows = list.map(x => '<div style="padding:4px 0;font-size:14px;">' + x.def.icon + ' <strong>' + x.def.title + '</strong>: ' + x.level + ' days in a row</div>').join('');
+  const rows = list.map(x => '<div style="padding:4px 0;font-size:14px;">' + x.def.icon + ' <strong>' + mhBadgeEsc(x.def.title) + '</strong>: ' + x.level + (x.def.mode === 'month' ? ' days in a month' : ' days in a row') + '</div>').join('');
   const o = document.createElement('div'); o.className = 'app-modal-overlay'; o.id = 'mhBadgeOverlay';
   o.innerHTML = '<div class="app-modal"><div class="app-modal-title">' + (retro ? '🏅 Badges you have already earned' : '🏅 Badge earned') + '</div><div class="app-modal-msg">' + rows + '<div style="font-size:12px;color:var(--text3);margin-top:8px;">' + (retro ? 'Worked out from your history. Your badges are kept for good.' : 'Well done. Keep going!') + '</div></div><button class="app-modal-btn confirm" style="flex:none;width:100%;" onclick="document.getElementById(\'mhBadgeOverlay\').remove()">OK</button></div>';
   document.body.appendChild(o);
+}
+// ─── CUSTOM BADGES (v3.10.1737, Pete Spence 10 Dec) ─────────────────────────────────────────────────────────────────────────
+// Your own goal badges: pick a measure the app already records, say at least / at most a value, choose an emoji, and earn levels either days in a row or days hit in a month.
+// Up to MH_BADGE_CUSTOM_MAX of them. Stored in mh_badges.custom. Earned levels are kept like the built-in badges. Unusual targets get a warning, never a block.
+const MH_BADGE_CUSTOM_MAX = 6;
+const MH_BADGE_EMOJI = ['🚶', '😴', '💧', '🥩', '🥗', '🏋️', '⚖️', '🌟', '🎯', '🔥', '🏆', '❤️'];
+const MH_BADGE_MEASURES = {
+  steps:   { label: 'Steps', unit: 'steps', def: 8000, soft: [1000, 40000], day: d => parseFloat(d.steps) || 0 },
+  sleep:   { label: 'Sleep', unit: 'hours', def: 7, soft: [4, 12], day: d => (parseFloat(d.sleep_duration) || 0) / 60 },
+  water:   { label: 'Water', unit: 'ml', def: 2000, soft: [500, 6000], day: d => parseFloat(d.water_ml) || 0, today: () => state.waterToday || 0 },
+  protein: { label: 'Protein', unit: 'g', def: 100, soft: [20, 300], day: d => parseFloat(d.totals && d.totals.protein) || 0, today: () => calcTotals(state.todayLog || []).protein || 0 },
+  carbs:   { label: 'Carbs', unit: 'g', def: 30, soft: [5, 400], day: d => d.totals && d.totals.kcal > 0 ? (parseFloat(d.totals.carbs) || 0) : null, today: () => calcTotals(state.todayLog || []).carbs || 0 },
+  weight:  { label: 'Weight', unit: 'kg', def: 80, soft: [35, 250], day: d => parseFloat(d.weight) || null }
+};
+function mhBadgeEsc(t) { return String(t == null ? '' : t).replace(/[<>&"']/g, ''); }
+function mhBadgeDayIso(d) { const p = String(d.date || '').split('/'); return p.length === 3 ? (p[2].length === 2 ? '20' + p[2] : p[2]) + '-' + p[1].padStart(2, '0') + '-' + p[0].padStart(2, '0') : ''; }
+function mhBadgePass(c, v) { if (v === null || v === undefined || isNaN(v)) return false; return c.dir === 'max' ? (v > 0 && v <= c.target) : v >= c.target; }
+function mhBadgeCustomCur(c) {
+  const m = MH_BADGE_MEASURES[c.measure]; if (!m) return 0;
+  const hist = state.history || [], todayOk = () => !!m.today && mhBadgePass(c, m.today());
+  const since = c.since || '';
+  if (c.mode === 'month') {
+    const ym = mhSocialIso().slice(0, 7); let n = 0;
+    hist.forEach(d => { const iso = mhBadgeDayIso(d); if (iso.slice(0, 7) === ym && iso < mhSocialIso() && (!since || iso >= since) && mhBadgePass(c, m.day(d))) n++; });
+    try { if (todayOk()) n++; } catch (_) {}
+    return n;
+  }
+  return mhBadgeRun(d => { const iso = mhBadgeDayIso(d); return (!since || iso >= since) && mhBadgePass(c, m.day(d)); }, () => { const t = mhSocialIso(); return (!since || t >= since) && todayOk(); });
+}
+function mhBadgeDefs() {
+  const o = mhBadgesLoad();
+  return MH_BADGE_DEFS.concat((o.custom || []).map(c => ({ id: c.id, icon: c.emoji || '🎯', title: c.name, levels: c.levels || [3, 7, 14, 30, 60, 100], mode: c.mode, custom: true, cur: () => mhBadgeCustomCur(c), show: () => true })));
+}
+// Sanity check: returns a warning (string) for an unusual target, or ''.
+function mhBadgeCheck(c) {
+  const m = MH_BADGE_MEASURES[c.measure]; if (!m) return '';
+  if (c.target < m.soft[0] || c.target > m.soft[1]) return mhLangF('{0} {1} a day is outside what most people aim for ({2} to {3}). You can still add it, but check it is what you meant.', c.target, mhLangT(m.unit), m.soft[0], m.soft[1]);
+  if (c.measure === 'weight') {
+    const w = (state.history || []).map(d => ({ iso: mhBadgeDayIso(d), v: parseFloat(d.weight) })).filter(x => x.v > 0).sort((a, b) => a.iso < b.iso ? 1 : -1)[0];
+    if (w && c.target < w.v * 0.85) return mhLangF('That is more than 15% below your latest weight ({0} kg). Losing too much, or too quickly, can harm your health: steady loss is about 0.5 to 1 kg a week, and a realistic target is usually a few kg at a time. Please talk to your care team first.', w.v);
+    if (w && c.dir === 'max' && c.target < w.v * 0.97) return mhLangT('Choose a target you can realistically reach. Smaller steps toward it keep you safe, and you can set the next one afterwards.');
+  }
+  return '';
+}
+function mhBadgeCustomArea(o) {
+  const n = (o.custom || []).length;
+  const btn = n >= MH_BADGE_CUSTOM_MAX ? '<div style="font-size:11px;color:var(--text3);margin-top:8px;">' + mhLangF('You have {0} of your own badges, the most you can have. Remove one to add another.', n) + '</div>' : '<button class="copy-btn" style="width:100%;font-size:12px;margin-top:8px;" onclick="mhBadgeFormToggle()">' + mhLangT('+ Add your own badge') + '</button>';
+  return '<div style="border-top:1px solid var(--border);margin-top:8px;">' + btn + '<div id="badgeForm" style="display:none;margin-top:8px;"></div></div>';
+}
+function mhBadgeFormToggle() {
+  const f = document.getElementById('badgeForm'); if (!f) return;
+  if (f.style.display === 'block') { f.style.display = 'none'; return; }
+  const I = 'class="settings-input" style="width:100%;font-size:13px;padding:7px 10px;margin-top:4px;"';
+  f.innerHTML = '<div style="font-size:11px;color:var(--text3);">' + mhLangT('Name') + '</div><input id="bdName" maxlength="24" ' + I + ' placeholder="' + mhLangT('For example Walk more') + '">'
+    + '<div style="font-size:11px;color:var(--text3);margin-top:8px;">' + mhLangT('Reward emoji') + '</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;">' + MH_BADGE_EMOJI.map(e => '<span class="bd-emo" style="cursor:pointer;padding:4px 6px;border:1px solid var(--border);border-radius:8px;font-size:16px;" onclick="mhBadgePickEmoji(\'' + e + '\')">' + e + '</span>').join('') + '</div>'
+    + '<input id="bdEmoji" maxlength="4" ' + I + ' value="🎯" placeholder="🎯">'
+    + '<div style="font-size:11px;color:var(--text3);margin-top:8px;">' + mhLangT('What to improve') + '</div><select id="bdMeasure" ' + I + ' onchange="mhBadgeMeasureChanged()">' + Object.keys(MH_BADGE_MEASURES).map(k => '<option value="' + k + '">' + mhLangT(MH_BADGE_MEASURES[k].label) + '</option>').join('') + '</select>'
+    + '<div style="display:flex;gap:6px;margin-top:8px;"><select id="bdDir" ' + I + '><option value="min">' + mhLangT('At least') + '</option><option value="max">' + mhLangT('At most') + '</option></select><input id="bdTarget" type="number" step="any" inputmode="decimal" ' + I + '></div><div id="bdUnit" style="font-size:11px;color:var(--text3);"></div>'
+    + '<div style="font-size:11px;color:var(--text3);margin-top:8px;">' + mhLangT('Reward') + '</div><select id="bdMode" ' + I + '><option value="streak">' + mhLangT('Days in a row') + '</option><option value="month">' + mhLangT('Days hit in a month') + '</option></select>'
+    + '<label style="display:flex;gap:8px;align-items:center;font-size:12px;color:var(--text2);margin-top:8px;"><input type="checkbox" id="bdPast" checked style="width:16px;height:16px;accent-color:var(--green);"> ' + mhLangT('Count my past days too') + '</label>'
+    + '<div id="bdMsg" style="display:none;margin-top:8px;padding:8px 10px;border-radius:8px;border:1px solid var(--yellow);color:var(--yellow);font-size:12px;line-height:1.5;"></div>'
+    + '<button class="copy-btn" id="bdAddBtn" style="width:100%;margin-top:8px;" onclick="mhBadgeCustomAdd()">' + mhLangT('Add') + '</button>';
+  f.style.display = 'block'; mhBadgeMeasureChanged();
+}
+function mhBadgePickEmoji(e) { const i = document.getElementById('bdEmoji'); if (i) i.value = e; }
+function mhBadgeMeasureChanged() {
+  const m = MH_BADGE_MEASURES[document.getElementById('bdMeasure').value], t = document.getElementById('bdTarget'), u = document.getElementById('bdUnit'); if (!m) return;
+  t.value = m.def; u.textContent = mhLangT(m.unit) + ' ' + mhLangT('per day'); window._bdWarned = ''; const mg = document.getElementById('bdMsg'); if (mg) mg.style.display = 'none';
+  const b = document.getElementById('bdAddBtn'); if (b) b.textContent = mhLangT('Add');
+}
+function mhBadgeCustomAdd() {
+  const g = id => document.getElementById(id), msg = g('bdMsg'); const say = (m, warn) => { msg.textContent = m; msg.style.display = m ? 'block' : 'none'; };
+  const o = mhBadgesLoad(); o.custom = o.custom || [];
+  if (o.custom.length >= MH_BADGE_CUSTOM_MAX) return say(mhLangF('You have {0} of your own badges, the most you can have. Remove one to add another.', o.custom.length));
+  const name = mhBadgeEsc(g('bdName').value).trim().slice(0, 24), target = parseFloat(g('bdTarget').value);
+  if (!name) return say(mhLangT('Give your badge a name.'));
+  if (!(target > 0)) return say(mhLangT('Enter a target above zero.'));
+  const mode = g('bdMode').value === 'month' ? 'month' : 'streak';
+  const c = { id: 'cb' + Date.now().toString(36), name, emoji: (g('bdEmoji').value || '🎯').trim().slice(0, 4), measure: g('bdMeasure').value, dir: g('bdDir').value === 'max' ? 'max' : 'min', target, mode, levels: mode === 'month' ? [5, 10, 15, 20, 25] : [3, 7, 14, 30, 60, 100], since: g('bdPast').checked ? '' : mhSocialIso() };
+  const warn = mhBadgeCheck(c), key = JSON.stringify([c.measure, c.dir, c.target]);
+  if (warn && window._bdWarned !== key) { window._bdWarned = key; say(warn); g('bdAddBtn').textContent = mhLangT('Add anyway'); return; }
+  o.custom.push(c); mhBadgesSave(o); window._bdWarned = '';
+  const fresh = mhBadgesEvaluate(o); mhBadgesSave(o);
+  mhBadgesRefresh(true);
+  showToast('✓ ' + mhLangT('Badge added'), mhLangT('Undo'), () => { const p = mhBadgesLoad(); p.custom = (p.custom || []).filter(x => x.id !== c.id); delete p.items[c.id]; mhBadgesSave(p); mhBadgesRefresh(true); }, 6000);
+  if (fresh.filter(x => x.def.id === c.id).length) mhBadgePopup(fresh.filter(x => x.def.id === c.id), true);
+}
+function mhBadgeCustomDelete(id) {
+  const o = mhBadgesLoad(), c = (o.custom || []).find(x => x.id === id); if (!c) return;
+  const it = o.items[id]; o.custom = o.custom.filter(x => x.id !== id); delete o.items[id]; mhBadgesSave(o); mhBadgesRefresh(true);
+  showToast(mhLangF('Removed {0}', mhBadgeEsc(c.name)), mhLangT('Undo'), () => { const p = mhBadgesLoad(); p.custom = (p.custom || []).concat([c]); if (it) p.items[id] = it; mhBadgesSave(p); mhBadgesRefresh(true); }, 6000);
 }
 function mhBadgesRefresh(quiet) {
   const el = document.getElementById('badgesRows'); if (!el) return;
@@ -44872,17 +44963,17 @@ function mhBadgesRefresh(quiet) {
   const demoFirst = !!o.demoFresh; if (demoFirst) o.demoFresh = false;   // the first look in a demo works out the sample badges silently
   mhBadgesSave(o);
   if (fresh.length && !quiet && !demoFirst) mhBadgePopup(fresh, false);
-  const rows = MH_BADGE_DEFS.filter(d => d.show()).map((def, i) => {
+  const rows = mhBadgeDefs().filter(d => d.show()).map((def, i) => {
     const it = o.items[def.id] || { best: 0, earned: {} }, cur = it.cur || 0;
     const next = def.levels.find(lv => !it.earned[lv]);
     const chips = def.levels.filter(lv => it.earned[lv]).map(lv => '<span title="Earned ' + it.earned[lv] + '" style="display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);font-size:12px;">' + def.icon + ' ' + lv + '</span>').join('');
     const pct = next ? Math.min(100, Math.round(cur / next * 100)) : 100;
-    const line = next ? (next - cur) + ' to go for the ' + next + ' day badge. Keep going!' : 'Every level earned.';
-    return '<div style="padding:6px 0;' + (i ? 'border-top:1px solid var(--border);' : '') + '"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;"><span>' + def.icon + ' ' + def.title + '</span><span style="color:var(--text3);font-weight:400;font-size:12px;">' + cur + ' now · best ' + (it.best || 0) + '</span></div>'
+    const line = next ? (next - cur) + ' to go for the ' + next + (def.mode === 'month' ? ' days this month badge.' : ' day badge.') + ' Keep going!' : 'Every level earned.';
+    return '<div style="padding:6px 0;' + (i ? 'border-top:1px solid var(--border);' : '') + '"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;"><span>' + def.icon + ' ' + mhBadgeEsc(def.title) + (def.custom ? ' <span style="cursor:pointer;color:var(--text3);font-weight:400;" title="Remove" onclick="mhBadgeCustomDelete(\'' + def.id + '\')">✕</span>' : '') + '</span><span style="color:var(--text3);font-weight:400;font-size:12px;">' + cur + ' now · best ' + (it.best || 0) + '</span></div>'
       + '<div style="height:6px;border-radius:3px;background:var(--surface2);margin:6px 0;overflow:hidden;"><div style="height:100%;width:' + pct + '%;background:var(--green);"></div></div>'
       + (chips ? '<div>' + chips + '</div>' : '') + '<div style="font-size:11px;color:var(--text3);">' + line + '</div></div>';
   }).join('');
-  el.innerHTML = rows || '<div style="font-size:12px;color:var(--text3);">No badges apply to your set-up yet.</div>';
+  el.innerHTML = (rows || '<div style="font-size:12px;color:var(--text3);">No badges apply to your set-up yet.</div>') + mhBadgeCustomArea(o);
 }
 // What next? (v3.10.1658, Pete Spence 7 Dec): Meal idea, Balance macros and Snacks answer one question with a different person steering, so they share one chip.
 // The day's gap is said once at the top; each option says in one line who does the choosing. The three flows underneath are unchanged.
