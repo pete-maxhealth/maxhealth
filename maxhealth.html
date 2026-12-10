@@ -5922,6 +5922,10 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
         <input type="checkbox" id="settingMaxListen" onchange="mhMaxListenPrefSave()" style="width:16px;height:16px;accent-color:var(--green);">
         Listen for "Hey Max" while the app is open (Premium)<span class="help-slot" data-id="maxlistenhelp" data-text="Say Max, Hey Max, Okay Max or Hi Max, then what you want, for example: Hey Max, open history. It listens only while the app is open and in front of you, shows a small Listening note while it does, never records or keeps audio (only the words it recognises are used), and is off until you switch it on. Anything that changes or deletes data still asks first. Some phones beep each time listening restarts, and the browser cannot listen with the screen off."></span>
       </label>
+      <label id="maxPreviewRow" style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text2);cursor:pointer;margin-top:10px;">
+        <input type="checkbox" id="settingMaxPreview" onchange="mhMaxPreviewPrefSave()" style="width:16px;height:16px;accent-color:var(--green);">
+        Preview Premium Max on this phone (testing, until Premium opens)<span class="help-slot" data-id="maxpreviewhelp" data-text="Premium is coming soon. Until it opens, this switch lets you try the Premium Max features on this phone only: talking to Max in a conversation, Hey Max listening and Max in place of the Ask AI box. Answers use your normal free AI allowance. It is for testing and will go when Premium opens."></span>
+      </label>
     </div>
     </div>
 
@@ -7121,7 +7125,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1745'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1746'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -20450,6 +20454,7 @@ function logSuggestedCombo(comboIndex) {
 // exist elsewhere in the app - this doesn't duplicate any of them, just
 // gives one place to find which one you actually wanted.
 const SITE_SEARCH_SETTINGS = [
+  { label: 'Preview Premium Max (testing) and Hey Max listening', key: 'set-maxfab', subtab: 'manage', keywords: 'premium preview test try max hey max listen' },
   { label: 'Listen for \"Hey Max\" (Premium, hands-free)', key: 'set-maxfab', subtab: 'manage', keywords: 'hey max okay max hi max wake word trigger word listen hands free voice premium' },
   { label: 'Max button (talk to Max from any screen)', key: 'set-maxfab', subtab: 'manage', keywords: 'max voice microphone mic button any screen hands free talk say open history' },
   { label: 'Language', key: 'set-language', subtab: 'manage', keywords: 'translate spanish german french turkish portuguese italian polish dutch flag voice read aloud speak speech' },
@@ -60443,7 +60448,18 @@ function mhMaxRender(text, r) {
 }
 // Premium Max, step 1 (10 Dec 2026): typed conversation inside the Max sheet. Free keeps the hand-off to the Ask AI box.
 window._mhMaxThread = window._mhMaxThread || [];
-function mhMaxIsPremium() { try { return typeof mhxCodePremium === 'function' && mhxCodePremium(); } catch (_) { return false; } }
+// Premium preview (10 Dec 2026): Premium is not open yet (no licence service), so nobody could try Premium Max. While MH_PREMIUM_PREVIEW is true, a switch in Settings (under Hey Max) turns the Premium Max features on for this phone only. AI answers use the normal starter allowance on the proxy. Set MH_PREMIUM_PREVIEW to false when Premium opens.
+const MH_PREMIUM_PREVIEW = true;
+function mhMaxPreviewOn() { try { return MH_PREMIUM_PREVIEW && localStorage.getItem('mh_premium_preview') === '1'; } catch (_) { return false; } }
+function mhMaxIsPremium() { try { return (typeof mhxCodePremium === 'function' && mhxCodePremium()) || mhMaxPreviewOn(); } catch (_) { return false; } }
+function mhMaxPreviewPrefSave() {
+  const c = document.getElementById('settingMaxPreview'); if (!c) return;
+  try { localStorage.setItem('mh_premium_preview', c.checked ? '1' : '0'); } catch (_) {}
+  if (!c.checked) { try { localStorage.setItem('mh_max_listen', '0'); } catch (_) {} try { mhMaxListenStop(); } catch (_) {} const l = document.getElementById('settingMaxListen'); if (l) l.checked = false; }
+  try { mhAskBoxApply(); } catch (_) {}
+  showToast(mhLangT(c.checked ? 'Premium Max preview is on for this phone.' : 'Premium Max preview is off.'));
+}
+function mhMaxPreviewPrefLoad() { const c = document.getElementById('settingMaxPreview'), r = document.getElementById('maxPreviewRow'); if (r) r.style.display = MH_PREMIUM_PREVIEW ? '' : 'none'; if (c) c.checked = mhMaxPreviewOn(); }
 async function mhMaxConverse(text) {
   const o = document.getElementById('mhMaxOut'); if (!o) return;
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>');
@@ -60892,14 +60908,14 @@ function mhMaxListenApply() {
 }
 function mhMaxListenPrefSave() {
   const c = document.getElementById('settingMaxListen'); if (!c) return;
-  if (c.checked && !mhMaxIsPremium()) { c.checked = false; showToast(mhLangT('Listening for "Hey Max" is part of Premium, which is coming soon.')); return; }
+  if (c.checked && !mhMaxIsPremium()) { c.checked = false; showToast(mhLangT('Listening for "Hey Max" is part of Premium, which is coming soon. Switch on the preview below to try it.')); return; }
   if (c.checked && !(window.SpeechRecognition || window.webkitSpeechRecognition)) { c.checked = false; showToast(mhLangT('Voice input not supported on this browser. Type what you want.')); return; }
   try { localStorage.setItem('mh_max_listen', c.checked ? '1' : '0'); } catch (_) {}
   if (c.checked) mhMaxListenApply(); else mhMaxListenStop();
 }
 function mhMaxListenPrefLoad() { const c = document.getElementById('settingMaxListen'); if (c) c.checked = mhMaxListenOn() && mhMaxIsPremium(); }
 document.addEventListener('visibilitychange', () => { try { mhMaxListenApply(); } catch (_) {} });
-window.addEventListener('load', () => setTimeout(() => { try { mhMaxListenPrefLoad(); mhMaxListenApply(); } catch (_) {} }, 3000));
+window.addEventListener('load', () => setTimeout(() => { try { mhMaxPreviewPrefLoad(); mhMaxListenPrefLoad(); mhMaxListenApply(); mhAskBoxApply(); } catch (_) {} }, 3000));
 function mhMaxStopMic() { try { if (_mhMaxRec) _mhMaxRec.stop(); } catch (_) {} _mhMaxRec = null; const b = document.getElementById('mhMaxMic'); if (b) b.style.background = ''; }
 function mhMaxMic() {
   if (_mhMaxRec) { mhMaxStopMic(); return; }

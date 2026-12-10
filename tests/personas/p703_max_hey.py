@@ -22,10 +22,21 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("(()=>{const c=document.getElementById('settingMaxListen'); c.checked=true; mhMaxListenPrefSave()})()")
     chk(ev("document.getElementById('settingMaxListen').checked") is False, '2: free user switched Hey Max on')
     chk(ev("window._srs.length") == 0 and ev("!document.getElementById('mhListenNote')"), '2b: free user started listening')
+    # 2c the testing preview: visible, switches Premium Max features on for this phone without a licence
+    chk(ev("getComputedStyle(document.getElementById('maxPreviewRow')).display") != 'none', '2c: no preview switch')
+    ev("(()=>{const c=document.getElementById('settingMaxPreview'); c.checked=true; mhMaxPreviewPrefSave()})()")
+    chk(ev("mhMaxIsPremium()") is True and ev("localStorage.getItem('mh_premium_preview')") == '1', '2d: preview did not turn the Premium features on')
+    ev("(()=>{const c=document.getElementById('settingMaxPreview'); c.checked=false; mhMaxPreviewPrefSave()})()")
+    chk(ev("mhMaxIsPremium()") is False, '2e: preview did not turn off')
+    ev("(()=>{const c=document.getElementById('settingMaxPreview'); c.checked=true; mhMaxPreviewPrefSave(); const l=document.getElementById('settingMaxListen'); l.checked=true; mhMaxListenPrefSave()})()"); pg.wait_for_timeout(300)
+    chk(ev("window._srs.length") >= 1 and ev("window._srs[window._srs.length-1].started"), '2f: Hey Max did not start on the preview alone')
+    ev("(()=>{const c=document.getElementById('settingMaxPreview'); c.checked=false; mhMaxPreviewPrefSave()})()"); pg.wait_for_timeout(200)
+    chk(ev("!document.getElementById('mhListenNote')") and ev("document.getElementById('settingMaxListen').checked") is False, '2g: turning the preview off should stop Hey Max and untick it')
+    n0 = ev("window._srs.length")
     # 3 Premium switch on
     ev(f"localStorage.setItem('mh_licence','{tok}')")
     ev("(()=>{const c=document.getElementById('settingMaxListen'); c.checked=true; mhMaxListenPrefSave()})()"); pg.wait_for_timeout(300)
-    chk(ev("window._srs.length") == 1 and ev("window._srs[0].started") and ev("window._srs[0].continuous"), '3: Premium switch on did not start continuous listening')
+    chk(ev("window._srs.length") == n0 + 1 and ev("window._srs[window._srs.length-1].started") and ev("window._srs[window._srs.length-1].continuous"), '3: Premium switch on did not start continuous listening')
     chk(ev("!!document.getElementById('mhListenNote')"), '3b: no visible Listening note')
     chk(ev("localStorage.getItem('mh_max_listen')") == '1', '3c: not saved')
     # 4 heard phrases
