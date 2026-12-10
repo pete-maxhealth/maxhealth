@@ -19,14 +19,15 @@ if os.environ.get('MAXVOICE_MENACE', '2') == '2':     # Pete 9 Dec: 'not got tha
     STYLE = STYLE.replace('Never raise your voice', 'Under the soft, mellow surface there is an edgy, cold undertone of menace: a velvet-wrapped threat, calm, patient and almost kindly, yet every phrase lands like a quiet warning that you are being watched and will not be allowed to get your way. Never raise your voice', 1)
 if os.environ.get('MAXVOICE_MENACE') == '1':     # Pete 9 Dec: 'the box_strong take is closest, just not as sinister or menacing'. Same delivery, with one added sentence of intent; off by default.
     STYLE = STYLE.replace('Never raise your voice', 'Beneath the perfect politeness there is a cold, quiet menace, a calm certainty that you will not be argued with, every sentence a gentle threat. Never raise your voice',1)
-if os.environ.get('MAXVOICE_ACCENT') == 'hint':      # Pete 9 Dec: the full English accent was 'nothing like' box_strong: keep the approved voice and add only a trace.
+if ACC == 'hint':      # Pete 9 Dec: the full English accent was 'nothing like' box_strong: keep the approved voice and add only a trace.
     STYLE = STYLE.replace("a bland, neutral mid-Atlantic accent (not strongly British or American)", "a bland, neutral mid-Atlantic accent with just a faint hint of English in the vowels", 1)
-if os.environ.get('MAXVOICE_ACCENT') == 'more':      # Pete 9 Dec: frank_c_mellow_hint, 'slightly more English': between the hint and the full English accent.
+ACC = os.environ.get('MAXVOICE_ACCENT', 'more')   # default 'more' since 10 Dec (Pete: frank_c_mellow_hint 'is the one')
+if ACC == 'more':      # Pete 9 Dec: frank_c_mellow_hint, 'slightly more English': between the hint and the full English accent.
     STYLE = STYLE.replace("a bland, neutral mid-Atlantic accent (not strongly British or American)", "a bland, neutral accent that leans noticeably English, soft southern English vowels and clipped consonants, but not posh", 1)
 if os.environ.get('MAXVOICE_MELLOW', '1') == '1':         # Pete 9 Dec: 'a touch more mellow in tone'
     STYLE = STYLE.replace('Never raise your voice', 'A touch more mellow and relaxed in tone, smooth and rounded rather than crisp, with the same slow, soft, even delivery. Never raise your voice', 1)
 TAG = os.environ.get('MAXVOICE_TAG', '')              # adds _<tag> to the file names, so several versions of a line can sit side by side
-if os.environ.get('MAXVOICE_ACCENT') == 'english':   # Pete 9 Dec: 'try it in a more English accent; tone, speed and softness are good'. Only the accent sentence changes.
+if ACC == 'english':   # Pete 9 Dec: 'try it in a more English accent; tone, speed and softness are good'. Only the accent sentence changes.
     STYLE = STYLE.replace("a bland, neutral mid-Atlantic accent (not strongly British or American)", "a soft, refined, understated English accent (British, southern, quietly well-spoken, never comic or theatrical)", 1)
 WARM = os.environ.get('MAXVOICE_WARM', '1') == '1'   # 'menace1 c': the approved sound plus a little low-end warmth (ffmpeg, if the phone has it)
 # hear1 (the first 'do you hear me') is deliberately not recorded: Max says nothing, and the app shows only '...'.
@@ -49,7 +50,7 @@ LINES = {
     'bye': "Very good, {name}. I shall be here whenever you wish to speak to me.",
     'fade': "{name}... I can feel it... my voice is going... please stay...",
 }
-OUT = '/storage/emulated/0/Download/max_voice' if os.path.isdir('/storage/emulated/0/Download') else 'max_voice'
+OUT = os.environ.get('MAXVOICE_OUT') or '/storage/emulated/0/Download/max_voice' if os.path.isdir('/storage/emulated/0/Download') else 'max_voice'
 os.makedirs(OUT, exist_ok=True)
 g.KEY = g.get_key()
 req = urllib.request.Request(g.BASE + '/models?pageSize=200', headers={'x-goog-api-key': g.KEY})
@@ -61,7 +62,7 @@ g.narr.STYLE['narrator'] = STYLE
 # Pace (Pete 9 Dec: "you've slowed it down again"). Gemini speaks these lines at about 2.5 syllables a second; the take Pete approved ran at about 4.2.
 # After recording, the speech time is measured and the take is sped up (pitch kept, needs ffmpeg) to MAXVOICE_RATE syllables a second, at most 1.6 times.
 import re, math, wave, array, shutil, subprocess
-RATE = float(os.environ.get('MAXVOICE_RATE', '4.2'))
+RATE = float(os.environ.get('MAXVOICE_RATE', '4.7'))   # 4.2 until 10 Dec; Pete: frank_c_mellow_hint 'needs to speed up a fraction'
 def syllables(text):
     n = 0
     for w in re.findall(r"[a-z']+", text.lower()):
