@@ -7125,7 +7125,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1750'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1751'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -60795,6 +60795,8 @@ function mhMaxRoute(text) {
       const hit = (typeof SITE_SEARCH_SETTINGS !== 'undefined') && SITE_SEARCH_SETTINGS.find(s => s.label.toLowerCase().includes(want) || (' ' + (s.keywords || '').toLowerCase() + ' ').includes(' ' + want + ' '));
       if (hit) { mhMaxClose(); siteSearchOpenSettings(hit.key, hit.subtab, hit.tab || 'settings', hit.wrapId || ''); out.handled = true; out.closeSheet = true; return out; }
     }
+    if (mhMaxFollowAdd(lower, cap, out)) return out;
+    if (mhMaxCopyFrom(lower, cap, out)) return out;
     { const sh = mhMaxShopRoute(lower, cap, out); if (sh) return out; }
     const lg = /^(?:log|add|i (?:had|ate|have had)|put in|eat|ate)(?: a| an| some| the| my)?(?: \d+(?:\.\d+)?\s*(?:g|ml|x)?)? ?(.+)$/.exec(lower);
     if (lg && lg[1] && !/\b(card|section|screen|tab|settings|trends|reports|history)\b/.test(lg[1])) {
@@ -60877,6 +60879,7 @@ function mhMaxShopRoute(lower, cap, out) {
       }
       if (sold.length === 1) shop = sold[0];
     }
+    window._mhMaxLastItem = { name: nice, t: Date.now() };
     cap.push({ text: mhMaxShopAdd(nice, qty, shop), type: 'system' });
     return true;
   }
@@ -60885,6 +60888,65 @@ function mhMaxShopRoute(lower, cap, out) {
   if (!it) { cap.push({ text: mhLangF('I could not find {0} on your shopping list.', rm[1]), type: 'system' }); return true; }
   out.closeSheet = true;
   appConfirm(mhLangF('Remove {0} from your shopping list?', it.name), () => { const s2 = mhShopLoad(); s2.items = s2.items.filter(i => i.id !== it.id); mhShopSave(s2); try { mhShopRender(); } catch (_) {} showToast(mhLangF('Removed {0} from your shopping list.', it.name)); });
+  return true;
+}
+// Premium Max remembers what you were just talking about (Pete's sales story 1: "how many tins of chopped tomatoes do I have?" then "add another 2 to my shopping list").
+// Free Max does not remember, and says so rather than adding a food called "another".
+function mhMaxFollowAdd(lower, cap, out) {
+  const m = /^(?:add|put) (?:another|an extra|a further|(\d{1,2}) more|more)(?: (\d{1,2}))?(?: (?:more|of them|of those|of it|of that))?(?: (?:to|on|onto) (?:my |the )?(?:(?!shopping\b)(.+?) )?(?:shopping )?list)?$/.exec(lower);
+  if (!m) return false;
+  out.handled = true;
+  if (!mhMaxIsPremium()) { cap.push({ text: mhLangT('Remembering what we were just talking about is part of the full Max (Premium). Say the item, for example "add 2 chopped tomatoes to my shopping list".'), type: 'system' }); return true; }
+  const last = window._mhMaxLastItem;
+  if (!last || Date.now() - last.t > 15 * 60000) { cap.push({ text: mhLangT('Which item? Say it with the amount, for example "add 2 chopped tomatoes to my shopping list".'), type: 'system' }); return true; }
+  const qty = parseInt(m[1] || m[2] || '1') || 1;
+  let shop = null;
+  if (m[3]) {
+    const s = mhShopLoad(), hit = (s.shops || []).find(sh => String(sh).toLowerCase() === m[3].trim().toLowerCase());
+    if (!hit) { cap.push({ text: mhLangF('I do not have a shop called {0}.', m[3]), type: 'system' }); return true; }
+    shop = hit;
+  }
+  // already on the list: "another 2" raises the amount instead of saying it is already there
+  { const s = mhShopLoad(), it = s.items.find(i => i.key === mhShopKey(last.name) && !i.hidden && (!shop || i.shop === shop));
+    if (it) { it.qty = Math.min(99, (parseInt(it.qty) || 1) + qty); it.qManual = true; mhShopSave(s); try { mhShopRender(); } catch (_) {} cap.push({ text: mhLangF('{0}: now {1} on your shopping list.', it.name, it.qty), type: 'system' }); return true; } }
+  cap.push({ text: mhMaxShopAdd(last.name, qty, shop), type: 'system' });
+  return true;
+}
+// Premium Max: "open history from yesterday and copy the chicken stew to today's log" (sales story 5). Copies the saved entry exactly (its own numbers, never re-estimated),
+// asks first if the same thing is already in today's log, and shows the usual Undo.
+function mhMaxDayStr(w) {
+  w = String(w || '').trim().replace(/^the /, ''); const d = new Date(); d.setHours(0, 0, 0, 0); let k;
+  if (w === 'today') { /* today */ } else if (w === 'yesterday') d.setDate(d.getDate() - 1);
+  else if ((k = /^(\d+) days? ago$/.exec(w))) d.setDate(d.getDate() - +k[1]);
+  else if ((k = /^(\d{1,2})[\/. -](\d{1,2})(?:[\/. -](\d{2,4}))?$/.exec(w))) { d.setMonth(+k[2] - 1, +k[1]); if (k[3]) d.setFullYear(+k[3] < 100 ? 2000 + +k[3] : +k[3]); }
+  else return '';
+  return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getFullYear()).slice(2);
+}
+function mhMaxCopyFrom(lower, cap, out) {
+  const m = /^(?:(?:open|go to|show) (?:my |the )?history (?:from|for|on) (.+?) and )?copy (?:the |my )?(.+?)(?: from (?:history |the )?(.+?))? (?:to|into|onto) (?:today|today['\u2019 ]?s (?:food )?log|my log|the log)$/.exec(lower);
+  if (!m) return false;
+  out.handled = true;
+  if (!mhMaxIsPremium()) { cap.push({ text: mhLangT('Copying from History is part of the full Max (Premium). Open History, tap the copy icon on the line, then use Paste a meal in Log.'), type: 'system' }); return true; }
+  const dayWord = (m[1] || m[3] || '').trim(), ds = mhMaxDayStr(dayWord);
+  if (!dayWord || !ds) { cap.push({ text: mhLangT('Which day? Say it like "copy the chicken stew from yesterday to today\'s log".'), type: 'system' }); return true; }
+  const day = (state.history || []).filter(d => d.date === ds).sort((a, b) => (b.totals?.kcal || 0) - (a.totals?.kcal || 0))[0];
+  if (!day) { cap.push({ text: mhLangF('I have no logged day for {0}.', ds), type: 'system' }); return true; }
+  const words = _histNorm(m[2]).trim().split(/\s+/).filter(Boolean);
+  const modeWords = ['standard', 'occasion', 'holiday', 'missed day entry', 'missed day'];
+  const hits = (day.log || []).filter(e => { const d = (e.description || '').trim().toLowerCase(); return d && !modeWords.includes(d) && words.every(w => _histEntryText(e).includes(w)); });
+  try { mhMaxGo(MH_MAX_SCREENS.find(x => x.name === 'History')); setTimeout(() => { try { if (typeof setHistFilter === 'function') setHistFilter('all', document.querySelector('.hist-filter-btn:last-child')); histSetQuery(ds); } catch (_) {} }, 150); } catch (_) {}
+  out.closeSheet = true;
+  if (!hits.length) { cap.push({ text: mhLangF('I could not find {0} on {1}.', m[2], ds), type: 'system' }); out.closeSheet = false; return true; }
+  if (hits.length > 1) { cap.push({ text: mhLangF('I found {0} entries on {1}: {2}. Say the full name of the one you want.', hits.length, ds, hits.map(e => e.description).join(', ')), type: 'system' }); out.closeSheet = false; return true; }
+  const src = hits[0];
+  const doCopy = () => {
+    const e = JSON.parse(JSON.stringify(src)); e.id = Date.now(); e.time = nowTime(); e.timeApprox = false;
+    state.todayLog.push(e); try { mhStockOnLog(e, todayStr()); } catch (_) {} saveState(); try { updateDashboard(); } catch (_) {}
+    mhDelUndoToast(mhLangF('Copied {0} to today ✓', e.description), () => { const i = state.todayLog.findIndex(x => x.id === e.id); if (i >= 0) { state.todayLog.splice(i, 1); try { mhStockReverse(e.id); } catch (_) {} saveState(); try { updateDashboard(); } catch (_) {} } });
+  };
+  if ((state.todayLog || []).some(x => String(x.description || '').trim().toLowerCase() === String(src.description || '').trim().toLowerCase())) {
+    appConfirm(mhLangF('{0} is already in today\'s log. Add it again?', src.description), doCopy);
+  } else doCopy();
   return true;
 }
 // Free Max and My cupboards (v3.10.1698): "how many tins of chopped tomatoes do I have". A read-out of the number you hold; no amount set means it says so.
@@ -60897,6 +60959,7 @@ function mhMaxStockQuery(lower) {
   const it = items.find(x => mhShopKey(x.name) === want) || items.find(x => mhShopKey(x.name).includes(want) || (want.includes(mhShopKey(x.name)) && mhShopKey(x.name).length > 3));
   if (!it) { addBubble(mhLangF('I do not have {0} in My cupboards.', m[1]), 'system'); return true; }
   if (it.level == null) { addBubble(mhLangF('{0} is in My cupboards but no amount is set yet.', it.name), 'system'); return true; }
+  window._mhMaxLastItem = { name: it.name, t: Date.now() };
   addBubble(mhLangF('{0}: {1} in your cupboards.', it.name, mhStockFmt(it, it.level)), 'system'); return true;
 }
 // Dictation into the Max box (same one-shot pattern as the other mics)
