@@ -5756,6 +5756,20 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
           Supplement reminders (fires if any active supplement for that checkpoint is still unchecked)
         </label>
         <div style="font-size:11px;color:var(--text3);margin-left:26px;margin-top:-4px;">⚙️ Checkpoint times are set per-period (and can be left blank to skip one entirely) under Manage → Supplements, not here.</div>
+        <label style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text2);cursor:pointer;">
+          <input type="checkbox" id="notif-water" onchange="saveNotifPrefs()" style="width:16px;height:16px;accent-color:var(--green);">
+          Water reminder (if you are under half your goal by this time)
+        </label>
+        <div style="margin-left:26px;margin-top:-4px;"><input type="time" id="notif-water-time" value="15:00" onchange="saveNotifPrefs()" class="settings-input" style="font-size:13px;padding:5px 8px;width:110px;"></div>
+        <label style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text2);cursor:pointer;">
+          <input type="checkbox" id="notif-macros" onchange="saveNotifPrefs()" style="width:16px;height:16px;accent-color:var(--green);">
+          What's left today (calories and protein still to go, at this time)
+        </label>
+        <div style="margin-left:26px;margin-top:-4px;"><input type="time" id="notif-macros-time" value="18:00" onchange="saveNotifPrefs()" class="settings-input" style="font-size:13px;padding:5px 8px;width:110px;"></div>
+        <label style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text2);cursor:pointer;">
+          <input type="checkbox" id="notif-badge" onchange="saveNotifPrefs()" style="width:16px;height:16px;accent-color:var(--green);">
+          Badge earned (also as a notification)
+        </label>
         <button class="copy-btn" style="width:100%;margin-top:4px;" onclick="testSupplementReminder()">🔍 Test supplement reminder now</button>
         <div id="suppReminderTestResult" style="display:none;font-size:12px;color:var(--text2);background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px;white-space:pre-wrap;font-family:'Space Mono',monospace;line-height:1.6;"></div>
       </div>
@@ -7102,7 +7116,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1737'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1738'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -44963,6 +44977,7 @@ function mhBadgesRefresh(quiet) {
   const demoFirst = !!o.demoFresh; if (demoFirst) o.demoFresh = false;   // the first look in a demo works out the sample badges silently
   mhBadgesSave(o);
   if (fresh.length && !quiet && !demoFirst) mhBadgePopup(fresh, false);
+  if (fresh.length && !quiet && !demoFirst) { try { if (getNotifPrefs().badge && document.hidden) sendLocalNotif('MaxedHealth', '🏅 ' + fresh.map(x => mhBadgeEsc(x.def.title) + ' ' + x.level).join(', '), 'today'); } catch (_) {} }
   const rows = mhBadgeDefs().filter(d => d.show()).map((def, i) => {
     const it = o.items[def.id] || { best: 0, earned: {} }, cur = it.cur || 0;
     const next = def.levels.find(lv => !it.earned[lv]);
@@ -56930,6 +56945,11 @@ function saveNotifPrefs() {
     carb:   document.getElementById('notif-carb')?.checked   ||false,
     weekly: document.getElementById('notif-weekly')?.checked ||false,
     supplement: document.getElementById('notif-supplement')?.checked ||false,
+    water: document.getElementById('notif-water')?.checked || false,
+    waterTime: document.getElementById('notif-water-time')?.value || '15:00',
+    macros: document.getElementById('notif-macros')?.checked || false,
+    macrosTime: document.getElementById('notif-macros-time')?.value || '18:00',
+    badge: document.getElementById('notif-badge')?.checked || false,
   };
   // First time this specific pref is turned on, record when - the actual
   // reminder checks (in checkNotifications) hold off firing for 2 hours
@@ -56958,6 +56978,8 @@ function initNotifUI() {
     if (statusEl) statusEl.textContent='Notifications enabled. Choose which alerts to receive:';
     const p=getNotifPrefs();
     ['eod','carb','weekly','supplement'].forEach(k=>{ const el=document.getElementById(`notif-${k}`); if(el) el.checked=p[k]||false; });
+    ['water','macros','badge'].forEach(k=>{ const el=document.getElementById(`notif-${k}`); if(el) el.checked=p[k]||false; });
+    const wt=document.getElementById('notif-water-time'), mt=document.getElementById('notif-macros-time'); if(wt) wt.value=p.waterTime||'15:00'; if(mt) mt.value=p.macrosTime||'18:00';
   } else if (perm==='denied') {
     if (statusEl) statusEl.textContent='Notifications blocked — enable them in your browser or device settings for this app, then reload.';
     if (btn) btn.style.display='none';
@@ -57037,6 +57059,29 @@ function checkNotifications() {
     }
   }
   if (prefs.supplement) checkSupplementReminders(now, hour, todayKey);
+  try { mhCheckNewReminders(prefs, now, todayKey); } catch (_) {}
+}
+// v3.10.1738 (Pete 8 Dec): water, what's-left and badge reminders, in the same Notifications card. Each is optional, has its own time, fires at most once a day,
+// and only marks itself as sent once the notification really went out. Nothing is sent to anyone else.
+function mhReminderDue(timeStr, now) { const m = /^(\d{1,2}):(\d{2})$/.exec(timeStr || ''); if (!m) return false; return now.getHours() * 60 + now.getMinutes() >= (+m[1]) * 60 + (+m[2]); }
+function mhCheckNewReminders(prefs, now, todayKey) {
+  if (prefs.water && mhReminderDue(prefs.waterTime || '15:00', now)) {
+    const k = `mh_notif_water_${todayKey}`;
+    if (!localStorage.getItem(k)) {
+      const goal = parseInt(localStorage.getItem('mh_target_water')) || 2000, have = state.waterToday || 0;
+      if (have < goal / 2) sendLocalNotif('MaxedHealth', mhLangF('Water so far: {0} of {1} ml. A glass now?', have, goal), 'today').then(sent => { if (sent) localStorage.setItem(k, '1'); });
+      else localStorage.setItem(k, '1');
+    }
+  }
+  if (prefs.macros && mhReminderDue(prefs.macrosTime || '18:00', now)) {
+    const k = `mh_notif_macros_${todayKey}`;
+    if (!localStorage.getItem(k)) {
+      const t = getTargets()[state.dayMode || 'standard'] || getTargets().standard, tot = calcTotals(state.todayLog || []);
+      const kcal = Math.round((t.kcal || 0) - (tot.kcal || 0)), prot = Math.round((t.protein || 0) - (tot.protein || 0));
+      if (!(state.todayLog || []).length || kcal <= 0 && prot <= 0) localStorage.setItem(k, '1');
+      else sendLocalNotif('MaxedHealth', mhLangF('Left today: {0} kcal and {1} g protein.', Math.max(0, kcal), Math.max(0, prot)), 'today').then(sent => { if (sent) localStorage.setItem(k, '1'); });
+    }
+  }
 }
 
 // Time-input defaults populated on first load only (see initSupplementCheckpointInputs) -
