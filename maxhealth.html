@@ -2761,6 +2761,7 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
 
 
 
+    <div id="socialBanner" style="display:none;margin-bottom:8px;padding:8px 12px;background:rgba(245,197,66,0.1);border:1px solid rgba(245,197,66,0.3);border-radius:8px;font-size:12px;font-family:Space Mono,monospace;color:var(--yellow);"></div>
     <div id="occasionBanner"  style="display:none;margin-bottom:8px;padding:8px 12px;background:rgba(245,197,66,0.1);border:1px solid rgba(245,197,66,0.3);border-radius:8px;font-size:12px;font-family:Space Mono,monospace;color:var(--yellow);"></div>
     </div>
     </div>
@@ -5312,6 +5313,30 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
     </div>
     </div>
 
+    <div class="section-title" id="title-set-social" style="cursor:pointer;" onclick="toggleSection('set-social','set-social-wrap','set-social-icon')">Social mode <span id="set-social-icon" style="font-size:12px;color:var(--text3);">▾ hide</span></div>
+    <div id="set-social-wrap">
+    <div class="settings-card">
+      <div style="font-size:12px;color:var(--text3);margin-bottom:12px;">A wedding, a holiday, a conference or a night out: pick the days and your own carb ceiling.<span class="help-slot" data-id="socialmode" data-text="Social mode marks the days you choose as an Occasion or Holiday day, with the carb ceiling you set for them (blank uses your usual ceiling for that day type). Your targets stay visible as a guide, nothing is hidden, and drinks and extra food are still logged. It ends by itself after the last day and Today shows one line with Undo. While it runs, and on its own days, your weight-phase check does not count weigh-ins; after it ends your own N-day rule (Settings, weight phase) decides as always."></span></div>
+      <div id="socialList"></div>
+      <div id="socialForm" style="margin-top:10px;border-top:1px solid var(--border);padding-top:10px;">
+        <div style="font-size:12px;color:var(--text2);margin-bottom:6px;">Add an occasion</div>
+        <div id="socialNameChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+          <button class="copy-btn" style="padding:6px 12px;font-size:12px;width:auto;flex:0 0 auto;" onclick="mhSocialPick('Wedding','occasion')">Wedding</button>
+          <button class="copy-btn" style="padding:6px 12px;font-size:12px;width:auto;flex:0 0 auto;" onclick="mhSocialPick('Holiday','holiday')">Holiday</button>
+          <button class="copy-btn" style="padding:6px 12px;font-size:12px;width:auto;flex:0 0 auto;" onclick="mhSocialPick('Conference','occasion')">Conference</button>
+          <button class="copy-btn" style="padding:6px 12px;font-size:12px;width:auto;flex:0 0 auto;" onclick="mhSocialPick('Night out','occasion')">Night out</button>
+        </div>
+        <div class="settings-row" style="align-items:center;"><div class="settings-label">What</div><input type="text" id="socialName" class="settings-input" style="width:150px;" placeholder="Wedding" maxlength="30"></div>
+        <div class="settings-row" style="align-items:center;"><div class="settings-label">Day type</div><select id="socialType" class="settings-input" style="width:150px;"><option value="occasion">🟡 Occasion</option><option value="holiday">🔴 Holiday</option></select></div>
+        <div class="settings-row" style="align-items:center;"><div class="settings-label">First day</div><input type="date" id="socialStart" class="settings-input" style="width:150px;"></div>
+        <div class="settings-row" style="align-items:center;"><div class="settings-label">Last day</div><input type="date" id="socialEnd" class="settings-input" style="width:150px;"></div>
+        <div class="settings-row" style="align-items:center;"><div class="settings-label">Carb ceiling</div><div style="display:flex;align-items:center;gap:6px;"><span style="font-size:12px;color:var(--text3);">&lt;</span><input type="number" id="socialCarbs" class="settings-input" style="width:65px;text-align:center;" placeholder="usual"><span style="font-size:12px;color:var(--text3);">g</span></div></div>
+        <button class="copy-btn" style="margin-top:10px;width:100%;" onclick="mhSocialAdd()">Add</button>
+        <div id="socialMsg" style="font-size:12px;color:var(--yellow);margin-top:6px;"></div>
+      </div>
+    </div>
+    </div>
+
     <div class="section-title" id="title-set-deviceprec" style="cursor:pointer;" onclick="toggleSection('set-deviceprec','set-deviceprec-wrap','set-deviceprec-icon')">Device Precedence <span id="set-deviceprec-icon" style="font-size:12px;color:var(--text3);">▾ hide</span></div>
     <div id="set-deviceprec-wrap">
     <div class="settings-card">
@@ -6602,11 +6627,13 @@ function getTargets() {
   const ceilStd = parseInt(localStorage.getItem('mh_ceil_standard')) || carbs;
   const ceilOcc = parseInt(localStorage.getItem('mh_ceil_occasion')) || Math.round(carbs * 1.5);
   const ceilHol = parseInt(localStorage.getItem('mh_ceil_holiday'))  || Math.round(carbs * 2);
-  return {
+  const out = {
     standard: { kcal,        protein, carbs: ceilStd },
     occasion: { kcal,        protein, carbs: ceilOcc },
     holiday:  { kcal,        protein, carbs: ceilHol }
   };
+  try { const so = mhSocialActive(); if (so && so.carbs > 0 && out[so.type]) out[so.type].carbs = so.carbs; } catch (_) {}   // Social mode: your own ceiling for the days you chose
+  return out;
 }
 const TARGETS = new Proxy({}, { get(_, key) { return getTargets()[key]; } });
 
@@ -7329,7 +7356,7 @@ localStorage.removeItem('mh_debug_log'); // one-time cleanup of any leftover log
 // rather than relying on a graceful exit that real usage often skips.
 // Personal-account keys that show on screen in Settings/Trends/Today. Demo mode blanks them while
 // active and restores them on exit (and after an abandoned session). Added after the demo audit (v1033).
-const DEMO_PRIVATE_KEYS = ['mh_lifestyle','mh_lifestyle_custom','mh_keto_opt','mh_keto_prev','mh_conditions','mh_condition_history','mh_activity_level','mh_activity_level_history','mh_activities','mh_body_fat_pct','mh_carer_email','mh_share_prefs','mh_ceil_holiday','mh_ceil_occasion','mh_today_notes','mh_saved_prompts','mh_saved_queries','mh_gbm_research_digests','mh_journey_overlays','mh_steps_baseline','mh_steps_baseline_mode','mh_steps_today','mh_tableware','mh_notif_prefs','mh_device_precedence','mh_carb_method','mh_celebrated_milestones','mh_celebrated_logging_milestones','mh_recent_meal_suggestions','mh_custom_tag_parents','mh_manual_template_fields'];
+const DEMO_PRIVATE_KEYS = ['mh_social','mh_social_day','mh_social_note','mh_lifestyle','mh_lifestyle_custom','mh_keto_opt','mh_keto_prev','mh_conditions','mh_condition_history','mh_activity_level','mh_activity_level_history','mh_activities','mh_body_fat_pct','mh_carer_email','mh_share_prefs','mh_ceil_holiday','mh_ceil_occasion','mh_today_notes','mh_saved_prompts','mh_saved_queries','mh_gbm_research_digests','mh_journey_overlays','mh_steps_baseline','mh_steps_baseline_mode','mh_steps_today','mh_tableware','mh_notif_prefs','mh_device_precedence','mh_carb_method','mh_celebrated_milestones','mh_celebrated_logging_milestones','mh_recent_meal_suggestions','mh_custom_tag_parents','mh_manual_template_fields'];
 // True while a demo is running, or about to resume after a language change. The server's real
 // master.csv / combined.csv must never be merged into demo data (v3.10.1041).
 function mhDemoBlocksServerSync() {
@@ -9055,6 +9082,7 @@ const GENERIC_SECTION_IDS = {
     'set-language': ['title-set-language', 'set-language-wrap'],
     'set-profile': ['title-set-profile', 'set-profile-wrap'],
     'set-carbceilings': ['title-set-carbceilings', 'set-carbceilings-wrap'],
+    'set-social': ['title-set-social', 'set-social-wrap'],
     'set-deviceprec': ['title-set-deviceprec', 'set-deviceprec-wrap'],
     'set-formulas': ['title-set-formulas', 'set-formulas-wrap'],
     'set-carer': ['title-set-carer', 'set-carer-wrap'],
@@ -9111,7 +9139,7 @@ const GENERIC_SECTION_IDS = {
 const GENERIC_DEFAULT_ORDER = {
   trends: ['trends-digest', 'trends-coach', 'trends-patterns', 'trends-periodcmp', 'trends-wellness'],
   reports: ['rpt-summary', 'rpt-insights-box', 'activitycredit', 'rpt-askai', 'rpt-export', 'rpt-sleepketo', 'rpt-fasting', 'rpt-weightproto', 'rpt-nutrients', 'rpt-treatment', 'rpt-gbm', 'rpt-research'],
-  manage: ['set-aiprovider', 'set-language', 'set-profile', 'set-carbceilings', 'set-deviceprec', 'set-formulas', 'set-carer', 'set-notifications', 'set-idletimeout', 'set-water', 'set-fasting', 'set-timingtips', 'set-digest', 'set-maxfab', 'set-max', 'set-guide', 'set-logchips', 'set-badges', 'set-tableware', 'set-stepsplan', 'set-premium', 'set-about', 'set-setup', 'set-supplements', 'set-symptoms', 'set-treatments', 'set-labresults', 'set-reportprofiles'],
+  manage: ['set-aiprovider', 'set-language', 'set-profile', 'set-carbceilings', 'set-social', 'set-deviceprec', 'set-formulas', 'set-carer', 'set-notifications', 'set-idletimeout', 'set-water', 'set-fasting', 'set-timingtips', 'set-digest', 'set-maxfab', 'set-max', 'set-guide', 'set-logchips', 'set-badges', 'set-tableware', 'set-stepsplan', 'set-premium', 'set-about', 'set-setup', 'set-supplements', 'set-symptoms', 'set-treatments', 'set-labresults', 'set-reportprofiles'],
   import: ['imp-sync', 'imp-manual', 'set-databackup', 'imp-restore', 'imp-gaps'],   // Wearable History and Add New Device now live inside the Sync card (v3.10.1227)
   dailyview: ['dv-activity', 'dv-sleep', 'dv-meals', 'dv-weight'],
 };
@@ -13839,6 +13867,7 @@ function initSettings() {
     ['set-language',      'set-language-wrap',      'set-language-icon',      false],
     ['set-profile',       'set-profile-wrap',       'set-profile-icon',       true],
     ['set-carbceilings',  'set-carbceilings-wrap',  'set-carbceilings-icon',  false],
+    ['set-social',        'set-social-wrap',        'set-social-icon',        false],
     ['set-deviceprec',    'set-deviceprec-wrap',    'set-deviceprec-icon',    false],
     ['set-pinchzoom',     'set-pinchzoom-wrap',     'set-pinchzoom-icon',     true],
     ['set-bodycompdebug', 'set-bodycompdebug-wrap', 'set-bodycompdebug-icon', false],
@@ -15092,7 +15121,7 @@ async function _parseWithAI_impl(userText, imageBase64, imageMime) {
 
   const systemPrompt = `You are a precise nutrition assistant for a health tracking app.
 The user is ${name}, ${isKetogenicCondition() ? 'on a strict low-carb, high-protein protocol' : 'following their own calorie, protein and carb targets (below) - do not assume a low-carb diet'}.
-Today's targets: ${targets.kcal} kcal | ${targets.protein}g protein | ${targets.carbs}g carbs (${state.dayMode} day).
+Today's targets: ${targets.kcal} kcal | ${targets.protein}g protein | ${targets.carbs}g carbs (${state.dayMode} day).${(() => { try { const so = mhSocialActive(); return so ? ' Social mode: ' + so.name + ' until ' + mhSocialNice(so.end) + ' (a relaxed stretch on purpose; read these days fairly).' : ''; } catch (_) { return ''; } })()}
 So far today: ${totals.kcal} kcal | ${totals.protein}g protein | ${totals.carbs}g carbs.
 Today's date: ${todayStr()}${(typeof mhTablewareLine === 'function') ? mhTablewareLine() : ''}
 
@@ -20404,6 +20433,7 @@ const SITE_SEARCH_SETTINGS = [
   { label: 'Max button (talk to Max from any screen)', key: 'set-maxfab', subtab: 'manage', keywords: 'max voice microphone mic button any screen hands free talk say open history' },
   { label: 'Language', key: 'set-language', subtab: 'manage', keywords: 'translate spanish german french turkish portuguese italian polish dutch flag voice read aloud speak speech' },
   { label: 'Profile (condition, weight, height, age)', key: 'set-profile', subtab: 'manage', keywords: 'sex activity level goal condition diagnosis tdee calories burn what you really burn maintenance expenditure weight trend' },
+  { label: 'Social mode (wedding, holiday, conference, night out)', key: 'set-social', subtab: 'manage', keywords: 'social mode wedding holiday conference night out party occasion relaxed days start end dates carb ceiling away trip' },
   { label: 'Carb Ceilings', key: 'set-carbceilings', subtab: 'manage', keywords: 'exercise offset carb overage over ceiling burn net gross total polyols fibre fill missing nutrition figures automatically iron auto-fill verify' },
   { label: 'Target Formulas', key: 'set-formulas', subtab: 'manage', keywords: 'weather heat hot temperature feels like water hydration exercise effort BMR basal metabolic rate mifflin st jeor TDEE total daily energy expenditure MET exercise calorie walking pace activity level auto switch macro ratio percentage protein fat carb fat calculation net carbs how calculated where AI is used artificial intelligence claude gemini chatgpt label reading barcode verify 3 AIs' },
   { label: 'Device Precedence (which wearable wins)', key: 'set-deviceprec', subtab: 'manage', keywords: 'withings ringconn garmin amazfit zepp' },
@@ -28349,13 +28379,14 @@ function checkWeightPhaseAutoSwitch() {
   const thirdPartyByDate = {};
   getFullBodyCompositionHistory().forEach(d => { if (d.weight != null) thirdPartyByDate[d.date] = d.weight; });
   const days = [];
-  let gapDate = null;
+  let gapDate = null, socialHold = false;
   for (let i = 0; i < autoSwitchDays; i++) {
     const d = new Date(); d.setDate(d.getDate() - i);
     const dd = String(d.getDate()).padStart(2,'0');
     const mm = String(d.getMonth()+1).padStart(2,'0');
     const yy = String(d.getFullYear()).slice(2);
     const dateStr = `${dd}/${mm}/${yy}`;
+    if (mhSocialCovers(d)) { gapDate = dateStr; socialHold = true; break; }   // Social mode: its days never count, and the check restarts the day after it ends
     let weight = thirdPartyByDate[dateStr];
     if (weight == null) {
       const entry = state.history.find(h => h.date === dateStr && h.weight);
@@ -28376,7 +28407,7 @@ function checkWeightPhaseAutoSwitch() {
     // meant to work - the premature cache just silently defeated it,
     // for the entire rest of that day, every day the first check happened
     // to run before that day's weigh-in was logged.
-    localStorage.setItem('mh_autoswitch_status', `Waiting on a weigh-in for ${gapDate} — needs ${autoSwitchDays} consecutive logged days, no gaps.`);
+    localStorage.setItem('mh_autoswitch_status', socialHold ? `Paused for Social mode (${gapDate} is one of its days). Counting restarts the day after it ends; then ${autoSwitchDays} consecutive weighed days decide, as always.` : `Waiting on a weigh-in for ${gapDate} — needs ${autoSwitchDays} consecutive logged days, no gaps.`);
     return;
   }
   localStorage.setItem('mh_last_auto_phase_check', today); // window is complete - safe to cache for the rest of today now
@@ -41531,6 +41562,7 @@ function getActivityNudge() {
 }
 
 function updateOccasionBanner() {
+  try { mhSocialSync(); mhSocialRenderBanner(); } catch (_) {}
   const banner = document.getElementById('occasionBanner');
   // Subtle highlight on the mic button specifically on treatment-tagged days
   // — voice logging is most useful exactly when energy is lowest, so a quiet
@@ -41565,7 +41597,92 @@ function updateOccasionBanner() {
   }
 }
 
-function setDayMode(mode) {
+
+// ─── SOCIAL MODE (v3.10.1732) ────────────────────────────────────────────────
+// A wedding, holiday, conference or night out: chosen days become an Occasion or Holiday day with the user's own carb ceiling. Nothing is hidden; it ends by itself.
+// Stored in mh_social as [{id,name,type:'occasion'|'holiday',start:'YYYY-MM-DD',end:'YYYY-MM-DD',carbs:number|null}]. The weight-phase auto-switch ignores these days (mhSocialCovers).
+function mhSocialIso(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function mhSocialNice(iso) { const p = String(iso).split('-'); const d = new Date(+p[0], +p[1] - 1, +p[2]); return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); }
+function mhSocialList() { try { const a = JSON.parse(localStorage.getItem('mh_social') || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } }
+function mhSocialSave(a) { localStorage.setItem('mh_social', JSON.stringify(a)); }
+function mhSocialActive(iso) { iso = iso || mhSocialIso(); return mhSocialList().find(o => o.start <= iso && iso <= o.end) || null; }
+function mhSocialCovers(d) { const iso = mhSocialIso(d); return mhSocialList().some(o => o.start <= iso && iso <= o.end); }
+function mhSocialSync() {
+  const iso = mhSocialIso(), act = mhSocialActive(iso), mark = localStorage.getItem('mh_social_day') || '';
+  if (act) {
+    if (mark !== iso + '|' + act.id) {
+      localStorage.setItem('mh_social_day', iso + '|' + act.id);
+      if (state.dayMode === 'standard') setDayMode(act.type, true);   // once a day, so choosing Standard yourself on one of its days sticks
+    }
+    return;
+  }
+  const id = mark.split('|')[1]; if (!id) return;
+  const o = mhSocialList().find(x => x.id === id);
+  localStorage.removeItem('mh_social_day');
+  if (o && o.end < iso) localStorage.setItem('mh_social_note', JSON.stringify({ id: o.id, name: o.name, end: o.end }));
+}
+function mhSocialRenderBanner() {
+  const el = document.getElementById('socialBanner'); if (!el) return;
+  const act = mhSocialActive(), note = (() => { try { return JSON.parse(localStorage.getItem('mh_social_note') || 'null'); } catch (_) { return null; } })();
+  if (act) {
+    const t = getTargets()[act.type];
+    el.innerHTML = '🎉 <strong>' + String(act.name).replace(/[<>&]/g, '') + '</strong> · ' + (act.type === 'holiday' ? 'Holiday' : 'Occasion') + ' day until ' + mhSocialNice(act.end) + ' · carbs under ' + t.carbs + ' g as a guide <span style="margin-left:8px;cursor:pointer;text-decoration:underline;font-weight:700;" onclick="mhSocialEndNow()">End now</span>';
+    el.style.display = 'block';
+  } else if (note) {
+    el.innerHTML = 'Social mode ended (' + String(note.name).replace(/[<>&]/g, '') + '). Back to normal. <span style="margin-left:8px;cursor:pointer;text-decoration:underline;" onclick="mhSocialUndoEnd()">Undo</span> <span style="margin-left:8px;cursor:pointer;" onclick="mhSocialDismissNote()">✕</span>';
+    el.style.display = 'block';
+  } else { el.style.display = 'none'; el.innerHTML = ''; }
+}
+function mhSocialDismissNote() { localStorage.removeItem('mh_social_note'); mhSocialRenderBanner(); }
+function mhSocialEndNow() {
+  const act = mhSocialActive(); if (!act) return;
+  const list = mhSocialList(), o = list.find(x => x.id === act.id), iso = mhSocialIso(), y = new Date(); y.setDate(y.getDate() - 1);
+  const prev = { id: o.id, end: o.end, removed: false, entry: JSON.parse(JSON.stringify(o)) };
+  if (o.start >= iso) { mhSocialSave(list.filter(x => x.id !== o.id)); prev.removed = true; } else o.end = mhSocialIso(y), mhSocialSave(list);
+  localStorage.removeItem('mh_social_day');
+  if (state.dayMode === act.type) setDayMode('standard', true);
+  localStorage.setItem('mh_social_note', JSON.stringify({ id: o.id, name: o.name, end: o.end }));
+  window._mhSocialUndo = prev; mhSocialRenderBanner(); mhSocialRenderList();
+  showToast('Social mode ended', 'Undo', mhSocialUndoEnd, 6000);
+}
+function mhSocialUndoEnd() {
+  const prev = window._mhSocialUndo, iso = mhSocialIso(); let list = mhSocialList();
+  if (prev) { if (prev.removed) list.push(prev.entry); else { const o = list.find(x => x.id === prev.id); if (o) o.end = prev.end; } }
+  else { const note = JSON.parse(localStorage.getItem('mh_social_note') || 'null'); const o = note && list.find(x => x.id === note.id); if (o) o.end = iso; }   // ended by itself: Undo keeps it going through today
+  mhSocialSave(list); localStorage.removeItem('mh_social_note'); window._mhSocialUndo = null;
+  mhSocialSync(); updateDashboard(); mhSocialRenderList();
+}
+function mhSocialPick(name, type) { const n = document.getElementById('socialName'), t = document.getElementById('socialType'); if (n) n.value = name; if (t) t.value = type; }
+function mhSocialAdd() {
+  const g = id => document.getElementById(id), msg = g('socialMsg'); const say = m => { if (msg) msg.textContent = m; };
+  const name = (g('socialName').value || '').trim(), type = g('socialType').value, start = g('socialStart').value, end = g('socialEnd').value || start, carbs = parseInt(g('socialCarbs').value) || null;
+  if (!name) return say('Give it a name, for example Wedding.');
+  if (!start) return say('Choose the first day.');
+  if (end < start) return say('The last day cannot be before the first day.');
+  if (carbs !== null && carbs < 5) return say('A carb ceiling under 5 g is too low to use.');
+  const list = mhSocialList();
+  if (list.some(o => !(end < o.start || start > o.end))) return say('That overlaps another occasion. Change its dates first.');
+  list.push({ id: 's' + Date.now().toString(36), name: name.slice(0, 30), type: type === 'holiday' ? 'holiday' : 'occasion', start, end, carbs });
+  mhSocialSave(list); say(''); ['socialName', 'socialStart', 'socialEnd', 'socialCarbs'].forEach(id => { g(id).value = ''; });
+  mhSocialSync(); mhSocialRenderList(); try { updateDashboard(); } catch (_) {}
+  showToast('✓ Social mode added', 'Undo', () => { mhSocialSave(mhSocialList().filter(o => o.name !== name.slice(0, 30) || o.start !== start)); mhSocialRenderList(); try { updateDashboard(); } catch (_) {} }, 6000);
+}
+function mhSocialDelete(id) {
+  const list = mhSocialList(), o = list.find(x => x.id === id); if (!o) return;
+  mhSocialSave(list.filter(x => x.id !== id)); if (localStorage.getItem('mh_social_day') === mhSocialIso() + '|' + id) localStorage.removeItem('mh_social_day');
+  mhSocialRenderList(); try { updateDashboard(); } catch (_) {}
+  showToast('Removed ' + String(o.name).replace(/[<>&]/g, ''), 'Undo', () => { const l = mhSocialList(); l.push(o); mhSocialSave(l); mhSocialRenderList(); try { updateDashboard(); } catch (_) {} }, 6000);
+}
+function mhSocialRenderList() {
+  const el = document.getElementById('socialList'); if (!el) return;
+  const iso = mhSocialIso(), list = mhSocialList().sort((a, b) => a.start.localeCompare(b.start));
+  el.innerHTML = list.length ? list.map(o => {
+    const st = o.end < iso ? 'past' : (o.start <= iso ? 'on now' : 'coming');
+    return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;"><span class="mh-x" style="flex-shrink:0;cursor:pointer;" onclick="mhSocialDelete(\'' + o.id + '\')">✕</span><div style="flex:1;min-width:0;"><strong>' + String(o.name).replace(/[<>&]/g, '') + '</strong> · ' + (String(o.name).toLowerCase() === (o.type === 'holiday' ? 'holiday' : 'occasion') ? '' : (o.type === 'holiday' ? 'Holiday' : 'Occasion') + ' · ') + st + '<div style="color:var(--text3);">' + mhSocialNice(o.start) + (o.end !== o.start ? ' to ' + mhSocialNice(o.end) : '') + (o.carbs ? ' · carbs under ' + o.carbs + ' g' : '') + '</div></div></div>';
+  }).join('') : '<div style="font-size:12px;color:var(--text3);">No occasions yet.</div>';
+}
+
+function setDayMode(mode, quiet) {
   state.dayMode = mode;
   const legacy = ['standard','occasion','holiday','missed day entry','missed day'];
   // Preserve everything that isn't a legacy mode-word — occasion tags AND
@@ -41589,7 +41706,7 @@ function setDayMode(mode) {
     if (b.textContent.toLowerCase().includes(mode)) b.classList.add('active');
   });
   updateDashboard();
-  showToast(`Day mode: ${mode}`);
+  if (!quiet) showToast(`Day mode: ${mode}`);
 }
 
 // ─── WEIGHT MODAL ────────────────────────────────────────
@@ -41884,6 +42001,7 @@ function switchSubTab(parent, tab, el) {
         ['set-language',      'set-language-wrap',      'set-language-icon',      true],
         ['set-profile',       'set-profile-wrap',       'set-profile-icon',       true],
         ['set-carbceilings',  'set-carbceilings-wrap',  'set-carbceilings-icon',  true],
+        ['set-social',        'set-social-wrap',        'set-social-icon',        true],
         ['set-deviceprec',    'set-deviceprec-wrap',    'set-deviceprec-icon',    true],
         ['set-formulas',      'set-formulas-wrap',      'set-formulas-icon',      true],
         ['set-databackup',    'set-databackup-wrap',    'set-databackup-icon',    true],
@@ -44854,7 +44972,7 @@ function mhTreatChooseSave() {
 }
 function mhDigestSettingLoad() {
   try { mhCoachSettingLoad(); } catch (_) {}
-  try { mhMaxPrefLoad(); } catch (_) {}
+  try { mhMaxPrefLoad(); } catch (_) {} try { mhSocialRenderList(); } catch (_) {}
   const c = document.getElementById('settingDigestOn'); if (!c) return;
   c.checked = !getGenericHidden('trends').includes('trends-digest');
 }
@@ -60836,7 +60954,7 @@ const MH_TOPIC_SCOPES = {
     treat:    { label: 'Treatment',   keys: ['rpt-treatment'] },
   } },
   manage: { view: 'view-manage', groups: {
-    me:       { label: 'Me & targets',     keys: ['set-language', 'set-profile', 'set-carbceilings', 'set-water', 'set-fasting', 'set-timingtips', 'set-digest', 'set-guide', 'set-logchips', 'set-badges', 'set-tableware', 'set-stepsplan'] },
+    me:       { label: 'Me & targets',     keys: ['set-language', 'set-profile', 'set-carbceilings', 'set-social', 'set-water', 'set-fasting', 'set-timingtips', 'set-digest', 'set-guide', 'set-logchips', 'set-badges', 'set-tableware', 'set-stepsplan'] },
     ai:       { label: 'AI & alerts',      keys: ['set-aiprovider', 'set-notifications', 'set-carer', 'set-maxfab', 'set-max'] },
     tracking: { label: 'Health tracking',  keys: ['set-supplements', 'set-symptoms', 'set-treatments', 'set-labresults'] },
     about:    { label: 'About & setup',    keys: ['set-premium', 'set-about', 'set-setup'] },
