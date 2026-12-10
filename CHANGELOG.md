@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1732 (10 Dec 2026)
+**Overnight sweep fixes.** The Max button card in Settings (new in v3.10.1717) was missing from the Settings card lists, so it had no show/hide or reorder, its fold was not remembered after a reload, it showed under every filter chip, and it is now under "AI & alerts" next to the other Max card (p73, p146). Three Max lines ("Sorry, {0}. I can't do that.", "Sorry. I can't do that.", the "open it" hint) now have their translations in the 8 languages (p680). Code comments name Pete Spence in full (p64); the recorded Max voice lines are transcripts of the audio and stay as recorded (the test now allows that block). Publish rules: the Max audio files ship with the free app, PREMIUM_MAX_DESIGN.md stays private (p131).
+Rollback: branch backup/pre-v3.10.1732.
+
 ## v3.10.1731 (10 Dec 2026)
 **Two more translations (Day / time, Change the day or time); my v3.10.1730 note that they were already done was wrong. [roadmap:history-search]** Language files only.
 Rollback: branch backup/pre-v3.10.1731.

@@ -22,10 +22,10 @@ RULES = [
     ('HOST',    ['premium-site/*']),
     ('PRIVATE', ['tests/*', 'tools/*', 'server.py.bak', 'generate_test_data.py', 'test_garmin_*', 'bump_and_deploy.sh',
                  'deploy_docs.sh', 'BACKLOG.md', 'CLAUDE.md', 'TECHNICAL.md', 'main', '.github/*', '.gitignore',
-                 'CHANGELOG.md', 'NIGHTLY_DIGEST.md', 'VIDEO_QUEUE.md', 'OUTSTANDING.md', 'SWITCH_DEVICE_AUDIT.md', 'CHAIN_DESCRIPTIONS.md', 'COMPETITOR_MATRIX.md', 'FLAGSHIP_STORYBOARD.md', 'FLAGSHIP_DESCRIPTION.md', 'PREMIUM_AI_SHOWCASE.md', 'PREMIUM_COMPARE.md', 'DRINKS_SPEC.md', 'HERO_STORYBOARD.md', 'WEATHER_VIDEO.md', 'ROADMAP_WORK.md', 'TILE_AUDIT.md', 'roadmap.json', 'android/*', 'PLAY_STORE.md', 'PLAY_STORE_LISTING.md', 'PLAY_CONSOLE_ANSWERS.md', 'start/pages.json', 'changelog.html', 'docs/changelog.html',
+                 'CHANGELOG.md', 'NIGHTLY_DIGEST.md', 'VIDEO_QUEUE.md', 'OUTSTANDING.md', 'SWITCH_DEVICE_AUDIT.md', 'CHAIN_DESCRIPTIONS.md', 'COMPETITOR_MATRIX.md', 'FLAGSHIP_STORYBOARD.md', 'FLAGSHIP_DESCRIPTION.md', 'PREMIUM_AI_SHOWCASE.md', 'PREMIUM_COMPARE.md', 'DRINKS_SPEC.md', 'HERO_STORYBOARD.md', 'WEATHER_VIDEO.md', 'PREMIUM_MAX_DESIGN.md', 'ROADMAP_WORK.md', 'TILE_AUDIT.md', 'roadmap.json', 'android/*', 'PLAY_STORE.md', 'PLAY_STORE_LISTING.md', 'PLAY_CONSOLE_ANSWERS.md', 'start/pages.json', 'changelog.html', 'docs/changelog.html',
                  'LICENCE_WORKER_SETUP.md', 'licence-worker.js', 'wrangler.licence.toml', 'store-assets/*']),
     ('FREE',    ['maxhealth.html', 'index.html', 'carer.html', 'changelog.html', 'gbm_patient_guide.html', 'sw.js', 'manifest.json',
-                 'icons/*', 'lib/*', 'lang/*', 'starter_packs/*', 'docs/*', 'start/*.html', 'worker.js', 'LICENSE', 'README.md']),
+                 'icons/*', 'audio/*', 'lib/*', 'lang/*', 'starter_packs/*', 'docs/*', 'start/*.html', 'worker.js', 'LICENSE', 'README.md']),
 ]
 
 # Files published under a different content in the free tree.
