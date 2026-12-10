@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1735 (10 Dec 2026)
+**Social mode for past days.** Start an occasion or holiday whose first day is already behind you (a trip you forgot to log, last weekend's wedding): its past days that are still Standard are marked in History as Holiday, or as Occasion with the occasion's name as the tag, and the toast says how many. Days you had already set yourself are left alone. Undo, or deleting the occasion, takes back exactly the marks it made and nothing else. Weigh-ins on those days already stayed out of the weight-phase switch. History dates in the demo use dd/mm/yy, so the day matcher accepts two- or four-digit years. [roadmap:social-mode]
+Tests: p697 extended (past days marked with the name tag; delete reverts); neighbours p696, p111, p139, p586, p688. Not checked: on a phone; reports for the marked days beyond the existing day type.
+Rollback: branch backup/pre-v3.10.1735.
+
 ## v3.10.1734 (10 Dec 2026)
 **Social mode wording translated.** The banner ("Occasion day until ... carbs under ... g as a guide", End now), the ended note, Undo toasts, the list statuses (past / on now / coming), the five form messages and the dates now follow the chosen language (18 new strings in de, es, fr, it, nl, pl, pt, tr). [roadmap:social-mode]
 Tests: p697 extended (German banner and ended note); neighbours p111, p139, p586, p688. Not checked: by a native speaker; the wording is mine.

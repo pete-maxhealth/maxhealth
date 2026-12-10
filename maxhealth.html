@@ -7101,7 +7101,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1734'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1735'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -41607,6 +41607,30 @@ function mhSocialList() { try { const a = JSON.parse(localStorage.getItem('mh_so
 function mhSocialSave(a) { localStorage.setItem('mh_social', JSON.stringify(a)); }
 function mhSocialActive(iso) { iso = iso || mhSocialIso(); return mhSocialList().find(o => o.start <= iso && iso <= o.end) || null; }
 function mhSocialCovers(d) { const iso = mhSocialIso(d); return mhSocialList().some(o => o.start <= iso && iso <= o.end); }
+// Past days inside an occasion are marked on History too (Holiday, or Occasion with the occasion's name as its tag), so reports and Trends see them the same way. Only Standard days are touched; the mark is remembered (_soc) so deleting the occasion takes back exactly what it added.
+function mhSocialDayIso(day) { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(String(day && day.date || '').trim()); return m ? (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : ''; }
+function mhSocialMarkPast(o) {
+  const today = mhSocialIso(); let n = 0;
+  (state.history || []).forEach(day => {
+    const iso = mhSocialDayIso(day); if (!iso || iso >= today || iso < o.start || iso > o.end || (day.mode && day.mode !== 'standard') || day._soc) return;
+    day._soc = o.id; day.mode = o.type;
+    if (o.type === 'occasion') { const tags = String(day.notes || '').split(',').map(t => t.trim()).filter(Boolean); if (!tags.some(t => t.toLowerCase() === o.name.toLowerCase())) tags.push(o.name); day.notes = tags.join(', '); }
+    n++;
+  });
+  if (n) { try { saveState(); } catch (_) {} }
+  return n;
+}
+function mhSocialUnmarkPast(o) {
+  let n = 0;
+  (state.history || []).forEach(day => {
+    if (day._soc !== o.id) return;
+    delete day._soc; day.mode = 'standard';
+    if (o.type === 'occasion') day.notes = String(day.notes || '').split(',').map(t => t.trim()).filter(t => t && t.toLowerCase() !== o.name.toLowerCase()).join(', ');
+    n++;
+  });
+  if (n) { try { saveState(); } catch (_) {} }
+  return n;
+}
 function mhSocialSync() {
   const iso = mhSocialIso(), act = mhSocialActive(iso), mark = localStorage.getItem('mh_social_day') || '';
   if (act) {
@@ -41662,16 +41686,17 @@ function mhSocialAdd() {
   if (carbs !== null && carbs < 5) return say(mhLangT('A carb ceiling under 5 g is too low to use.'));
   const list = mhSocialList();
   if (list.some(o => !(end < o.start || start > o.end))) return say(mhLangT('That overlaps another occasion. Change its dates first.'));
-  list.push({ id: 's' + Date.now().toString(36), name: name.slice(0, 30), type: type === 'holiday' ? 'holiday' : 'occasion', start, end, carbs });
-  mhSocialSave(list); say(''); ['socialName', 'socialStart', 'socialEnd', 'socialCarbs'].forEach(id => { g(id).value = ''; });
+  const added = { id: 's' + Date.now().toString(36), name: name.slice(0, 30), type: type === 'holiday' ? 'holiday' : 'occasion', start, end, carbs };
+  list.push(added);
+  mhSocialSave(list); say(''); const marked = mhSocialMarkPast(added); ['socialName', 'socialStart', 'socialEnd', 'socialCarbs'].forEach(id => { g(id).value = ''; });
   mhSocialSync(); mhSocialRenderList(); try { updateDashboard(); } catch (_) {}
-  showToast('✓ ' + mhLangT('Social mode added'), mhLangT('Undo'), () => { mhSocialSave(mhSocialList().filter(o => o.name !== name.slice(0, 30) || o.start !== start)); mhSocialRenderList(); try { updateDashboard(); } catch (_) {} }, 6000);
+  showToast('✓ ' + mhLangT('Social mode added') + (marked ? ' · ' + mhLangF('{0} past days marked', marked) : ''), mhLangT('Undo'), () => { mhSocialUnmarkPast(added); mhSocialSave(mhSocialList().filter(o => o.id !== added.id)); mhSocialRenderList(); try { updateDashboard(); } catch (_) {} }, 6000);
 }
 function mhSocialDelete(id) {
   const list = mhSocialList(), o = list.find(x => x.id === id); if (!o) return;
-  mhSocialSave(list.filter(x => x.id !== id)); if (localStorage.getItem('mh_social_day') === mhSocialIso() + '|' + id) localStorage.removeItem('mh_social_day');
+  mhSocialUnmarkPast(o); mhSocialSave(list.filter(x => x.id !== id)); if (localStorage.getItem('mh_social_day') === mhSocialIso() + '|' + id) localStorage.removeItem('mh_social_day');
   mhSocialRenderList(); try { updateDashboard(); } catch (_) {}
-  showToast(mhLangF('Removed {0}', String(o.name).replace(/[<>&]/g, '')), mhLangT('Undo'), () => { const l = mhSocialList(); l.push(o); mhSocialSave(l); mhSocialRenderList(); try { updateDashboard(); } catch (_) {} }, 6000);
+  showToast(mhLangF('Removed {0}', String(o.name).replace(/[<>&]/g, '')), mhLangT('Undo'), () => { const l = mhSocialList(); l.push(o); mhSocialSave(l); mhSocialMarkPast(o); mhSocialRenderList(); try { updateDashboard(); } catch (_) {} }, 6000);
 }
 function mhSocialRenderList() {
   const el = document.getElementById('socialList'); if (!el) return;

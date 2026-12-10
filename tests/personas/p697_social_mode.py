@@ -73,6 +73,18 @@ with fresh_server() as root, sync_playwright() as pw:
         ev("""(() => { const g = i => document.getElementById(i); mhSocialPick('Holiday','holiday'); g('socialStart').value = '2031-01-10'; g('socialEnd').value = '2031-01-17'; mhSocialAdd(); })()""")
         ev("setDayMode('standard', true)"); ev("updateDashboard()")
         chk(ev("state.dayMode") == 'standard' and ev("document.getElementById('socialBanner').style.display") == 'none', f'{w}: a future occasion changes nothing today')
+        # starting an occasion for past days marks those History days, and deleting it takes exactly that back (v3.10.1735)
+        ev("mhSocialSave([])")
+        r = ev("""(() => { const today = mhSocialIso(); const days = state.history.filter(d => mhSocialDayIso(d) && mhSocialDayIso(d) < today && (!d.mode || d.mode === 'standard')).slice(0, 2);
+          if (days.length < 2) return null; const isos = days.map(mhSocialDayIso).sort(); const g = i => document.getElementById(i);
+          mhSocialPick('Conference','occasion'); g('socialStart').value = isos[0]; g('socialEnd').value = isos[1]; mhSocialAdd();
+          const o = mhSocialList()[0]; const marked = days.map(d => [d.mode, d._soc === o.id, String(d.notes||'').includes('Conference')]);
+          mhSocialDelete(o.id); const after = days.map(d => [d.mode, d._soc === undefined, String(d.notes||'').includes('Conference')]);
+          return { marked, after }; })()""")
+        chk(r is not None, f'{w}: demo has two past Standard days to test with')
+        if r:
+            chk(all(x == ['occasion', True, True] for x in r['marked']), f'{w}: past days marked as Occasion with the name tag ({r["marked"]})')
+            chk(all(x == ['standard', True, False] for x in r['after']), f'{w}: deleting the occasion takes the marks back ({r["after"]})')
         # banner and list run through the language dictionary (v3.10.1733): load the real German pack and check the wording
         import json as _j
         de = _j.load(open(root + '/lang/de.json')) if False else _j.load(open('lang/de.json'))
