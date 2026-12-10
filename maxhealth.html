@@ -7116,7 +7116,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1738'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1739'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -56099,6 +56099,31 @@ function mhAnalystExtras(h) {
     return out;
   } catch (_) { return ''; }
 }
+function mhAiDataBlock(h) {
+  const rows = h.filter(e => (e.totals?.kcal || 0) >= 100).slice(0, 365);
+  const ctx    = buildPatientContext(h);
+  const schema = `date,kcal,protein_g,carbs_g,fat_g,steps,sleep_min,deep_min,rem_min,hrv_ms,spo2_pct,hr_avg,weight_kg,fat_pct,muscle_kg,active_kcal,elevation_m`;
+  const dataRows = rows.map(r => [
+    r.date,
+    r.totals?.kcal    != null ? r.totals.kcal    : '',
+    r.totals?.protein != null ? r.totals.protein : '',
+    r.totals?.carbs   != null ? r.totals.carbs   : '',
+    getEntryFat(r),
+    r.steps           != null ? r.steps           : '',
+    r.sleep_duration  != null ? r.sleep_duration  : '',
+    r.sleep_deep      != null ? r.sleep_deep      : '',
+    r.sleep_rem       != null ? r.sleep_rem       : '',
+    r.hrv             != null ? r.hrv             : '',
+    r.spo2            != null ? r.spo2            : '',
+    r.hr_avg          != null ? r.hr_avg          : '',
+    r.weight          != null ? r.weight          : '',
+    r.fat_pct         != null ? r.fat_pct         : '',
+    r.muscle_mass_kg  != null ? r.muscle_mass_kg  : '',
+    r.calories_active != null ? r.calories_active : '',
+    r.elevation_m     != null ? r.elevation_m     : '',
+  ].join(',')).join('\n');
+  return { ctx, schema, dataRows };
+}
 async function askReportsAI(overrideQuestion, isFullSummary) {
   const question = overrideQuestion || document.getElementById('rptAskInput')?.value.trim();
   if (!question) { showToast('Enter a question first'); return; }
@@ -56124,28 +56149,7 @@ async function askReportsAI(overrideQuestion, isFullSummary) {
   // Keep the answer area on screen while it thinks: hiding it made the page shorter and threw you back to the top (v3.10.1215).
   if (out.style.display === 'none') { out.style.display = 'block'; } txt.style.opacity = '.45'; txt.textContent = 'Thinking…';
 
-  const rows   = h.filter(e => (e.totals?.kcal || 0) >= 100).slice(0, 365);
-  const ctx    = buildPatientContext(h);
-  const schema = `date,kcal,protein_g,carbs_g,fat_g,steps,sleep_min,deep_min,rem_min,hrv_ms,spo2_pct,hr_avg,weight_kg,fat_pct,muscle_kg,active_kcal,elevation_m`;
-  const dataRows = rows.map(r => [
-    r.date,
-    r.totals?.kcal    != null ? r.totals.kcal    : '',
-    r.totals?.protein != null ? r.totals.protein : '',
-    r.totals?.carbs   != null ? r.totals.carbs   : '',
-    getEntryFat(r),
-    r.steps           != null ? r.steps           : '',
-    r.sleep_duration  != null ? r.sleep_duration  : '',
-    r.sleep_deep      != null ? r.sleep_deep      : '',
-    r.sleep_rem       != null ? r.sleep_rem       : '',
-    r.hrv             != null ? r.hrv             : '',
-    r.spo2            != null ? r.spo2            : '',
-    r.hr_avg          != null ? r.hr_avg          : '',
-    r.weight          != null ? r.weight          : '',
-    r.fat_pct         != null ? r.fat_pct         : '',
-    r.muscle_mass_kg  != null ? r.muscle_mass_kg  : '',
-    r.calories_active != null ? r.calories_active : '',
-    r.elevation_m     != null ? r.elevation_m     : '',
-  ].join(',')).join('\n');
+  const _blk = mhAiDataBlock(h), ctx = _blk.ctx, schema = _blk.schema, dataRows = _blk.dataRows;
 
   const prompt = `You are a specialist health analyst. ${patientContextBlock(ctx)}${buildConditionPeriodsBlock()}
 
@@ -60397,8 +60401,39 @@ function mhMaxRender(text, r) {
   if (r.rows) o.innerHTML += r.rows.map(n => '<div class="mh-max-row" data-n="' + n.replace(/"/g, '&quot;') + '" onclick="mhMaxLogPick(this.getAttribute(\'data-n\'))" style="padding:10px 0;border-top:1px solid var(--border);font-size:14px;color:var(--text);cursor:pointer;display:flex;justify-content:space-between;"><span>' + esc(n) + '</span><span style="color:var(--accent);">→</span></div>').join('');
   if (r.shopRows) o.innerHTML += r.shopRows.map((n, k) => '<div class="mh-max-row" onclick="mhMaxShopPick(' + k + ')" style="padding:10px 0;border-top:1px solid var(--border);font-size:14px;color:var(--text);cursor:pointer;">' + esc(n) + '</div>').join('');
   if (r.pick) { mhMaxClose(); mhMaxLogPick(r.pick); return; }
+  if (r.askAi && mhMaxIsPremium()) { mhMaxConverse(r.askAi); return; }
   if (r.askAi) { mhMaxClose(); mhMaxAskAi(r.askAi); return; }
   if (r.closeSheet) mhMaxClose();
+}
+// Premium Max, step 1 (10 Dec 2026): typed conversation inside the Max sheet. Free keeps the hand-off to the Ask AI box.
+window._mhMaxThread = window._mhMaxThread || [];
+function mhMaxIsPremium() { try { return typeof mhxCodePremium === 'function' && mhxCodePremium(); } catch (_) { return false; } }
+async function mhMaxConverse(text) {
+  const o = document.getElementById('mhMaxOut'); if (!o) return;
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>');
+  const th = window._mhMaxThread; th.push({ r: 'you', t: text });
+  const draw = (pending) => { o.innerHTML = th.map(m => m.r === 'you' ? '<div style="color:var(--text3);font-size:12px;margin:8px 0 4px;">' + esc(m.t) + '</div>' : '<div class="mh-max-reply" style="font-size:14px;line-height:1.5;color:var(--text);margin-bottom:8px;">' + esc(m.t) + '</div>').join('') + (pending ? '<div class="mh-max-reply" style="font-size:13px;color:var(--text3);">' + esc(mhLangT('Thinking…')) + '</div>' : ''); o.scrollTop = o.scrollHeight; };
+  draw(true);
+  const h = _historyIncludingToday();
+  const blk = mhAiDataBlock(h);
+  const convo = th.slice(0, -1).slice(-8).map(m => (m.r === 'you' ? 'Person: ' : 'Max: ') + m.t).join('\n');
+  const prompt = `You are Max, the assistant inside the MaxedHealth app, talking with the person about their own logged data. ${patientContextBlock(blk.ctx)}${buildConditionPeriodsBlock()}
+
+Data (CSV, most recent first, empty = no reading):
+${blk.schema}
+${blk.dataRows}
+
+${convo ? 'Conversation so far:\n' + convo + '\n\n' : ''}Person: ${text}
+
+Answer directly from the data above, quoting their own numbers and targets. Where health claims are made, label them Proven, Early Stage or Speculative. Never invent a figure that is not in the data; say what is missing. Keep it to a short reply (about 80 to 150 words), plain prose, no disclaimer boilerplate.`;
+  let reply;
+  try {
+    const r = await callHealthAI(prompt + mhLangAINote(), { maxTokens: 700, system: 'You are Max, a careful health-data assistant. Use only the supplied data for figures. Be concise and warm.' });
+    reply = r.ok ? r.text : mhLangF('I could not answer just now: {0}', r.error || '');
+  } catch (e) { reply = mhLangT('I could not reach the AI. Check your connection and try again.'); }
+  th.push({ r: 'max', t: reply }); if (th.length > 20) th.splice(0, th.length - 20);
+  draw(false);
+  const inp = document.getElementById('mhMaxInput'); if (inp) { inp.value = ''; inp.focus(); }
 }
 function mhMaxAskAi(text) {
   const sc = MH_MAX_SCREENS.find(x => x.w.includes('reports')); if (sc) mhMaxGo(sc);
@@ -60681,6 +60716,7 @@ function mhMaxRoute(text) {
     if (!out.handled) { try { if (mhMaxStockQuery(lower)) out.handled = true; } catch (_) {} }
     if (!out.handled) { try { if (mhMaxAverageQuery(lower, targets)) out.handled = true; } catch (_) {} }
     // An open question the fixed phrases cannot answer goes to Ask AI (Reports), pre-filled; nothing is sent until the person taps Ask AI.
+    if (!out.handled && mhMaxIsPremium() && (window._mhMaxThread || []).length) { out.handled = true; out.askAi = text; }   // Premium: a follow-up in an open conversation
     if (!out.handled && lower.split(/\s+/).length >= 4 && (/\?\s*$/.test(text) || /^(how|what|why|when|which|where|should|can|could|is|are|am|do|does|did|will|would|with|given|compare|tell me|explain)\b/.test(lower))) { out.handled = true; out.askAi = text; out.closeSheet = true; cap.push({ text: mhLangT('That one is for Ask AI. I have put your question there. Tap Ask AI to send it. The full Max (Premium) will answer it for you here and carry on the conversation.'), type: 'system' }); }
     if (!out.handled) cap.push({ text: mhLangT('I did not catch that. Try one of these:'), type: 'system' });
   } finally { window._mhMaxCap = null; out.bubbles = cap; }
@@ -60779,6 +60815,7 @@ function mhMaxFabRing(on) { const el = document.getElementById('mhMaxFab'); if (
 function mhMaxHandsFree(text) {
   const r = mhMaxRoute(text), first = (r.bubbles || [])[0];
   if (r.pick) { mhMaxLogPick(r.pick); return; }
+  if (r.askAi && mhMaxIsPremium()) { mhMaxOpen(); mhMaxConverse(r.askAi); return; }
   if (r.askAi) { mhMaxAskAi(r.askAi); return; }
   if (r.closeSheet && !r.rows) { if (first) { showToast(first.text); try { mhMaxVoicePlay(first.text); } catch (_) {} } return; }
   mhMaxOpen(); mhMaxRender(text, r);      // an answer to read or a choice to make: show it in the Max sheet

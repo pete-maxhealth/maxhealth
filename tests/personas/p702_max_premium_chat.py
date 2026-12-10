@@ -1,0 +1,39 @@
+"""Persona 702 (Premium Max step 1, 10 Dec 2026): typed Premium conversation in the Max sheet. Premium: an open question is answered IN the sheet (no jump to Reports), the follow-up carries the earlier turns and the person's own data to the AI, short follow-ups are not "did not catch that", fixed phrases still use the free route (no AI call). Free: the old hand-off to the Ask AI box, no AI call. The AI is replaced by a stub; no real AI call, no key.
+NOT covered: the proxy cap, the microphone, the live model's wording."""
+import sys, json, base64, time; sys.path.insert(0, __file__.rsplit('/',1)[0])
+from harness import *
+from playwright.sync_api import sync_playwright
+f = Findings(); chk = lambda ok, m: None if ok else f.add('BUG', m)
+tok = base64.urlsafe_b64encode(json.dumps({'exp': int(time.time()) + 86400 * 30}).encode()).decode().rstrip('=') + '.sig'
+STUB = "(()=>{window._aiCalls=[]; window.callHealthAI=async function(p,o){window._aiCalls.push(p); return {ok:true,text:'Stub reply '+window._aiCalls.length}}})()"
+with fresh_server() as root, sync_playwright() as pw:
+    b = pw.chromium.launch(); errs = []
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block'); pg = ctx.new_page(); ev = pg.evaluate
+    pg.on('pageerror', lambda e: errs.append(str(e)[:150])); pg.on('dialog', lambda d: d.accept())
+    pg.goto('http://localhost:5757/?demo=alex'); pg.wait_for_timeout(3000)
+    ev(STUB)
+    def say(t):
+        ev("mhMaxOpen()"); ev(f"document.getElementById('mhMaxInput').value={t!r}; mhMaxSubmit()"); pg.wait_for_timeout(700)
+    # FREE first
+    say('Could my sleep be connected to what I eat?')
+    chk(ev("window._aiCalls.length") == 0, '1: free Max must not call the AI: ' + str(ev("window._aiCalls.length")))
+    chk(ev("document.getElementById('rptAskInput').value").startswith('Could my sleep'), '2: free hand-off did not fill the Ask AI box')
+    # PREMIUM
+    ev(f"localStorage.setItem('mh_licence','{tok}')"); ev("window._mhMaxThread=[]")
+    chk(ev("mhMaxIsPremium()"), '3: test licence not seen as Premium')
+    say('Why might I be waking so early lately?')
+    out = ev("document.getElementById('mhMaxOut').innerText")
+    chk('Stub reply 1' in out, '4: Premium answer not shown in the sheet: ' + out[:120])
+    chk(ev("getComputedStyle(document.getElementById('mhMaxModal')).display") != 'none', '5: sheet closed on a Premium answer')
+    p1 = ev("window._aiCalls[0]||''")
+    chk('date,kcal,protein_g' in p1 and 'sleep' in p1.lower(), '6: prompt lacks the data block')
+    say('and the month before?')
+    chk(ev("window._aiCalls.length") == 2, '7: short follow-up did not reach the AI: ' + str(ev("window._aiCalls.length")))
+    p2 = ev("window._aiCalls[1]||''")
+    chk('Stub reply 1' in p2 and 'Why might I be waking' in p2, '8: follow-up lacks the earlier turns')
+    out = ev("document.getElementById('mhMaxOut').innerText")
+    chk('Stub reply 2' in out and 'Stub reply 1' in out, '9: sheet should show the whole conversation')
+    say('what do i have remaining today')
+    chk(ev("window._aiCalls.length") == 2, '10: a fixed phrase must use the free route, no AI call')
+    chk(not errs, 'page errors: ' + str(errs[:3]))
+print('findings', len(f)); [print(x) for x in f] if f else None; sys.exit(1 if f else 0)
