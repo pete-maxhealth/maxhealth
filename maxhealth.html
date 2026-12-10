@@ -2757,6 +2757,7 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
         <button onclick="setCustomOccasion()" style="padding:6px 12px;background:var(--yellow);color:#080a0d;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">Add</button>
       </div>
       <div id="occasionDisplay" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);"></div>
+      <div id="socialQuick" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);"></div>
     </div>
 
 
@@ -7101,7 +7102,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1735'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1736'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -41562,7 +41563,7 @@ function getActivityNudge() {
 }
 
 function updateOccasionBanner() {
-  try { mhSocialSync(); mhSocialRenderBanner(); } catch (_) {}
+  try { mhSocialSync(); mhSocialRenderBanner(); mhSocialRenderQuick(); } catch (_) {}
   const banner = document.getElementById('occasionBanner');
   // Subtle highlight on the mic button specifically on treatment-tagged days
   // — voice logging is most useful exactly when energy is lowest, so a quiet
@@ -41675,6 +41676,25 @@ function mhSocialUndoEnd() {
   else { const note = JSON.parse(localStorage.getItem('mh_social_note') || 'null'); const o = note && list.find(x => x.id === note.id); if (o) o.end = iso; }   // ended by itself: Undo keeps it going through today
   mhSocialSave(list); localStorage.removeItem('mh_social_note'); window._mhSocialUndo = null;
   mhSocialSync(); updateDashboard(); mhSocialRenderList();
+}
+// Today quick-add (v3.10.1736): on an Occasion or Holiday day with no Social mode running, offer to carry it over the next few days.
+function mhSocialRenderQuick() {
+  const el = document.getElementById('socialQuick'); if (!el) return;
+  if (state.dayMode === 'standard' || mhSocialActive()) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  const b = 'padding:5px 10px;background:rgba(245,197,66,0.12);border:1px solid rgba(245,197,66,0.4);border-radius:12px;font-size:11px;color:var(--yellow);cursor:pointer;';
+  el.innerHTML = '<div style="font-size:10px;color:var(--text3);font-family:Space Mono,monospace;margin-bottom:6px;">🎉 ' + mhLangT('Run this for more days').toUpperCase() + '</div><div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+    [2, 3, 7].map(n => '<span style="' + b + '" onclick="mhSocialQuick(' + n + ')">' + (n === 7 ? mhLangT('1 week') : mhLangF('{0} days', n)) + '</span>').join('') + '</div>';
+  el.style.display = 'block';
+}
+function mhSocialQuick(n) {
+  if (state.dayMode === 'standard') return;
+  const type = state.dayMode === 'holiday' ? 'holiday' : 'occasion'; const start = mhSocialIso(), e = new Date(); e.setDate(e.getDate() + n - 1); const end = mhSocialIso(e);
+  const list = mhSocialList();
+  if (list.some(o => !(end < o.start || start > o.end))) { showToast(mhLangT('That overlaps another occasion. Change its dates first.')); return; }
+  const tag = (typeof _getOccasionTags === 'function' ? _getOccasionTags(true) : []).find(Boolean);
+  const added = { id: 's' + Date.now().toString(36), name: String(tag || (type === 'holiday' ? mhLangT('Holiday') : mhLangT('Occasion'))).slice(0, 30), type, start, end, carbs: null };
+  list.push(added); mhSocialSave(list); mhSocialSync(); mhSocialRenderList(); mhSocialRenderBanner(); mhSocialRenderQuick(); try { updateDashboard(); } catch (_) {}
+  showToast('✓ ' + mhLangT('Social mode added'), mhLangT('Undo'), () => { mhSocialSave(mhSocialList().filter(o => o.id !== added.id)); localStorage.removeItem('mh_social_day'); mhSocialRenderList(); mhSocialRenderBanner(); mhSocialRenderQuick(); try { updateDashboard(); } catch (_) {} }, 6000);
 }
 function mhSocialPick(name, type) { const n = document.getElementById('socialName'), t = document.getElementById('socialType'); if (n) n.value = name; if (t) t.value = type; }
 function mhSocialAdd() {

@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1736 (10 Dec 2026)
+**Social mode quick-add on Today.** Pick Occasion or Holiday for today and the day-type picker now offers "Run this for more days": 2 days, 3 days or 1 week. One tap starts Social mode from today (named after your first tag, or Occasion / Holiday), with Undo. The row hides on Standard days and while Social mode is already running. Three new strings in all eight language packs. [roadmap:social-mode]
+Tests: new p698 (hidden on Standard, three buttons, 3-day and 1-week entries, Undo, no sideways overflow, German labels); neighbours p697, p586, p688, p111, p139. Not checked: on a phone; the translations by a native speaker.
+Rollback: branch backup/pre-v3.10.1736.
+
 ## v3.10.1735 (10 Dec 2026)
 **Social mode for past days.** Start an occasion or holiday whose first day is already behind you (a trip you forgot to log, last weekend's wedding): its past days that are still Standard are marked in History as Holiday, or as Occasion with the occasion's name as the tag, and the toast says how many. Days you had already set yourself are left alone. Undo, or deleting the occasion, takes back exactly the marks it made and nothing else. Weigh-ins on those days already stayed out of the weight-phase switch. History dates in the demo use dd/mm/yy, so the day matcher accepts two- or four-digit years. [roadmap:social-mode]
 Tests: p697 extended (past days marked with the name tag; delete reverts); neighbours p696, p111, p139, p586, p688. Not checked: on a phone; reports for the marked days beyond the existing day type.
