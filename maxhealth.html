@@ -5918,6 +5918,10 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
         <input type="checkbox" id="settingMaxFab" onchange="mhMaxFabPrefSave()" style="width:16px;height:16px;accent-color:var(--green);">
         Show the Max button on every screen
       </label>
+      <label style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text2);cursor:pointer;margin-top:10px;">
+        <input type="checkbox" id="settingMaxListen" onchange="mhMaxListenPrefSave()" style="width:16px;height:16px;accent-color:var(--green);">
+        Listen for "Hey Max" while the app is open (Premium)<span class="help-slot" data-id="maxlistenhelp" data-text="Say Max, Hey Max, Okay Max or Hi Max, then what you want, for example: Hey Max, open history. It listens only while the app is open and in front of you, shows a small Listening note while it does, never records or keeps audio (only the words it recognises are used), and is off until you switch it on. Anything that changes or deletes data still asks first. Some phones beep each time listening restarts, and the browser cannot listen with the screen off."></span>
+      </label>
     </div>
     </div>
 
@@ -7117,7 +7121,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1744'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1745'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -20446,6 +20450,7 @@ function logSuggestedCombo(comboIndex) {
 // exist elsewhere in the app - this doesn't duplicate any of them, just
 // gives one place to find which one you actually wanted.
 const SITE_SEARCH_SETTINGS = [
+  { label: 'Listen for \"Hey Max\" (Premium, hands-free)', key: 'set-maxfab', subtab: 'manage', keywords: 'hey max okay max hi max wake word trigger word listen hands free voice premium' },
   { label: 'Max button (talk to Max from any screen)', key: 'set-maxfab', subtab: 'manage', keywords: 'max voice microphone mic button any screen hands free talk say open history' },
   { label: 'Language', key: 'set-language', subtab: 'manage', keywords: 'translate spanish german french turkish portuguese italian polish dutch flag voice read aloud speak speech' },
   { label: 'Profile (condition, weight, height, age)', key: 'set-profile', subtab: 'manage', keywords: 'sex activity level goal condition diagnosis tdee calories burn what you really burn maintenance expenditure weight trend' },
@@ -60833,13 +60838,14 @@ function mhMaxFabPrefSave() { const c = document.getElementById('settingMaxFab')
 function mhMaxFabPrefLoad() { const c = document.getElementById('settingMaxFab'); if (!c) return; let on = true; try { on = localStorage.getItem('mh_max_fab') !== '0'; } catch (_) {} c.checked = on; }
 function mhMaxFabTap() {
   if (_mhMaxRec) { mhMaxStopMic(); mhMaxFabRing(false); return; }
+  try { mhMaxListenStop(); } catch (_) {}   // the button's own mic takes over; Hey Max listening restarts after
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { mhMaxOpen(); showToast(mhLangT('Voice input not supported on this browser. Type what you want.')); return; }
   const rec = new SR(); rec.lang = mhSpeechLang(); rec.continuous = false; rec.interimResults = false; _mhMaxRec = rec;
   rec.onstart = () => { mhMaxFabRing(true); showToast(mhLangT('Listening... say what you want'), null, null, 4000); };
   rec.onresult = e => { const t = ((e.results[0] || [])[0] || {}).transcript; if (t && t.trim()) mhMaxHandsFree(t.trim()); };
   rec.onerror = e => { if (e.error === 'not-allowed') showToast(mhLangT('Microphone permission denied')); else if (e.error === 'no-speech') showToast(mhLangT('I did not hear anything.')); };
-  rec.onend = () => { _mhMaxRec = null; mhMaxFabRing(false); };
+  rec.onend = () => { _mhMaxRec = null; mhMaxFabRing(false); setTimeout(() => { try { if (mhMaxListenOn()) mhMaxListenApply(); } catch (_) {} }, 800); };
   try { rec.start(); } catch (_) { _mhMaxRec = null; mhMaxFabRing(false); }
 }
 function mhMaxFabRing(on) { const el = document.getElementById('mhMaxFab'); if (el) el.style.boxShadow = on ? '0 0 0 3px rgba(45,235,143,0.45)' : ''; }
@@ -60851,6 +60857,49 @@ function mhMaxHandsFree(text) {
   if (r.closeSheet && !r.rows) { if (first) { showToast(first.text); try { mhMaxVoicePlay(first.text); } catch (_) {} } return; }
   mhMaxOpen(); mhMaxRender(text, r);      // an answer to read or a choice to make: show it in the Max sheet
 }
+// "Hey Max" listening (Premium, 10 Dec 2026). Web-app limits, stated plainly: it listens only while the app is open and visible; the screen-off version needs the Android launcher. Off by default; a visible Listening note while on; no audio is stored (the browser's recogniser gives text); the words go through the same router as the Max button, so confirms and Undo are unchanged.
+let _mhListenRec = null, _mhListenArm = 0, _mhListenWant = false;
+function mhMaxWakeParse(text) {
+  const s = String(text || '').trim().replace(/^[\s,.!?]+/, '');
+  let m = /^(?:hey|hi|okay|ok|o\.k\.)[\s,]+(max|macs?|mags?|marks?|mack|maxx)\b[\s,.!?:]*(.*)$/i.exec(s);
+  if (!m) m = /^(max)\b[\s,.!?:]*(.*)$/i.exec(s);
+  return m ? { cmd: (m[2] || '').trim() } : null;
+}
+function mhMaxListenOn() { try { return localStorage.getItem('mh_max_listen') === '1'; } catch (_) { return false; } }
+function mhMaxListenNote(on) {
+  let el = document.getElementById('mhListenNote');
+  if (!on) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'mhListenNote'; el.style.cssText = 'position:fixed;left:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:9990;background:rgba(0,0,0,.72);color:#2deb8f;border:1px solid rgba(45,235,143,.5);border-radius:14px;padding:4px 10px;font-size:11px;font-family:Space Mono,monospace;pointer-events:none;'; document.body.appendChild(el); }
+  el.textContent = mhLangT('Listening for "Hey Max"');
+}
+function mhMaxListenStop() { _mhListenWant = false; try { if (_mhListenRec) { const r = _mhListenRec; _mhListenRec = null; r.onend = null; r.stop(); } } catch (_) {} mhMaxListenNote(false); }
+function mhMaxListenHeard(text) {
+  const w = mhMaxWakeParse(text);
+  if (w) { if (w.cmd) { _mhListenArm = 0; showToast(mhLangF('Heard: {0}', w.cmd), null, null, 2500); mhMaxHandsFree(w.cmd); } else { _mhListenArm = Date.now() + 8000; showToast(mhLangT('Listening... say what you want'), null, null, 4000); } return; }
+  if (_mhListenArm && Date.now() < _mhListenArm) { _mhListenArm = 0; showToast(mhLangF('Heard: {0}', text), null, null, 2500); mhMaxHandsFree(String(text).trim()); }
+}
+function mhMaxListenApply() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const ok = mhMaxListenOn() && mhMaxIsPremium() && !!SR && !document.hidden;
+  if (!ok) { if (_mhListenRec || document.getElementById('mhListenNote')) mhMaxListenStop(); return; }
+  if (_mhListenRec || _mhMaxRec) return;            // already listening, or the Max button's own mic is in use
+  _mhListenWant = true;
+  const rec = new SR(); rec.lang = mhSpeechLang(); rec.continuous = true; rec.interimResults = false; _mhListenRec = rec;
+  rec.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) { if (!e.results[i].isFinal) continue; const tx = ((e.results[i] || [])[0] || {}).transcript; if (tx && tx.trim()) { try { mhMaxListenHeard(tx.trim()); } catch (_) {} } } };
+  rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { try { localStorage.setItem('mh_max_listen', '0'); } catch (_) {} const c = document.getElementById('settingMaxListen'); if (c) c.checked = false; mhMaxListenStop(); showToast(mhLangT('Microphone permission denied')); } };
+  rec.onend = () => { _mhListenRec = null; if (_mhListenWant) setTimeout(mhMaxListenApply, 1200); };   // the browser ends a listen after a pause: start again
+  try { rec.start(); mhMaxListenNote(true); } catch (_) { _mhListenRec = null; }
+}
+function mhMaxListenPrefSave() {
+  const c = document.getElementById('settingMaxListen'); if (!c) return;
+  if (c.checked && !mhMaxIsPremium()) { c.checked = false; showToast(mhLangT('Listening for "Hey Max" is part of Premium, which is coming soon.')); return; }
+  if (c.checked && !(window.SpeechRecognition || window.webkitSpeechRecognition)) { c.checked = false; showToast(mhLangT('Voice input not supported on this browser. Type what you want.')); return; }
+  try { localStorage.setItem('mh_max_listen', c.checked ? '1' : '0'); } catch (_) {}
+  if (c.checked) mhMaxListenApply(); else mhMaxListenStop();
+}
+function mhMaxListenPrefLoad() { const c = document.getElementById('settingMaxListen'); if (c) c.checked = mhMaxListenOn() && mhMaxIsPremium(); }
+document.addEventListener('visibilitychange', () => { try { mhMaxListenApply(); } catch (_) {} });
+window.addEventListener('load', () => setTimeout(() => { try { mhMaxListenPrefLoad(); mhMaxListenApply(); } catch (_) {} }, 3000));
 function mhMaxStopMic() { try { if (_mhMaxRec) _mhMaxRec.stop(); } catch (_) {} _mhMaxRec = null; const b = document.getElementById('mhMaxMic'); if (b) b.style.background = ''; }
 function mhMaxMic() {
   if (_mhMaxRec) { mhMaxStopMic(); return; }
