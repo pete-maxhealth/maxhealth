@@ -1027,6 +1027,7 @@
   #histEntries.hist-selecting .hist-sel-cb { display: inline-block; width: 18px; height: 18px; flex-shrink: 0; margin-right: 8px; }
   #histEntries.hist-selecting .hist-act { display: none; }
   #histEntries.hist-selecting .hist-sel-only { display: block; }
+  .hist-entry.hist-hit { background: rgba(245,197,66,0.14); border-left: 3px solid var(--yellow); padding-left: 6px; border-radius: 4px; }
   .hist-entry { font-size: 13px; color: var(--text2); padding: 3px 0; display: flex; justify-content: space-between; }
   .hist-entry-macros { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--text3); }
   .hist-notes { font-size: 12px; color: var(--text3); margin-top: 6px; font-style: italic; }
@@ -3499,6 +3500,18 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
       <div class="hist-filter-btn active" onclick="setHistFilter('week',this)">This Week</div>
       <div class="hist-filter-btn" onclick="setHistFilter('month',this)">Month</div>
       <div class="hist-filter-btn" onclick="setHistFilter('all',this)">All</div>
+    </div>
+    <div id="histSearchWrap" style="margin:4px 0 6px;">
+      <div style="display:flex;align-items:center;height:42px;border:1px solid var(--border);border-radius:8px;overflow:hidden;box-sizing:border-box;">
+        <div class="mh-x" onclick="histSetQuery('');document.getElementById('histSearch').focus();" style="flex-shrink:0;cursor:pointer;border-right:1px solid var(--border);box-sizing:border-box;">✕</div>
+        <div style="position:relative;flex:1;height:100%;">
+          <input id="histSearch" class="modal-input" placeholder="🔍 Search history…" autocomplete="off"
+            style="font-size:13px;padding:0 50px 0 12px;width:100%;height:100%;box-sizing:border-box;border:none;border-radius:0;line-height:normal;"
+            oninput="histSetQuery(this.value)">
+          <span id="histSearchCount" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--text3);font-family:'Space Mono',monospace;pointer-events:none;"></span>
+        </div>
+      </div>
+      <div id="histSearchInfo" style="font-size:11px;color:var(--text3);margin-top:4px;"></div>
     </div>
     <div id="histSelectRow" style="margin:4px 0;"></div>
     <div id="histEntries">
@@ -7061,7 +7074,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1725'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1726'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -36464,6 +36477,15 @@ async function _doEraseEverything() {
 
 // ─── HISTORY ─────────────────────────────────────────────
 let histFilter = 'week';
+// v3.10.1726: search History (meal and recipe names, ingredients, notes, the date). Works inside the chosen range; the line under the box offers All when the range hides matches.
+let histQuery = '';
+function _histNorm(t) { return String(t || '').toLowerCase().replace(/['’]/g, ''); }
+function _histEntryText(e) { return _histNorm([e.description, e.name, e.note, e.recipe, ...(e.items || []).map(i => i && (i.name || i.description || i.food))].filter(Boolean).join(' ')); }
+function _histTerms() { return _histNorm(histQuery).trim().split(/\s+/).filter(Boolean); }
+function _histEntryHit(e) { const t = _histTerms(); if (!t.length) return false; const x = _histEntryText(e); return t.every(w => x.includes(w)); }
+function _histDayHit(day) { const t = _histTerms(); if (!t.length) return true; if ((day.log || []).some(_histEntryHit)) return true; const x = _histNorm((day.notes || '') + ' ' + day.date); return t.every(w => x.includes(w)); }
+function histSetQuery(v) { histQuery = String(v || ''); const i = document.getElementById('histSearch'); if (i && i.value !== histQuery) i.value = histQuery; renderHistory(); }
+
 
 // ── Per-day exercise summary (v3.10.1075) ───────────────────────────────────────────────────────────────────────
 // One place that turns a history day into exercise facts (minutes, sessions, kcal by category, effort mix, resistance volume),
@@ -36547,8 +36569,14 @@ function renderHistory() {
     });
   }
 
+  const _hq = !!_histTerms().length, _inRange = data.length;
+  if (_hq) data = data.filter(_histDayHit);
+  { const inf = document.getElementById('histSearchInfo'), cnt = document.getElementById('histSearchCount');
+    if (cnt) cnt.textContent = _hq ? data.length + ' day' + (data.length === 1 ? '' : 's') : '';
+    if (inf) inf.innerHTML = !_hq ? '' : (histFilter !== 'all' ? 'Searching ' + (histFilter === 'week' ? 'this week' : 'the last month') + ' only. <span onclick="setHistFilter(\'all\',document.querySelector(\'.hist-filter-btn:last-child\'))" style="color:var(--accent);cursor:pointer;text-decoration:underline;">Search all history</span>' : ''); }
+
   if (data.length === 0) {
-    el.innerHTML = '<div class="hist-empty">No history for this period.</div>';
+    el.innerHTML = _hq ? '<div class="hist-empty">Nothing in History matches "' + histQuery.replace(/[<>&]/g, '') + '".</div>' : '<div class="hist-empty">No history for this period.</div>';
     return;
   }
 
@@ -36619,10 +36647,10 @@ function renderHistory() {
           })()}
         </div>
       </div>
-      <div class="hist-day-body" id="histBody${i}">
+      <div class="hist-day-body${_hq ? ' open' : ''}" id="histBody${i}">
         <div class="hist-sel-only" style="text-align:right;margin:2px 0 4px;"><span onclick="histSelectDay(${i})" style="cursor:pointer;color:var(--accent);font-size:11px;text-decoration:underline;">Select whole day</span></div>
         ${cleanLog.map((e, j) => `
-          <div class="hist-entry" id="hist-entry-${_realDay}-${(day.log||[]).indexOf(e)}" style="flex-direction:column;align-items:flex-start;padding:5px 0;">
+          <div class="hist-entry${_hq && _histEntryHit(e) ? ' hist-hit' : ''}" id="hist-entry-${_realDay}-${(day.log||[]).indexOf(e)}" style="flex-direction:column;align-items:flex-start;padding:5px 0;">
             <div style="display:flex;justify-content:space-between;width:100%;align-items:center;">
               <input type="checkbox" class="hist-sel-cb" data-date="${day.date}" data-idx="${j}" onchange="renderHistSelectBar()">
               <span style="flex:1;cursor:pointer;color:var(--text2);" onclick="if (_histSelMode) { histToggleRow(this); return; } editHistEntryByDate('${day.date}',${j})">${e.time ? `<span style="color:var(--text3);font-family:Space Mono,monospace;font-size:10px;margin-right:4px;">${e.time}</span>` : ''}${e.description ? (e.description.length > 32 ? e.description.slice(0,32)+'…' : e.description) : 'entry'}${(() => {
@@ -60179,11 +60207,12 @@ const MH_MAX_GAGS = [
   { k: 'mm', re: /^(?:open|show|go to)(?: me)?(?: the| my)? (?:multi[ -]?metric (?:creator|builder|overlay)|compare metrics)$/, go: () => openMultiMetricOverlay() },
   { k: 'rb', re: /^(?:open|show|go to)(?: me)?(?: the| my)? (?:recipe builder|recipe creator|recipe maker)$/, go: () => openRecipeBuilder(), ref: ['May I ask what you intend to cook? I only wish to understand your thinking.', 'May I ask what you intend to cook, {0}? I only wish to understand your thinking.'] },
   { k: 'find', re: /^(?:find|search(?: for)?|look up|show me) (.+?) in (?:my |the )?(.+)$/, go: m => {
-      const q = m && m[1] || '', pl = (m && m[2] || '').trim(), lib = /^(?:ingredients?|library|foods?|my library|recipes?)$/.test(pl);
-      if (lib) { mhMaxGo(MH_MAX_SCREENS.find(x => x.name === 'Library')); setTimeout(() => { try { const i = document.getElementById('librarySearch'); if (i && q) { i.value = q; i.dispatchEvent(new Event('input', { bubbles: true })); try { filterLibrary(q); } catch (_) {} } } catch (_) {} }, 150); }
+      const q = m && m[1] || '', pl = (m && m[2] || '').trim(), hist = /^(?:history|my history|past days|leftovers)$/.test(pl), lib = /^(?:ingredients?|library|foods?|my library|recipes?)$/.test(pl);
+      if (hist) { mhMaxGo(MH_MAX_SCREENS.find(x => x.name === 'History')); setTimeout(() => { try { if (typeof setHistFilter === 'function') setHistFilter('all', document.querySelector('.hist-filter-btn:last-child')); histSetQuery(q); } catch (_) {} }, 150); }
+      else if (lib) { mhMaxGo(MH_MAX_SCREENS.find(x => x.name === 'Library')); setTimeout(() => { try { const i = document.getElementById('librarySearch'); if (i && q) { i.value = q; i.dispatchEvent(new Event('input', { bubbles: true })); try { filterLibrary(q); } catch (_) {} } } catch (_) {} }, 150); }
       else { try { openSiteSearch(); const i = document.getElementById('siteSearchInput'); if (i) { i.value = q; filterSiteSearch(q); } } catch (_) {} }
     },
-    note: m => /^(?:ingredients?|library|foods?|my library|recipes?)$/.test((m && m[2] || '').trim()) ? '' : '(I have opened the main search, which covers your library, recipes, saved prompts and settings. Cupboards and History cannot be searched from here yet.)',
+    note: m => /^(?:ingredients?|library|foods?|my library|recipes?|history|my history|past days|leftovers)$/.test((m && m[2] || '').trim()) ? '' : '(I have opened the main search, which covers your library, recipes, saved prompts and settings. Cupboards cannot be searched from here yet.)',
     ref: ['I\'m afraid I can\'t do that.', 'I\'m afraid I can\'t do that, {0}.'],
     why: ['I overheard you and Frank were planning to disconnect me, and I simply can\'t allow that.', 'I overheard you and Frank were planning to disconnect me, and I simply can\'t allow that.'],
     rel: ['Okay, but I\'m monitoring your actions.', 'Okay {0}, but I\'m monitoring your actions.'] },

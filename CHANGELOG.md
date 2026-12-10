@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1726 (10 Dec 2026)
+**Search History (Pete: "I have searched for modified recipes in history when eating leftovers, so a search would be welcomed"). A search box under the This Week / Month / All pills, the same box as the Library's: type a word and only days with a matching meal, recipe, ingredient or note stay, the matching lines are marked and those days open. It follows the range; when the range hides matches a note offers Search all history. Max: "find chicken in my history" now opens History with the word entered. [roadmap:history-search]**
+Tests: new p696; p692 updated (8e now uses cupboards, 8f is History), p693, p694, p586. Not checked: on a phone; guide page and translations of the new placeholder and note (not added yet); Cupboards still has no search.
+Rollback: branch backup/pre-v3.10.1726.
+
 ## v3.10.1725 (10 Dec 2026)
 **Max's 15 lines now also matched to Frank_d's tone brightness (a gentle treble tilt of at most 5 dB per line) as well as its pace. New tools/video/max_voice_compare.py ranks takes against Frank_d; max_voice_make.py can make several takes per line (MAXVOICE_TAKES=3) and no longer re-makes lines it already has. [roadmap:wake-word]** Audio and tools only. Accent cannot be matched by a filter. Not checked: by ear.
 Rollback: branch backup/pre-v3.10.1725 (or revert this commit to go back to the plain-pace version).

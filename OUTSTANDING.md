@@ -1,6 +1,8 @@
 # Outstanding work (kept by Max; tick and delete as cleared). Last updated 4 Dec 2026.
 
 ## 9 Dec 2026 evening
+- [ ] 10 Dec: History search shipped v3.10.1726. Left: translations for 'Search history…', 'Searching this week only. Search all history', 'Nothing in History matches'; user guide line; Cupboards search (still none); Pete to try it on the phone.
+- [ ] 10 Dec: Max voice: all 15 lines in the final voice (v3.10.1725: pace 3.3 syl/s, tone matched to Frank_d). Next: Pete listens; after the Gemini limit resets he can run MAXVOICE_TAKES=3 python3 tools/video/max_voice_make.py and attach takes; tools/video/max_voice_compare.py ranks them against Frank_d.
 - [ ] 9 Dec: translations for 'Day / time', 'Change the day or time' (v3.10.1712) in the next language batch.
 - [ ] Before Premium launch: add an email alert on the Anthropic spend limit (e.g. $10 of the $20 monthly limit; Console, Spending, Spend limits) and review the $20 limit. Checked 9 Dec: limit $20/month, $0.97 spent, no alerts set, last-24h usage tiny. Plus build the proxy-side caps and monthly allowances (PREMIUM_MAX_DESIGN.md, "Cost and fair use").
 - [ ] 9 Dec (Pete): Ask AI box hidden for Premium (Max replaces it); build with Premium Max.
