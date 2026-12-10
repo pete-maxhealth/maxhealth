@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1741 (10 Dec 2026)
+**Badge celebration.** Earning a badge now gets a proper moment: a full-screen glowing gold medal with the badge's icon and level, slowly turning rays behind it and a little confetti. Several earned at once show the highest as the medal with the rest listed under it; the "already earned" summary uses the same medal without confetti. Motion is off for people whose phone asks for reduced motion. Drawn in CSS, our own artwork; per-badge illustrated medals would need a designer.
+Tests: p666, p667, p668, p669, p699, p697, p586, p688 (0 findings). Looked at in a rendered screenshot at 390 wide, dark theme only; not checked on a phone or in the light theme.
+Rollback: branch backup/pre-v3.10.1741.
+
 ## v3.10.1740 (10 Dec 2026)
 **Premium Max, step 2: Max replaces the Ask AI box.** For Premium, the Reports Ask AI box shows an "Ask Max" button instead of the text box and Ask AI button; your saved-prompt pills still work and now run in Max (answered in the Max sheet, with follow-ups). Free and own-key users keep the Ask AI box unchanged. The box itself stays in the page (hidden), so the answer area and every other route that uses it are untouched. [roadmap:wake-word]
 Tests: p702 extended (box hidden for Premium, Ask Max button, saved prompt goes to Max, free keeps the box); p682, p689, p315, p348, p370 (0 bugs; three review notes are the new reminder time boxes), p47, p388, p164, p586, p111. AI stubbed; not checked on a phone.
