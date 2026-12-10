@@ -82,18 +82,23 @@ def speed_up(path, text):
         tmp = path + '.tmp.wav'; subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', path, '-af', 'atempo=%.3f' % f, tmp], check=False)
         if os.path.isfile(tmp): os.replace(tmp, path)
     return f
+TAKES = int(os.environ.get('MAXVOICE_TAKES', '1'))     # Gemini varies take to take (pace, accent): make several of each line and pick the closest to Frank_d
 for k, line in LINES.items():
     if want and k not in want: continue
-    raw = os.path.join(OUT, k + ('_' + TAG if TAG else '') + '_clean.wav'); fin = os.path.join(OUT, k + ('_' + TAG if TAG else '') + '.wav'); print('making', k, flush=True)
-    g.narr.STYLE['narrator'] = STYLE_FIRM if k in FIRM else STYLE
-    g.make(VOICE, 'narrator', line.replace('{name}', NAME), raw, VOICE)
-    hal_filter.tighten(raw, raw)                 # Gemini leaves long silences; cut any pause back to half a second
-    f = speed_up(raw, line.replace('{name}', NAME)); print('  speeded up x%.2f' % f)
-    hal_filter.boxify(raw, fin, FILTER)
-    if WARM:
-        import shutil, subprocess
-        if shutil.which('ffmpeg'):
-            tmp = fin + '.tmp.wav'; subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', fin, '-af', 'equalizer=f=180:t=q:w=1:g=3', tmp], check=False)
-            if os.path.isfile(tmp): os.replace(tmp, fin)
-        else: print('(ffmpeg not found: warmth step skipped)')
+    for n in range(1, TAKES + 1):
+        tg = '_'.join(x for x in (TAG, ('t%d' % n) if TAKES > 1 else '') if x)
+        raw = os.path.join(OUT, k + ('_' + tg if tg else '') + '_clean.wav'); fin = os.path.join(OUT, k + ('_' + tg if tg else '') + '.wav')
+        if os.path.isfile(raw): print('have', os.path.basename(raw), '(skipped, not spending a request)'); continue
+        print('making', os.path.basename(raw), flush=True)
+        g.narr.STYLE['narrator'] = STYLE_FIRM if k in FIRM else STYLE
+        g.make(VOICE, 'narrator', line.replace('{name}', NAME), raw, VOICE)
+        hal_filter.tighten(raw, raw)                 # Gemini leaves long silences; cut any pause back to half a second
+        f = speed_up(raw, line.replace('{name}', NAME)); print('  speeded up x%.2f' % f)
+        hal_filter.boxify(raw, fin, FILTER)
+        if WARM:
+            import shutil, subprocess
+            if shutil.which('ffmpeg'):
+                tmp = fin + '.tmp.wav'; subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', fin, '-af', 'equalizer=f=180:t=q:w=1:g=3', tmp], check=False)
+                if os.path.isfile(tmp): os.replace(tmp, fin)
+            else: print('(ffmpeg not found: warmth step skipped)')
 print('Done. Files are in', OUT)

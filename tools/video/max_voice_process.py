@@ -25,6 +25,18 @@ for p in sys.argv[1:]:
             if abs(f - 1) > 0.02:
                 t2 = raw + '.t.wav'; subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', raw, '-af', 'atempo=%.3f' % f, t2], check=True); os.replace(t2, raw)
             else: f = 1.0
+    tone_t = os.environ.get('MAXVOICE_TONETARGET')   # brightness (spectral centroid, Hz) of the approved Frank_d clean take: 3396
+    if tone_t:
+        import numpy as np
+        def cent(path):
+            with wave.open(path, 'rb') as w: sr_, n_ = w.getframerate(), w.getnframes(); a = np.frombuffer(w.readframes(n_), dtype='<i2').astype(float)
+            sp = np.abs(np.fft.rfft(a * np.hanning(len(a)))); fr = np.fft.rfftfreq(len(a), 1 / sr_); return float((fr * sp).sum() / sp.sum())
+        best = (abs(cent(raw) - float(tone_t)), 0.0)
+        for g in [x / 2 for x in range(-10, 11) if x]:
+            t3 = raw + '.e.wav'; subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', raw, '-af', 'treble=g=%.1f:f=2500' % g, t3], check=True)
+            d = abs(cent(t3) - float(tone_t)); best = min(best, (d, g))
+        if best[1]: t3 = raw + '.e.wav'; subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', raw, '-af', 'treble=g=%.1f:f=2500' % best[1], t3], check=True); os.replace(t3, raw)
+        print('   tone shelf %+.1f dB' % best[1])
     hal_filter.boxify(raw, fin, 'synth1'); tmp = fin
     if os.environ.get('MAXVOICE_WARM') == '1':
         tmp = fin + '.w.wav'; subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', fin, '-af', 'equalizer=f=180:t=q:w=1:g=3', tmp], check=True)

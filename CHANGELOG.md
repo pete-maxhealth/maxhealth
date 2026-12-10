@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1725 (10 Dec 2026)
+**Max's 15 lines now also matched to Frank_d's tone brightness (a gentle treble tilt of at most 5 dB per line) as well as its pace. New tools/video/max_voice_compare.py ranks takes against Frank_d; max_voice_make.py can make several takes per line (MAXVOICE_TAKES=3) and no longer re-makes lines it already has. [roadmap:wake-word]** Audio and tools only. Accent cannot be matched by a filter. Not checked: by ear.
+Rollback: branch backup/pre-v3.10.1725 (or revert this commit to go back to the plain-pace version).
+
 ## v3.10.1724 (10 Dec 2026)
 **All 15 of Max's lines timed to one pace (Pete: hear3 far slower than the rest). Each is set to the approved Frank_d speed, about 3.3 syllables a second; before, they ranged from 1.8 to 3.8. [roadmap:wake-word]** Audio only. Not fixed: hear4's accent differs because it is a different Gemini take. Not checked: by ear.
 Rollback: branch backup/pre-v3.10.1724.
