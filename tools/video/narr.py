@@ -43,6 +43,7 @@ MALE_NARRATOR['snacks'] = 'Charon'; SWAP.add('snacks')
 
 # 9 Dec 2026: the Ask Max clip (new, so a male narrator).
 MALE_NARRATOR['ask_max'] = 'Iapetus'; SWAP.add('ask_max')
+MALE_NARRATOR['social_mode'] = 'Iapetus'; SWAP.add('social_mode')
 
 
 def swapped(clip):
