@@ -1,8 +1,10 @@
 # Outstanding work (kept by Max; tick and delete as cleared). Last updated 4 Dec 2026.
 
 ## 9 Dec 2026 evening
-- [ ] 10 Dec: History search shipped v3.10.1726. Left: translations for 'Search history…', 'Searching this week only. Search all history', 'Nothing in History matches'; user guide line; (Cupboards: Max opens Add foods search, v3.10.1727); Pete to try it on the phone.
+- [x] 10 Dec: History search shipped v3.10.1726; translations and user guide done in later releases.
 - [ ] 10 Dec: Max voice: all 15 lines in the final voice (v3.10.1725: pace 3.3 syl/s, tone matched to Frank_d). Next: Pete listens; after the Gemini limit resets he can run MAXVOICE_TAKES=3 python3 tools/video/max_voice_make.py and attach takes; tools/video/max_voice_compare.py ranks them against Frank_d.
+- [x] 10 Dec: Social mode core (v3.10.1732), demo sample (1733), translations (1734), past first day marks History days (1735) shipped. Left: Today quick-add, narration clip, handover note.
+- [x] 10 Dec: 23 new clips (final_dec7/8, drinks, meal plan, weather, ask max) published public with titles/descriptions/playlists; 22 old versions set Private (log: /home/claude/voice/yt_publish_log.txt). One stray "A day with Alex" draft left in Shorts: Pete to delete if wanted.
 - [ ] Before Premium launch: add an email alert on the Anthropic spend limit (e.g. $10 of the $20 monthly limit; Console, Spending, Spend limits) and review the $20 limit. Checked 9 Dec: limit $20/month, $0.97 spent, no alerts set, last-24h usage tiny. Plus build the proxy-side caps and monthly allowances (PREMIUM_MAX_DESIGN.md, "Cost and fair use").
 - [ ] 9 Dec (Pete): Ask AI box hidden for Premium (Max replaces it); build with Premium Max.
 - [x] 10 Dec: large-text leftovers cleared: p688 flagged a textarea as a scroll box (test quirk, excluded); 0 findings.
