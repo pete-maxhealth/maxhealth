@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1730 (10 Dec 2026)
+**Nine more screen messages translated into the 8 languages: the Ask AI live-web-search hand-off, read-aloud and voice-input messages, the microphone and listening lines, and the Breakfast/Light lunch note. The Max Easter-egg lines stay English on purpose. [roadmap:history-search]** Language files only. Not checked: by a native speaker.
+Rollback: branch backup/pre-v3.10.1730.
+
 ## v3.10.1729 (10 Dec 2026)
 **Four missing translations added in all 8 languages (Memory & brain health, Meal type, a regular of yours, usually eaten at breakfast); the roadmap's translations list is empty. [roadmap:history-search]** Language files only. Not checked: by a native speaker.
 Rollback: branch backup/pre-v3.10.1729.

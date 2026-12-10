@@ -6,7 +6,7 @@
 - [ ] Before Premium launch: add an email alert on the Anthropic spend limit (e.g. $10 of the $20 monthly limit; Console, Spending, Spend limits) and review the $20 limit. Checked 9 Dec: limit $20/month, $0.97 spent, no alerts set, last-24h usage tiny. Plus build the proxy-side caps and monthly allowances (PREMIUM_MAX_DESIGN.md, "Cost and fair use").
 - [ ] 9 Dec (Pete): Ask AI box hidden for Premium (Max replaces it); build with Premium Max.
 - [x] 10 Dec: large-text leftovers cleared: p688 flagged a textarea as a scroll box (test quirk, excluded); 0 findings.
-- [ ] 9 Dec: translations for the v3.10.1706 Ask AI web-search sentence and the v3.10.1707 voice status sentences are NOT in ROADMAP_WORK's list (not auto-detected); find the exact strings and add them.
+- [x] 10 Dec: Ask AI web-search sentence, voice/mic messages translated (v3.10.1730); 'Day / time' strings were already handled.
 - [ ] 9 Dec (Pete): voices: default + Emma + a normal male + Max's own. v3.10.1707 has George and Lewis-slowed as provisional picks; Pete to listen and choose (samples already sent), and to tell me what the status line under Try says on the phone.
 
 ## 8 Dec 2026 afternoon (Pete, from his phone)
