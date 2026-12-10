@@ -16,7 +16,10 @@ for p in sys.argv[1:]:
     k = re.sub(r'^[0-9a-f]{8}-', '', os.path.basename(p)).replace('_clean.wav', '').replace('.wav', '')
     if k not in ns['LINES']: print('skip (unknown line):', p); continue
     text = ns['LINES'][k].replace('{name}', ns['NAME']); d = tempfile.mkdtemp(); raw = os.path.join(d, 'raw.wav'); fin = os.path.join(d, 'fin.wav'); shutil.copy(p, raw)
-    hal_filter.tighten(raw, raw); f = ns['speed_up'](raw, text); hal_filter.boxify(raw, fin, 'synth1')
-    tmp = fin + '.w.wav'; subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', fin, '-af', 'equalizer=f=180:t=q:w=1:g=3', tmp], check=True)
+    hal_filter.tighten(raw, raw); f = 1.0
+    if os.environ.get('MAXVOICE_PACE') == '1': f = ns['speed_up'](raw, text)   # off by default: the approved Frank_d sample was never sped up
+    hal_filter.boxify(raw, fin, 'synth1'); tmp = fin
+    if os.environ.get('MAXVOICE_WARM') == '1':
+        tmp = fin + '.w.wav'; subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', fin, '-af', 'equalizer=f=180:t=q:w=1:g=3', tmp], check=True)
     out = os.path.join(OUT, k + '.mp3'); subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', tmp, '-ac', '1', '-ar', '24000', '-c:a', 'libmp3lame', '-b:a', '48k', out], check=True)
     print('%-10s pace x%.2f  ->  %s' % (k, f, out))
