@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1727 (10 Dec 2026)
+**Max can find things in My cupboards: "find chicken in my cupboards" (also pantry, fridge, freezer, stock) opens the Add foods search, which already looks through your library and cupboards, with the word entered. [roadmap:history-search]** Tests: p692 (8g; 8e now uses another place). Not checked: on a phone. Cupboards has no search box of its own beyond that one.
+Rollback: branch backup/pre-v3.10.1727.
+
 ## v3.10.1726 (10 Dec 2026)
 **Search History (Pete: "I have searched for modified recipes in history when eating leftovers, so a search would be welcomed"). A search box under the This Week / Month / All pills, the same box as the Library's: type a word and only days with a matching meal, recipe, ingredient or note stay, the matching lines are marked and those days open. It follows the range; when the range hides matches a note offers Search all history. Max: "find chicken in my history" now opens History with the word entered. [roadmap:history-search]**
 Tests: new p696; p692 updated (8e now uses cupboards, 8f is History), p693, p694, p586. Not checked: on a phone; guide page and translations of the new placeholder and note (not added yet); Cupboards still has no search.
