@@ -40,14 +40,14 @@ with fresh_server() as root, sync_playwright() as pw:
     if not ev("!!document.getElementById('mhLangSel')"): f.add('BUG', 'settings language select missing')
     if ev("mhSpeechLang()") != 'en-GB' or ev("mhLangAINote()") != '': f.add('BUG', 'English speech/AI note')
     # numbered sentences (patterns)
-    page.evaluate("mhLangSet('fr')"); page.wait_for_timeout(2500)
+    page.evaluate("mhLangSet('fr')"); page.wait_for_function("Object.keys((MH_L && MH_L.dict) || {}).length > 20", timeout=20000); page.wait_for_timeout(1500)
     r = ev("""(()=>{ const d=document.createElement('div'); d.textContent="🚶 ~104min walk would close today's 567kcal gap"; document.body.appendChild(d); mhLangWalk(d); const a=d.textContent;
       const e=document.createElement('div'); e.textContent='Every tag zzz logged'; document.body.appendChild(e); mhLangWalk(e); const b=e.textContent; d.remove(); e.remove(); return [a,b]; })()""")
     if '104 min' not in r[0] or '567 kcal' not in r[0]: f.add('BUG', f'pattern not translated {r[0]!r}')
     if r[1] != 'Every tag zzz logged': f.add('BUG', f'short pattern hijacked text {r[1]!r}')
     page.evaluate("mhLangSet('en')"); page.wait_for_timeout(2000)
     # switch to Spanish
-    page.evaluate("mhLangSet('es')"); page.wait_for_timeout(2500)
+    page.evaluate("mhLangSet('es')"); page.wait_for_function("Object.keys((MH_L && MH_L.dict) || {}).length > 20", timeout=20000); page.wait_for_timeout(1500)
     if ev("mhLangCode()") != 'es': f.add('BUG', 'Spanish not stored')
     tab = ev("document.getElementById('maintab-today').textContent.trim()")
     if tab.lower().replace('🏠','').strip() != 'hoy': f.add('BUG', f'tab text {tab!r}')
