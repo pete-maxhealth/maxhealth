@@ -7125,7 +7125,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1746'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1747'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -60877,8 +60877,11 @@ function mhMaxHandsFree(text) {
 let _mhListenRec = null, _mhListenArm = 0, _mhListenWant = false;
 function mhMaxWakeParse(text) {
   const s = String(text || '').trim().replace(/^[\s,.!?]+/, '');
-  let m = /^(?:hey|hi|okay|ok|o\.k\.)[\s,]+(max|macs?|mags?|marks?|mack|maxx)\b[\s,.!?:]*(.*)$/i.exec(s);
-  if (!m) m = /^(max)\b[\s,.!?:]*(.*)$/i.exec(s);
+  // After Hey/Hi/Okay, anything that sounds like "Max" counts (phone recognisers hear Mac, Marks, Mix, Makes...). Bare "Max" must be exactly Max.
+  const near = w => { w = String(w || '').toLowerCase(); if (/^(max|maxx|macs?|mack|macks|mags?|marks?|marx|makes|mix|mex|mx|maks|macts?)$/.test(w)) return true; return false; };
+  let m = /^(?:hey|hay|hi|okay|ok|o\.k\.)[\s,]+([a-z]+)\b[\s,.!?:]*(.*)$/i.exec(s);
+  if (m && near(m[1])) return { cmd: (m[2] || '').trim() };
+  m = /^(max)\b[\s,.!?:]*(.*)$/i.exec(s);
   return m ? { cmd: (m[2] || '').trim() } : null;
 }
 function mhMaxListenOn() { try { return localStorage.getItem('mh_max_listen') === '1'; } catch (_) { return false; } }
@@ -60886,10 +60889,11 @@ function mhMaxListenNote(on) {
   let el = document.getElementById('mhListenNote');
   if (!on) { if (el) el.remove(); return; }
   if (!el) { el = document.createElement('div'); el.id = 'mhListenNote'; el.style.cssText = 'position:fixed;left:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:9990;background:rgba(0,0,0,.72);color:#2deb8f;border:1px solid rgba(45,235,143,.5);border-radius:14px;padding:4px 10px;font-size:11px;font-family:Space Mono,monospace;pointer-events:none;'; document.body.appendChild(el); }
-  el.textContent = mhLangT('Listening for "Hey Max"');
+  el.textContent = mhLangT('Listening for "Hey Max"') + (window._mhListenLast ? '  ·  ' + mhLangF('heard: {0}', window._mhListenLast) : '');
 }
 function mhMaxListenStop() { _mhListenWant = false; try { if (_mhListenRec) { const r = _mhListenRec; _mhListenRec = null; r.onend = null; r.stop(); } } catch (_) {} mhMaxListenNote(false); }
 function mhMaxListenHeard(text) {
+  window._mhListenLast = String(text).slice(0, 40); mhMaxListenNote(true);   // show what the phone heard, so a miss can be seen
   const w = mhMaxWakeParse(text);
   if (w) { if (w.cmd) { _mhListenArm = 0; showToast(mhLangF('Heard: {0}', w.cmd), null, null, 2500); mhMaxHandsFree(w.cmd); } else { _mhListenArm = Date.now() + 8000; showToast(mhLangT('Listening... say what you want'), null, null, 4000); } return; }
   if (_mhListenArm && Date.now() < _mhListenArm) { _mhListenArm = 0; showToast(mhLangF('Heard: {0}', text), null, null, 2500); mhMaxHandsFree(String(text).trim()); }
@@ -60903,7 +60907,7 @@ function mhMaxListenApply() {
   const rec = new SR(); rec.lang = mhSpeechLang(); rec.continuous = true; rec.interimResults = false; _mhListenRec = rec;
   rec.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) { if (!e.results[i].isFinal) continue; const tx = ((e.results[i] || [])[0] || {}).transcript; if (tx && tx.trim()) { try { mhMaxListenHeard(tx.trim()); } catch (_) {} } } };
   rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { try { localStorage.setItem('mh_max_listen', '0'); } catch (_) {} const c = document.getElementById('settingMaxListen'); if (c) c.checked = false; mhMaxListenStop(); showToast(mhLangT('Microphone permission denied')); } };
-  rec.onend = () => { _mhListenRec = null; if (_mhListenWant) setTimeout(mhMaxListenApply, 1200); };   // the browser ends a listen after a pause: start again
+  rec.onend = () => { _mhListenRec = null; if (_mhListenWant) setTimeout(mhMaxListenApply, 300); };   // the browser ends a listen after a pause: start again
   try { rec.start(); mhMaxListenNote(true); } catch (_) { _mhListenRec = null; }
 }
 function mhMaxListenPrefSave() {
