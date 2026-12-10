@@ -17,7 +17,14 @@ for p in sys.argv[1:]:
     if k not in ns['LINES']: print('skip (unknown line):', p); continue
     text = ns['LINES'][k].replace('{name}', ns['NAME']); d = tempfile.mkdtemp(); raw = os.path.join(d, 'raw.wav'); fin = os.path.join(d, 'fin.wav'); shutil.copy(p, raw)
     hal_filter.tighten(raw, raw); f = 1.0
-    if os.environ.get('MAXVOICE_PACE') == '1': f = ns['speed_up'](raw, text)   # off by default: the approved Frank_d sample was never sped up
+    tgt = os.environ.get('MAXVOICE_TARGET')   # syllables a second to even every line out to (the approved Frank_d sample measures 3.33)
+    if tgt:
+        sp = ns['speech_seconds'](raw)
+        if sp > 0.3:
+            f = max(0.8, min(1.6, float(tgt) / (ns['syllables'](text) / sp)))
+            if abs(f - 1) > 0.02:
+                t2 = raw + '.t.wav'; subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', raw, '-af', 'atempo=%.3f' % f, t2], check=True); os.replace(t2, raw)
+            else: f = 1.0
     hal_filter.boxify(raw, fin, 'synth1'); tmp = fin
     if os.environ.get('MAXVOICE_WARM') == '1':
         tmp = fin + '.w.wav'; subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', fin, '-af', 'equalizer=f=180:t=q:w=1:g=3', tmp], check=True)
