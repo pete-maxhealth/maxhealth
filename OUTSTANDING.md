@@ -1,5 +1,13 @@
 # Outstanding work (kept by Max; tick and delete as cleared). Last updated 4 Dec 2026.
 
+## 10 Dec 2026 night
+- [ ] 10 Dec (Pete): after Premium Max is built there is a CONSOLIDATION AND TESTING PERIOD, as always (build a routine that runs lots of checks once everything can be tested), then further development. Not a sweep until he asks.
+- [ ] 10 Dec: Hey Max: Pete keeps testing (Hey / Hi / Okay / bare Max); send the "heard:" line on any miss and tune the word list from it.
+- [ ] 10 Dec: read aloud with the downloaded voices took 11 s to first words (v3.10.1748 cuts a long first sentence at its first comma); Pete to send the "First words after X s (engine, warm-up)" line. Premium route stays Gemini cloud voice.
+- [x] 10 Dec: free Max phrases (v1749: nutrient left/had today, date range, history for a day, records, mic off), "why not" with Easter eggs on (v1750).
+- [x] 10 Dec: Premium Max actions: follow-up "add another 2" and copy from History (v1751), open/start a routine (v1752). Left in actions: save-as-prompt and report graphic; clinical report read aloud; "Things you can say" entries for Premium actions (not added: free users would tap them).
+- [ ] 10 Dec: Max voice 15 lines re-record once Gemini resets (about 08:00 11 Dec): flatter, slightly faster, several takes per line.
+
 ## 9 Dec 2026 evening
 - [x] 10 Dec: History search shipped v3.10.1726; translations and user guide done in later releases.
 - [ ] 10 Dec: Max voice: all 15 lines in the final voice (v3.10.1725: pace 3.3 syl/s, tone matched to Frank_d). Next: Pete listens; after the Gemini limit resets he can run MAXVOICE_TAKES=3 python3 tools/video/max_voice_make.py and attach takes; tools/video/max_voice_compare.py ranks them against Frank_d.
