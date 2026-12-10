@@ -7125,7 +7125,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1754'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1755'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -60822,6 +60822,7 @@ function mhMaxRoute(text) {
     if (mhMaxCopyFrom(lower, cap, out)) return out;
     if (mhMaxRoutineVoice(lower, cap, out)) return out;
     if (mhMaxSavePromptVoice(lower, cap, out)) return out;
+    if (mhMaxChartVoice(lower, cap, out)) return out;
     { const sh = mhMaxShopRoute(lower, cap, out); if (sh) return out; }
     const lg = /^(?:log|add|i (?:had|ate|have had)|put in|eat|ate)(?: a| an| some| the| my)?(?: \d+(?:\.\d+)?\s*(?:g|ml|x)?)? ?(.+)$/.exec(lower);
     if (lg && lg[1] && !/\b(card|section|screen|tab|settings|trends|reports|history)\b/.test(lg[1])) {
@@ -61029,6 +61030,33 @@ ${convo}`;
     list.push({ id, name, text, pinned: false, scope: 'history' }); saveSavedPrompts(list);
     say(mhLangF('Saved "{0}" to your Saved prompts on Reports.', name));
   });
+}
+// Premium Max: "create a graphic of my weight and carbs for the last 30 days" (sales story 7, graphic half). Not drawn by AI: it opens Compare Metrics, the app's own chart, with those metrics and that period,
+// and you tap Export image there. This changes the metrics Compare Metrics remembers, so Max says what it set.
+const MH_MAX_CHART_WORDS = [['weight', 'weight'], ['carbs', 'carbs'], ['carbohydrates', 'carbs'], ['carb', 'carbs'], ['protein', 'protein'], ['calories', 'calories'], ['kcal', 'calories'], ['fat', 'fat'], ['ketosis', 'ketosis'], ['water', 'water'], ['steps', 'steps'], ['sleep', 'sleep'], ['hrv', 'hrv'], ['heart rate', 'hr'], ['oxygen', 'spo2'], ['blood oxygen', 'spo2']];
+function mhMaxChartVoice(lower, cap, out) {
+  const m = /^(?:create|make|build|draw|generate|show|give)(?: me)?(?: a| the| an)? (?:graphic|chart|graph|picture|image)(?: of| for| showing| comparing| with)? (.+)$/.exec(lower);
+  if (!m) return false;
+  let rest = m[1], days = 30, k;
+  const per = /\s*(?:for|over|during|across|in)\s+(?:the\s+)?((?:last|past|previous|this)\s+.+|all time|everything)$/.exec(rest);
+  if (per) { rest = rest.slice(0, per.index); const w = per[1]; if ((k = /(\d+)\s*(day|days|week|weeks|month|months|year|years)/.exec(w))) days = +k[1] * ({ day: 1, week: 7, month: 30, year: 365 })[k[2].replace(/s$/, '')]; else if (/week/.test(w)) days = 7; else if (/month/.test(w)) days = 30; else if (/year/.test(w)) days = 365; else if (/all time|everything/.test(w)) days = 0; }
+  const keys = []; let r2 = ' ' + rest.replace(/\bmy\b/g, ' ').replace(/[,]/g, ' and ') + ' ';
+  MH_MAX_CHART_WORDS.slice().sort((a, b) => b[0].length - a[0].length).forEach(([w, key]) => { const re = new RegExp('\\b' + w + '\\b'); if (re.test(r2)) { r2 = r2.replace(re, ' '); if (!keys.includes(key)) keys.push(key); } });
+  if (!keys.length) return false;      // not a chart of the app's numbers: leave it to the other replies
+  out.handled = true;
+  if (!mhMaxIsPremium()) { cap.push({ text: mhLangT('Building a chart for a report by voice is part of the full Max (Premium). Open Trends, then Compare metrics, pick your metrics and tap Export chart image.'), type: 'system' }); return true; }
+  const opt = [7, 30, 90, 0], per2 = days === 0 ? 0 : opt.filter(x => x > 0).reduce((best, x) => Math.abs(x - days) < Math.abs(best - days) ? x : best, 30);
+  if (keys.length > 4) keys.length = 4;
+  out.closeSheet = true;
+  setTimeout(() => { try {
+    openMultiMetricOverlay();
+    _mmSelectedMetrics = keys.slice(); saveMMSelectedMetrics();
+    const btns = [...document.querySelectorAll('#mmPeriodBtns .drill-period')], idx = { 7: 0, 30: 1, 90: 2, 0: 3 }[per2];
+    if (btns[idx]) setMMPeriod(per2, btns[idx]);
+    renderMMMetricPicker(); renderMMChart();
+  } catch (_) {} }, 250);
+  cap.push({ text: mhLangF('Opening Compare metrics with {0} for {1}. Tap Export chart image there to save the chart for your report.', keys.join(', '), per2 === 0 ? mhLangT('all time') : mhLangF('the last {0} days', per2)), type: 'system' });
+  return true;
 }
 // Free Max and My cupboards (v3.10.1698): "how many tins of chopped tomatoes do I have". A read-out of the number you hold; no amount set means it says so.
 function mhMaxStockQuery(lower) {

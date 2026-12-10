@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1755
+- Premium Max actions, part five [roadmap:wake-word]: "create a graphic of my weight and carbs for the last 30 days" (also chart/graph/image; up to four of weight, carbs, protein, calories, fat, ketosis, water, steps, sleep, HRV, heart rate, oxygen). Not AI-drawn: it opens Compare Metrics, the app's own chart, with those metrics and the nearest period (7, 30, 90 days or all time), and you tap Export chart image there. Max says what it set, because Compare Metrics remembers the selection. Unknown words open nothing; free Max explains. In all eight language packs. Test p710; Compare Metrics tests p107, p327, p387 and reachability p586 pass. Rollback: branch backup/pre-v3.10.1755.
+
 ## v3.10.1754
 - Premium Max actions, part four [roadmap:wake-word]: "run a clinical report for last week and let me read it". Builds the same clinical report as Reports > Export from your saved data (no AI, nothing sent or shared), for the nearest period (7, 14, 30 or 90 days), shows it in the Max sheet with a Read aloud button that starts and stops speech. No logged days says so. Free Max keeps its old reply. In all eight language packs. Test p709; reachability p586 passes. Rollback: branch backup/pre-v3.10.1754.
 
