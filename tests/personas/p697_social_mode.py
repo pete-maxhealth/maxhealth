@@ -9,6 +9,10 @@ with fresh_server() as root, sync_playwright() as pw:
         ctx = b.new_context(viewport={'width': w, 'height': h}, service_workers='block'); pg = ctx.new_page(); ev = pg.evaluate
         pg.on('pageerror', lambda e: errs.append(str(e)[:150])); pg.on('dialog', lambda d: d.accept())
         pg.goto('http://localhost:5757/?demo=doris'); pg.wait_for_timeout(2500)
+        # the demo carries one upcoming sample occasion (v3.10.1733), listed in Settings, no banner and not active today
+        chk(ev("mhSocialList().length") == 1 and ev("mhSocialList()[0].name") == "Friend's wedding" and ev("mhSocialActive()") is None, f'{w}: demo sample occasion seeded and not active')
+        ev("switchTab('settings', document.getElementById('maintab-settings'))"); ev("switchSubTab('settings','manage')"); ev("document.getElementById('set-social-wrap').style.display='block'; mhSocialRenderList()"); pg.wait_for_timeout(300)
+        chk("Friend" in ev("document.getElementById('socialList').textContent"), f'{w}: sample shows in the Settings list')
         ev("localStorage.removeItem('mh_social')")
         ev("switchTab('settings', document.getElementById('maintab-settings'))"); ev("switchSubTab('settings','manage')"); pg.wait_for_timeout(300)
         chk(ev("SITE_SEARCH_SETTINGS.some(x => x.key === 'set-social')") is True and ev("!!document.getElementById('title-set-social')"), f'{w}: section and search entry exist')
