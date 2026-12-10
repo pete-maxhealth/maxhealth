@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1749
+- Free Max now answers more of what you say, from your own numbers: "how many carbs do I have left for today" (also protein, fat, calories; "have I had so far"), "set date range to 90 days" (sets Reports), "open history for yesterday" (or N days ago, or a date), "open records" (opens Reports), "turn mic off" (switches Hey Max listening off). Before, the long carbs question was handed to Ask AI with no numbers. Test p704. Rollback: branch backup/pre-v3.10.1749.
+
 ## v3.10.1748
 - Read aloud with the downloaded voices (Emma, George, Max): a long first sentence is now cut at its first comma so a short opening is made and played first, to bring the first words sooner (Pete reported 11 s). The status line still shows the real time, so the change can be measured. Rollback: branch backup/pre-v3.10.1748.
 

@@ -7125,7 +7125,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1748'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1749'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -60394,7 +60394,7 @@ const MH_MAX_SCREENS = [
   { w: ['shop', 'shopping', 'shopping list', 'shopping cart'], tab: 'log', sub: 'shop', name: 'Shop' },
   { w: ['trends', 'charts', 'graphs'], tab: 'insights', sub: 'trends', name: 'Trends' },
   { w: ['stats', 'statistics'], tab: 'insights', sub: 'stats', name: 'Statistics' },
-  { w: ['reports', 'report', 'reports screen'], tab: 'insights', sub: 'reports', name: 'Reports' },
+  { w: ['reports', 'report', 'reports screen', 'records', 'my reports'], tab: 'insights', sub: 'reports', name: 'Reports' },
   { w: ['insights'], tab: 'insights', sub: null, name: 'Insights' },
   { w: ['settings', 'my settings'], tab: 'settings', sub: 'manage', name: 'Settings' },
   { w: ['customise', 'customize', 'themes', 'appearance'], tab: 'settings', sub: 'customise', name: 'Customise' },
@@ -60693,6 +60693,54 @@ function mhMaxEgg(lower, out, cap) {
   }
   return false;
 }
+// Free Max, spoken-phrase gaps found on Pete's phone 10 Dec: "how many carbs do I have left for today", "set date range to 90 days", "open history for yesterday", "turn mic off".
+// All from his own saved numbers; nothing guessed, nothing logged.
+function mhMaxFreeExtras(lower, cap, out) {
+  let m;
+  // turn the "Hey Max" listening off by voice
+  if (/^(?:(?:turn|switch) (?:the )?(?:mic|microphone|listening)(?: off)?|(?:mic|microphone|listening) off|stop listening|(?:turn|switch) (?:off )?(?:the )?(?:mic|microphone|listening)|stop (?:the )?(?:mic|microphone))$/.test(lower)) {
+    try { localStorage.setItem('mh_max_listen', '0'); } catch (_) {}
+    try { mhMaxListenStop(); const c = document.getElementById('settingMaxListen'); if (c) c.checked = false; } catch (_) {}
+    cap.push({ text: mhLangT('Listening for "Hey Max" is off. Switch it on again in Settings, Manage, Max button.'), type: 'system' });
+    out.handled = true; return true;
+  }
+  // the date range, set by voice (the Reports range, the same control the pills use)
+  if ((m = /^(?:set|change|make|use|put)(?: the| my)? date range(?: to| for| as)? (.+)$/.exec(lower)) || (m = /^date range (?:to |of |for )?(.+)$/.exec(lower))) {
+    let w = m[1].trim().replace(/^(the )/, ''); if (/^\d+ (?:day|days|week|weeks|month|months|year|years)$/.test(w)) w = 'last ' + w;
+    out.handled = true; out.closeSheet = mhMaxReportRange(w, cap); return true;
+  }
+  // History for a day
+  if ((m = /^(?:(?:open|go to|show me|show|take me to) )?(?:me )?(?:the |my )?history (?:for|on|of|from) (.+)$/.exec(lower))) {
+    const w = m[1].trim().replace(/^the /, ''); const d = new Date(); d.setHours(0, 0, 0, 0); let ok = true, k;
+    if (w === 'today') { /* today */ } else if (w === 'yesterday') d.setDate(d.getDate() - 1);
+    else if ((k = /^(\d+) days? ago$/.exec(w))) d.setDate(d.getDate() - +k[1]);
+    else if ((k = /^(\d{1,2})[\/. -](\d{1,2})(?:[\/. -](\d{2,4}))?$/.exec(w))) { d.setMonth(+k[2] - 1, +k[1]); if (k[3]) d.setFullYear(+k[3] < 100 ? 2000 + +k[3] : +k[3]); }
+    else ok = false;
+    if (ok) {
+      const ds = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getFullYear()).slice(2);
+      mhMaxGo(MH_MAX_SCREENS.find(x => x.name === 'History'));
+      setTimeout(() => { try { if (typeof setHistFilter === 'function') setHistFilter('all', document.querySelector('.hist-filter-btn:last-child')); histSetQuery(ds); } catch (_) {} }, 150);
+      out.handled = true; out.closeSheet = true; return true;
+    }
+  }
+  // one nutrient: what is left, or what you have had, today
+  const NU = [['carbs', /\b(?:carbs?|carbohydrates?)\b/, 'g'], ['protein', /\bprotein\b/, 'g'], ['fat', /\bfat\b/, 'g'], ['calories', /\b(?:calor\w*|kcal)\b/, ' kcal']];
+  const nu = NU.find(x => x[1].test(lower));
+  if (nu && /\btoday\b|\bleft\b|\bremain\w*\b|\bso far\b|\bhave i had\b|\bhad\b|\bstill\b/.test(lower) && !/\b(average|week|month|trend|streak|yesterday|log|add)\b/.test(lower)) {
+    const left = /\b(?:left|remain\w*|still|allowed|allowance|spare|more)\b/.test(lower), had = /\b(?:have i had|had|so far|eaten|eat so far|consumed)\b/.test(lower);
+    if (left || had) {
+      const totals = calcTotals(state.todayLog), tg = TARGETS[state.dayMode] || {};
+      const eaten = { carbs: typeof getEffectiveCarbs === 'function' ? getEffectiveCarbs(totals) : totals.carbs, protein: totals.protein, fat: totals.fat || 0, calories: totals.kcal }[nu[0]] || 0;
+      const tgt = { carbs: tg.carbs, protein: tg.protein, fat: parseInt(localStorage.getItem('mh_target_fat')) || 0, calories: tg.kcal }[nu[0]] || 0;
+      const r1 = x => Math.round(x * 10) / 10, label = mhLangT({ carbs: 'Carbs', protein: 'Protein', fat: 'Fat', calories: 'Calories' }[nu[0]]);
+      let txt;
+      if (left && tgt) { const rem = r1(tgt - eaten); txt = rem >= 0 ? mhLangF('{0}: {1} left today. You have had {2} of {3}.', label, rem + nu[2], r1(eaten) + nu[2], tgt + nu[2]) : mhLangF('{0}: {1} over today. You have had {2} of {3}.', label, Math.abs(rem) + nu[2], r1(eaten) + nu[2], tgt + nu[2]); }
+      else txt = mhLangF('{0}: you have had {1} today.', label, r1(eaten) + nu[2]) + (tgt ? ' ' + mhLangF('Your target is {0}.', tgt + nu[2]) : '');
+      cap.push({ text: txt, type: 'system' }); out.handled = true; return true;
+    }
+  }
+  return false;
+}
 function mhMaxRoute(text) {
   let lower = String(text).toLowerCase().replace(/[?!.,]/g, ' ').replace(/\s+/g, ' ').trim();
   lower = lower.replace(/^(?:(?:hey|hi|okay|ok) max|max) (?=\S)/, '');   // a spoken wake word in front is just ignored (the sheet is already listening)
@@ -60729,6 +60777,7 @@ function mhMaxRoute(text) {
       cap.push({ text: mhLangT('Writing and reading a report out to you is part of the full Max (Premium). I have opened Reports for you.'), type: 'system' });
       return out;
     }
+    if (mhMaxFreeExtras(lower, cap, out)) return out;
     const rp = /^(?:(?:open|go to|goto|show me|show|take me to|switch to) )?(?:me )?(?:the |my )?reports?(?: screen| page)? (?:for|from|over|of|covering)(?: the| my)? (.+)$/.exec(lower);
     if (rp) { out.handled = true; out.closeSheet = mhMaxReportRange(rp[1].trim(), cap); return out; }
     const nav = /^(open|go to|goto|show me|show|take me to|switch to)( me)?( the| my)? (.+?)( screen| page| tab)?$/.exec(lower);
