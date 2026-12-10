@@ -1,6 +1,7 @@
 # Outstanding work (kept by Max; tick and delete as cleared). Last updated 4 Dec 2026.
 
 ## 10 Dec 2026 night
+- [ ] 10 Dec 23:50 (Pete): voice accent run. He reads tests/voice/VOICE_TEST_SCRIPT.md (32 phrases) and sends results; each MISHEARD goes into tests/voice/heard_cases.json (test p711) and is fixed. Then the consolidation run: python3 -u tools/run_max_suite.py <log> (44 Max-related tests, serial). Only when Pete asks.
 - [ ] 10 Dec (Pete): after Premium Max is built there is a CONSOLIDATION AND TESTING PERIOD, as always (build a routine that runs lots of checks once everything can be tested), then further development. Not a sweep until he asks.
 - [ ] 10 Dec: Hey Max: Pete keeps testing (Hey / Hi / Okay / bare Max); send the "heard:" line on any miss and tune the word list from it.
 - [ ] 10 Dec: read aloud with the downloaded voices took 11 s to first words (v3.10.1748 cuts a long first sentence at its first comma); Pete to send the "First words after X s (engine, warm-up)" line. Premium route stays Gemini cloud voice.
