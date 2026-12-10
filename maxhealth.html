@@ -7125,7 +7125,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1751'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1752'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -60797,6 +60797,7 @@ function mhMaxRoute(text) {
     }
     if (mhMaxFollowAdd(lower, cap, out)) return out;
     if (mhMaxCopyFrom(lower, cap, out)) return out;
+    if (mhMaxRoutineVoice(lower, cap, out)) return out;
     { const sh = mhMaxShopRoute(lower, cap, out); if (sh) return out; }
     const lg = /^(?:log|add|i (?:had|ate|have had)|put in|eat|ate)(?: a| an| some| the| my)?(?: \d+(?:\.\d+)?\s*(?:g|ml|x)?)? ?(.+)$/.exec(lower);
     if (lg && lg[1] && !/\b(card|section|screen|tab|settings|trends|reports|history)\b/.test(lg[1])) {
@@ -60947,6 +60948,28 @@ function mhMaxCopyFrom(lower, cap, out) {
   if ((state.todayLog || []).some(x => String(x.description || '').trim().toLowerCase() === String(src.description || '').trim().toLowerCase())) {
     appConfirm(mhLangF('{0} is already in today\'s log. Add it again?', src.description), doCopy);
   } else doCopy();
+  return true;
+}
+// Premium Max: "open my full body workout routine" shows the template (nothing changes until you save); "start my full body routine" begins a session (the same Train screen, nothing saved until you finish).
+function mhMaxRoutineVoice(lower, cap, out) {
+  const m = /^(open|show|start|begin|run|do)(?: me)?(?: a| an| the| my)? (.+?) (?:routine|workout|session)$/.exec(lower);
+  if (!m) return false;
+  const verb = m[1], start = /^(start|begin|run|do)$/.test(verb), words = m[2].replace(/\b(workout|routine|session)\b/g, ' ').trim();
+  const free = /^(free|new|blank|empty|quick)$/.test(words);
+  if (!words) return false;
+  if (!start && free) return false;
+  const rs = (typeof loadRoutines === 'function') ? loadRoutines() : [];
+  const ws = _histNorm(words).split(/\s+/).filter(Boolean);
+  const hits = rs.filter(r => { const n = _histNorm(r.name); return ws.every(w => n.includes(w)); });
+  // a name that is not one of the routines is not ours to answer (it may be another screen or phrase)
+  if (!free && !hits.length) return false;
+  out.handled = true;
+  if (!mhMaxIsPremium()) { cap.push({ text: mhLangT('Opening or starting a routine by voice is part of the full Max (Premium). Open Move, tap Train, then pick the routine.'), type: 'system' }); return true; }
+  if (!free && hits.length > 1) { cap.push({ text: mhLangF('I found {0} routines: {1}. Say the full name of the one you want.', hits.length, hits.map(r => r.name).join(', ')), type: 'system' }); return true; }
+  const r = free ? { id: '__free__', name: 'Free workout' } : hits[0];
+  out.closeSheet = true;
+  setTimeout(() => { try { if (start) applyRoutine(r.id); else { mhOpenResistance(); editRoutine(r.id); } } catch (_) {} }, 200);
+  cap.push({ text: start ? mhLangF('Starting {0}. Nothing is saved until you finish and save the session.', r.name) : mhLangF('Opening {0}. Nothing changes unless you save.', r.name), type: 'system' });
   return true;
 }
 // Free Max and My cupboards (v3.10.1698): "how many tins of chopped tomatoes do I have". A read-out of the number you hold; no amount set means it says so.
