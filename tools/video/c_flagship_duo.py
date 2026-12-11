@@ -72,7 +72,7 @@ COACH = dict(title='The Coach: your week, read for you', chapter='Coach: your we
    (F, "On the free side you can see what it would read, with an example. And you can still copy your own data into any AI chat by hand."),
    (P, "True, and that works. The difference is that the Coach does it for you, with every figure in place. A missing one is named, never guessed."),
    (F, "Tap Generate, and you get four parts: what went well, what drifted, a pattern worth knowing, and one thing to try this week. Each links to the chart behind it."),
-   (P, "In this video the note is a labelled sample, because the demo makes no AI calls. It is a coach for people who cannot afford a human one, and it does not replace your clinician or dietitian.")])
+   (P, "In this video the note is a labelled sample, because the demo makes no AI calls. It is a coach for people who do not have access to a human one, and it does not replace your clinician or dietitian.")])
 
 
 EVERYONE = "MaxedHealth is for everyone. Whether you want to eat better, lose weight, build muscle, or manage a health condition, you choose what to track."

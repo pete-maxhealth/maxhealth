@@ -14,7 +14,7 @@ with fresh_server() as root, sync_playwright() as pw:
     ev = page.evaluate
     ev("switchTab('insights'); switchSubTab('insights','trends')"); page.wait_for_timeout(800)
     txt = ev("document.getElementById('coachCard').innerText")
-    for want in ('Coach (Premium, coming soon)', 'cannot afford a human one', 'EXAMPLE NOTE (NOT YOUR DATA)', 'Register interest'):
+    for want in ('Coach (Premium, coming soon)', 'do not have access to a human one', 'EXAMPLE NOTE (NOT YOUR DATA)', 'Register interest'):
         if want not in txt: f.add('BUG', f'card text missing {want!r}: {txt[:200]!r}')
     hrefs = ev("[...document.querySelectorAll('#coachCard a')].map(a=>a.href)")
     if hrefs != ['https://tally.so/r/Dq2AQ5']: f.add('BUG', f'only the Register interest link is allowed: {hrefs}')

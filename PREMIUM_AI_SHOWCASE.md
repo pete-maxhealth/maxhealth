@@ -31,7 +31,7 @@ A Premium section in Settings (and a small hint at the point of use) listing eac
 Starring feature: a 45 to 60 second Short, "Your week, read for you" (persona sample note, what it read, one suggestion), then a new segment in the flagship film under Coming soon, moved up to lead the Premium side. Voices as the flagship (Charon free, Kore premium). No price, Register interest only.
 
 ## 6. Decided 6 Dec (Pete)
-- Name: **Coach**. Pitch: a coach for people who cannot afford a human one, and unlike a generic one it uses all of your own data. Wording rule: never say it replaces a clinician, dietitian or doctor, and no money-saved figure unless a sourced price is shown. Premium (AI cost per call), with a free preview card.
+- Name: **Coach**. Pitch: a coach for people who do not have access to a human one, and unlike a generic one it uses all of your own data. Wording rule: never say it replaces a clinician, dietitian or doctor, and no money-saved figure unless a sourced price is shown. Premium (AI cost per call), with a free preview card.
 - Still to confirm (my default in brackets): which checks are Premium extras (3-AI compare and Coach Premium; Ask AI and Explain-this stay free) and the allowance figures.
 
 ## 6b. Original decision list
