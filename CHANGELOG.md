@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1756
+- Nightly sweep fix (11 Dec 2026): six code comments added 8-10 Dec named the developer without the surname; now Pete Spence (comment text only, no behaviour change). Test p64. Also (test only) p568 walks every Settings tile in its "Done on the last tile" check instead of stopping at 60, because Settings now has 64 tiles with a "?". Rollback: branch backup/pre-v3.10.1756.
+
 ## v3.10.1755
 - Premium Max actions, part five [roadmap:wake-word]: "create a graphic of my weight and carbs for the last 30 days" (also chart/graph/image; up to four of weight, carbs, protein, calories, fat, ketosis, water, steps, sleep, HRV, heart rate, oxygen). Not AI-drawn: it opens Compare Metrics, the app's own chart, with those metrics and the nearest period (7, 30, 90 days or all time), and you tap Export chart image there. Max says what it set, because Compare Metrics remembers the selection. Unknown words open nothing; free Max explains. In all eight language packs. Test p710; Compare Metrics tests p107, p327, p387 and reachability p586 pass. Rollback: branch backup/pre-v3.10.1755.
 

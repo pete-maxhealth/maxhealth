@@ -41,7 +41,7 @@ with fresh_server() as root, sync_playwright() as pw:
     check('collapsed tile is skipped', n1 < n0, (n0, n1))
     ev("document.getElementById('set-guide-wrap').style.display=''")
     ev("mhGuideTourStart()"); page.wait_for_timeout(300)
-    for _ in range(60):
+    for _ in range(n0 + 5):  # Settings passed 60 tiles in Dec 2026; walk them all
         if not ev("!!_mhGuideTour"): break
         ev("document.getElementById('mhGuideNext').click()"); page.wait_for_timeout(120)
     check('Done on the last tile returns to the path', not ev("!!_mhGuideTour") and 'Step' in txt(), txt()[:60])
