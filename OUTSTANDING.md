@@ -11,12 +11,11 @@
 
 ## 9 Dec 2026 evening
 - [x] 10 Dec: History search shipped v3.10.1726; translations and user guide done in later releases.
-- [ ] 10 Dec: Max voice: all 15 lines in the final voice (v3.10.1725: pace 3.3 syl/s, tone matched to Frank_d). Next: Pete listens; after the Gemini limit resets he can run MAXVOICE_TAKES=3 python3 tools/video/max_voice_make.py and attach takes; tools/video/max_voice_compare.py ranks them against Frank_d.
 - [x] 10 Dec 13:50: Social mode clip approved by Pete (/home/claude/voice/clip/out_social_mode/c_social_mode_music.mp4; title/description ready in /home/claude/voice/social_mode_yt.txt). PUBLISHED 10 Dec (https://youtube.com/shorts/i1mappO5tzY, Logging your food). Custom badges v3.10.1737 and Today quick-add v3.10.1736 shipped. Play testers: sspence@kaak.com rejected by Play, stespen39@gmail.com did not save (Pete to add by hand if wanted). [done: published]
 - [x] 10 Dec: Social mode core (v3.10.1732), demo sample (1733), translations (1734), past first day marks History days (1735) shipped. Left: Today quick-add, narration clip, handover note.
 - [x] 10 Dec: 23 new clips (final_dec7/8, drinks, meal plan, weather, ask max) published public with titles/descriptions/playlists; 22 old versions set Private (log: /home/claude/voice/yt_publish_log.txt). One stray "A day with Alex" draft left in Shorts: Pete to delete if wanted.
 - [ ] Before Premium launch: add an email alert on the Anthropic spend limit (e.g. $10 of the $20 monthly limit; Console, Spending, Spend limits) and review the $20 limit. Checked 9 Dec: limit $20/month, $0.97 spent, no alerts set, last-24h usage tiny. Plus build the proxy-side caps and monthly allowances (PREMIUM_MAX_DESIGN.md, "Cost and fair use").
-- [ ] 9 Dec (Pete): Ask AI box hidden for Premium (Max replaces it); build with Premium Max.
+- [x] 9 Dec (Pete): Ask AI box hidden for Premium (Max replaces it); build with Premium Max. [done v3.10.1740, 10 Dec]
 - [x] 10 Dec: large-text leftovers cleared: p688 flagged a textarea as a scroll box (test quirk, excluded); 0 findings.
 - [x] 10 Dec: Ask AI web-search sentence, voice/mic messages translated (v3.10.1730); 'Day / time' strings were already handled.
 - [ ] 9 Dec (Pete): voices: default + Emma + a normal male + Max's own. v3.10.1707 has George and Lewis-slowed as provisional picks; Pete to listen and choose (samples already sent), and to tell me what the status line under Try says on the phone.
