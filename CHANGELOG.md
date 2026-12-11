@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1759
+- Hey Max listening hears more of what phones make of "Hi Max" (11 Dec 2026): "high", "hie", "hiya" now count as the greeting, and "Mats", "Matt", "Mass", "Mac's", "Max's" as Max, as well as the ones already covered. "Hey mum" and similar still do not trigger. Cause on Pete's phone not yet confirmed (the green Listening note shows what the phone heard). Tests p703, p711.
+
 ## v3.10.1758
 - Coach wording (11 Dec 2026): "for people who cannot afford a human one" now reads "for people who do not have access to a human one" in the Coach card, the Coming soon text, the video script and all eight language packs (Pete: the old wording sounded patronising). Test p630. Rollback: branch backup/pre-v3.10.1758.
 
