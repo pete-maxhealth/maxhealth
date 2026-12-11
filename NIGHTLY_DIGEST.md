@@ -2,6 +2,19 @@
 
 Newest first. The overnight task replaces the top section each morning and keeps the last 7 days below it.
 
+## 11 Dec 2026 (sweep on v3.10.1755, fixed in v3.10.1756)
+- Headline: 7 new failures, 2 fixed, 0 need you. (711 tests, 9 failed: p03, p64, p104, p133, p278, p408, p545, p547, p568.) Five of the new ones were flakes under load.
+- Needs Pete: nothing from the sweep. ROADMAP_WORK.md "Needs Pete" items are still open (see For the laptop).
+- Fixed (app, v3.10.1756, maxhealth.html, comments only): p64 - six code comments added 8-10 Dec (read-aloud timing, badge celebration, reminders, Max "why not?", Max phrase gaps, Max memory) named the developer without the surname; now Pete Spence. No behaviour change.
+- Fixed (test only, tests/personas/p568_guided_tiles.py): p568 failed alone too. The "Done on the last tile returns to the path" check clicked Next at most 60 times, but Settings now has 64 tiles with a "?", so the tour was still running when it looked. The loop is now bounded by the real tile count; the app was right.
+- Flakes (passed alone, nothing changed): p03, p104, p133, p408, p545.
+- No change needed: p547 failed in the long run (1667 s), the known timing artefact; not re-run.
+- Known: p278 (151px against a 150px limit), already in BACKLOG; failed again here.
+- Re-checked after the fixes: p64, p568, p586 (reachability), p131, p526 pass. Not checked: a real phone (comment-only app change).
+- Roadmap drift handled: regenerated Coming-soon page and ROADMAP_WORK.md and pushed (date stamp only, no version bump). Tile audit: one new look-alike pair, set-maxfab (Max button settings) and trends-coach (Coach Premium preview on Trends), judged as different jobs and accepted.
+- Backup branch pushed: backup/pre-v3.10.1756. Roll back by reverting the v3.10.1756 commit.
+- For the laptop: Needs Pete items in ROADMAP_WORK.md. Social mode questions are now answered (10 Dec). Still open: phone checks in light and dark (nutrient cover, week plan chips, Plan my week, Weekly workouts), YouTube titles/playlists from the upload pack, Premium pricing and Google Play steps, Coach 'extra with Premium' list and allowances, Try it first wording and Play Store YouTube link, launcher source to a private repo, second encrypted keystore copy, Cloudflare KV and secrets export, AI cost route for practice mode. Nothing new under Videos, User guide or Translations since yesterday.
+
 ## 10 Dec 2026 (sweep on v3.10.1731, fixed in v3.10.1732)
 - Headline: 15 new failures, 5 fixed, 0 need you. (696 tests, 17 failed: p03, p09, p12, p13, p64, p73, p104, p114, p131, p133, p146, p278, p406, p408, p545, p547, p680.) Ten of the new ones were flakes under load.
 - Needs Pete: nothing from the sweep. ROADMAP_WORK.md "Needs Pete" items are still open (see For the laptop).
@@ -101,16 +114,3 @@ Newest first. The overnight task replaces the top section each morning and keeps
 - Roadmap drift handled: regenerated Coming-soon page and ROADMAP_WORK.md and pushed (no version bump). Tile audit: no new look-alike pairs.
 - Backup branch pushed: backup/pre-v3.10.1594. Roll back by reverting the v3.10.1594 commit.
 - For the laptop: Needs Pete items in ROADMAP_WORK.md (nutrient cover, week plan chips and Plan my week meal chips, Weekly workouts on Trends: check on phone in light and dark; YouTube titles/descriptions/playlists from the upload pack; Premium pricing and Google Play steps; launcher source to a private repo; second encrypted copy of the release keystore; export Cloudflare KV and note secrets; AI cost route for practice mode). New since yesterday: video and guide entry for "Items sold in more than one shop" and "Usual portions for a food". Other videos and guide gaps as before. Translations still missing in de, es, fr, it, nl, pl, pt, tr: "Memory & brain health", "Meal type", "a regular of yours", "usually eaten at breakfast" (not done overnight).
-
-## 3 Dec 2026 (sweep on v3.10.1591, fixed in v3.10.1592)
-- Headline: 12 failures in the sweep: 2 fixed (p64, p610), 7 flakes, 1 known (p278), 2 long-crawl timing artefacts (p404, p547), 0 need you.
-- Needs Pete: nothing from the sweep. Yesterday's p208 question did not fail tonight. ROADMAP_WORK.md "Needs Pete" list is unchanged (see For the laptop).
-- Fixed (app, v3.10.1592, maxhealth.html): p64 - three code comments added on 2 Dec named the developer as bare "Pete"; now Pete Spence (comment text only, nothing the app does changed).
-- Fixed (test only, p610): the "Use the watch figures" test intermittently lost its test sessions because the app's own background workout loads reset the list at slightly different times (failed 2 of 3 alone, 0 of 4 after the fix). The test now lets those loads land and stops new ones. The app was right.
-- Flakes (passed alone, nothing changed): p03, p104, p111, p114, p408, p409, p545.
-- No change needed: p404 (2111 s) and p547 (1384 s) failed in the long run only; known timing artefacts, not re-run.
-- Known: p278 (151px against a 150px limit), already in BACKLOG; failed again here.
-- Re-checked after the fixes: p64, p610 (4 runs), p585, p586.
-- Roadmap drift handled: regenerated Coming-soon page and ROADMAP_WORK.md and pushed (no version bump). Tile audit: no new look-alike pairs.
-- Backup branch pushed: backup/pre-v3.10.1592. Roll back by reverting the v3.10.1592 commit.
-- For the laptop: Needs Pete items in ROADMAP_WORK.md (nutrient cover, week plan chips and Plan my week meal chips, Weekly workouts on Trends: check on phone in light and dark; YouTube titles/descriptions/playlists from the upload pack; Premium pricing and Google Play steps; launcher source to a private repo; second encrypted copy of the release keystore; export Cloudflare KV and note secrets; AI cost route for practice mode). Videos still without a clip include: What you really burn, Phone setup backup, More languages, Workouts, both Week plan items, Guided start, Practice mode, Weekly workouts on Trends, Workout days on History calendar, Fill missing nutrition figures. Guide keyword gaps on about 12 items (Phone setup backup, More languages, practice mode, Fill missing nutrition figures, PDF as well as photo, Nutrients card, and others). Translations missing in de, es, fr, it, nl, pl, pt, tr: "Memory & brain health", "Meal type", "a regular of yours", "usually eaten at breakfast" (not done overnight).
