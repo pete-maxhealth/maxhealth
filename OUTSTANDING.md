@@ -1,5 +1,9 @@
 # Outstanding work (kept by Max; tick and delete as cleared). Last updated 4 Dec 2026.
 
+## 11 Dec 2026
+- [ ] 11 Dec (Pete): Play closed test needs 12 opted in for 14 days; Pete is at 10 + bridgepippins@gmail.com (his own account, enrolled 11 Dec 18:05, may be discounted by Google) = 11. Candice (candiceheys@yahoo.co.uk) added to list "MaxedHealth testers" (23 on list); invite email drafted in Gmail (bogginsuk@gmail.com), Pete to press Send. Still need ONE more real tester opted in (join link https://play.google.com/apps/testing/uk.co.pspence.maxedhealth, Android phone, Google account on the list). mhsupport@pspence.co.uk was rejected by Play (not a Google account).
+- [x] 11 Dec: Max voice lines re-recorded (v1757), Coach wording "do not have access to a human one" (v1758). Pete: run bash ~/mh_autoupdate.sh.
+
 ## 10 Dec 2026 night
 - [ ] 10 Dec 23:50 (Pete): voice accent run. He reads tests/voice/VOICE_TEST_SCRIPT.md (32 phrases) and sends results; each MISHEARD goes into tests/voice/heard_cases.json (test p711) and is fixed. Then the consolidation run: python3 -u tools/run_max_suite.py <log> (44 Max-related tests, serial). Only when Pete asks.
 - [ ] 10 Dec (Pete): after Premium Max is built there is a CONSOLIDATION AND TESTING PERIOD, as always (build a routine that runs lots of checks once everything can be tested), then further development. Not a sweep until he asks.
