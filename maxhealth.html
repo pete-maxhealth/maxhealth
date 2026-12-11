@@ -7125,7 +7125,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1759'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1760'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -61107,7 +61107,7 @@ function mhMaxWakeParse(text) {
   const s = String(text || '').trim().replace(/^[\s,.!?]+/, '');
   // After Hey/Hi/Okay, anything that sounds like "Max" counts (phone recognisers hear Mac, Marks, Mix, Makes...). Bare "Max" must be exactly Max.
   const near = w => { w = String(w || '').toLowerCase(); if (/^(max|maxx|max's|maxs|macs?|mac's|mack|macks|mags?|marks?|marx|makes|mix|mex|mx|maks|macts?|mats?|matt|matts|mass|mach)$/.test(w)) return true; return false; };
-  let m = /^(?:hey|hay|hi|high|hie|hiya|okay|ok|o\.k\.)[\s,]+([a-z']+)(?=[\s,.!?:]|$)[\s,.!?:]*(.*)$/i.exec(s);
+  let m = /^(?:hey|hay|hi|hello|hallo|high|hie|hiya|okay|ok|o\.k\.)[\s,]+([a-z']+)(?=[\s,.!?:]|$)[\s,.!?:]*(.*)$/i.exec(s);
   if (m && near(m[1])) return { cmd: (m[2] || '').trim() };
   m = /^(max)\b[\s,.!?:]*(.*)$/i.exec(s);
   return m ? { cmd: (m[2] || '').trim() } : null;
@@ -61118,6 +61118,7 @@ function mhMaxListenNote(on) {
   if (!on) { if (el) el.remove(); return; }
   if (!el) { el = document.createElement('div'); el.id = 'mhListenNote'; el.style.cssText = 'position:fixed;left:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:9990;background:rgba(0,0,0,.72);color:#2deb8f;border:1px solid rgba(45,235,143,.5);border-radius:14px;padding:4px 10px;font-size:11px;font-family:Space Mono,monospace;pointer-events:none;'; document.body.appendChild(el); }
   el.textContent = mhLangT('Listening for "Hey Max"') + (window._mhListenLast ? '  ·  ' + mhLangF('heard: {0}', window._mhListenLast) : '');
+  if (window._mhListenErr) el.textContent += '  ·  ' + mhLangF('problem: {0}', window._mhListenErr);
 }
 function mhMaxListenStop() { _mhListenWant = false; try { if (_mhListenRec) { const r = _mhListenRec; _mhListenRec = null; r.onend = null; r.stop(); } } catch (_) {} mhMaxListenNote(false); }
 function mhMaxListenHeard(text) {
@@ -61134,8 +61135,9 @@ function mhMaxListenApply() {
   _mhListenWant = true;
   const rec = new SR(); rec.lang = mhSpeechLang(); rec.continuous = true; rec.interimResults = false; _mhListenRec = rec;
   rec.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) { if (!e.results[i].isFinal) continue; const tx = ((e.results[i] || [])[0] || {}).transcript; if (tx && tx.trim()) { try { mhMaxListenHeard(tx.trim()); } catch (_) {} } } };
-  rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { try { localStorage.setItem('mh_max_listen', '0'); } catch (_) {} const c = document.getElementById('settingMaxListen'); if (c) c.checked = false; mhMaxListenStop(); showToast(mhLangT('Microphone permission denied')); } };
+  rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { try { localStorage.setItem('mh_max_listen', '0'); } catch (_) {} const c = document.getElementById('settingMaxListen'); if (c) c.checked = false; mhMaxListenStop(); showToast(mhLangT('Microphone permission denied')); } else if (e.error !== 'no-speech' && e.error !== 'aborted') { window._mhListenErr = e.error; mhMaxListenNote(true); showToast(mhLangF('Hey Max listening problem: {0}', e.error), null, null, 5000); } };
   rec.onend = () => { _mhListenRec = null; if (_mhListenWant) setTimeout(mhMaxListenApply, 300); };   // the browser ends a listen after a pause: start again
+  rec.onstart = () => { window._mhListenErr = ''; mhMaxListenNote(true); };
   try { rec.start(); mhMaxListenNote(true); } catch (_) { _mhListenRec = null; }
 }
 function mhMaxListenPrefSave() {

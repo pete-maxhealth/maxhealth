@@ -13,7 +13,7 @@ with fresh_server() as root, sync_playwright() as pw:
     pg.goto('http://localhost:5757/?demo=alex'); pg.wait_for_timeout(3000)
     ev(FAKE)
     # 1 wake parsing
-    cases = [('hey max open history', 'open history'), ('Okay Max, what do I have remaining today?', 'what do I have remaining today?'), ('max add milk to my shopping list', 'add milk to my shopping list'), ('Hi Max', ''), ('hey marks add milk', 'add milk'), ('hey mac open reports', 'open reports'), ('hay mix open history', 'open history'), ('High Max open history', 'open history'), ('hi mats add milk', 'add milk'), ("hi Mac's open reports", 'open reports'), ('hey mum open history', None), ('hey there max', None), ('maximum protein for today', None), ('marks and spencer list', None), ('mix it up', None), ('I said hey to max yesterday', None)]
+    cases = [('hey max open history', 'open history'), ('Okay Max, what do I have remaining today?', 'what do I have remaining today?'), ('max add milk to my shopping list', 'add milk to my shopping list'), ('Hi Max', ''), ('hey marks add milk', 'add milk'), ('hey mac open reports', 'open reports'), ('hay mix open history', 'open history'), ('High Max open history', 'open history'), ('Hello Max open history', 'open history'), ('hello there max', None), ('hi mats add milk', 'add milk'), ("hi Mac's open reports", 'open reports'), ('hey mum open history', None), ('hey there max', None), ('maximum protein for today', None), ('marks and spencer list', None), ('mix it up', None), ('I said hey to max yesterday', None)]
     for said, want in cases:
         got = ev("(t=>{const w=mhMaxWakeParse(t); return w?w.cmd:null})(%s)" % json.dumps(said))
         chk(got == want, f'1: wake parse of {said!r}: got {got!r} want {want!r}')
