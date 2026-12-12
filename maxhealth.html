@@ -7140,7 +7140,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1768'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1769'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -40074,6 +40074,7 @@ if ('speechSynthesis' in window) {
   let _ttsKeepAliveTimer = null;
   window._clearTTSKeepAlive = () => { clearInterval(_ttsKeepAliveTimer); };
   window.speechSynthesis.speak = function(utterance) {
+    try { mhListenPause(); } catch (_) {}
     try { const v = mhVoicePicked(); if (v && !utterance.voice) { utterance.voice = v; if (v.lang) utterance.lang = v.lang; } } catch (_) {}   // Android picks the engine voice by LANG, so the voice's own lang must win over the app's
     const origOnStart = utterance.onstart;
     const origOnEnd = utterance.onend;
@@ -60498,7 +60499,8 @@ async function mhMaxCloudVoiceTry() {
     const r = await fetch('https://maxhealth-ai.bogginsuk.workers.dev/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(30000), body: JSON.stringify({ text: 'Hello, I am Max. This is how I will sound when I answer you.', voice: v }) });
     if (!r.ok || !/audio/.test(r.headers.get('Content-Type') || '')) { let m = ''; try { m = ((await r.json()).error || {}).message || ''; } catch (_) {} say(mhLangF('Could not get the voice: {0}', (m || ('error ' + r.status)))); return; }
     const bl = await r.blob(), got = ((Date.now() - t0) / 1000).toFixed(1);
-    const a = new Audio(URL.createObjectURL(bl)); a.onended = () => say(mhLangF('{0} finished. Voice ready after {1} s, played in full.', v, got));
+    try { mhListenPause(); } catch (_) {} window._mhCloudPlaying = true; setTimeout(() => { window._mhCloudPlaying = false; }, 30000);
+    const a = new Audio(URL.createObjectURL(bl)); a.onended = () => { window._mhCloudPlaying = false; say(mhLangF('{0} finished. Voice ready after {1} s, played in full.', v, got)); };
     await a.play(); say(mhLangF('{0} speaking. Voice ready after {1} s.', v, got));
   } catch (e) { say(mhLangF('Could not play the voice: {0}', String(e && e.message || e).slice(0, 80))); }
 }
@@ -60541,7 +60543,7 @@ function mhMaxSpeakAnswer(text) {
       const playAt = k => {
         if (my !== window._mhMaxCloud) return;
         if (k >= reqs.length) { if (rest) { chunks.length = 0; (rest.match(/[^.!?]+[.!?]*\s*/g) || [rest]).forEach(x => chunks.push(x.trim())); phoneVoice(); } else resume(); return; }
-        reqs[k].then(bl => { if (my !== window._mhMaxCloud) return; const a = new Audio(URL.createObjectURL(bl)); window._mhMaxCloudAudio = a; a.onended = () => playAt(k + 1); a.onerror = () => { if (k === 0) phoneVoice(); else playAt(k + 1); }; const pr = a.play(); if (pr && pr.catch) pr.catch(() => { if (k === 0) phoneVoice(); else playAt(k + 1); }); })
+        reqs[k].then(bl => { if (my !== window._mhMaxCloud) return; window._mhCloudPlaying = true; const a = new Audio(URL.createObjectURL(bl)); window._mhMaxCloudAudio = a; a.onended = () => { window._mhCloudPlaying = false; playAt(k + 1); }; a.onerror = () => { if (k === 0) phoneVoice(); else playAt(k + 1); }; const pr = a.play(); if (pr && pr.catch) pr.catch(() => { if (k === 0) phoneVoice(); else playAt(k + 1); }); })
           .catch(() => { if (my !== window._mhMaxCloud) return; if (k === 0) phoneVoice(); else playAt(k + 1); });
       };
       playAt(0);
@@ -61209,6 +61211,18 @@ function mhMaxWakeParse(text) {
   if (m && near(m[1])) return { cmd: (m[2] || '').trim() };
   m = /^(max)\b[\s,.!?:]*(.*)$/i.exec(s);
   return m ? { cmd: (m[2] || '').trim() } : null;
+}
+// Hey Max listening holds the microphone open, and many Androids keep the speaker silent while it is (12 Dec 2026: Try buttons and read-aloud were silent with it on). Anything that makes sound calls this first: it stops the listener, and a timer starts it again once nothing is speaking or playing.
+function mhListenPause() {
+  try { if (_mhListenRec) { mhMaxListenStop(); window._mhListenPaused = true; } } catch (_) {}
+  if (!window._mhListenPaused || window._mhListenTimer) return;
+  const t0 = Date.now();
+  window._mhListenTimer = setInterval(() => {
+    let busy = false; try { busy = !!(speechSynthesis.speaking || speechSynthesis.pending || window._mhCloudPlaying || (MH_KOKORO && MH_KOKORO.src)); } catch (_) {}
+    if (busy && Date.now() - t0 < 120000) return;
+    clearInterval(window._mhListenTimer); window._mhListenTimer = null; window._mhListenPaused = false;
+    try { if (mhMaxListenOn() && mhMaxIsPremium()) mhMaxListenApply(); } catch (_) {}
+  }, 1500);
 }
 function mhMaxListenOn() { try { return localStorage.getItem('mh_max_listen') === '1'; } catch (_) { return false; } }
 function mhMaxListenNote(on) {
