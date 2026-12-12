@@ -5922,6 +5922,10 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
         <input type="checkbox" id="settingMaxListen" onchange="mhMaxListenPrefSave()" style="width:16px;height:16px;accent-color:var(--green);">
         Listen for "Hey Max" while the app is open (Premium)<span class="help-slot" data-id="maxlistenhelp" data-text="Say Max, Hey Max, Okay Max or Hi Max, then what you want, for example: Hey Max, open history. It listens only while the app is open and in front of you, shows a small Listening note while it does, never records or keeps audio (only the words it recognises are used), and is off until you switch it on. Anything that changes or deletes data still asks first. Some phones beep each time listening restarts, and the browser cannot listen with the screen off."></span>
       </label>
+      <label style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text2);cursor:pointer;margin-top:10px;">
+        <input type="checkbox" id="settingMaxSpeak" onchange="mhMaxSpeakPrefSave()" style="width:16px;height:16px;accent-color:var(--green);">
+        Max reads his answers aloud as well as showing them (Premium)<span class="help-slot" data-id="maxspeakhelp" data-text="When Max answers a question in the Max conversation, the words are shown and also spoken, using the same voice as Read aloud (change it in Settings). Switch it off for silent answers. Stop any spoken answer by tapping the speaker or opening another screen."></span>
+      </label>
       <label id="maxPreviewRow" style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text2);cursor:pointer;margin-top:10px;">
         <input type="checkbox" id="settingMaxPreview" onchange="mhMaxPreviewPrefSave()" style="width:16px;height:16px;accent-color:var(--green);">
         Preview Premium Max on this phone (testing, until Premium opens)<span class="help-slot" data-id="maxpreviewhelp" data-text="Premium is coming soon. Until it opens, this switch lets you try the Premium Max features on this phone only: talking to Max in a conversation, Hey Max listening and Max in place of the Ask AI box. Answers use your normal free AI allowance. It is for testing and will go when Premium opens."></span>
@@ -7125,7 +7129,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1760'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1761'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -20455,6 +20459,7 @@ function logSuggestedCombo(comboIndex) {
 // gives one place to find which one you actually wanted.
 const SITE_SEARCH_SETTINGS = [
   { label: 'Preview Premium Max (testing) and Hey Max listening', key: 'set-maxfab', subtab: 'manage', keywords: 'premium preview test try max hey max listen' },
+  { label: 'Max reads his answers aloud (Premium)', key: 'set-maxfab', subtab: 'manage', keywords: 'max speak voice read aloud answers spoken talk reply sound' },
   { label: 'Listen for \"Hey Max\" (Premium, hands-free)', key: 'set-maxfab', subtab: 'manage', keywords: 'hey max okay max hi max wake word trigger word listen hands free voice premium' },
   { label: 'Max button (talk to Max from any screen)', key: 'set-maxfab', subtab: 'manage', keywords: 'max voice microphone mic button any screen hands free talk say open history' },
   { label: 'Language', key: 'set-language', subtab: 'manage', keywords: 'translate spanish german french turkish portuguese italian polish dutch flag voice read aloud speak speech' },
@@ -60462,6 +60467,20 @@ function mhMaxPreviewPrefSave() {
   showToast(mhLangT(c.checked ? 'Premium Max preview is on for this phone.' : 'Premium Max preview is off.'));
 }
 function mhMaxPreviewPrefLoad() { const c = document.getElementById('settingMaxPreview'), r = document.getElementById('maxPreviewRow'); if (r) r.style.display = MH_PREMIUM_PREVIEW ? '' : 'none'; if (c) c.checked = mhMaxPreviewOn(); }
+
+// Max reads his conversation answers aloud as well as showing them (12 Dec 2026, Pete). On unless switched off. Spoken through the app's own speak wrapper, so the chosen Read aloud voice is used.
+function mhMaxSpeakOn() { try { return localStorage.getItem('mh_max_speak') !== '0'; } catch (_) { return true; } }
+function mhMaxSpeakPrefLoad() { const c = document.getElementById('settingMaxSpeak'); if (c) c.checked = mhMaxSpeakOn(); }
+function mhMaxSpeakPrefSave() { const c = document.getElementById('settingMaxSpeak'); if (!c) return; try { localStorage.setItem('mh_max_speak', c.checked ? '1' : '0'); } catch (_) {} if (!c.checked) { try { speechSynthesis.cancel(); } catch (_) {} } }
+function mhMaxSpeakAnswer(text) {
+  try {
+    if (!mhMaxSpeakOn() || !window.speechSynthesis) return;
+    const t = String(text || '').replace(/[*_#`>]+/g, ' ').replace(/\s+/g, ' ').trim(); if (!t) return;
+    speechSynthesis.cancel();
+    const chunks = t.match(/[^.!?]+[.!?]*\s*/g) || [t];
+    chunks.forEach(c => { if (!c.trim()) return; const u = new SpeechSynthesisUtterance(c.trim()); try { u.lang = mhSpeechLang(); } catch (_) {} speechSynthesis.speak(u); });
+  } catch (_) {}
+}
 async function mhMaxConverse(text) {
   const o = document.getElementById('mhMaxOut'); if (!o) return;
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>');
@@ -60487,6 +60506,7 @@ Answer directly from the data above, quoting their own numbers and targets. Wher
   } catch (e) { reply = mhLangT('I could not reach the AI. Check your connection and try again.'); }
   th.push({ r: 'max', t: reply }); if (th.length > 20) th.splice(0, th.length - 20);
   draw(false);
+  mhMaxSpeakAnswer(reply);
   const inp = document.getElementById('mhMaxInput'); if (inp) { inp.value = ''; inp.focus(); }
 }
 function mhMaxAskAi(text) {
@@ -61122,6 +61142,7 @@ function mhMaxListenNote(on) {
 }
 function mhMaxListenStop() { _mhListenWant = false; try { if (_mhListenRec) { const r = _mhListenRec; _mhListenRec = null; r.onend = null; r.stop(); } } catch (_) {} mhMaxListenNote(false); }
 function mhMaxListenHeard(text) {
+  try { if (window.speechSynthesis && speechSynthesis.speaking) return; } catch (_) {}   // do not hear Max's own spoken answer
   window._mhListenLast = String(text).slice(0, 40); mhMaxListenNote(true);   // show what the phone heard, so a miss can be seen
   const w = mhMaxWakeParse(text);
   if (w) { if (w.cmd) { _mhListenArm = 0; showToast(mhLangF('Heard: {0}', w.cmd), null, null, 2500); mhMaxHandsFree(w.cmd); } else { _mhListenArm = Date.now() + 8000; showToast(mhLangT('Listening... say what you want'), null, null, 4000); } return; }
@@ -61149,7 +61170,7 @@ function mhMaxListenPrefSave() {
 }
 function mhMaxListenPrefLoad() { const c = document.getElementById('settingMaxListen'); if (c) c.checked = mhMaxListenOn() && mhMaxIsPremium(); }
 document.addEventListener('visibilitychange', () => { try { mhMaxListenApply(); } catch (_) {} });
-window.addEventListener('load', () => setTimeout(() => { try { mhMaxPreviewPrefLoad(); mhMaxListenPrefLoad(); mhMaxListenApply(); mhAskBoxApply(); } catch (_) {} }, 3000));
+window.addEventListener('load', () => setTimeout(() => { try { mhMaxPreviewPrefLoad(); mhMaxListenPrefLoad(); mhMaxSpeakPrefLoad(); mhMaxListenApply(); mhAskBoxApply(); } catch (_) {} }, 3000));
 function mhMaxStopMic() { try { if (_mhMaxRec) _mhMaxRec.stop(); } catch (_) {} _mhMaxRec = null; const b = document.getElementById('mhMaxMic'); if (b) b.style.background = ''; }
 function mhMaxMic() {
   if (_mhMaxRec) { mhMaxStopMic(); return; }

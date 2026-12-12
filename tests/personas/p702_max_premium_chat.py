@@ -12,6 +12,7 @@ with fresh_server() as root, sync_playwright() as pw:
     pg.on('pageerror', lambda e: errs.append(str(e)[:150])); pg.on('dialog', lambda d: d.accept())
     pg.goto('http://localhost:5757/?demo=alex'); pg.wait_for_timeout(3000)
     ev(STUB)
+    ev("window._spoken=[]; speechSynthesis.speak=function(x){window._spoken.push(x.text)}; speechSynthesis.cancel=function(){}")
     def say(t):
         ev("mhMaxOpen()"); ev(f"document.getElementById('mhMaxInput').value={t!r}; mhMaxSubmit()"); pg.wait_for_timeout(700)
     # FREE first
@@ -35,6 +36,12 @@ with fresh_server() as root, sync_playwright() as pw:
     chk('Stub reply 2' in out and 'Stub reply 1' in out, '9: sheet should show the whole conversation')
     say('what do i have remaining today')
     chk(ev("window._aiCalls.length") == 2, '10: a fixed phrase must use the free route, no AI call')
+    # SPOKEN (12 Dec 2026): the answer is also read aloud unless switched off
+    chk(any('Stub reply 1' in x for x in ev("window._spoken")), '15: Max did not speak the Premium answer: ' + str(ev("window._spoken")))
+    ev("window._spoken=[]; localStorage.setItem('mh_max_speak','0')"); say('and the year before?')
+    chk(ev("window._spoken.length") == 0, '16: spoke an answer with the setting off')
+    ev("localStorage.removeItem('mh_max_speak')")
+    chk(ev("!!document.getElementById('settingMaxSpeak')"), '17: no Settings switch for spoken answers')
     ev("switchTabById('reports'); renderReports()"); pg.wait_for_timeout(400)
     chk(ev("getComputedStyle(document.getElementById('rptAskInput')).display") == 'none' and ev("getComputedStyle(document.getElementById('rptAskBtn')).display") == 'none', '11: Premium still shows the Ask AI box')
     chk(ev("getComputedStyle(document.getElementById('rptAskMaxBtn')).display") != 'none', '12: no Ask Max button for Premium')
