@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1767
+- Settings now say which voice Max will use (12 Dec 2026, Pete: how does the system know whether to use the Premium or the free voice?). Under "Max's voice (Premium)" a line reads either "Max answers in: <voice>, the Premium voice" (Premium or the preview switch on) or "Max answers in: your Read-aloud voice below (free)", and updates when the preview switch or the voice changes. Rule, unchanged: Premium on = Gemini voice, with your Read-aloud voice as the fallback if it cannot be reached; Premium off = Read-aloud voice. Everything else (recipes, Ask AI answers) always uses the Read-aloud voice. Tests p568, p686, p702.
+
 ## v3.10.1766
 - Max voice row fixed and testable (12 Dec 2026, Pete: the row was squeezed into a narrow column on the right; no way to test the Premium voice latency): the "Max's voice (Premium)" picker now uses the same select and Try button as Read-aloud voice, with the help text under it. Try plays a short sample in the chosen Gemini voice and shows how long the voice took ("Voice ready after N s") or why it could not (for example the server reason). Seen rendered at phone width. Tests p568, p586, p686, p702.
 
