@@ -5,7 +5,7 @@ Add a test here when a new Max feature ships. The full sweep (tools/run_sweep_pa
 import subprocess, sys, os, time, glob
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 TESTS = ['p586_reachability_sweep', 'p111', 'p139', 'p190', 'p315', 'p348', 'p370', 'p388', 'p47', 'p164', 'p677', 'p680', 'p681', 'p682', 'p688', 'p689', 'p690', 'p692', 'p693', 'p694', 'p697', 'p699',
-         'p701', 'p702', 'p703', 'p704', 'p705', 'p706', 'p707', 'p708', 'p709', 'p710', 'p711', 'p712', 'p666', 'p667', 'p668', 'p669', 'p687', 'p197', 'p136', 'p169', 'p327', 'p387', 'p107']
+         'p701', 'p702', 'p703', 'p704', 'p705', 'p706', 'p707', 'p708', 'p709', 'p710', 'p711', 'p712', 'p713', 'p666', 'p667', 'p668', 'p669', 'p687', 'p197', 'p136', 'p169', 'p327', 'p387', 'p107']
 def main():
     log = open(sys.argv[1] if len(sys.argv) > 1 else 'max_suite.log', 'a'); to = int(sys.argv[2]) if len(sys.argv) > 2 else 240
     ps = subprocess.run("ps -eo pid,args | grep server.py | grep -v grep", shell=True, capture_output=True, text=True).stdout.strip()
