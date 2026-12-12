@@ -5930,7 +5930,7 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
         <div>Max's voice (Premium)<span class="help-slot" data-id="maxcloudvoicehelp" data-text="The voice Premium Max answers in (a Google Gemini voice, so the words of the answer are sent to Google to be voiced). Free Max uses the phone's own voice, chosen in Read-aloud voice just below. If the Gemini voice is not available the phone voice is used instead. Try plays a short sample and shows how long it took."></span></div>
         <div style="display:flex;gap:10px;align-items:center;margin-top:6px;">
           <select id="settingMaxCloudVoice" data-nolang="1" class="settings-input" style="flex:1;min-width:0;" onchange="mhMaxCloudVoiceSave()">
-            <option value="Charon">Charon (man, calm)</option><option value="Iapetus">Iapetus (man)</option><option value="Achird">Achird (man, friendly)</option>
+            <option value="local">My Read-aloud voice (phone or downloaded)</option><option value="Charon">Charon (man, calm)</option><option value="Iapetus">Iapetus (man)</option><option value="Achird">Achird (man, friendly)</option>
             <option value="Kore">Kore (woman)</option><option value="Sulafat">Sulafat (woman)</option><option value="Vindemiatrix">Vindemiatrix (woman)</option>
           </select>
           <button type="button" class="copy-btn" style="width:auto;flex-shrink:0;" onclick="mhMaxCloudVoiceTry()">Try</button>
@@ -7140,7 +7140,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1767'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1768'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -24710,7 +24710,7 @@ function mhVoiceCard() {
   const fill = () => {
     const sel = document.getElementById('mhVoiceSel'); if (!sel) return;
     let cur = ''; try { cur = localStorage.getItem('mh_voice') || ''; } catch (_) {}
-    sel.innerHTML = '<option value="">' + mhLangT('Phone default') + '</option>' + ((() => { try { return localStorage.getItem('mh_kokoro') === '1'; } catch (_) { return false; } })() && /^en/i.test(String(mhSpeechLang() || 'en')) ? Object.keys(MH_KOKORO_VOICES).filter(k => !MH_KOKORO_VOICES[k].egg || (() => { try { return localStorage.getItem('mh_max_found') === '1'; } catch (_) { return false; } })()).map(k => '<option value="' + k + '"' + (cur === k ? ' selected' : '') + '>' + MH_KOKORO_VOICES[k].name + ' ' + mhLangT('(downloaded)') + '</option>').join('') : '') + mhVoiceList().map(v => '<option value="' + mhVoiceKey(v).replace(/"/g, '&quot;') + '"' + (mhVoiceKey(v) === cur ? ' selected' : '') + '>' + v.name.replace(/</g, '&lt;') + ' (' + v.lang + (v.localService ? '' : ', online') + ')</option>').join('');
+    sel.innerHTML = '<option value="">' + mhLangT('Phone default') + '</option>' + ((() => { try { return localStorage.getItem('mh_kokoro') === '1'; } catch (_) { return false; } })() && /^en/i.test(String(mhSpeechLang() || 'en')) ? Object.keys(MH_KOKORO_VOICES).filter(k => !MH_KOKORO_VOICES[k].egg || mhMaxIsPremium() || (() => { try { return localStorage.getItem('mh_max_found') === '1'; } catch (_) { return false; } })()).map(k => '<option value="' + k + '"' + (cur === k ? ' selected' : '') + '>' + MH_KOKORO_VOICES[k].name + ' ' + mhLangT('(downloaded)') + '</option>').join('') : '') + mhVoiceList().map(v => '<option value="' + mhVoiceKey(v).replace(/"/g, '&quot;') + '"' + (mhVoiceKey(v) === cur ? ' selected' : '') + '>' + v.name.replace(/</g, '&lt;') + ' (' + v.lang + (v.localService ? '' : ', online') + ')</option>').join('');
   };
   window._mhVoiceFillFn = fill; fill(); mhKokoroUi(); try { speechSynthesis.addEventListener('voiceschanged', fill); } catch (_) {}
 }
@@ -60476,7 +60476,7 @@ function mhMaxPreviewPrefSave() {
   try { localStorage.setItem('mh_premium_preview', c.checked ? '1' : '0'); } catch (_) {}
   if (!c.checked) { try { localStorage.setItem('mh_max_listen', '0'); } catch (_) {} try { mhMaxListenStop(); } catch (_) {} const l = document.getElementById('settingMaxListen'); if (l) l.checked = false; }
   try { mhAskBoxApply(); } catch (_) {}
-  try { window._mhMaxTrying = false; mhMaxVoiceWhich(); } catch (_) {}
+  try { window._mhMaxTrying = false; mhMaxVoiceWhich(); mhVoiceFill(); } catch (_) {}
   showToast(mhLangT(c.checked ? 'Premium Max preview is on for this phone.' : 'Premium Max preview is off.'));
 }
 function mhMaxPreviewPrefLoad() { const c = document.getElementById('settingMaxPreview'), r = document.getElementById('maxPreviewRow'); if (r) r.style.display = MH_PREMIUM_PREVIEW ? '' : 'none'; if (c) c.checked = mhMaxPreviewOn(); }
@@ -60484,13 +60484,14 @@ function mhMaxPreviewPrefLoad() { const c = document.getElementById('settingMaxP
 // Max reads his conversation answers aloud as well as showing them (12 Dec 2026, Pete). On unless switched off. Spoken through the app's own speak wrapper, so the chosen Read aloud voice is used.
 function mhMaxVoiceWhich() {
   const st = document.getElementById('maxCloudVoiceStatus'); if (!st || window._mhMaxTrying) return;
-  st.textContent = mhMaxIsPremium() ? mhLangF('Max answers in: {0}, the Premium voice. If it cannot be reached, your Read-aloud voice below is used.', mhMaxCloudVoice()) : mhLangT('Max answers in: your Read-aloud voice below (free). The Premium voice is used once Premium Max is on.');
+  st.textContent = (mhMaxIsPremium() && mhMaxCloudVoice() === 'local') ? mhLangT('Max answers in: your Read-aloud voice below (phone or downloaded), as you chose.') : mhMaxIsPremium() ? mhLangF('Max answers in: {0}, the Premium voice. If it cannot be reached, your Read-aloud voice below is used.', mhMaxCloudVoice()) : mhLangT('Max answers in: your Read-aloud voice below (free). The Premium voice is used once Premium Max is on.');
 }
 async function mhMaxCloudVoiceTry() {
   window._mhMaxTrying = true;
   const st = document.getElementById('maxCloudVoiceStatus'), say = t => { if (st) st.textContent = t; };
   setTimeout(() => { window._mhMaxTrying = false; }, 8000);
   const v = mhMaxCloudVoice(), t0 = Date.now();
+  if (v === 'local') { say(mhLangT('Using your Read-aloud voice below. Press its Try button to hear it.')); try { mhVoiceTry(); } catch (_) {} return; }
   if (!mhMaxIsPremium()) { say(mhLangT('This voice is part of Premium. Switch on the Premium Max preview above to try it.')); return; }
   say(mhLangF('Asking for {0}...', v));
   try {
@@ -60501,7 +60502,7 @@ async function mhMaxCloudVoiceTry() {
     await a.play(); say(mhLangF('{0} speaking. Voice ready after {1} s.', v, got));
   } catch (e) { say(mhLangF('Could not play the voice: {0}', String(e && e.message || e).slice(0, 80))); }
 }
-function mhMaxCloudVoice() { try { const v = localStorage.getItem('mh_max_cloud_voice'); return ['Charon', 'Iapetus', 'Achird', 'Kore', 'Sulafat', 'Vindemiatrix'].includes(v) ? v : 'Charon'; } catch (_) { return 'Charon'; } }
+function mhMaxCloudVoice() { try { const v = localStorage.getItem('mh_max_cloud_voice'); return ['local', 'Charon', 'Iapetus', 'Achird', 'Kore', 'Sulafat', 'Vindemiatrix'].includes(v) ? v : 'Charon'; } catch (_) { return 'Charon'; } }
 function mhMaxCloudVoiceSave() { const c = document.getElementById('settingMaxCloudVoice'); if (!c) return; try { localStorage.setItem('mh_max_cloud_voice', c.value); } catch (_) {} window._mhMaxTrying = false; mhMaxVoiceWhich(); }
 function mhMaxSpeakOn() { try { return localStorage.getItem('mh_max_speak') !== '0'; } catch (_) { return true; } }
 function mhMaxSpeakPrefLoad() { const c = document.getElementById('settingMaxSpeak'); if (c) c.checked = mhMaxSpeakOn(); const v = document.getElementById('settingMaxCloudVoice'); if (v) v.value = mhMaxCloudVoice(); mhMaxVoiceWhich(); }
@@ -60526,7 +60527,7 @@ function mhMaxSpeakAnswer(text) {
     };
     // Premium: Gemini cloud voice through the Worker (/tts); any failure falls back to the phone's own voice below. Free: phone voice only.
     const phoneVoice = () => { if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(go, 250); } else go(); };
-    if (mhMaxIsPremium()) {
+    if (mhMaxIsPremium() && mhMaxCloudVoice() !== 'local') {
       // Latency: the answer goes to the voice service in short pieces (first sentence or two first), all requested at once, played in order, so the first words start as soon as piece 1 is ready.
       window._mhMaxCloud = (window._mhMaxCloud || 0) + 1; const my = window._mhMaxCloud;
       if (window._mhMaxCloudAudio) { try { window._mhMaxCloudAudio.pause(); } catch (_) {} }
