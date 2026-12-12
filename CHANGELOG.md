@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1766
+- Max voice row fixed and testable (12 Dec 2026, Pete: the row was squeezed into a narrow column on the right; no way to test the Premium voice latency): the "Max's voice (Premium)" picker now uses the same select and Try button as Read-aloud voice, with the help text under it. Try plays a short sample in the chosen Gemini voice and shows how long the voice took ("Voice ready after N s") or why it could not (for example the server reason). Seen rendered at phone width. Tests p568, p586, p686, p702.
+
 ## v3.10.1765
 - Read-aloud voice moved to the Max settings (12 Dec 2026, Pete: it belongs with Max, not Language): the Read-aloud voice card now sits in Settings, Manage, Max button, under the Max switches (still found by searching voice). New "Max's voice (Premium)" picker there chooses the Gemini voice Premium Max answers in (Charon, Iapetus, Achird, Kore, Sulafat, Vindemiatrix; default Charon). Tests p686, p687, p702, p568; p586 not re-run for this release.
 

@@ -5926,13 +5926,17 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
         <input type="checkbox" id="settingMaxSpeak" onchange="mhMaxSpeakPrefSave()" style="width:16px;height:16px;accent-color:var(--green);">
         Max reads his answers aloud as well as showing them (Premium)<span class="help-slot" data-id="maxspeakhelp" data-text="When Max answers a question in the Max conversation, the words are shown and also spoken, using the same voice as Read aloud (change it in Settings). Switch it off for silent answers. Stop any spoken answer by tapping the speaker or opening another screen."></span>
       </label>
-      <label style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text2);margin-top:10px;">
-        Max's voice (Premium)
-        <select id="settingMaxCloudVoice" onchange="mhMaxCloudVoiceSave()" style="background:var(--bg2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 8px;font-size:13px;">
-          <option value="Charon">Charon (man, calm)</option><option value="Iapetus">Iapetus (man)</option><option value="Achird">Achird (man, friendly)</option>
-          <option value="Kore">Kore (woman)</option><option value="Sulafat">Sulafat (woman)</option><option value="Vindemiatrix">Vindemiatrix (woman)</option>
-        </select><span class="help-slot" data-id="maxcloudvoicehelp" data-text="The voice Premium Max answers in (a Google Gemini voice, so the words of the answer are sent to Google to be voiced). Free Max uses the phone's own voice, chosen in Read-aloud voice just below. If the Gemini voice is not available the phone voice is used instead."></span>
-      </label>
+      <div style="margin-top:12px;font-size:13px;color:var(--text2);">
+        <div>Max's voice (Premium)<span class="help-slot" data-id="maxcloudvoicehelp" data-text="The voice Premium Max answers in (a Google Gemini voice, so the words of the answer are sent to Google to be voiced). Free Max uses the phone's own voice, chosen in Read-aloud voice just below. If the Gemini voice is not available the phone voice is used instead. Try plays a short sample and shows how long it took."></span></div>
+        <div style="display:flex;gap:10px;align-items:center;margin-top:6px;">
+          <select id="settingMaxCloudVoice" data-nolang="1" class="settings-input" style="flex:1;min-width:0;" onchange="mhMaxCloudVoiceSave()">
+            <option value="Charon">Charon (man, calm)</option><option value="Iapetus">Iapetus (man)</option><option value="Achird">Achird (man, friendly)</option>
+            <option value="Kore">Kore (woman)</option><option value="Sulafat">Sulafat (woman)</option><option value="Vindemiatrix">Vindemiatrix (woman)</option>
+          </select>
+          <button type="button" class="copy-btn" style="width:auto;flex-shrink:0;" onclick="mhMaxCloudVoiceTry()">Try</button>
+        </div>
+        <div id="maxCloudVoiceStatus" style="font-size:12px;color:var(--text3);margin-top:6px;min-height:16px;"></div>
+      </div>
       <label id="maxPreviewRow" style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text2);cursor:pointer;margin-top:10px;">
         <input type="checkbox" id="settingMaxPreview" onchange="mhMaxPreviewPrefSave()" style="width:16px;height:16px;accent-color:var(--green);">
         Preview Premium Max on this phone (testing, until Premium opens)<span class="help-slot" data-id="maxpreviewhelp" data-text="Premium is coming soon. Until it opens, this switch lets you try the Premium Max features on this phone only: talking to Max in a conversation, Hey Max listening and Max in place of the Ask AI box. Answers use your normal free AI allowance. It is for testing and will go when Premium opens."></span>
@@ -7136,7 +7140,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1765'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1766'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -60477,6 +60481,19 @@ function mhMaxPreviewPrefSave() {
 function mhMaxPreviewPrefLoad() { const c = document.getElementById('settingMaxPreview'), r = document.getElementById('maxPreviewRow'); if (r) r.style.display = MH_PREMIUM_PREVIEW ? '' : 'none'; if (c) c.checked = mhMaxPreviewOn(); }
 
 // Max reads his conversation answers aloud as well as showing them (12 Dec 2026, Pete). On unless switched off. Spoken through the app's own speak wrapper, so the chosen Read aloud voice is used.
+async function mhMaxCloudVoiceTry() {
+  const st = document.getElementById('maxCloudVoiceStatus'), say = t => { if (st) st.textContent = t; };
+  const v = mhMaxCloudVoice(), t0 = Date.now();
+  if (!mhMaxIsPremium()) { say(mhLangT('This voice is part of Premium. Switch on the Premium Max preview above to try it.')); return; }
+  say(mhLangF('Asking for {0}...', v));
+  try {
+    const r = await fetch('https://maxhealth-ai.bogginsuk.workers.dev/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(30000), body: JSON.stringify({ text: 'Hello, I am Max. This is how I will sound when I answer you.', voice: v }) });
+    if (!r.ok || !/audio/.test(r.headers.get('Content-Type') || '')) { let m = ''; try { m = ((await r.json()).error || {}).message || ''; } catch (_) {} say(mhLangF('Could not get the voice: {0}', (m || ('error ' + r.status)))); return; }
+    const bl = await r.blob(), got = ((Date.now() - t0) / 1000).toFixed(1);
+    const a = new Audio(URL.createObjectURL(bl)); a.onended = () => say(mhLangF('{0} finished. Voice ready after {1} s, played in full.', v, got));
+    await a.play(); say(mhLangF('{0} speaking. Voice ready after {1} s.', v, got));
+  } catch (e) { say(mhLangF('Could not play the voice: {0}', String(e && e.message || e).slice(0, 80))); }
+}
 function mhMaxCloudVoice() { try { const v = localStorage.getItem('mh_max_cloud_voice'); return ['Charon', 'Iapetus', 'Achird', 'Kore', 'Sulafat', 'Vindemiatrix'].includes(v) ? v : 'Charon'; } catch (_) { return 'Charon'; } }
 function mhMaxCloudVoiceSave() { const c = document.getElementById('settingMaxCloudVoice'); if (!c) return; try { localStorage.setItem('mh_max_cloud_voice', c.value); } catch (_) {} }
 function mhMaxSpeakOn() { try { return localStorage.getItem('mh_max_speak') !== '0'; } catch (_) { return true; } }
