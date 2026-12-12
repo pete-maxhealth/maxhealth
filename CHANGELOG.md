@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1765
+- Read-aloud voice moved to the Max settings (12 Dec 2026, Pete: it belongs with Max, not Language): the Read-aloud voice card now sits in Settings, Manage, Max button, under the Max switches (still found by searching voice). New "Max's voice (Premium)" picker there chooses the Gemini voice Premium Max answers in (Charon, Iapetus, Achird, Kore, Sulafat, Vindemiatrix; default Charon). Tests p686, p687, p702, p568; p586 not re-run for this release.
+
 ## v3.10.1764
 - Faster spoken Premium answers (12 Dec 2026, Pete: latency before the voice reply is far too long). The reply is now sent to the voice service in short pieces (first piece one or two sentences, up to four pieces), all requested at once and played in order, so the first words start as soon as the first piece is ready instead of after the whole answer is voiced; and with spoken answers on, Max is asked for 50 to 90 words instead of 80 to 150. Worker: /tts is no longer charged to the AI allowance (it would have used 3-4 calls an answer) and has its own cap of 120 pieces per device per day; max 700 characters a piece. Needs worker.js redeployed. Tests p702, p703, p586.
 

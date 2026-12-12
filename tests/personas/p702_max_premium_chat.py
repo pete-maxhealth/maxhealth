@@ -68,5 +68,10 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("window._tts=[]; window._played=0; window.fetch=function(u,o){ if(String(u).includes('/tts')){window._tts.push(JSON.parse(o.body).text.length); return Promise.resolve(new Response(new Blob([new Uint8Array(50)],{type:'audio/wav'}),{status:200,headers:{'Content-Type':'audio/wav'}}))} return Promise.reject(new Error('x'))}; window.callHealthAI=async function(){return {ok:true,text:'First sentence is short enough here. '+'Another sentence that carries some words along with it. '.repeat(12)}}")
     ev("window._mhMaxThread=[]"); say('Why might my sleep be so variable lately?')
     chk(ev("window._tts.length") >= 2 and ev("window._tts[0]") <= 160, '22: long answer not sent in pieces with a short first piece: ' + str(ev("window._tts")))
+    # settings: the read-aloud voice card sits with the Max settings; the chosen Max voice is the one asked for
+    chk(ev("!!document.querySelector('#set-maxfab-wrap #mhVoiceCard')"), '23: read-aloud voice card not under the Max settings')
+    ev("localStorage.setItem('mh_max_cloud_voice','Kore'); window._tts=[]; window._voices=[]; window.fetch=function(u,o){ if(String(u).includes('/tts')){window._voices.push(JSON.parse(o.body).voice); return Promise.resolve(new Response(new Blob([new Uint8Array(50)],{type:'audio/wav'}),{status:200,headers:{'Content-Type':'audio/wav'}}))} return Promise.reject(new Error('x'))}; window._mhMaxThread=[]")
+    say('Why might my weight be creeping up lately?')
+    chk(ev("window._voices[0]") == 'Kore', '24: chosen Max voice not sent: ' + str(ev("window._voices")))
     chk(not errs, 'page errors: ' + str(errs[:3]))
 print('findings', len(f)); [print(x) for x in f] if f else None; sys.exit(1 if f else 0)

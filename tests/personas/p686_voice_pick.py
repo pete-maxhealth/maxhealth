@@ -12,7 +12,7 @@ with fresh_server() as root, sync_playwright() as pw:
     pg.goto('http://localhost:5757/?demo=alex'); pg.wait_for_timeout(3000)
     ev("speechSynthesis.getVoices=()=>[{name:'Zed Voice',voiceURI:'zed',lang:'en-GB',localService:true},{name:'Amy Online',voiceURI:'amy',lang:'en-US',localService:false},{name:'Paco',voiceURI:'paco',lang:'es-ES',localService:true}]")
     ev("var d=document.getElementById('mhVoiceCard'); if(d) d.remove(); mhVoiceCard()")
-    chk(ev("!!document.getElementById('mhVoiceCard')"), '1: voice card exists in the Language tile')
+    chk(ev("!!document.getElementById('mhVoiceCard')"), '1: voice card exists (now under the Max button settings)')
     opts = ev("[...document.querySelectorAll('#mhVoiceSel option')].map(o=>o.textContent)")
     chk(opts[0] == 'Phone default' and len(opts) == 3 and not any('Paco' in o for o in opts), '2: Phone default first, only English voices listed: ' + str(opts))
     ev("document.getElementById('mhVoiceSel').value='zed'; mhVoiceSet('zed')")
