@@ -470,7 +470,8 @@ const handler = {
 
 // ── Spoken answers for Premium Max (12 Dec 2026) ───────────────────────────────────────────────
 // POST /tts { text, voice } -> audio/wav (Gemini text-to-speech, 24 kHz mono). Counted against the same allowance as an AI call (in the default export below), text is cut to TTS_MAX_CHARS, only the named voices are allowed. The text is sent to Google; nothing is stored here. Model name can be changed without a deploy: set GEMINI_TTS_MODEL as a Worker variable.
-const TTS_MAX_CHARS = 1200;
+const TTS_MAX_CHARS = 700;
+const TTS_DAILY_PER_DEVICE = 120;
 const TTS_VOICES = ['Charon', 'Iapetus', 'Achird', 'Kore', 'Sulafat', 'Vindemiatrix'];
 function pcmToWav(pcm, rate) {
 	const h = new ArrayBuffer(44), v = new DataView(h), w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
@@ -485,6 +486,14 @@ async function ttsHandler(request, env) {
 	let b; try { b = await request.json(); } catch (e) { return err('Bad JSON', 400); }
 	const text = String((b && b.text) || '').replace(/\s+/g, ' ').trim().slice(0, TTS_MAX_CHARS);
 	if (!text) return err('No text', 400);
+	// Spoken answers are sent in 2-3 short pieces so the first words arrive quickly, so they are not charged to the AI allowance; instead each device has its own daily cap (TTS_DAILY_PER_DEVICE pieces).
+	if (env.RATE_LIMIT_KV) {
+		try {
+			const dev = request.headers.get('X-MH-Device'), k = 'tts:' + dev + ':' + new Date().toISOString().slice(0, 10), n = parseInt((await env.RATE_LIMIT_KV.get(k)) || '0', 10);
+			if (n >= TTS_DAILY_PER_DEVICE) return err('Daily spoken-answer limit reached. It resets tomorrow.', 429);
+			await env.RATE_LIMIT_KV.put(k, String(n + 1), { expirationTtl: 60 * 60 * 36 });
+		} catch (e) { /* counters unavailable: carry on, the text cap above still applies */ }
+	}
 	const voice = TTS_VOICES.includes(b.voice) ? b.voice : 'Charon';
 	const model = env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts';
 	const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
@@ -507,8 +516,8 @@ export default {
 		const isTts = path === '/tts';
 		let weight = 1;
 		try { const b = await request.clone().json(); if (b && b.multiCheck) weight = 3; } catch (e) {}
-		let a;
-		try { a = await allowance(request, env, weight); } catch (e) { return busy(e); }
+		let a = {};
+		if (!isTts) { try { a = await allowance(request, env, weight); } catch (e) { return busy(e); } }
 		if (a.block) return a.block;
 		const res = isTts ? await ttsHandler(request, env) : await handler.fetch(request, env);
 		if (a.remaining === undefined) return res;

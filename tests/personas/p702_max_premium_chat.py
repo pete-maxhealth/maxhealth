@@ -64,5 +64,9 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("window._utt=[]; window._played=0; window.Audio=function(){this.play=()=>{window._played++; return Promise.resolve()}}; window.fetch=function(u,o){ if(String(u).includes('/tts')) return Promise.resolve(new Response(new Blob([new Uint8Array(50)],{type:'audio/wav'}),{status:200,headers:{'Content-Type':'audio/wav'}})); return Promise.reject(new Error('x'))}; window.URL.createObjectURL=()=>'blob:x'")
     ev(f"localStorage.setItem('mh_licence','{tok}')"); ev('window._mhMaxThread=[]'); say('how was my fibre?')
     chk(ev("window._played") == 1 and ev("window._utt.length") == 0, '21: cloud voice not played (played=%s, phone chunks=%s)' % (ev("window._played"), ev("window._utt.length")))
+    # latency: a long answer goes to the voice service in short pieces, first piece short, all asked at once
+    ev("window._tts=[]; window._played=0; window.fetch=function(u,o){ if(String(u).includes('/tts')){window._tts.push(JSON.parse(o.body).text.length); return Promise.resolve(new Response(new Blob([new Uint8Array(50)],{type:'audio/wav'}),{status:200,headers:{'Content-Type':'audio/wav'}}))} return Promise.reject(new Error('x'))}; window.callHealthAI=async function(){return {ok:true,text:'First sentence is short enough here. '+'Another sentence that carries some words along with it. '.repeat(12)}}")
+    ev("window._mhMaxThread=[]"); say('Why might my sleep be so variable lately?')
+    chk(ev("window._tts.length") >= 2 and ev("window._tts[0]") <= 160, '22: long answer not sent in pieces with a short first piece: ' + str(ev("window._tts")))
     chk(not errs, 'page errors: ' + str(errs[:3]))
 print('findings', len(f)); [print(x) for x in f] if f else None; sys.exit(1 if f else 0)

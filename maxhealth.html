@@ -7129,7 +7129,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1763'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1764'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -60494,12 +60494,23 @@ function mhMaxSpeakAnswer(text) {
     // Premium: Gemini cloud voice through the Worker (/tts); any failure falls back to the phone's own voice below. Free: phone voice only.
     const phoneVoice = () => { if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(go, 250); } else go(); };
     if (mhMaxIsPremium()) {
+      // Latency: the answer goes to the voice service in short pieces (first sentence or two first), all requested at once, played in order, so the first words start as soon as piece 1 is ready.
       window._mhMaxCloud = (window._mhMaxCloud || 0) + 1; const my = window._mhMaxCloud;
       if (window._mhMaxCloudAudio) { try { window._mhMaxCloudAudio.pause(); } catch (_) {} }
-      fetch('https://maxhealth-ai.bogginsuk.workers.dev/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(30000), body: JSON.stringify({ text: t.slice(0, 1200), voice: 'Charon' }) })
-        .then(r => { if (!r.ok || !/audio/.test(r.headers.get('Content-Type') || '')) throw new Error('voice ' + r.status); return r.blob(); })
-        .then(bl => { if (my !== window._mhMaxCloud) return; const a = new Audio(URL.createObjectURL(bl)); window._mhMaxCloudAudio = a; a.onended = resume; a.onerror = () => { phoneVoice(); }; const pr = a.play(); if (pr && pr.catch) pr.catch(() => phoneVoice()); })
-        .catch(() => { if (my === window._mhMaxCloud) phoneVoice(); });
+      const pieces = []; let cur = '';
+      chunks.forEach(c => { if (cur && (cur + ' ' + c).length > (pieces.length ? 420 : 150)) { pieces.push(cur); cur = c; } else cur = cur ? cur + ' ' + c : c; });
+      if (cur) pieces.push(cur);
+      const get = txt => fetch('https://maxhealth-ai.bogginsuk.workers.dev/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(30000), body: JSON.stringify({ text: txt.slice(0, 700), voice: 'Charon' }) })
+        .then(r => { if (!r.ok || !/audio/.test(r.headers.get('Content-Type') || '')) throw new Error('voice ' + r.status); return r.blob(); });
+      const reqs = pieces.slice(0, 4).map(get); reqs.forEach(p => p.catch(() => {}));
+      const rest = pieces.slice(4).join(' ');   // anything longer is left to the phone voice after the pieces
+      const playAt = k => {
+        if (my !== window._mhMaxCloud) return;
+        if (k >= reqs.length) { if (rest) { chunks.length = 0; (rest.match(/[^.!?]+[.!?]*\s*/g) || [rest]).forEach(x => chunks.push(x.trim())); phoneVoice(); } else resume(); return; }
+        reqs[k].then(bl => { if (my !== window._mhMaxCloud) return; const a = new Audio(URL.createObjectURL(bl)); window._mhMaxCloudAudio = a; a.onended = () => playAt(k + 1); a.onerror = () => { if (k === 0) phoneVoice(); else playAt(k + 1); }; const pr = a.play(); if (pr && pr.catch) pr.catch(() => { if (k === 0) phoneVoice(); else playAt(k + 1); }); })
+          .catch(() => { if (my !== window._mhMaxCloud) return; if (k === 0) phoneVoice(); else playAt(k + 1); });
+      };
+      playAt(0);
       return;
     }
     phoneVoice();   // a cancel straight before a speak drops the speech on some phones, so it waits a moment
@@ -60530,7 +60541,7 @@ ${blk.dataRows}
 
 ${convo ? 'Conversation so far:\n' + convo + '\n\n' : ''}Person: ${text}
 
-Answer directly from the data above, quoting their own numbers and targets. Where health claims are made, label them Proven, Early Stage or Speculative. Never invent a figure that is not in the data; say what is missing. Keep it to a short reply (about 80 to 150 words), plain prose, no disclaimer boilerplate.`;
+Answer directly from the data above, quoting their own numbers and targets. Where health claims are made, label them Proven, Early Stage or Speculative. Never invent a figure that is not in the data; say what is missing. Keep it to a short reply (about ${mhMaxSpeakOn() ? '50 to 90' : '80 to 150'} words), plain prose, no disclaimer boilerplate.`;
   let reply;
   try {
     const r = await callHealthAI(prompt + mhLangAINote(), { maxTokens: 700, system: 'You are Max, a careful health-data assistant. Use only the supplied data for figures. Be concise and warm.' });
