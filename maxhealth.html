@@ -7129,7 +7129,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1762'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1763'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -60491,7 +60491,18 @@ function mhMaxSpeakAnswer(text) {
         speechSynthesis.speak(u);
       });
     };
-    if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(go, 250); } else go();   // a cancel straight before a speak drops the speech on some phones
+    // Premium: Gemini cloud voice through the Worker (/tts); any failure falls back to the phone's own voice below. Free: phone voice only.
+    const phoneVoice = () => { if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(go, 250); } else go(); };
+    if (mhMaxIsPremium()) {
+      window._mhMaxCloud = (window._mhMaxCloud || 0) + 1; const my = window._mhMaxCloud;
+      if (window._mhMaxCloudAudio) { try { window._mhMaxCloudAudio.pause(); } catch (_) {} }
+      fetch('https://maxhealth-ai.bogginsuk.workers.dev/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(30000), body: JSON.stringify({ text: t.slice(0, 1200), voice: 'Charon' }) })
+        .then(r => { if (!r.ok || !/audio/.test(r.headers.get('Content-Type') || '')) throw new Error('voice ' + r.status); return r.blob(); })
+        .then(bl => { if (my !== window._mhMaxCloud) return; const a = new Audio(URL.createObjectURL(bl)); window._mhMaxCloudAudio = a; a.onended = resume; a.onerror = () => { phoneVoice(); }; const pr = a.play(); if (pr && pr.catch) pr.catch(() => phoneVoice()); })
+        .catch(() => { if (my === window._mhMaxCloud) phoneVoice(); });
+      return;
+    }
+    phoneVoice();   // a cancel straight before a speak drops the speech on some phones, so it waits a moment
   } catch (_) {}
 }
 // Flowing conversation (12 Dec 2026): when the question was spoken and the sheet is still open, listen again once Max has finished, so the person can answer without touching the screen. One listen only: silence ends it.

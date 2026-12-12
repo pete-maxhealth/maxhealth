@@ -12,6 +12,7 @@ with fresh_server() as root, sync_playwright() as pw:
     pg.on('pageerror', lambda e: errs.append(str(e)[:150])); pg.on('dialog', lambda d: d.accept())
     pg.goto('http://localhost:5757/?demo=alex'); pg.wait_for_timeout(3000)
     ev(STUB)
+    ev("(()=>{const rf=window.fetch; window.fetch=function(u,o){ if(String(u).includes('/tts')){window._ttsCalls=(window._ttsCalls||0)+1; return Promise.reject(new Error('offline'))} return rf.apply(this,arguments)}})()")
     ev("window._spoken=[]; speechSynthesis.speak=function(x){window._spoken.push(x.text)}; speechSynthesis.cancel=function(){}")
     def say(t):
         ev("mhMaxOpen()"); ev(f"document.getElementById('mhMaxInput').value={t!r}; mhMaxSubmit()"); pg.wait_for_timeout(700)
@@ -36,6 +37,7 @@ with fresh_server() as root, sync_playwright() as pw:
     chk('Stub reply 2' in out and 'Stub reply 1' in out, '9: sheet should show the whole conversation')
     say('what do i have remaining today')
     chk(ev("window._aiCalls.length") == 2, '10: a fixed phrase must use the free route, no AI call')
+    chk(ev("window._ttsCalls||0") >= 1, '14b: Premium did not ask the cloud voice (/tts) first')
     # SPOKEN (12 Dec 2026): the answer is also read aloud unless switched off
     chk(any('Stub reply 1' in x for x in ev("window._spoken")), '15: Max did not speak the Premium answer: ' + str(ev("window._spoken")))
     ev("window._spoken=[]; localStorage.setItem('mh_max_speak','0')"); say('and the year before?')
@@ -58,5 +60,9 @@ with fresh_server() as root, sync_playwright() as pw:
     chk(ev("window._aiCalls.length") == n + 1, '13: a saved prompt did not go to Max for Premium')
     ev("localStorage.removeItem('mh_licence'); renderReports()")
     chk(ev("getComputedStyle(document.getElementById('rptAskBtn')).display") != 'none' and ev("getComputedStyle(document.getElementById('rptAskMaxBtn')).display") == 'none', '14: free lost the Ask AI box')
+    # cloud voice happy path: an audio answer from /tts is played, not the phone voice
+    ev("window._utt=[]; window._played=0; window.Audio=function(){this.play=()=>{window._played++; return Promise.resolve()}}; window.fetch=function(u,o){ if(String(u).includes('/tts')) return Promise.resolve(new Response(new Blob([new Uint8Array(50)],{type:'audio/wav'}),{status:200,headers:{'Content-Type':'audio/wav'}})); return Promise.reject(new Error('x'))}; window.URL.createObjectURL=()=>'blob:x'")
+    ev(f"localStorage.setItem('mh_licence','{tok}')"); ev('window._mhMaxThread=[]'); say('how was my fibre?')
+    chk(ev("window._played") == 1 and ev("window._utt.length") == 0, '21: cloud voice not played (played=%s, phone chunks=%s)' % (ev("window._played"), ev("window._utt.length")))
     chk(not errs, 'page errors: ' + str(errs[:3]))
 print('findings', len(f)); [print(x) for x in f] if f else None; sys.exit(1 if f else 0)

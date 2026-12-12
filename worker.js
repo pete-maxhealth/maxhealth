@@ -468,6 +468,35 @@ const handler = {
 	}
 };
 
+// ── Spoken answers for Premium Max (12 Dec 2026) ───────────────────────────────────────────────
+// POST /tts { text, voice } -> audio/wav (Gemini text-to-speech, 24 kHz mono). Counted against the same allowance as an AI call (in the default export below), text is cut to TTS_MAX_CHARS, only the named voices are allowed. The text is sent to Google; nothing is stored here. Model name can be changed without a deploy: set GEMINI_TTS_MODEL as a Worker variable.
+const TTS_MAX_CHARS = 1200;
+const TTS_VOICES = ['Charon', 'Iapetus', 'Achird', 'Kore', 'Sulafat', 'Vindemiatrix'];
+function pcmToWav(pcm, rate) {
+	const h = new ArrayBuffer(44), v = new DataView(h), w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+	w(0, 'RIFF'); v.setUint32(4, 36 + pcm.length, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+	v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, pcm.length, true);
+	const out = new Uint8Array(44 + pcm.length); out.set(new Uint8Array(h), 0); out.set(pcm, 44); return out;
+}
+async function ttsHandler(request, env) {
+	const err = (m, st) => new Response(JSON.stringify({ error: { message: m } }), { status: st, headers: { 'Content-Type': 'application/json', ...CORS_HEADERS } });
+	if (!/^[A-Za-z0-9_-]{16,64}$/.test(request.headers.get('X-MH-Device') || '')) return err('Not allowed', 403);   // only the app (it always sends its device code), so the allowance below always applies
+	if (!env.GEMINI_API_KEY) return err('Spoken answers are not set up on the server yet.', 503);
+	let b; try { b = await request.json(); } catch (e) { return err('Bad JSON', 400); }
+	const text = String((b && b.text) || '').replace(/\s+/g, ' ').trim().slice(0, TTS_MAX_CHARS);
+	if (!text) return err('No text', 400);
+	const voice = TTS_VOICES.includes(b.voice) ? b.voice : 'Charon';
+	const model = env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts';
+	const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+		method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+		body: JSON.stringify({ contents: [{ parts: [{ text: 'Say in a calm, warm, clear British voice: ' + text }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { languageCode: 'en-GB', voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } } })
+	});
+	if (!res.ok) return err('Voice service said ' + res.status, 502);
+	let data; try { const j = await res.json(); data = j.candidates[0].content.parts[0].inlineData.data; } catch (e) { return err('Voice service returned no audio', 502); }
+	const bin = atob(data), pcm = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) pcm[i] = bin.charCodeAt(i);
+	return new Response(pcmToWav(pcm, 24000), { status: 200, headers: { 'Content-Type': 'audio/wav', 'Cache-Control': 'no-store', ...CORS_HEADERS } });
+}
+
 export default {
 	async fetch(request, env) {
 		const path = new URL(request.url).pathname;
@@ -475,12 +504,13 @@ export default {
 		if (path === '/admin/usage') return adminUsage(request, env);
 		if (path === '/ping' && request.method === 'GET') return pingHandler(request, env);
 		if (request.method !== 'POST') return handler.fetch(request, env);
+		const isTts = path === '/tts';
 		let weight = 1;
 		try { const b = await request.clone().json(); if (b && b.multiCheck) weight = 3; } catch (e) {}
 		let a;
 		try { a = await allowance(request, env, weight); } catch (e) { return busy(e); }
 		if (a.block) return a.block;
-		const res = await handler.fetch(request, env);
+		const res = isTts ? await ttsHandler(request, env) : await handler.fetch(request, env);
 		if (a.remaining === undefined) return res;
 		const out = new Response(res.body, res);
 		out.headers.set('X-MH-Remaining', String(a.remaining));
