@@ -7129,7 +7129,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1761'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1762'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -60439,6 +60439,7 @@ function mhMaxRenderSayings() {
 function mhMaxSay(text) { const i = document.getElementById('mhMaxInput'); if (i) i.value = text; mhMaxSubmit(); }
 function mhMaxSubmit() {
   const i = document.getElementById('mhMaxInput'); const text = (i && i.value || '').trim(); if (!text) return;
+  window._mhMaxLastVoice = !!window._mhMaxVoiceQ; window._mhMaxVoiceQ = false;   // was this question spoken? then Max answers aloud and listens again
   mhMaxRender(text, mhMaxRoute(text));
 }
 function mhMaxRender(text, r) {
@@ -60476,10 +60477,30 @@ function mhMaxSpeakAnswer(text) {
   try {
     if (!mhMaxSpeakOn() || !window.speechSynthesis) return;
     const t = String(text || '').replace(/[*_#`>]+/g, ' ').replace(/\s+/g, ' ').trim(); if (!t) return;
-    speechSynthesis.cancel();
-    const chunks = t.match(/[^.!?]+[.!?]*\s*/g) || [t];
-    chunks.forEach(c => { if (!c.trim()) return; const u = new SpeechSynthesisUtterance(c.trim()); try { u.lang = mhSpeechLang(); } catch (_) {} speechSynthesis.speak(u); });
+    const chunks = (t.match(/[^.!?]+[.!?]*\s*/g) || [t]).map(c => c.trim()).filter(Boolean);
+    // While the phone's listener is open (Hey Max, or the Max mic) many Androids keep the speaker silent, so stop it first and start it again when Max has finished.
+    const resume = () => { try { if (mhMaxListenOn() && mhMaxIsPremium()) mhMaxListenApply(); } catch (_) {} try { mhMaxListenAfterSpeech(); } catch (_) {} };
+    try { if (_mhListenRec) mhMaxListenStop(); } catch (_) {}
+    try { if (_mhMaxRec) mhMaxStopMic(); } catch (_) {}
+    const go = () => {
+      chunks.forEach((c, k) => {
+        const u = new SpeechSynthesisUtterance(c); try { u.lang = mhSpeechLang(); } catch (_) {}
+        u._mhNoKeepAlive = true;   // short chunks: the pause/resume nudge cuts them off on Android
+        u.onerror = e => { if (k === 0 && e && e.error && e.error !== 'canceled' && e.error !== 'interrupted') showToast(mhLangF('Max could not speak: {0}', e.error), null, null, 4000); if (k === chunks.length - 1) resume(); };
+        if (k === chunks.length - 1) u.onend = resume;
+        speechSynthesis.speak(u);
+      });
+    };
+    if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(go, 250); } else go();   // a cancel straight before a speak drops the speech on some phones
   } catch (_) {}
+}
+// Flowing conversation (12 Dec 2026): when the question was spoken and the sheet is still open, listen again once Max has finished, so the person can answer without touching the screen. One listen only: silence ends it.
+function mhMaxListenAfterSpeech() {
+  if (!window._mhMaxLastVoice) return;
+  const m = document.getElementById('mhMaxModal'); if (!m || getComputedStyle(m).display === 'none') return;
+  if (_mhListenRec) { _mhListenArm = Date.now() + 8000; return; }   // Hey Max is already listening: the next thing said counts without the wake word
+  if (_mhMaxRec) return;
+  setTimeout(() => { try { if (!_mhMaxRec) mhMaxMic(); } catch (_) {} }, 400);
 }
 async function mhMaxConverse(text) {
   const o = document.getElementById('mhMaxOut'); if (!o) return;
@@ -61114,6 +61135,7 @@ function mhMaxFabTap() {
 }
 function mhMaxFabRing(on) { const el = document.getElementById('mhMaxFab'); if (el) el.style.boxShadow = on ? '0 0 0 3px rgba(45,235,143,0.45)' : ''; }
 function mhMaxHandsFree(text) {
+  window._mhMaxLastVoice = true;
   const r = mhMaxRoute(text), first = (r.bubbles || [])[0];
   if (r.pick) { mhMaxLogPick(r.pick); return; }
   if (r.askAi && mhMaxIsPremium()) { mhMaxOpen(); mhMaxConverse(r.askAi); return; }
@@ -61179,7 +61201,7 @@ function mhMaxMic() {
   rec.lang = mhSpeechLang(); rec.continuous = false; rec.interimResults = false; _mhMaxRec = rec;
   const b = document.getElementById('mhMaxMic');
   rec.onstart = () => { if (b) b.style.background = 'rgba(45,235,143,0.2)'; };
-  rec.onresult = e => { const t = e.results[0][0].transcript.trim(); const i = document.getElementById('mhMaxInput'); if (i) i.value = t; mhMaxSubmit(); };
+  rec.onresult = e => { const t = e.results[0][0].transcript.trim(); const i = document.getElementById('mhMaxInput'); if (i) i.value = t; window._mhMaxVoiceQ = true; mhMaxSubmit(); };
   rec.onerror = e => { if (e.error === 'not-allowed') showToast('Microphone permission denied'); };
   rec.onend = () => { _mhMaxRec = null; if (b) b.style.background = ''; };
   rec.start();
