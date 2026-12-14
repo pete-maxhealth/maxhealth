@@ -3,7 +3,7 @@ Sources: Pete's notes of 14 Dec (two attachments), the Gemini YouTube analysis, 
 
 ## A. Ask Max as the one front door (the big idea)
 Pete: Ask AI, Ask Max, Saved Prompts (Log), Statistics library and Reports query builder overlap. Ask Max is the obvious home; a wizard walks a user to the information they want; everything created can be shown as chart / report / statistic and saved to the prompt library. Stacked follow-ups are the Premium feature. Leave to the very beginning or the end if it needs more thought.
-- A1. Audit table of every tile / report / advice box and what it duplicates (Pattern, This week at a glance, Coach, full AI report, What moves what, Today goal check, timing advice, run query). NOT started.
+- A1. DONE (AUDIT_ADVICE_SURFACES.md, 14 Dec): audit table of every tile / report / advice box and what it duplicates (Pattern, This week at a glance, Coach, full AI report, What moves what, Today goal check, timing advice, run query). NOT started.
 - A2. Query builder in plain words: choose metric, group by, filter, order, distinct, having, containing. Output as chart / report / stats. Saved to the prompt library. NOT started. Worth checking it for demand first; "I believe no mainstream food tracker does this" is unproven.
 - A3. Wizard: goals, then metrics, then report, then schedule. NOT started.
 - A4. Ask AI vs Ask Max: a user cannot tell which is which. Proposal: one name, Ask Max; Ask AI becomes "full report" inside it.
