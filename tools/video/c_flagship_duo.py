@@ -75,6 +75,45 @@ COACH = dict(title='The Coach: your week, read for you', chapter='Coach: your we
    (P, "In this video the note is a labelled sample, because the demo makes no AI calls. It is a coach for people who do not have access to a human one, and it does not replace your clinician or dietitian.")])
 
 
+# Ask Max (14 Dec 2026, Pete: the flagship needs the Ask Max information and a demo). Free: the round microphone, fixed phrases, own numbers, no AI. Premium: the same button, then the conversation in own words with follow-ups.
+MAX_FAKE = """(()=>{window.SpeechRecognition = window.webkitSpeechRecognition = class { constructor(){ window.__sr = this; this.lang='en-GB'; }
+  start(){ setTimeout(()=>this.onstart && this.onstart(), 50); } stop(){ setTimeout(()=>this.onend && this.onend(), 20); } abort(){} };
+  window.__say = (t)=>{ const r=[{transcript:t}]; r.isFinal=true; window.__sr.onresult({resultIndex:0, results:[r]}); };})()"""
+
+
+def _max_setup(h): h.page.evaluate(MAX_FAKE)
+
+
+def _max_say(h, t, w=3.2):
+    h.tap('#mhMaxFab', 0.6); h.page.evaluate("t=>window.__say(t)", t); h.wait(w)
+
+
+def _max_close(h): h.page.evaluate("typeof mhMaxClose==='function' && mhMaxClose()"); h.wait(0.6)
+
+
+def _max_free(h):
+    h.tap('#maintab-today', 1.0); h.wait(1.2)
+    _max_say(h, 'open history', 3.2); _max_close(h)
+    h.tap('#maintab-today', 1.0); _max_say(h, 'how is my protein average this week', 5.0); _max_close(h)
+
+
+def _max_prem(h):
+    h.tap('#maintab-today', 1.0); h.wait(1.2)
+    _max_say(h, 'open history', 3.2); _max_close(h)
+    h.tap('#maintab-today', 1.0); _max_say(h, 'why has my weight been flat this fortnight', 8.0)
+    h.page.evaluate("var i=document.getElementById('mhMaxInput'); if(i){ i.value='and what is the one thing to change first'; mhMaxSubmit(); }"); h.wait(8.0)
+    _max_close(h)
+
+
+ASKMAX = dict(title='Ask Max: just say it', chapter='Ask Max', url=C[1]['URL'], setup=_max_setup, free=_max_free, prem=_max_prem, lines=[
+   (F, "Now Ask Max. The round microphone sits at the bottom of every screen. Tap it and say what you want, with no typing, no AI and no cost."),
+   (P, "Same button on my side. Say open history, and History opens at once, from wherever you are."),
+   (F, "Ask how your protein is going, and Max answers from your own last seven logged days, set against your target. It says plainly when it cannot help, and shows what you can ask."),
+   (P, "On Premium you can ask anything about your data, in your own words, and follow up. Why has my weight been flat? Max answers from your numbers and says what is missing."),
+   (F, "Then ask the next question, and the one after. Each answer builds on the last, so you can narrow it down."),
+   (P, "Premium Max can also read the answer aloud, in a voice you choose, and Hey Max listens hands-free. In this video the reply is a labelled sample, because the demo makes no AI calls.")])
+
+
 EVERYONE = "MaxedHealth is for everyone. Whether you want to eat better, lose weight, build muscle, or manage a health condition, you choose what to track."
 SCENES = [
  dict(title='For everyone', chapter='Start', url=C[1]['URL'], setup=C[1]['setup'], both=lambda h: h.wait(2.0), lines=[
@@ -132,6 +171,7 @@ SCENES = [
    (F, "Then share it your way: choose who it is for, tick exactly what they see, and preview the link first. Nothing is shared unless you send it."),
    (P, "Sharing is free, and nothing is shared by default.")]),
  COACH,
+ ASKMAX,
  chain_scene(8, '8. Safe in your pocket: the free way', ('s0', 's1', 's2', 's3', 's4'), [
    (F, "Journey eight: keeping your data safe. Share with another phone shows animated QR codes, free and with no internet. The other phone previews before anything is added. Backups are saved as files, and restore asks before it replaces anything."),
    (P, "That is everything free gives you, and it is a lot. Premium takes the effort out of it.")],
