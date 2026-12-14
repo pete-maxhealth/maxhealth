@@ -7140,7 +7140,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1769'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1770'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -60396,6 +60396,9 @@ var ICON_SETS_EXTRA = {
 })();
 
 // The phrase router. Fixed phrases mapped to things the app already does; nothing leaves the phone.
+// Premium Max (v3.10.1770): open questions in your own words, with follow-ups. Shown to everyone and clearly labelled; tapping one on the free app explains what Premium adds.
+const MH_MAX_PREMIUM_SAY = ['Why has my weight been flat for two weeks?', 'Compare this week with last week and tell me what changed', 'Which foods push my carbs over the most?', 'How does my sleep affect my next day eating?', 'What one thing should I change first?'];
+function mhMaxPremChip(t) { if (mhMaxIsPremium()) { mhMaxSay(t); return; } showToast(mhLangT('This one is part of Premium Max: ask anything about your own data in your own words, then follow up. Free Max still opens screens and reads your numbers.'), null, null, 6000); }
 const MH_MAX_SAYINGS = [
   { g: 'Go to a screen', items: ['Open Trends', 'Open reports', 'Open history', 'Open my library', 'Open settings', 'Go to Today'] },
   { g: 'Ask your own numbers', items: ['What do I still need today?', 'How much have I had today?', 'What is my weight trend?', 'What can I ask?'] },
@@ -60406,11 +60409,11 @@ const MH_MAX_SCREENS = [
   { w: ['move', 'steps', 'activity'], tab: 'today', sub: 'move', name: 'Move' },
   { w: ['supplements'], tab: 'today', sub: 'supplements', name: 'Supplements' },
   { w: ['log', 'logging', 'log a meal'], tab: 'log', sub: 'log', name: 'Log' },
-  { w: ['library', 'my library', 'foods', 'recipes'], tab: 'log', sub: 'library', name: 'Library' },
-  { w: ['history', 'my history'], tab: 'log', sub: 'hist', name: 'History' },
+  { w: ['library', 'my library', 'food library', 'foods', 'my foods', 'recipes', 'my recipes'], tab: 'log', sub: 'library', name: 'Library' },
+  { w: ['history', 'my history', 'past days', 'previous days'], tab: 'log', sub: 'hist', name: 'History' },
   { w: ['shop', 'shopping', 'shopping list', 'shopping cart'], tab: 'log', sub: 'shop', name: 'Shop' },
   { w: ['trends', 'charts', 'graphs'], tab: 'insights', sub: 'trends', name: 'Trends' },
-  { w: ['stats', 'statistics'], tab: 'insights', sub: 'stats', name: 'Statistics' },
+  { w: ['stats', 'statistics', 'my statistics', 'my stats', 'statistic', 'numbers'], tab: 'insights', sub: 'stats', name: 'Statistics' },
   { w: ['reports', 'report', 'reports screen', 'records', 'my reports'], tab: 'insights', sub: 'reports', name: 'Reports' },
   { w: ['insights'], tab: 'insights', sub: null, name: 'Insights' },
   { w: ['settings', 'my settings'], tab: 'settings', sub: 'manage', name: 'Settings' },
@@ -60447,6 +60450,11 @@ function mhMaxRenderSayings() {
   const el = document.getElementById('mhMaxSayings'); if (!el) return;
   el.innerHTML = MH_MAX_SAYINGS.map(g => '<div style="font-size:10px;color:var(--text3);font-family:Space Mono,monospace;margin:12px 0 6px;">' + mhLangT(g.g).toUpperCase() + '</div><div style="display:flex;flex-wrap:wrap;gap:6px;">'
     + g.items.map(t => '<span class="mh-max-chip" data-say="' + t.replace(/"/g, '&quot;') + '" onclick="mhMaxSay(this.getAttribute(\'data-say\'))" style="padding:7px 11px;border:1px solid var(--border);border-radius:16px;font-size:12.5px;color:var(--text);cursor:pointer;">' + t + '</span>').join('') + '</div>').join('');
+
+  const pr = mhMaxIsPremium();
+  el.innerHTML += '<div style="display:flex;align-items:center;gap:6px;margin:16px 0 6px;"><span style="font-size:10px;color:var(--text3);font-family:Space Mono,monospace;">' + mhLangT('ASK ANYTHING').toUpperCase() + '</span><span style="font-size:10px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:1px 6px;">' + mhLangT('Premium') + (pr ? '' : ' · ' + mhLangT('coming soon')) + '</span>'
+    + '<span class="mh-q" onclick="showToast(mhLangT(\'Premium Max answers any question about your own logged data, in your own words. Ask a follow-up and it builds on the last answer, so you can narrow things down. It quotes your own numbers, says what is missing, and labels health claims Proven, Early Stage or Speculative. Try: Why has my weight been flat? Then: and what should I change first?\'),null,null,9000)" style="cursor:pointer;">?</span></div>'
+    + '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + MH_MAX_PREMIUM_SAY.map(t => '<span class="mh-max-chip" data-say="' + t.replace(/"/g, '&quot;') + '" onclick="mhMaxPremChip(this.getAttribute(\'data-say\'))" style="padding:7px 11px;border:1px dashed var(--accent);border-radius:16px;font-size:12.5px;color:var(--text);cursor:pointer;' + (pr ? '' : 'opacity:.75;') + '">' + t + '</span>').join('') + '</div>';
 }
 function mhMaxSay(text) { const i = document.getElementById('mhMaxInput'); if (i) i.value = text; mhMaxSubmit(); }
 function mhMaxSubmit() {
@@ -60848,6 +60856,13 @@ function mhMaxFreeExtras(lower, cap, out) {
 function mhMaxRoute(text) {
   let lower = String(text).toLowerCase().replace(/[?!.,]/g, ' ').replace(/\s+/g, ' ').trim();
   lower = lower.replace(/^(?:(?:hey|hi|okay|ok) max|max) (?=\S)/, '');   // a spoken wake word in front is just ignored (the sheet is already listening)
+  // v3.10.1770 (Pete: "open (whatever) only needs an e.g. library"): the way people actually say it. "opened my library", "library please", "can you show me statistics", "take me to the library screen" all mean open that screen. Only an exact screen name is taken this way, so nothing else is caught by it.
+  { let t = lower.replace(/\b(?:please|thanks|thank you|for me|now)\b/g, ' ').replace(/^(?:(?:can|could|would|will) you|i (?:want|need|would like|'d like|wanna) (?:to )?(?:see|open|go to|view|look at)|let'?s|lets)\s+/, '').replace(/\s+/g, ' ').trim();
+    t = t.replace(/^(?:opened|opens|opening|launch|launched|view|see|display|bring up|pull up|look at|check out|visit)\b/, 'open');
+    const m1 = /^(?:(?:open|go to|goto|show me|show|take me to|switch to)(?: me)?(?: up)?(?: the| my)? )?(?:the |my )?(.+?)(?: screen| page| tab)?$/.exec(t);
+    const want = m1 ? m1[1].trim() : '';
+    if (want && want.split(' ').length <= 3 && MH_MAX_SCREENS.some(x => x.w.includes(want))) lower = 'open ' + want;
+  }
   const out = { handled: false, bubbles: [], closeSheet: false };
   if (!lower) return out;
   const cap = []; window._mhMaxCap = cap;
