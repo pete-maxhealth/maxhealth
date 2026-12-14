@@ -7151,7 +7151,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1773'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1774'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -55379,6 +55379,7 @@ function renderOutcomesReport() {
 // free starter allowance or the person's own key, and Premium simply includes the AI. Cached against the exact figures so it only
 // costs a call when something changed.
 async function mhAiExplain(kind, dataText, outId, btn) {
+  try { if (mhAskMax(mhLangT('Explain what this screen shows and what I should do about it.'), dataText)) return; } catch (_) {}
   const out = document.getElementById(outId); if (!out) return;
   let sig = ''; try { sig = kind + ':' + dataText.length + ':' + Array.from(dataText).reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7); } catch (_) {}
   let cache = {}; try { cache = JSON.parse(localStorage.getItem('mh_ai_explain') || '{}') || {}; } catch (_) {}
@@ -60603,7 +60604,13 @@ function mhMaxListenAfterSpeech() {
   if (_mhMaxRec) return;
   setTimeout(() => { try { if (!_mhMaxRec) mhMaxMic(); } catch (_) {} }, 400);
 }
-async function mhMaxConverse(text) {
+// v3.10.1774, step 1 of "one door" (Pete 14 Dec: tiles generate prompts, Ask Max is the one place). A tile hands Max a question plus what its screen shows.
+// Premium (or the preview switch): Max answers in the sheet and follow-ups work. Free: returns false, so the tile keeps its own inline answer and nothing changes.
+function mhAskMax(question, screenCtx) {
+  if (!mhMaxIsPremium()) return false;
+  mhMaxOpen(); mhMaxConverse(question, String(screenCtx || '').slice(0, 4000)); return true;
+}
+async function mhMaxConverse(text, screenCtx) {
   const o = document.getElementById('mhMaxOut'); if (!o) return;
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>');
   const th = window._mhMaxThread; th.push({ r: 'you', t: text });
@@ -60618,7 +60625,7 @@ Data (CSV, most recent first, empty = no reading):
 ${blk.schema}
 ${blk.dataRows}
 
-${convo ? 'Conversation so far:\n' + convo + '\n\n' : ''}Person: ${text}
+${convo ? 'Conversation so far:\n' + convo + '\n\n' : ''}${screenCtx ? 'What the person is looking at on screen right now:\n' + screenCtx + '\n\n' : ''}Person: ${text}
 
 Answer directly from the data above, quoting their own numbers and targets. Where health claims are made, label them Proven, Early Stage or Speculative. Never invent a figure that is not in the data; say what is missing. Keep it to a short reply (about ${mhMaxSpeakOn() ? '50 to 90' : '80 to 150'} words), plain prose, no disclaimer boilerplate.`;
   let reply;
