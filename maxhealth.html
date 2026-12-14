@@ -7151,7 +7151,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1774'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1775'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -44545,8 +44545,8 @@ function mhCoachEatingBlock(days) {
 }
 function mhCoachBuildPrompt(days, allHistory) {
   const eat = mhCoachEatingBlock(days);
-  const schema = 'date,kcal,protein_g,carbs_g,fat_g,steps,sleep_min,hrv_ms,hr_avg,weight_kg,active_kcal';
-  const rows = days.map(r => [r.date, r.totals?.kcal ?? '', r.totals?.protein ?? '', r.totals?.carbs ?? '', getEntryFat(r), r.steps ?? '', r.sleep_duration ?? '', r.hrv ?? '', r.hr_avg ?? '', r.weight ?? '', r.calories_active ?? ''].join(',')).join('\n');
+  const schema = mhAiCarbNote() + 'date,kcal,protein_g,carbs_g,polyols_g,fat_g,steps,sleep_min,hrv_ms,hr_avg,weight_kg,active_kcal';
+  const rows = days.map(r => [r.date, r.totals?.kcal ?? '', r.totals?.protein ?? '', mhAiCarbCell(r), mhAiPolyolCell(r), getEntryFat(r), r.steps ?? '', r.sleep_duration ?? '', r.hrv ?? '', r.hr_avg ?? '', r.weight ?? '', r.calories_active ?? ''].join(',')).join('\n');
   const has = f => days.filter(r => r[f] != null).length;
   const cov = { n: days.length, meals: eat.withTimes, sleep: has('sleep_duration'), steps: has('steps'), weight: has('weight'), hrv: has('hrv') };
   const ctx = buildPatientContext(allHistory);
@@ -56161,15 +56161,25 @@ function mhAnalystExtras(h) {
     return out;
   } catch (_) { return ''; }
 }
+// v3.10.1775 (Pete 14 Dec: "has it accounted for polyols?"): the table every AI prompt reads now follows the person's carb counting method (Net = total minus polyols, as the app counts
+// against the carb target), carries a polyols_g column, and says which method is in use. Before, carbs_g was always the label total and polyols were invisible, so in Net mode the AI saw more carbs than the app counts.
+function mhAiCarbCell(r) { const t = (r && r.totals) || {}; return t.carbs != null ? getEffectiveCarbsForDay(r) : ''; }
+function mhAiPolyolCell(r) { const t = (r && r.totals) || {}; return t.polyols ? Math.round(t.polyols * 10) / 10 : ''; }
+function mhAiCarbNote() {
+  return ((localStorage.getItem('mh_carb_method') || 'gross') === 'net')
+    ? 'Carb counting: NET. carbs_g is total carbs minus polyols, which is what the app counts against the carb target. polyols_g is the amount already taken off; empty means none recorded, so carbs_g is the label total for that day.\n'
+    : 'Carb counting: TOTAL. carbs_g is the carbs as printed on labels, polyols included. polyols_g shows how much of that is polyols (empty means none recorded).\n';
+}
 function mhAiDataBlock(h) {
   const rows = h.filter(e => (e.totals?.kcal || 0) >= 100).slice(0, 365);
   const ctx    = buildPatientContext(h);
-  const schema = `date,kcal,protein_g,carbs_g,fat_g,steps,sleep_min,deep_min,rem_min,hrv_ms,spo2_pct,hr_avg,weight_kg,fat_pct,muscle_kg,active_kcal,elevation_m`;
+  const schema = mhAiCarbNote() + `date,kcal,protein_g,carbs_g,polyols_g,fat_g,steps,sleep_min,deep_min,rem_min,hrv_ms,spo2_pct,hr_avg,weight_kg,fat_pct,muscle_kg,active_kcal,elevation_m`;
   const dataRows = rows.map(r => [
     r.date,
     r.totals?.kcal    != null ? r.totals.kcal    : '',
     r.totals?.protein != null ? r.totals.protein : '',
-    r.totals?.carbs   != null ? r.totals.carbs   : '',
+    mhAiCarbCell(r),
+    mhAiPolyolCell(r),
     getEntryFat(r),
     r.steps           != null ? r.steps           : '',
     r.sleep_duration  != null ? r.sleep_duration  : '',
