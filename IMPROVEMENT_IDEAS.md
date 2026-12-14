@@ -16,7 +16,7 @@ Pete: Ask AI, Ask Max, Saved Prompts (Log), Statistics library and Reports query
 - B2. DONE v3.10.1771: same food in any word order / shop name / glued digits; voice shopping duplicate check ("add it anyway").
 - B3. DONE v3.10.1772: "could not find" offers Add as a new food (standard routes).
 - B4. DONE v3.10.1770: labelled Premium "Ask anything" block with ? (instructions and examples).
-- B5. NEXT: "Max missed this" local, opt-in list of phrases answered with "I did not catch that"; exported into tests/voice/heard_cases.json; nightly note gets a Max section (pass rate, new failures, newly working).
+- B5. DONE in v3.10.1773 (nightly note Max section still to do): "Max missed this" local, opt-in list of phrases answered with "I did not catch that"; exported into tests/voice/heard_cases.json; nightly note gets a Max section (pass rate, new failures, newly working).
 - B6. Phone checks still needed: Hey Max wake words, spoken answers (Gemini voice), latency, Try buttons.
 
 ## C. Layout and navigation

@@ -2,6 +2,12 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1773
+- **Max missed this** (Pete 14 Dec: Max should learn from what it does not catch). Settings > Max button has a new switch, **Keep a private list of what Max did not catch**, with a ? explaining it. Off by default. When on, each phrase answered "I did not catch that" is kept on this phone (once each, last 40, shown in Settings). **Copy list** puts them on the clipboard to share; **Clear list** empties it. It is left out of backups and exports and is never sent anywhere. Questions that go to Ask AI are not counted as misses.
+- Developer side: `python3 tools/max_missed.py add <file>` merges a pasted list into tests/voice/missed_cases.json; test p716 reports how many of those phrases Max still misses and which now work (information only, not a failure). Not yet wired into the nightly note.
+- Translations for the new strings in all 8 languages (tools/lang_add_max3.py); findable in the Settings search.
+- Tests: new p716 (off keeps nothing, on keeps once, cap of 40, not in backup, shown, Copy, Clear, search entry); Max suite 48 of 49 pass (p370 shows the same 3 old review notes, 0 bugs, and is a known flake inside the suite). Rendered at 390 px, dark and light. Not checked: a real phone, the real clipboard permission. Rollback: revert this release commit.
+
 ## v3.10.1772
 - "I could not find that in your library" is no longer a dead end: Max now shows **Add <food> as a new food**, which opens the same Add to library box Log uses, name filled in, with the same routes first (Search online, Try AI, Scan barcode, Read a label; typing the values is the last resort below). Found by Pete's joke about a purple elephant (14 Dec).
 - Translations for the new Max strings in all 8 languages (tools/lang_add_max2.py): the Premium Ask anything block and its ? text, the duplicate warning, the new-food button.

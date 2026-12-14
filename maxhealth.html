@@ -5926,6 +5926,17 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
         <input type="checkbox" id="settingMaxSpeak" onchange="mhMaxSpeakPrefSave()" style="width:16px;height:16px;accent-color:var(--green);">
         Max reads his answers aloud as well as showing them (Premium)<span class="help-slot" data-id="maxspeakhelp" data-text="When Max answers a question in the Max conversation, the words are shown and also spoken, using the same voice as Read aloud (change it in Settings). Switch it off for silent answers. Stop any spoken answer by tapping the speaker or opening another screen."></span>
       </label>
+      <label style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text2);cursor:pointer;margin-top:10px;">
+        <input type="checkbox" id="settingMaxMiss" onchange="mhMaxMissPrefSave()" style="width:16px;height:16px;accent-color:var(--green);">
+        Keep a private list of what Max did not catch<span class="help-slot" data-id="maxmisshelp" data-text="When Max answers I did not catch that, the words you said or typed are added to a list on this phone only. It is off by default, holds the last 40, is left out of backups, and is never sent anywhere. Tap Copy list to share it, for example with the person improving Max, so the next version can learn those phrases. Clear list empties it."></span>
+      </label>
+      <div id="maxMissBox" style="display:none;margin-top:8px;">
+        <div id="maxMissList" style="font-size:12px;color:var(--text2);line-height:1.6;"></div>
+        <div style="display:flex;gap:10px;margin-top:8px;">
+          <button type="button" class="copy-btn" style="width:auto;" onclick="mhMaxMissCopy()">Copy list</button>
+          <button type="button" class="copy-btn" style="width:auto;" onclick="mhMaxMissClear()">Clear list</button>
+        </div>
+      </div>
       <div style="margin-top:12px;font-size:13px;color:var(--text2);">
         <div>Max's voice (Premium)<span class="help-slot" data-id="maxcloudvoicehelp" data-text="The voice Premium Max answers in (a Google Gemini voice, so the words of the answer are sent to Google to be voiced). Free Max uses the phone's own voice, chosen in Read-aloud voice just below. If the Gemini voice is not available the phone voice is used instead. Try plays a short sample and shows how long it took."></span></div>
         <div style="display:flex;gap:10px;align-items:center;margin-top:6px;">
@@ -7140,7 +7151,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1772'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1773'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -14874,7 +14885,7 @@ function buildFullBackupPayload() {
   };
 }
 
-const _BACKUP_SETTINGS_SKIP = /(^mh_(combined_csv|error_log|rollover_debug|last_full_backup|debug|firstlog_nudge|notif_(eod|carb|sent)|last_export_nudge|server_|cache|temp))|key|token|secret|password/i;
+const _BACKUP_SETTINGS_SKIP = /(^mh_(combined_csv|error_log|rollover_debug|last_full_backup|debug|firstlog_nudge|notif_(eod|carb|sent)|last_export_nudge|server_|cache|temp|max_missed))|key|token|secret|password/i;
 // Shopping data is real, hand-built user data (lists of 200+ items, saved lists, later stock levels), not a cache, so it gets a much
 // higher ceiling than the 200,000-character limit that keeps stray large keys out of the backup. Anything that IS still left out for
 // size is recorded in the backup itself (skippedKeys) instead of vanishing silently.
@@ -20471,6 +20482,7 @@ function logSuggestedCombo(comboIndex) {
 const SITE_SEARCH_SETTINGS = [
   { label: 'Preview Premium Max (testing) and Hey Max listening', key: 'set-maxfab', subtab: 'manage', keywords: 'premium preview test try max hey max listen' },
   { label: 'Max reads his answers aloud (Premium)', key: 'set-maxfab', subtab: 'manage', keywords: 'max speak voice read aloud read-aloud voice answers spoken talk reply sound gemini charon kore george emma' },
+  { label: 'Keep a private list of what Max did not catch', key: 'set-maxfab', subtab: 'manage', keywords: 'max missed did not catch learn improve list phrases' },
   { label: 'Listen for \"Hey Max\" (Premium, hands-free)', key: 'set-maxfab', subtab: 'manage', keywords: 'hey max okay max hi max wake word trigger word listen hands free voice premium' },
   { label: 'Max button (talk to Max from any screen)', key: 'set-maxfab', subtab: 'manage', keywords: 'max voice microphone mic button any screen hands free talk say open history' },
   { label: 'Language', key: 'set-language', subtab: 'manage', keywords: 'translate spanish german french turkish portuguese italian polish dutch flag voice read aloud speak speech' },
@@ -60518,8 +60530,28 @@ async function mhMaxCloudVoiceTry() {
 function mhMaxCloudVoice() { try { const v = localStorage.getItem('mh_max_cloud_voice'); return ['local', 'Charon', 'Iapetus', 'Achird', 'Kore', 'Sulafat', 'Vindemiatrix'].includes(v) ? v : 'Charon'; } catch (_) { return 'Charon'; } }
 function mhMaxCloudVoiceSave() { const c = document.getElementById('settingMaxCloudVoice'); if (!c) return; try { localStorage.setItem('mh_max_cloud_voice', c.value); } catch (_) {} window._mhMaxTrying = false; mhMaxVoiceWhich(); }
 function mhMaxSpeakOn() { try { return localStorage.getItem('mh_max_speak') !== '0'; } catch (_) { return true; } }
-function mhMaxSpeakPrefLoad() { const c = document.getElementById('settingMaxSpeak'); if (c) c.checked = mhMaxSpeakOn(); const v = document.getElementById('settingMaxCloudVoice'); if (v) v.value = mhMaxCloudVoice(); mhMaxVoiceWhich(); }
+function mhMaxSpeakPrefLoad() { try { mhMaxMissRender(); } catch (_) {} const c = document.getElementById('settingMaxSpeak'); if (c) c.checked = mhMaxSpeakOn(); const v = document.getElementById('settingMaxCloudVoice'); if (v) v.value = mhMaxCloudVoice(); mhMaxVoiceWhich(); }
 function mhMaxSpeakPrefSave() { const c = document.getElementById('settingMaxSpeak'); if (!c) return; try { localStorage.setItem('mh_max_speak', c.checked ? '1' : '0'); } catch (_) {} if (!c.checked) { try { speechSynthesis.cancel(); } catch (_) {} } }
+// v3.10.1773: opt-in private list of what Max did not catch (Pete Spence, 14 Dec: "Max learns from what it missed"). Local only, last 40, left out of backups; Copy list is the only way it leaves the phone.
+function mhMaxMissOn() { try { return localStorage.getItem('mh_max_miss_on') === '1'; } catch (_) { return false; } }
+function mhMaxMissGet() { try { const a = JSON.parse(localStorage.getItem('mh_max_missed') || '[]'); return Array.isArray(a) ? a.filter(x => x && x.p) : []; } catch (_) { return []; } }
+function mhMaxMissNote(text) {
+  if (!mhMaxMissOn()) return; const p = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 120); if (!p) return;
+  const a = mhMaxMissGet().filter(x => x.p.toLowerCase() !== p.toLowerCase()); a.push({ p, d: new Date().toISOString().slice(0, 10) });
+  try { localStorage.setItem('mh_max_missed', JSON.stringify(a.slice(-40))); } catch (_) {} try { mhMaxMissRender(); } catch (_) {}
+}
+function mhMaxMissRender() {
+  const on = mhMaxMissOn(), box = document.getElementById('maxMissBox'), c = document.getElementById('settingMaxMiss'); if (c) c.checked = on; if (!box) return;
+  const a = mhMaxMissGet(); box.style.display = on ? '' : 'none';
+  const l = document.getElementById('maxMissList'); if (l) l.innerHTML = a.length ? a.slice().reverse().map(x => '<div>' + String(x.p).replace(/&/g, '&amp;').replace(/</g, '&lt;') + ' <span style="color:var(--text3);">' + x.d + '</span></div>').join('') : '<span style="color:var(--text3);">' + mhLangT('Nothing yet. Phrases Max does not catch will appear here.') + '</span>';
+}
+function mhMaxMissPrefSave() { const c = document.getElementById('settingMaxMiss'); if (!c) return; try { localStorage.setItem('mh_max_miss_on', c.checked ? '1' : '0'); } catch (_) {} mhMaxMissRender(); }
+function mhMaxMissCopy() {
+  const a = mhMaxMissGet(); if (!a.length) { showToast(mhLangT('Nothing to copy yet')); return; }
+  const t = JSON.stringify(a.map(x => x.p), null, 1);
+  try { navigator.clipboard.writeText(t).then(() => showToast(mhLangT('Copied')), () => showToast(mhLangT('Could not copy'))); } catch (_) { showToast(mhLangT('Could not copy')); }
+}
+function mhMaxMissClear() { try { localStorage.removeItem('mh_max_missed'); } catch (_) {} mhMaxMissRender(); showToast(mhLangT('List cleared')); }
 function mhMaxSpeakAnswer(text) {
   try {
     if (!mhMaxSpeakOn() || !window.speechSynthesis) return;
@@ -60975,7 +61007,7 @@ function mhMaxRoute(text) {
     // An open question the fixed phrases cannot answer goes to Ask AI (Reports), pre-filled; nothing is sent until the person taps Ask AI.
     if (!out.handled && mhMaxIsPremium() && (window._mhMaxThread || []).length) { out.handled = true; out.askAi = text; }   // Premium: a follow-up in an open conversation
     if (!out.handled && lower.split(/\s+/).length >= 4 && (/\?\s*$/.test(text) || /^(how|what|why|when|which|where|should|can|could|is|are|am|do|does|did|will|would|with|given|compare|tell me|explain)\b/.test(lower))) { out.handled = true; out.askAi = text; out.closeSheet = true; cap.push({ text: mhLangT('That one is for Ask AI. I have put your question there. Tap Ask AI to send it. The full Max (Premium) will answer it for you here and carry on the conversation.'), type: 'system' }); }
-    if (!out.handled) cap.push({ text: mhLangT('I did not catch that. Try one of these:'), type: 'system' });
+    if (!out.handled) { cap.push({ text: mhLangT('I did not catch that. Try one of these:'), type: 'system' }); try { mhMaxMissNote(text); } catch (_) {} }
   } finally { window._mhMaxCap = null; out.bubbles = cap; }
   return out;
 }
@@ -61292,7 +61324,7 @@ function mhMaxListenPrefSave() {
 }
 function mhMaxListenPrefLoad() { const c = document.getElementById('settingMaxListen'); if (c) c.checked = mhMaxListenOn() && mhMaxIsPremium(); }
 document.addEventListener('visibilitychange', () => { try { mhMaxListenApply(); } catch (_) {} });
-window.addEventListener('load', () => setTimeout(() => { try { mhMaxPreviewPrefLoad(); mhMaxListenPrefLoad(); mhMaxSpeakPrefLoad(); mhMaxListenApply(); mhAskBoxApply(); } catch (_) {} }, 3000));
+window.addEventListener('load', () => setTimeout(() => { try { mhMaxPreviewPrefLoad(); mhMaxListenPrefLoad(); mhMaxSpeakPrefLoad(); mhMaxMissRender(); mhMaxListenApply(); mhAskBoxApply(); } catch (_) {} }, 3000));
 function mhMaxStopMic() { try { if (_mhMaxRec) _mhMaxRec.stop(); } catch (_) {} _mhMaxRec = null; const b = document.getElementById('mhMaxMic'); if (b) b.style.background = ''; }
 function mhMaxMic() {
   if (_mhMaxRec) { mhMaxStopMic(); return; }
