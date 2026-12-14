@@ -128,3 +128,4 @@ def synth(clip, role, text, path):
 MALE_NARRATOR['weather'] = 'Iapetus'; SWAP.add('weather')
 
 MALE_NARRATOR['drinks'] = 'Charon'; SWAP.add('drinks')
+MALE_NARRATOR['hook_kitchen_loop'] = 'Charon'; SWAP.add('hook_kitchen_loop')   # 14 Dec 2026: the hook video, a male narrator (Pete's rule for new videos)
