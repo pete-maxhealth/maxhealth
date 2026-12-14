@@ -275,3 +275,5 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - 2026-12-14 (22:20): v3.10.1774 pushed (one door step 1: Explain + What moves what go to Ask Max for Premium). PETE: `bash ~/mh_autoupdate.sh`; to see it, Settings > Max button > turn on "Preview Premium Max", then Insights > Statistics > Explain on a tile. NEXT (roadmap one-door-ask-max): Compare "read this comparison", Timing advice, Coach, Ask about this period, Monthly summary; then decide free vs Premium once at the door; then prompt library shared by tiles and Max.
 
 - 2026-12-14 (22:45): v3.10.1775 (AI table sees polyols + carb method note) and v3.10.1776 (Statistics foods-by-carbs ranking follows Net/Total) pushed. PETE: `bash ~/mh_autoupdate.sh`. Next (Max, unprompted): one-door tiles Compare "read this comparison" and Timing advice, then Coach, Ask about this period, Monthly summary.
+
+- 2026-12-14 (22:55): v3.10.1777 pushed (one door step 2: Compare "read this comparison" and Timing advice go to Max for Premium). PETE: `bash ~/mh_autoupdate.sh`. Next: Coach, Ask about this period, Monthly summary.

@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1777
+- **One door, step 2** [roadmap:one-door-ask-max] (Pete 14 Dec). Two more tiles hand their question to Ask Max: **Ask AI to read this comparison** (Compare two periods) and **Timing advice** (When you eat). Premium (or the preview switch): Max answers in its sheet with the comparison figures / meal-timing figures as context, so follow-ups work. Free: unchanged, the answer is written inline. The "note to a clinician" version of Timing advice stays inline for everyone, since it is a letter, not a conversation.
+- 2 new language strings x 8 languages (tools/lang_add_max5.py).
+- Tests: new p720 (free inline, Premium to Max, context carried, clinician note inline; verified to fail on v3.10.1776); p384, p392, p530 pass. Not checked: a real AI answer, a phone. Next: Coach, Ask about this period, Monthly summary. Rollback: revert this release commit.
+
 ## v3.10.1776
 - **Foods ranked by carbs now follow your carb counting method** (Pete 14 Dec: "polyols make life fun"). Statistics > foods ranked by carbs (and the text Explain hands to Max) used to add label carbs per food. In Net mode a food's carbs are now its label carbs minus its own polyols, never below zero, so a sugar-free sweet that is mostly polyols no longer outranks a rice cake. Total mode is unchanged. Per-day carbs statistics, the AI table and the Coach already followed the method (v3.10.1775).
 - Tests: new p719 (Net sum, Total sum, Net average, ranking order, never negative, statistic text; verified to fail on v3.10.1775); neighbours p180, p183, p185, p186, p189, p192, p388, p452, p461, p488, p515, p602, p615, p717 pass. Not checked: real logged polyol data on a phone. Rollback: revert this release commit.
