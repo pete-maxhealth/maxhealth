@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1779
+- **One door, step 3** [roadmap:one-door-ask-max]. A Coach note now has **Talk this through with Max** (Premium, or the preview switch), in the same row and button style as See meal times / See sleep / See fasting. It opens Max with the note's own text as context, so you can ask follow-ups. The Coach itself is unchanged: it still writes a dated, saved note with its Earlier list, because that is a record, not a chat. Free users and the demo sample note do not get the button.
+- 2 new language strings x 8 languages (tools/lang_add_max7.py).
+- Tests: new p722 (button hidden for free and for the sample; uniform with neighbours; opens Max with the note text); p631, p633, p384, p717, p720 pass. Rendered check at 390 px, dark and light. Not checked: a real AI answer, a phone. Remaining one-door tiles: Ask about this period, Monthly summary. Rollback: revert this release commit.
+
 ## v3.10.1778
 - **Max understands the two new tiles by name** (Pete's phone screenshot, 14 Dec: "Ask AI to read this comparison and timing advice" got "I did not catch that"). Saying or typing "read this comparison" / "ask AI to read this comparison" runs the Compare read; "timing advice" / "when should I eat" opens Reports and runs Timing advice. Premium: the answer comes in Max's sheet; free: the sheet closes and the tile's inline answer runs. Phrases for a screen that has no data say so instead of failing.
 - 3 new language strings x 8 languages (tools/lang_add_max6.py). IMPROVEMENT_IDEAS B7 added: live, on-the-fly conversation with Max as a possible Premium feature (not started).
