@@ -7140,7 +7140,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1770'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1771'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -60940,13 +60940,17 @@ function mhMaxRoute(text) {
     { const sh = mhMaxShopRoute(lower, cap, out); if (sh) return out; }
     const lg = /^(?:log|add|i (?:had|ate|have had)|put in|eat|ate)(?: a| an| some| the| my)?(?: \d+(?:\.\d+)?\s*(?:g|ml|x)?)? ?(.+)$/.exec(lower);
     if (lg && lg[1] && !/\b(card|section|screen|tab|settings|trends|reports|history)\b/.test(lg[1])) {
-      let q = lg[1].replace(/^(of|the|my)\s+/, '').trim(), amt = 0;
+      let q = lg[1].replace(/([a-z])(\d)/g, '$1 $2').replace(/^(of|the|my)\s+/, '').trim(), amt = 0;
       const am = /(?:^|\s)(\d+(?:\.\d+)?)\s*(g|gm|grams?|ml|millilitres?|milliliters?)\b/.exec(' ' + q);
       if (am) { amt = parseFloat(am[1]); q = (' ' + q).replace(am[0], ' '); }
       q = q.replace(/\b(for|to|in|into) (today|my day|the day|my log|the log)\b/g, ' ').replace(/\btoday\b/g, ' ').replace(/^(of|the|my)\s+/, '').replace(/\s+/g, ' ').trim();
       const lib = loadLibrary().filter(x => x && x.name && !isMealEntry(x));
       const nm = x => String(x.name).toLowerCase();
-      const find = t => { let h = lib.filter(x => nm(x) === t); if (!h.length) h = lib.filter(x => nm(x).startsWith(t)); if (!h.length) h = lib.filter(x => nm(x).includes(t)); return h; };
+      let find = t => { let h = lib.filter(x => nm(x) === t); if (!h.length) h = lib.filter(x => nm(x).startsWith(t)); if (!h.length) h = lib.filter(x => nm(x).includes(t)); return h; };
+      // v3.10.1771: the same food said in another order or with a shop name ("double cream asda", "stock cubes beef" for "Beef Stock Cubes"): every word you said is in the name, in any order, shop names ignored.
+      const find0 = find, shopsL = (() => { try { return mhShopLoad().shops || []; } catch (_) { return []; } })();
+      find = t => { let h = find0(t); if (h.length) return h; const A = mhStockDupeWords({ name: t }, shopsL); if (!A.length) return h;
+        return lib.filter(x => { const B = mhStockDupeWords({ name: x.name }, shopsL); return A.every(w => B.includes(w)); }); };
       let hits = find(q);
       // a brand said in front ("Asda double cream"): drop leading words until the library has a match, at most two
       for (let w = q.split(' '), k = 0; !hits.length && k < 2 && w.length > 1; k++) { w.shift(); hits = find(w.join(' ')); }
@@ -60993,6 +60997,10 @@ function mhMaxShopPick(i) {
   const o = document.getElementById('mhMaxOut'); if (o) o.innerHTML = '<div class="mh-max-reply" style="font-size:14px;line-height:1.5;color:var(--text);">' + String(msg).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</div>';
 }
 function mhMaxShopRoute(lower, cap, out) {
+  if (/^(?:add|put) (?:it|that|them)(?: on| to the list)? anyway$|^add anyway$|^(?:yes )?add it anyway$/.test(lower) && window._mhMaxDupePending && Date.now() - window._mhMaxDupePending.t < 5 * 60000) {
+    const d = window._mhMaxDupePending; window._mhMaxDupePending = null; out.handled = true; window._mhMaxLastItem = { name: d.name, t: Date.now() };
+    cap.push({ text: mhMaxShopAdd(d.name, d.qty, d.shop), type: 'system' }); return true;
+  }
   const ad = /^(?:add|put)\s+(?:(\d{1,2})\s*(?:x\s*)?)?(.+?)\s+(?:to|on|onto)\s+(?:my |the )?(?:(?!shopping\b)(.+?)\s+)?(?:shopping\s*)?list$/.exec(lower);
   const rm = !ad && /^(?:remove|take|delete)\s+(.+?)\s+(?:from|off|off of)\s+(?:my |the )?(?:(?!shopping\b)(.+?)\s+)?(?:shopping\s*)?list$/.exec(lower);
   if (!ad && !rm) return false;
@@ -61011,6 +61019,10 @@ function mhMaxShopRoute(lower, cap, out) {
       shop = hit;
     }
     const nice = name.charAt(0).toUpperCase() + name.slice(1), qty = ad[1] ? parseInt(ad[1]) : 0;
+    // v3.10.1771 (Pete 14 Dec): the same duplicate check as typing in the shopping list ("Stock cubes beef" when you already hold "Beef Stock Cubes", even filtered away): stop and say what you already hold, add only if told to.
+    { let dup = []; try { dup = mhAddNeedsAsk(nice); } catch (_) {}
+      if (dup.length) { window._mhMaxDupePending = { name: nice, qty, shop, t: Date.now() };
+        cap.push({ text: mhLangF('You already hold {0} ({1}). Say "add it anyway" to add {2} as well, or leave it.', dup[0].name, dup[0].where, nice), type: 'system' }); return true; } }
     if (!shop) {
       const sold = mhShopLibShops(mhShopKey(nice)).filter(x => open.some(o => same(o, x)));
       if (sold.length > 1) {
