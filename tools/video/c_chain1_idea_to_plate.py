@@ -26,7 +26,8 @@ def s1(h):
     h.tap('#mhWeekAdd', 1.5)
 def s2(h):
     h.tap('#maintab-log', 0.8); h.tap('#logtab-shop', 0.8); h.tap("button:has-text('Shopping list')", 0.8)
-    h.tap('button:has-text("From my plan")', 2.0)
+    if h.page.locator('button:has-text("From my plan")').count(): h.tap('button:has-text("From my plan")', 2.0)   # since v3.10.1675 adding the week already puts its missing ingredients on the list, so the button is gone
+    else: h.wait(2.5)
 def s3(h):
     h.page.evaluate(SEED)   # four foods on the list are counted in My cupboards, as a receipt import would have done
     h.tap('text=▸ Why are these on my list?', 3.0)

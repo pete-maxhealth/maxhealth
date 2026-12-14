@@ -22,7 +22,7 @@ HOOK_DESCRIPTION = ("Most calorie apps ignore what is in your kitchen. This one 
                     "Which would help you most: a shopping list built from your plan, or cupboard stock that ticks down as you log? Tell me in the comments.\n\nSample data shown. Not medical advice.")
 def s0(h): h.page.evaluate("document.getElementById('mhPlanBlock').scrollIntoView({behavior:'smooth',block:'center'})"); h.wait(4.0)   # the pain point is spoken over the Today screen
 def s1(h): ns['s0'](h); ns['s1'](h)
-def s2(h): ns['s2'](h)
+def s2(h): ns['s2'](h); h.page.evaluate(ns['SEED'])   # four foods on the list are already counted in My cupboards, as a receipt import would have done
 def s3(h): ns['s4'](h)
 def s4(h): ns['s5'](h)
 def s5(h): ns['s6'](h); ns['s7'](h)
