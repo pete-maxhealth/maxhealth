@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1772
+- "I could not find that in your library" is no longer a dead end: Max now shows **Add <food> as a new food**, which opens the same Add to library box Log uses, name filled in, with the same routes first (Search online, Try AI, Scan barcode, Read a label; typing the values is the last resort below). Found by Pete's joke about a purple elephant (14 Dec).
+- Translations for the new Max strings in all 8 languages (tools/lang_add_max2.py): the Premium Ask anything block and its ? text, the duplicate warning, the new-food button.
+- Test p715 extended; p680, p714, p715 pass. Rendered at 390 px (button and the opened box). Not checked: a real phone, and the label/barcode routes with a real camera. Rollback: revert this release commit.
+
 ## v3.10.1771
 - Max treats the same food in another word order as the same food (Pete 14 Dec: the beef stock cubes case in the duplicate-check video, "is this not the same circumstances?"). It was: typing "Stock cubes beef" in the shopping list stopped and asked because "Beef Stock Cubes" was held (even in Filtered), but saying "add stock cubes beef to my shopping list" to Max just added a second copy. Now Max runs the same check: it says what you already hold and where, and adds only when you say "add it anyway". The exact name is never questioned.
 - Logging by voice finds a library food by the words you said in any order, ignoring shop names and numbers stuck to a word: "log stock cubes beef", "add double cream asda150 grams" (the phone's own words from your screenshot) now reach the amount screen instead of "I could not find that in your library".
