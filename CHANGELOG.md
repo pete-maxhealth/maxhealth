@@ -2,9 +2,13 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1776
+- **Foods ranked by carbs now follow your carb counting method** (Pete 14 Dec: "polyols make life fun"). Statistics > foods ranked by carbs (and the text Explain hands to Max) used to add label carbs per food. In Net mode a food's carbs are now its label carbs minus its own polyols, never below zero, so a sugar-free sweet that is mostly polyols no longer outranks a rice cake. Total mode is unchanged. Per-day carbs statistics, the AI table and the Coach already followed the method (v3.10.1775).
+- Tests: new p719 (Net sum, Total sum, Net average, ranking order, never negative, statistic text; verified to fail on v3.10.1775); neighbours p180, p183, p185, p186, p189, p192, p388, p452, p461, p488, p515, p602, p615, p717 pass. Not checked: real logged polyol data on a phone. Rollback: revert this release commit.
+
 ## v3.10.1775
 - **The AI now sees polyols** (Pete 14 Dec: "has it accounted for polyols?"). It had not: the data table behind Ask AI, Max (Premium conversation, so also the new Explain hand-off) and the Coach always sent carbs as the label total, with no polyols column and no note of your carb counting method. In Net mode (total minus polyols, which is what the app counts against your carb target) a day of 50 g carbs with 20 g polyols showed the app 30 g but the AI 50 g, so it could call you over target when you were not. Now `carbs_g` follows your method, there is a `polyols_g` column, and a one-line note says whether Net or Total is in use. A day with no polyols recorded keeps its total with an empty polyols cell; a day with no carbs stays empty.
-- Not changed (open, in BACKLOG.md): the Statistics ranking of foods by carbs still adds label carbs per food, so in Net mode a food that is mostly polyols ranks higher than it counts. Per-day carbs statistics already followed the method.
+- The Statistics foods-by-carbs ranking was fixed in v3.10.1776.
 - Tests: new p718 (Net, Total, no-polyols day, no-carbs day, Coach prompt, Max prompt; verified to fail on v3.10.1774); p702, p708, p631, p633, p689, p192, p717, p235, p682, p384, p524, p531, p315, p716 pass. Not checked: what a real AI says with the new note. Rollback: revert this release commit.
 
 ## v3.10.1774
