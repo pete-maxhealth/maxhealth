@@ -277,3 +277,5 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - 2026-12-14 (22:45): v3.10.1775 (AI table sees polyols + carb method note) and v3.10.1776 (Statistics foods-by-carbs ranking follows Net/Total) pushed. PETE: `bash ~/mh_autoupdate.sh`. Next (Max, unprompted): one-door tiles Compare "read this comparison" and Timing advice, then Coach, Ask about this period, Monthly summary.
 
 - 2026-12-14 (22:55): v3.10.1777 pushed (one door step 2: Compare "read this comparison" and Timing advice go to Max for Premium). PETE: `bash ~/mh_autoupdate.sh`. Next: Coach, Ask about this period, Monthly summary.
+
+- 2026-12-14 (23:25): v3.10.1778 pushed (Max understands "read this comparison" and "timing advice"; from Pete's screenshot). PETE: `bash ~/mh_autoupdate.sh`. New idea logged: IMPROVEMENT_IDEAS B7 live conversation with Max (stages 1-2 free to build, stage 3 Gemini Live is a cost decision). Next: Coach, Ask about this period, Monthly summary tiles; then B7 stages 1-2.

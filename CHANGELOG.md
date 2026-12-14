@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1778
+- **Max understands the two new tiles by name** (Pete's phone screenshot, 14 Dec: "Ask AI to read this comparison and timing advice" got "I did not catch that"). Saying or typing "read this comparison" / "ask AI to read this comparison" runs the Compare read; "timing advice" / "when should I eat" opens Reports and runs Timing advice. Premium: the answer comes in Max's sheet; free: the sheet closes and the tile's inline answer runs. Phrases for a screen that has no data say so instead of failing.
+- 3 new language strings x 8 languages (tools/lang_add_max6.py). IMPROVEMENT_IDEAS B7 added: live, on-the-fly conversation with Max as a possible Premium feature (not started).
+- Tests: new p721 (verified to fail on v3.10.1777); the whole Max suite passes except p370 (known flake, passes alone). Not checked: voice, a phone, a real AI answer. Rollback: revert this release commit.
+
 ## v3.10.1777
 - **One door, step 2** [roadmap:one-door-ask-max] (Pete 14 Dec). Two more tiles hand their question to Ask Max: **Ask AI to read this comparison** (Compare two periods) and **Timing advice** (When you eat). Premium (or the preview switch): Max answers in its sheet with the comparison figures / meal-timing figures as context, so follow-ups work. Free: unchanged, the answer is written inline. The "note to a clinician" version of Timing advice stays inline for everyone, since it is a letter, not a conversation.
 - 2 new language strings x 8 languages (tools/lang_add_max5.py).

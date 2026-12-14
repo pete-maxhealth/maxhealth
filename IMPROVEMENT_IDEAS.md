@@ -18,6 +18,7 @@ Pete: Ask AI, Ask Max, Saved Prompts (Log), Statistics library and Reports query
 - B4. DONE v3.10.1770: labelled Premium "Ask anything" block with ? (instructions and examples).
 - B5. DONE in v3.10.1773 (nightly note Max section still to do): "Max missed this" local, opt-in list of phrases answered with "I did not catch that"; exported into tests/voice/heard_cases.json; nightly note gets a Max section (pass rate, new failures, newly working).
 - B6. Phone checks still needed: Hey Max wake words, spoken answers (Gemini voice), latency, Try buttons.
+- B7. **Live conversation with Max, "like talking to a person"** (Pete 14 Dec: "if this app takes off, it could be a premium feature"). Today is walkie-talkie: one sentence per mic press, Max waits for the whole AI answer, you cannot interrupt. Three stages: (1) stream the AI reply and speak it sentence by sentence (needs worker streaming; no extra cost); (2) conversation mode: mic stays open between turns, speaking over Max stops it, "thanks" or silence ends it (includes the stop-speaking button); (3) Gemini Live (continuous speech in and out, per-minute Google billing, new worker route, Premium only). Stages 1-2 first; stage 3 is a cost decision for Pete and only worth it if Premium takes off. NOT started.
 
 ## C. Layout and navigation
 - C1. Video link under every (?): only tiles with a tour entry have one today. Audit which tiles have a clip. NOT started.
