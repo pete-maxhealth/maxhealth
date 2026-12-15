@@ -7156,7 +7156,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1804'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1805'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -20798,7 +20798,17 @@ function _spAdapt(list) {
   if (isKetogenicCondition()) return list;
   return (list || []).map(p => (p && p.name === 'Ketosis check') ? Object.assign({}, p, { name: 'Carb check', text: 'Did I go over my carb ceiling on any recent days? Weigh each overage against my TDEE, what I ate, and any exercise that day.' }) : p);
 }
-function loadSavedPrompts() {
+// v3.10.1805, one list of saved questions (Pete, 15 Dec: "One list I reckon"): a range or tag query left in mh_saved_queries (saved on an older version, in a restored backup, or seeded by a demo) moves into Saved prompts as a Max question the first time anything reads the prompts. Treatment queries stay in mh_saved_queries (they run in Treatment sessions).
+function mhQMigrate() {
+  let old; try { old = JSON.parse(localStorage.getItem('mh_saved_queries') || '[]') || []; } catch (_) { return; }
+  const mv = old.filter(q => q && q.type !== 'treatment' && q.metric && QUERY_COLS[q.metric]); if (!mv.length) return;
+  const prompts = loadSavedPromptsRaw(); let id = prompts.length ? Math.max(...prompts.map(x => x.id || 0)) : 0;
+  mv.forEach(q => { const spec = mhSavedQueryToSpec(q), text = mhMaxQSentence(spec); if (prompts.some(x => x.q && x.text === text && x.name === (q.name || text))) return; prompts.push({ id: ++id, name: q.name || text, text, scope: 'both', q: spec, used: 0 }); });
+  localStorage.setItem('mh_saved_prompts', JSON.stringify(prompts));
+  localStorage.setItem('mh_saved_queries', JSON.stringify(old.filter(q => !mv.includes(q))));
+}
+function loadSavedPrompts() { try { mhQMigrate(); } catch (_) {} return loadSavedPromptsRaw(); }
+function loadSavedPromptsRaw() {
   const raw = localStorage.getItem('mh_saved_prompts');
   if (raw === null) {
     // First-ever load - seed with the previous hardcoded pills (still
@@ -54680,42 +54690,32 @@ function getColValue(row, col) {
 function renderSavedQueries() {
   const el = document.getElementById('rpt-saved-queries');
   if (!el) return;
-  const saved = JSON.parse(localStorage.getItem('mh_saved_queries') || '[]');
-  if (!saved.length) { el.innerHTML = ''; return; }
-
-  const rangeLabel = r => r===0?'All time':r===-1?'Custom':r+' days';
-  const opLabels = { gt:'above', lt:'below', eq:'=', between:'between', missing:'missing', has:'has data' };
-
-  el.innerHTML = `
-    <div style="font-family:'Syne',sans-serif;font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;margin-top:4px;">Saved Queries</div>
-    ${saved.map((q,i) => {
-      let metaLine;
-      if (q.type === 'treatment') {
-        // Backward-compatible with queries saved before multi-select existed
-        // (old shape had a single treatmentId/metricKey, not arrays) - a
-        // query saved under either older system should still load and
-        // display correctly, not silently break just because the picker
-        // changed underneath it twice now.
-        const ids = q.treatmentIds || (q.treatmentId ? [q.treatmentId] : []);
-        const mKeys = q.metricKeys || (q.metricKey ? [q.metricKey] : []);
-        const tName = ids.map(id => loadTreatmentDefs().find(t => t.id === id)?.name || '(treatment removed)').join(', ') || '(treatment removed)';
-        const mName = mKeys.map(k => getDrillConfig(k)?.title || k).join(', ') || '(no metric)';
-        metaLine = `${tName} vs ${mName} · ±${q.windowDays || 1}d`;
-      } else {
-        const meta = QUERY_COLS[q.metric] || {};
-        const valStr = q.op === 'between' ? `${q.val1}–${q.val2}` : q.op === 'missing' || q.op === 'has' ? '' : q.val1;
-        metaLine = `${meta.label||q.metric} ${opLabels[q.op]||q.op} ${valStr}${meta.unit?' '+meta.unit:''} · ${rangeLabel(q.range)}`;
-      }
-      return `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);">
+  const qs = loadSavedPrompts().filter(p => p.q);           // one list: the Max questions in Saved prompts
+  const rq = mhRangeQueries();
+  let treat = []; try { treat = (JSON.parse(localStorage.getItem('mh_saved_queries') || '[]') || []).map((q, i) => [q, i]).filter(x => x[0] && x[0].type === 'treatment'); } catch (_) {}
+  if (!qs.length && !treat.length) { el.innerHTML = ''; return; }
+  const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const row = (name, meta, runJs, chartJs, delJs) => `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);">
         <div style="flex:1 1 110px;min-width:0;overflow:hidden;">
-          <div style="font-size:13px;font-weight:600;color:var(--accent);margin-bottom:2px;">${q.name || 'Unnamed query'}</div>
-          <div style="font-size:10px;color:var(--text3);">${metaLine}</div>
+          <div style="font-size:13px;font-weight:600;color:var(--accent);margin-bottom:2px;">${esc(name || 'Unnamed query')}</div>
+          <div style="font-size:10px;color:var(--text3);">${esc(meta)}</div>
         </div>
-        <button class="run-btn" style="font-size:11px;padding:6px 14px;width:auto;flex-shrink:0;" onclick="loadSavedQuery(${i})">Run</button>
-        ${q.type === 'treatment' ? '' : `<button class="btn-neutral" style="font-size:11px;padding:6px 12px;width:auto;flex-shrink:0;border-radius:8px;" onclick="mhStatFromQuery(${i})" title="Chart the days this query matches on the Statistics screen">📊 Chart</button>`}
-        <span style="cursor:pointer;padding:4px 8px;flex-shrink:0;font-size:14px;line-height:1;" onclick="deleteSavedQuery(${i})" title="Delete query">🗑</span>
+        <button class="run-btn" style="font-size:11px;padding:6px 14px;width:auto;flex-shrink:0;" onclick="${runJs}">Run</button>
+        ${chartJs ? `<button class="btn-neutral" style="font-size:11px;padding:6px 12px;width:auto;flex-shrink:0;border-radius:8px;" onclick="${chartJs}" title="Chart the days this question picks out, in Statistics">📊 Chart</button>` : ''}
+        <span style="cursor:pointer;padding:4px 8px;flex-shrink:0;font-size:14px;line-height:1;" onclick="${delJs}" title="Delete query">🗑</span>
       </div>`;
-    }).join('')}`;
+  el.innerHTML = `<div style="font-family:'Syne',sans-serif;font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;margin-top:4px;">Saved Queries</div>`
+    + qs.map(p => { const ci = rq.findIndex(r => r._id === p.id); return row(p.name, p.text, `runSavedPromptTrackedById(${p.id})`, ci >= 0 ? `mhStatFromQuery(${ci})` : '', `mhQDelete(${p.id})`); }).join('')
+    + treat.map(([q, i]) => {
+      const ids = q.treatmentIds || (q.treatmentId ? [q.treatmentId] : []), mKeys = q.metricKeys || (q.metricKey ? [q.metricKey] : []);
+      const tName = ids.map(id => loadTreatmentDefs().find(t => t.id === id)?.name || '(treatment removed)').join(', ') || '(treatment removed)';
+      const mName = mKeys.map(k => getDrillConfig(k)?.title || k).join(', ') || '(no metric)';
+      return row(q.name, `${tName} vs ${mName} · ±${q.windowDays || 1}d`, `loadSavedQuery(${i})`, '', `deleteSavedQuery(${i})`);
+    }).join('');
+}
+function mhQDelete(id) {
+  const p = loadSavedPrompts().find(x => x.id === id); if (!p) return;
+  appConfirm(`Delete saved query "${p.name || 'Unnamed query'}"?`, () => { saveSavedPrompts(loadSavedPrompts().filter(x => x.id !== id)); renderSavedQueries(); try { refreshAllSavedPromptPillRows(); } catch (_) {} showToast('Saved query deleted ✓'); }, null, true);
 }
 
 // An old saved range query (metric / op / val1 / val2 / range) as a Build a question spec: count the days where the metric passes the test, listed by date. A tag query becomes "tagged <name>". A custom date range was not stored with the query, so it runs over all days.
@@ -62981,7 +62981,11 @@ function mhStatAggregate(vals, agg) {
 // The query is copied into the statistic when picked, so the chart keeps working if the saved query is later renamed or deleted.
 const MH_ST_QOPS = { gt: 'above', lt: 'below', eq: 'equal to', between: 'between', missing: 'missing', has: 'with data' };
 const MH_ST_QMAP = { kcal: 'kcal', protein: 'protein', carbs: 'carbs', fat: 'fat', steps: 'steps', sleep_duration: 'sleep', sleep_deep: 'deep', sleep_rem: 'rem', sleep_light: 'light', sleep_wake: 'wake', sleep_efficiency: 'sleepeff', sleep_hr_avg: 'sleephr', hrv: 'hrv', weight: 'weight' };
-function mhStatQueryList() { try { return (JSON.parse(localStorage.getItem('mh_saved_queries') || '[]') || []).filter(q => q && q.type !== 'treatment' && q.metric && QUERY_COLS[q.metric]); } catch (_) { return []; } }
+// Max questions that have a WHERE test, as the old query shape Statistics understands (metric / op / val1 / val2 / range).
+function mhRangeQueries() {
+  try { return loadSavedPrompts().filter(p => p.q && p.q.wcol && QUERY_COLS[p.q.wcol] && ['gt', 'lt', 'eq', 'between', 'has', 'missing'].includes(p.q.wop)).map(p => ({ name: p.name, metric: p.q.wcol, op: p.q.wop, val1: p.q.wval, val2: p.q.wval2, range: p.q.days, _id: p.id })); } catch (_) { return []; }
+}
+function mhStatQueryList() { return mhRangeQueries(); }
 function mhStatFilterFromQuery(q) { return { name: q.name || 'Unnamed query', metric: q.metric, op: q.op || 'gt', val1: q.val1 == null ? '' : String(q.val1), val2: q.val2 == null ? '' : String(q.val2) }; }
 function mhStatFilterText(f) {
   const m = QUERY_COLS[f.metric] || { label: f.metric, unit: '' };
@@ -63008,8 +63012,8 @@ function mhStatQueryMatch(f, d) {
 }
 // From a Reports saved query: open a new statistic already set to chart it (the matching days, newest 20, as bars)
 function mhStatFromQuery(i) {
-  let q = null; try { q = (JSON.parse(localStorage.getItem('mh_saved_queries') || '[]') || [])[i]; } catch (_) {}
-  if (!q || q.type === 'treatment' || !QUERY_COLS[q.metric]) { showToast('This kind of query cannot be charted'); return; }
+  const q = mhRangeQueries()[i];
+  if (!q || !QUERY_COLS[q.metric]) { showToast('This kind of query cannot be charted'); return; }
   const period = [7, 30, 90, 365, 0].includes(q.range) ? q.range : (q.range === 60 ? 90 : 90);
   const def = { subject: 'days', measure: MH_ST_QMAP[q.metric] || 'kcal', agg: 'sum', order: 'time', top: 20, period, output: 'bars', name: q.name || '', filter: mhStatFilterFromQuery(q) };
   switchTab('insights'); switchSubTab('insights', 'stats'); mhStatsOpen(); mhStatOpenBuilder(def);
