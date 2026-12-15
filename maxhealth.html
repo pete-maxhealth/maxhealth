@@ -7156,7 +7156,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1811'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1812'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -13523,7 +13523,7 @@ function _hexToRgbArr(hex) {
 // that could drift from it). Returns null (not a thrown error) if the
 // jsPDF CDN library failed to load, so the caller can fall back to
 // CSV/text-only exactly as the report worked before this existed.
-function buildProfileReportPDF(profile, treatment, headerLine, csvRows, anySkippedUnsupported, summaryLines) {
+function buildProfileReportPDF(profile, treatment, headerLine, csvRows, anySkippedUnsupported, summaryLines, qSecs) {
   if (!window.jspdf || !window.jspdf.jsPDF) return null;
   try {
     const { jsPDF } = window.jspdf;
@@ -13563,7 +13563,7 @@ function buildProfileReportPDF(profile, treatment, headerLine, csvRows, anySkipp
 
     let tableY = 54;
     if (summaryLines && summaryLines.length) { doc.setFontSize(10); doc.setTextColor(17, 17, 17); const wrapped = doc.splitTextToSize(summaryLines.join('\n'), pageWidth - 28); doc.text(wrapped, 14, tableY); tableY += wrapped.length * 5 + 4; }
-    doc.autoTable({
+    if (csvRows.length > 1) doc.autoTable({
       startY: tableY,
       head: [csvRows[0]],
       body: csvRows.slice(1),
@@ -13571,6 +13571,10 @@ function buildProfileReportPDF(profile, treatment, headerLine, csvRows, anySkipp
       headStyles: { fillColor: [ar, ag, ab], textColor: [255, 255, 255], fontStyle: 'bold' },
       styles: { fontSize: 9, cellPadding: 3 },
     });
+    if (qSecs && qSecs.length) {
+      const qy = (doc.lastAutoTable && csvRows.length > 1 ? doc.lastAutoTable.finalY + 10 : tableY);
+      doc.autoTable({ startY: qy, head: [['Question', 'Result', 'Group', 'Value']], body: qSecs.flatMap(x => [[x.sentence, x.result, '', '']].concat(x.rows.map(r => ['', '', r[0], r[1]]))), theme: 'grid', headStyles: { fillColor: [ar, ag, ab], textColor: [255, 255, 255], fontStyle: 'bold' }, styles: { fontSize: 9, cellPadding: 3 } });
+    }
 
     let finalY = (doc.lastAutoTable && doc.lastAutoTable.finalY) || 54;
     if (anySkippedUnsupported) {
@@ -35483,7 +35487,7 @@ function renderReportProfileList() {
       <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
         <div>
           <div style="font-size:14px;font-weight:700;color:var(--text);">${p.name}</div>
-          <div style="font-size:11px;color:var(--text3);">${p.orgName ? `For ${p.orgName} · ` : ''}${treatment ? treatment.name : 'No treatment selected'}</div>
+          <div style="font-size:11px;color:var(--text3);">${p.orgName ? `For ${p.orgName} · ` : ''}${treatment ? treatment.name : ((p.questions || []).length ? '' : 'No treatment selected')}${(p.questions || []).length ? `${treatment ? ' · ' : ''}${(p.questions || []).length} ${mhLangT((p.questions || []).length === 1 ? 'question' : 'questions')}` : ''}</div>
         </div>
       </div>
       <div style="font-size:11px;color:var(--text3);margin-bottom:8px;">${scheduleText} · ${lastSentText}</div>
@@ -35584,6 +35588,51 @@ function reportWizardToggleMetric(key) {
   renderReportWizardStep();
 }
 
+// v3.10.1812 (Pete 15 Dec: "re saved reports"): a saved report can carry questions from Build a question. Each one is worked out from your own days when the report is made and added as a section (text, PDF and CSV). A report with questions and no treatment is fine.
+function mhReportQuestionList() { try { return loadSavedPrompts().filter(p => p.q); } catch (_) { return []; } }
+function mhReportQuestionsBlock(d) {
+  const qs = mhReportQuestionList(), esc = x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const on = new Set(d.questions || []);
+  const chips = qs.length ? qs.map(p => `<div data-qid="${p.id}" onclick="reportWizardToggleQuestion(${p.id})" style="padding:6px 12px;border-radius:16px;cursor:pointer;font-size:12px;margin:0 6px 6px 0;display:inline-block;border:1px solid ${on.has(p.id) ? 'var(--accent)' : 'var(--border)'};background:${on.has(p.id) ? 'var(--accent-dim)' : 'transparent'};color:${on.has(p.id) ? 'var(--accent)' : 'var(--text2)'};">${on.has(p.id) ? '✓ ' : ''}${esc(p.name)}</div>`).join('')
+    : `<div style="font-size:12px;color:var(--text3);">${esc(mhLangT('No saved questions yet. Build one in Max, then add it here.'))}</div>`;
+  return `<div id="rwQuestions" style="margin-bottom:14px;"><div style="font-size:11px;color:var(--text3);font-weight:700;margin-bottom:6px;">${esc(mhLangT('QUESTIONS IN THIS REPORT'))}</div><div style="font-size:11px;color:var(--text3);margin-bottom:8px;line-height:1.5;">${esc(mhLangT('Each ticked question is worked out from your own days when the report is made.'))}</div>${chips}</div>`;
+}
+function reportWizardToggleQuestion(id) {
+  const d = window._reportWizardDraft; if (!d) return; d.questions = d.questions || [];
+  const i = d.questions.indexOf(id); if (i >= 0) d.questions.splice(i, 1); else d.questions.push(id);
+  renderReportWizardStep();
+}
+// The sections a report carries for its questions: [{name, sentence, result, rows:[[label, value]]}]. Same engine as the builder, so the numbers match what Max shows.
+function mhProfileQuestions(profile) {
+  const ids = (profile && profile.questions) || [], all = mhReportQuestionList(), out = [];
+  ids.forEach(id => {
+    const p = all.find(x => x.id === id); if (!p) return;
+    const q = p.q, r = mhMaxQRun(q), unit = (QUERY_COLS[q.col] || {}).unit || '', fmt = v => String(Math.round(v * 10) / 10);
+    const sentence = mhMaxQSentence(q);
+    if (r.err || !r.pts || !r.pts.length || !r.groups.length) { out.push({ name: p.name, sentence, result: mhLangT('No days matched.'), rows: [] }); return; }
+    const result = q.agg === 'count' ? fmt(r.val) + ' ' + mhLangT('days') : fmt(r.val) + (unit ? ' ' + unit : '');
+    const list = r.groups.slice().sort((a, b) => q.sort === 'date' ? a.t - b.t : q.sort === 'low' ? a.v - b.v : b.v - a.v).slice(0, Math.min(q.top || 10, 12));
+    out.push({ name: p.name, sentence, result: result + ' (' + r.pts.length + ' ' + mhLangT('of') + ' ' + r.inRange + ' ' + mhLangT('days') + ')', rows: q.group && q.group !== 'day' || q.as !== 'number' ? list.map(g => [g.label, fmt(g.v) + (q.agg === 'count' || !unit ? '' : ' ' + unit)]) : [] });
+  });
+  return out;
+}
+// Max builder: put the question you are looking at into a saved report (saved to your prompts first if it is not there yet).
+function mhMaxQToReport(pid) {
+  const q = mhMaxQRead(), text = mhMaxQSentence(q), prompts = loadSavedPrompts(); let p = prompts.find(x => x.q && x.text === text);
+  if (!p) { const nextId = prompts.length ? Math.max(...prompts.map(x => x.id)) + 1 : 1; p = { id: nextId, name: text, text, scope: 'both', q, used: 0 }; prompts.push(p); saveSavedPrompts(prompts); try { refreshAllSavedPromptPillRows(); } catch (_) {} }
+  const profs = loadReportProfiles(), res = document.getElementById('mhMaxQRes');
+  if (pid) {
+    const pr = profs.find(x => x.id === pid); if (!pr) return;
+    pr.questions = pr.questions || []; if (!pr.questions.includes(p.id)) pr.questions.push(p.id);
+    saveReportProfiles(profs); showToast(mhLangF('Added to {0} ✓', pr.name)); try { renderReportProfileList(); } catch (_) {} return;
+  }
+  if (!profs.length) {
+    profs.push({ id: 'rptprof_' + Date.now(), name: mhLangT('My report'), orgName: localStorage.getItem('mh_org_name') || '', orgColor: REPORT_WIZARD_COLORS[0], treatmentId: null, metrics: [], includeSymptoms: false, symptomIds: [], includeSummary: false, schedule: { frequency: 'none', dayOfWeek: 0 }, lastSent: null, questions: [p.id] });
+    saveReportProfiles(profs); showToast(mhLangF('Added to {0} ✓', mhLangT('My report'))); try { renderReportProfileList(); } catch (_) {} return;
+  }
+  if (profs.length === 1) return mhMaxQToReport(profs[0].id);
+  if (res) res.innerHTML = '<div style="font-size:12px;color:var(--text3);margin-bottom:6px;">' + mhLangT('Add to which report?') + '</div>' + profs.map(x => '<button type="button" class="copy-btn" style="width:100%;margin-bottom:6px;" onclick="mhMaxQToReport(\'' + x.id + '\')">' + String(x.name).replace(/</g, '&lt;') + '</button>').join('');
+}
 function reportWizardToggleSymptom(id) {
   const d = window._reportWizardDraft;
   const i = d.symptomIds.indexOf(id);
@@ -35683,6 +35732,7 @@ function renderReportWizardStep() {
         ${[[false,'No'],[true,'Yes']].map(([v,l]) => `<div onclick="window._reportWizardDraft.includeSummary=${v};renderReportWizardStep();" style="padding:8px 14px;border-radius:20px;cursor:pointer;font-size:13px;border:1px solid ${!!d.includeSummary === v ? 'var(--accent)' : 'var(--border)'};background:${!!d.includeSummary === v ? 'var(--accent-dim)' : 'var(--surface2)'};color:${!!d.includeSummary === v ? 'var(--accent)' : 'var(--text2)'};">${l}</div>`).join('')}
       </div>
       <div style="font-size:11px;color:var(--text3);margin-bottom:14px;line-height:1.5;">Yes adds a short plain summary of your logged days for the period (averages only, nothing estimated, no advice).</div>
+      ${mhReportQuestionsBlock(d)}
       <div style="font-size:11px;color:var(--text3);padding:10px;background:var(--surface2);border-radius:8px;">This only ever reminds you — nothing is sent automatically. You review and send it yourself each time.</div>`;
   }
 
@@ -35760,10 +35810,11 @@ function mhProfileSummaryLines(profile) {
 async function generateProfileReport(id) {
   const profile = loadReportProfiles().find(p => p.id === id);
   if (!profile) { showToast('Report profile not found'); return; }
-  if (!profile.treatmentId) { showToast('This profile has no treatment selected — edit it first'); return; }
-  const treatment0 = mhAnchorById(profile.treatmentId);
-  if (!treatment0) { showToast('The treatment or tag this profile refers to no longer exists'); return; }
-  const treatment = Object.assign({}, treatment0, { name: mhAnchorLabel(treatment0) });
+  const qSecs = mhProfileQuestions(profile);   // v3.10.1812: questions from Build a question carried by this report
+  if (!profile.treatmentId && !qSecs.length) { showToast('This profile has no treatment selected — edit it first'); return; }
+  const treatment0 = profile.treatmentId ? mhAnchorById(profile.treatmentId) : null;
+  if (profile.treatmentId && !treatment0) { showToast('The treatment or tag this profile refers to no longer exists'); return; }
+  const treatment = treatment0 ? Object.assign({}, treatment0, { name: mhAnchorLabel(treatment0) }) : { name: profile.name };
 
   const allMetrics = getAllOverlayableMetrics();
   const symptomDefs = loadSymptomDefs();
@@ -35779,7 +35830,7 @@ async function generateProfileReport(id) {
       }
     });
   }
-  if (!reportMetrics.length) { showToast('This profile has no metrics selected — edit it first'); return; }
+  if (!reportMetrics.length && !qSecs.length) { showToast('This profile has no metrics selected — edit it first'); return; }
 
   const windowDays = 1;
   const avg = arr => arr.length ? Math.round((arr.reduce((s,v)=>s+v,0) / arr.length) * 100) / 100 : null;
@@ -35787,7 +35838,7 @@ async function generateProfileReport(id) {
   const csvRows = [['Metric', 'Before (avg)', 'Day-of (avg)', 'After (avg)', 'Unit', 'Session days']];
   let anySkippedUnsupported = false;
 
-  reportMetrics.forEach(m => {
+  (profile.treatmentId ? reportMetrics : []).forEach(m => {
     const stats = computeReportMetricStats(profile.treatmentId, m, windowDays);
     if (stats.unsupported) { anySkippedUnsupported = true; return; }
     if (stats.insufficientData) {
@@ -35801,18 +35852,20 @@ async function generateProfileReport(id) {
 
   const dateStamp = todayStr().replace(/\//g,'-');
   const title = profile.orgName ? `${profile.orgName} — ${profile.name}` : profile.name;
-  const headerLine = profile.orgName ? `Report for ${profile.orgName} — ${treatment.name}` : `${treatment.name} progress report`;
+  const headerLine = !profile.treatmentId ? (profile.orgName ? `Report for ${profile.orgName} — ${profile.name}` : profile.name) : profile.orgName ? `Report for ${profile.orgName} — ${treatment.name}` : `${treatment.name} progress report`;
   const summaryLines = profile.includeSummary ? mhProfileSummaryLines(profile) : null;
   const bodyParts = [
     headerLine,
     `Generated ${new Date().toLocaleDateString('en-GB')} via MaxedHealth`,
     '',
     ...(summaryLines ? [...summaryLines, ''] : []),
-    'Before / during / after each session:',
-    ...lines,
+    ...(profile.treatmentId ? ['Before / during / after each session:', ...lines] : []),
+    ...(qSecs.length ? ['', mhLangT('Questions about your days:'), ...qSecs.flatMap(x => ['• ' + x.sentence + ' → ' + x.result, ...x.rows.map(r => '    ' + r[0] + ': ' + r[1])])] : []),
   ];
   if (anySkippedUnsupported) bodyParts.push('', '(One or more selected metrics — comparing against another treatment — isn\'t supported in this report yet and was left out.)');
   const fullText = bodyParts.join('\n');
+  const metricRows = csvRows.slice();
+  if (qSecs.length) { if (profile.treatmentId) csvRows.push([]); else csvRows.length = 0; csvRows.push(['Question', 'Result', 'Group', 'Value']); qSecs.forEach(x => { csvRows.push([x.sentence, x.result, '', '']); x.rows.forEach(r => csvRows.push(['', '', r[0], r[1]])); }); }
   const csvText = csvRows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
   const csvBlob = new Blob([csvText], { type: 'text/csv' });
   const csvFile = new File([csvBlob], `${(profile.orgName||'maxedhealth').toLowerCase().replace(/\s+/g,'-')}-report-${dateStamp}.csv`, { type: 'text/csv' });
@@ -35821,7 +35874,7 @@ async function generateProfileReport(id) {
   // CSV above. Returns null (not thrown) if the jsPDF CDN library failed
   // to load, so this degrades to CSV/text-only exactly as before rather
   // than breaking report generation entirely.
-  const pdfBlob = buildProfileReportPDF(profile, treatment, headerLine, csvRows, anySkippedUnsupported, summaryLines);
+  const pdfBlob = buildProfileReportPDF(profile, treatment, headerLine, profile.treatmentId ? metricRows : [['Metric']], anySkippedUnsupported, summaryLines, qSecs);
   const pdfFile = pdfBlob ? new File([pdfBlob], `${(profile.orgName||'maxedhealth').toLowerCase().replace(/\s+/g,'-')}-report-${dateStamp}.pdf`, { type: 'application/pdf' }) : null;
 
   const markSent = () => {
@@ -60673,7 +60726,7 @@ function mhMaxQOpen(q) {
     + row(T('HAVING'), '<span style="font-size:12.5px;color:var(--text2);">' + T('group value') + '</span><select id="mhQHop" ' + sel + '>' + mhMaxQOpt(MH_MAXQ_OPS.slice(0, 2), x.hop) + '</select><input id="mhQHval" type="number" inputmode="decimal" value="' + String(x.hval).replace(/"/g, '') + '" aria-label="' + T('Value') + '" class="modal-input" style="flex:1 1 70px;width:auto;min-width:0;padding:7px 8px;font-size:13px;">')
     + row(T('SORT'), '<select id="mhQSort" ' + sel + '>' + mhMaxQOpt([['high', 'highest first'], ['low', 'lowest first'], ['date', 'by date']], x.sort) + '</select><select id="mhQTop" ' + sel + '>' + mhMaxQOpt([[5, 'top 5'], [10, 'top 10'], [30, 'top 30']], x.top) + '</select>')
     + row(T('AS'), '<select id="mhQAs" ' + sel + '>' + mhMaxQOpt([['number', 'one number'], ['chart', 'chart'], ['report', 'list of days']], x.as) + '</select>')
-    + '<div style="display:flex;gap:8px;margin-top:10px;"><button type="button" class="run-btn" style="flex:1;padding:11px;" onclick="mhMaxQGo()">' + T('Run') + '</button><button type="button" class="copy-btn" style="flex:1;width:auto;" onclick="mhMaxQSave()">💾 ' + T('Save to prompts') + '</button></div><div style="margin-top:8px;"><button type="button" class="copy-btn" style="width:100%;" onclick="mhMaxQToStats()">📊 ' + T('Show in Statistics') + '</button></div>'
+    + '<div style="display:flex;gap:8px;margin-top:10px;"><button type="button" class="run-btn" style="flex:1;padding:11px;" onclick="mhMaxQGo()">' + T('Run') + '</button><button type="button" class="copy-btn" style="flex:1;width:auto;" onclick="mhMaxQSave()">💾 ' + T('Save to prompts') + '</button></div><div style="margin-top:8px;"><button type="button" class="copy-btn" style="width:100%;" onclick="mhMaxQToStats()">📊 ' + T('Show in Statistics') + '</button></div><div style="margin-top:8px;"><button type="button" class="copy-btn" style="width:100%;" onclick="mhMaxQToReport()">📄 ' + T('Add to a saved report') + '</button></div>'
     + '<div id="mhMaxQRes" aria-live="polite" style="margin-top:12px;"></div></div>';
 }
 function mhMaxQOpChange() { const op = (document.getElementById('mhQWop') || {}).value, a = document.getElementById('mhQWval'), b = document.getElementById('mhQWval2'); if (a) a.style.display = ['has', 'missing'].includes(op) ? 'none' : ''; if (b) b.style.display = op === 'between' ? '' : 'none'; }

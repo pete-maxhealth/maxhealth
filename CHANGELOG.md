@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1812
+- **Saved reports can carry questions from Build a question.** New 📄 **Add to a saved report** button in the builder (creates "My report" if you have none, adds straight in if you have one, shows a chooser if several). The report wizard's last step lists your saved questions to tick or untick, and the report list says how many each holds. When a report is made, each question is worked out from your own days and added to the text, the CSV and the PDF. A report with questions and no treatment now works. Test p745 (fails without the questions section).
+
 ## v3.10.1811
 - **Build a question: 📊 Show in Statistics.** With a condition (or a tag) set, the button closes Max and opens Statistics filtered to the days the question picks out, the same view a saved question's Chart button gives. With no condition it says so instead. Test p739 (10a/10b, fails when the hand-off is removed).
 
