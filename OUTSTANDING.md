@@ -343,3 +343,4 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - (done) Build a question > Show in Statistics (v3.10.1811). Still to do for A2 'every result as chart / report / statistic': an 'add to a report' route, and Statistics for questions with no condition (group-by series).
 - (done) Saved reports carry Build-a-question questions (v3.10.1812). NOT verified: the PDF output (jsPDF cannot load in the workspace) - Pete to generate one from a report with a question and look at it. Also: the 11 new help strings need a native read.
 - (done) Max icon shows its name while its sheet is open (v3.10.1813).
+- (done) Minimise/Expand + inner scroll on long outputs incl. research digest (v3.10.1814). Check on phone that scrolling inside a long output does not trap the page scroll.
