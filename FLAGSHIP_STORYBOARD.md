@@ -34,3 +34,25 @@ Two phones side by side, same day, same starting data. Left is the free app. Rig
 
 ## Build order once you answer
 (a) Add the two-phone recorder to the clip tool, (b) record the free side from the chain clips I already have, (c) record the Premium side with the temporary licence, (d) the "counted once" ledger and the encryption and logs frames, (e) the concept animations, (f) voice lines for you to run once through Termux, (g) music, titles, description with the dated, sourced competitor table.
+
+---
+# v2 (15 Dec 2026): what changes for the re-film ("the shop window")
+Why: since the 7 Dec upload the app gained one door (tiles hand their question to Max), a free Max that follows up from your own numbers, a Premium Max that holds a conversation, the allowances card, saved report profiles with a written summary and due reminder. The old film's Ask Max scene sits at chain 1 as a side scene and the closing "Working now" list does not mention any of it.
+Live check of the old cut: 10:50, 8 chains, 5 "how it works" diagram panels, 4 closing panels.
+
+## New running order (target about 9 minutes; every chapter still on the YouTube timeline)
+0. Opening, 20 s: same person, same day, one phone with Premium. NEW line: "The biggest difference is Max."
+1. NEW up front: Max, free v Premium (2 min). Free: tap the round mic, say it, answers from your own numbers, no AI, no cost, follow-ups ("and fat?"). Premium (shown with the preview switch, narrated as "Premium Max, in preview"): ask in your own words, follow up, tiles hand their question to the same Max (Explain, Compare, Timing advice, Coach "Talk this through"), read aloud in a voice you choose, "Hey Max" hands-free. One door, one place to follow up.
+2. Chains 1 to 4 and 6 compressed: both phones match, say so once per chapter, shorter holds (was the longest stretch). Idea to plate, receipt, photo, voice, cook once.
+3. Chain 5 watch to Today (the big Premium one, unchanged).
+4. Chain 7 UPDATED: "A week to a conversation" now shows a saved report profile: build once (template), Generate now, optional written summary, the due-reminder notification. Premium: Max can talk the report through.
+5. Chain 8 safe in your pocket (unchanged).
+6. NEW: "What is left?" the Your allowances card (free: starter allowance and spoken answers left today; Premium: bigger daily amounts). Shown with a free tip: "These are paid for by me, not by ads or your data." Replaces the dry "one key, five devices" panel text (family point stays, one line).
+7. Quiet extras, Working now, Coming soon, Under investigation, Price: keep, update the Working now list (add Max, one door, allowances, saved reports).
+
+## Defaults I will use unless Pete says otherwise
+- Lead with Max (the strongest honest difference), not the eight journeys.
+- Premium Max is on screen with a "Preview" tag and the narrator says "in preview", because Premium is not open yet. No price, no Premium link.
+- Real AI answers are not filmed (the demo makes no AI calls): the Premium reply is a labelled sample, as in the 7 Dec cut.
+- Narrator: male Gemini voice, quiet lyric-free music, as agreed 24/26 Nov.
+- Every claim ticked against PREMIUM_COMPARE.md; the allowance numbers (free 60 starter + 5 a day; Premium 15 a day; spoken 20 / 60 a day, 1,000 a month overall) shown only from the live card, not typed.
