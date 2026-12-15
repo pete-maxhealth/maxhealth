@@ -40,6 +40,7 @@ def _record(side, name, scenes, url, setup, narr_len, OUT):
         br = pw.chromium.launch()
         ctx = br.new_context(viewport={'width': W, 'height': HT}, service_workers='block', record_video_dir=f'{OUT}/vid_{side}', record_video_size={'width': W, 'height': HT})
         ctx.add_init_script("Object.defineProperty(navigator,'onLine',{get:()=>true})")
+        ctx.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='#demoBanner{display:none!important}';document.head.appendChild(s)})")   # 15 Dec 2026: Pete's 2 Dec rule, the yellow DEMO strip (and its Premium link) does not belong in a public video
         if side == 'prem':
             ctx.add_init_script(fake_licence_js())
             ctx.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='#demoPremiumCard,#demoPremiumTrends,#demoPremiumLink{display:none!important}';document.head.appendChild(st)})")   # a phone that HAS Premium must not show the 'Premium, coming soon' teasers
