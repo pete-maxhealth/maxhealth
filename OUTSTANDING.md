@@ -338,3 +338,4 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - (done) All flat bottom sheets restyled to the Max look (v3.10.1807).
 - [ ] (v3.10.1808) Sheet footers show the channel link until clips exist: film Max, Build a question, Nutrients layer, Missed day, Paste meal clips, then put each id in MH_SHEET_FOOT.video. Native review of the 9 new help strings. Main screens done in v3.10.1809; remaining small sheets still to add.
 - (cleared 15 Dec) Water quick-add buttons: Pete says fine on his phone.
+- (done) User guide: Max cards, Build a question, Nutrients layer written up in g-max (docs only).
