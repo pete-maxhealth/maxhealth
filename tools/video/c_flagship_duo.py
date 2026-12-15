@@ -81,7 +81,9 @@ MAX_FAKE = """(()=>{window.SpeechRecognition = window.webkitSpeechRecognition = 
   window.__say = (t)=>{ const r=[{transcript:t}]; r.isFinal=true; window.__sr.onresult({resultIndex:0, results:[r]}); };})()"""
 
 
-def _max_setup(h): h.page.evaluate(MAX_FAKE)
+def _max_setup(h):
+    h.page.evaluate(MAX_FAKE)
+    h.page.evaluate("try{localStorage.setItem('mh_max_speak','0')}catch(e){}")   # the recording machine has no speech engine: Premium Max would flash 'could not speak' (found 15 Dec 2026)
 
 
 def _max_say(h, t, w=3.2):
@@ -267,7 +269,7 @@ ALLOW = pn('prem_allow', [
    [('🤖', 'A bigger AI allowance', 'Shared by up to five devices on one key'), ('🔊', 'More spoken answers a day', 'Max reading aloud'), ('👀', 'Your allowances card', 'Settings, AI Provider: what is left today'), ('🔑', 'Or use your own AI key', 'Add more yourself')],
    foot='The figures are shown live in the app itself.')
 
-BRIDGE = dict(title='Free already does a lot', chapter='Free: eight real journeys', url=C[1]['URL'], setup=C[1]['setup'], both=lambda h: h.wait(2.0), lines=[
+BRIDGE = dict(title='Free already does a lot', chapter='Free: eight real journeys', url=C[1]['URL'], setup=C[1]['setup'], both=lambda h: (h.wait(1.0), h.page.evaluate("document.getElementById('toast')?.classList.remove('show')"), h.wait(1.0)), lines=[
    (F, "That is what Premium adds. And the free app already does a great deal. Here are eight real journeys, same person, both phones."),
    (P, "We will say plainly where they match.")])
 
