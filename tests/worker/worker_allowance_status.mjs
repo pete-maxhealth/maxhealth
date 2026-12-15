@@ -1,0 +1,25 @@
+// Run with: node tests/worker/worker_allowance_status.mjs  (v3.10.1790: GET /allowance is read-only and reports what is left)
+import fs from 'fs'; import os from 'os'; import path from 'path'; import crypto from 'crypto';
+const tmp = path.join(os.tmpdir(), 'mh_worker_allow_status.mjs'); fs.copyFileSync(new URL('../../worker.js', import.meta.url), tmp);
+const worker = (await import(tmp)).default;
+let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } };
+const store = new Map(); let kvDown = false, writes = 0;
+const KV = { get: async k => { if (kvDown) throw new Error('down'); return store.get(k) ?? null; }, put: async (k, v) => { writes++; store.set(k, v); } };
+const SECRET = 's'.repeat(40), env = { RATE_LIMIT_KV: KV, GEMINI_API_KEY: 'g', LICENCE_SECRET: SECRET };
+const b64u = b => Buffer.from(b).toString('base64url');
+const token = id => { const p = b64u(JSON.stringify({ id, tier: 'premium' })); return p + '.' + crypto.createHmac('sha256', SECRET).update(p).digest('base64url'); };
+globalThis.fetch = async () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { data: Buffer.from(new Uint8Array(480)).toString('base64') } }] } }] }), { status: 200 });
+const dev = 'device_0000000000000001';
+const get = (d, lic) => worker.fetch(new Request('https://w.test/allowance', { headers: { ...(d ? { 'X-MH-Device': d } : {}), ...(lic ? { 'X-MH-Licence': lic } : {}) } }), env);
+const chat = () => worker.fetch(new Request('https://w.test/', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-MH-Device': dev }, body: JSON.stringify({ model: 'claude-haiku-4-5', max_tokens: 5, messages: [{ role: 'user', content: 'hi' }] }) }), env);
+let r = await get(null); ok(r.status === 403, '1: no device code is refused, got ' + r.status);
+r = await get(dev); let j = await r.json(); ok(j.ok && j.ai.tier === 'starter' && j.ai.left === 60 && j.speech.left === 20 && j.speech.pooled === true, '2: fresh device ' + JSON.stringify(j));
+ok(writes === 0, '3: reading must not write anything, writes=' + writes);
+await chat().catch(() => {}); r = await get(dev); j = await r.json(); ok(j.ai.left === 59, '4: one AI call used leaves 59, got ' + j.ai.left);
+await get(dev); await get(dev); j = await (await get(dev)).json(); ok(j.ai.left === 59, '5: checking never spends, got ' + j.ai.left);
+r = await get(dev, token('L1')); j = await r.json(); ok(j.ai.tier === 'premium' && j.ai.left === 15 && j.speech.of === 60, '6: licensed device ' + JSON.stringify(j));
+r = await get(dev, token('L1').slice(0, -2) + 'xx'); j = await r.json(); ok(j.ai.tier !== 'premium', '7: forged licence counts as free');
+store.set('starter:' + dev, JSON.stringify({ used: 60, day: new Date().toISOString().slice(0, 10), dayUsed: 5 })); j = await (await get(dev)).json(); ok(j.ai.tier === 'topup' && j.ai.left === 0 && j.ai.resets === 'tomorrow', '8: starter used + top-up spent ' + JSON.stringify(j.ai));
+store.set('tts:m:' + new Date().toISOString().slice(0, 7), '1000'); j = await (await get(dev)).json(); ok(j.speech.pooled === false, '9: monthly spoken ceiling reached shows pooled false');
+kvDown = true; r = await get(dev); ok(r.status === 503, '10: counters down gives 503, got ' + r.status); kvDown = false;
+console.log(fails ? fails + ' FAILED' : 'ALL PASS'); process.exit(fails ? 1 : 0);

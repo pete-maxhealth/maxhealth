@@ -5056,8 +5056,14 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
   <div class="dash-scroll" id="manageScroll" onscroll="trackScrollNav(this)">
 <div class="section-title" id="title-set-aiprovider" style="margin-top:8px;cursor:pointer;" onclick="toggleSection('set-aiprovider','set-aiprovider-wrap','set-aiprovider-icon')">AI Provider <span id="set-aiprovider-icon" style="font-size:12px;color:var(--text3);">▾ hide</span></div>
     <div id="set-aiprovider-wrap">
-      <div id="aiAllowanceLine" style="display:none;font-size:12.5px;color:var(--accent);margin:6px 0 10px;font-family:Space Mono,monospace;"></div>
-      <div class="settings-card" id="mhDonateCard" style="display:none;margin-bottom:10px;"></div>
+      <div class="settings-card" id="mhAllowCard" style="margin-bottom:10px;">
+        <div class="settings-row"><div class="settings-label">Your allowances <span class="mh-q" title="Details" onclick="mhQtog('mhAllowQ')">?</span></div><button class="copy-btn" id="mhAllowBtn" style="width:auto;" onclick="mhAllowanceCheck(true)">Check now</button></div>
+        <div id="mhAllowQ" style="display:none;font-size:12px;color:var(--text3);line-height:1.5;margin:4px 0 8px;">Free use starts with 60 AI answers. After that you get a few more each day. Premium gives a larger daily amount. Spoken answers have their own daily count and a shared monthly limit. Checking here uses none of them. If you add your own AI key in Settings, AI answers do not use this allowance.</div>
+        <div id="aiAllowanceLine" style="display:none;font-size:12.5px;color:var(--accent);margin:6px 0 4px;font-family:Space Mono,monospace;"></div>
+        <div id="mhAllowRows" style="font-size:12.5px;color:var(--text2);line-height:1.6;font-family:Space Mono,monospace;"></div>
+        <div id="mhAllowNote" style="font-size:11.5px;color:var(--text3);line-height:1.5;margin:4px 0 0;"></div>
+        <div id="mhDonateCard" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);"></div>
+      </div>
       <div class="settings-card" id="licenceCard" style="margin-bottom:10px;">
         <div class="settings-row"><div class="settings-label">Premium licence</div><div id="licenceState" style="font-size:12.5px;color:var(--text3);text-align:right;">None</div></div>
         <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
@@ -7197,7 +7203,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1789'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1790'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -7356,6 +7362,7 @@ const MH_HOME = {
   }
   function noteAllowance(res) {
     try {
+      if (res.status === 429) { lsSet('mh_allow_blocked', JSON.stringify({ t: Date.now() })); setTimeout(function () { try { mhAllowanceCheck(false); } catch (e) {} }, 400); }
       const rem = res.headers.get('X-MH-Remaining'); if (rem === null) return;
       const tier = res.headers.get('X-MH-Tier') || '';
       lsSet('mh_ai_allowance', JSON.stringify({ remaining: parseInt(rem, 10), tier, t: Date.now() }));
@@ -12113,6 +12120,7 @@ async function mhBuildBugReportText() {
   lines.push(`Device/browser: ${navigator.userAgent}`);
   lines.push(`Screen: ${screen.width}x${screen.height} (window ${innerWidth}x${innerHeight}), ${matchMedia('(display-mode: standalone)').matches ? 'installed app' : 'browser tab'}`);
   lines.push(`Online: ${navigator.onLine ? 'yes' : 'no'}  |  Theme: ${localStorage.getItem('mh_theme') || 'default'}  |  Weight unit: ${localStorage.getItem('mh_weight_unit') || 'kg'}`);
+  try { await mhAllowanceCheck(false); lines.push('Credit: ' + mhAllowSummary()); } catch (e) {}
   try {
     const r = await fetch(`${MH_SERVER}/selfcheck`, { signal: AbortSignal.timeout(3000) });
     if (r.ok) {
@@ -12173,6 +12181,13 @@ function mhConfusedOpen() {
 }
 
 async function mhReportBug(copyOnly) {
+  if (!copyOnly && !window._mhReportBugSkipCredit) {
+    try { await mhAllowanceCheck(false); } catch (e) {}
+    if (mhAllowIsCreditStop()) {
+      appConfirm(mhLangT('Your allowance looks used up: ') + mhAllowSummary() + '. ' + mhLangT('That is not a fault, and it comes back by itself. Is something else wrong?'), () => { window._mhReportBugSkipCredit = true; mhReportBug(false).finally(() => { window._mhReportBugSkipCredit = false; }); }, () => {}, false, { confirm: mhLangT('Report a different problem'), cancel: mhLangT('OK, that explains it') });
+      return;
+    }
+  }
   const info = await mhBuildBugReportText();
   const body = `**What happened?**\n\n\n**What did you expect?**\n\n\n**Screenshot** (drag it into this box or tap the image button)\n\n\n---\n<details><summary>Automatic details</summary>\n\n\`\`\`\n${info}\n\`\`\`\n</details>\n`;
   if (copyOnly) {
@@ -20545,7 +20560,7 @@ const SITE_SEARCH_SETTINGS = [
   { label: 'Fasting', key: 'set-fasting', subtab: 'manage', keywords: 'fast fasting overnight eating window intermittent hours goal meal timing' },
   { label: 'Daily targets (water and fibre)', key: 'set-water', subtab: 'manage', keywords: 'water target hydration ml ounces daily goal fibre fiber grams 30g bowel' },
   { label: 'Supplements', key: 'set-supplements', subtab: 'manage', wrapId: 'supplementSettingsContent', keywords: 'vitamins pills medication reminders' },
-  { label: 'AI Provider Settings', key: 'set-aiprovider', subtab: 'manage', keywords: 'anthropic openai claude gpt model api key' },
+  { label: 'AI Provider Settings', key: 'set-aiprovider', subtab: 'manage', keywords: 'anthropic openai claude gpt model api key allowance credit left remaining ran out spoken voice answers limit tip coffee ko-fi' },
   { label: 'Appearance / Theme', key: 'set-appearance', subtab: 'manage', keywords: 'dark light colour color mode display sun sunrise sunset auto night day automatic' },
   { label: 'Organisation Branding', key: 'set-orgbrand', subtab: 'manage', keywords: 'logo company org name pemfit white label brand header report pdf' },
   { label: 'Notifications', key: 'set-notifications', subtab: 'manage', keywords: 'reminders alerts push' },
@@ -27113,7 +27128,7 @@ function mhDonateRender() {
   const c = document.getElementById('mhDonateCard'); if (!c) return;
   if (!MH_DONATE_URL || localStorage.getItem('mh_demo_active')) { c.style.display = 'none'; return; }
   c.style.display = '';
-  c.innerHTML = '<div style="font-weight:700;font-size:13.5px;color:var(--text);">☕ Help keep it free</div><div style="font-size:12.5px;color:var(--text3);line-height:1.5;margin:4px 0 8px;">MaxedHealth is free and private. Tips pay for the AI starter allowance and hosting. Entirely optional, and it never unlocks anything.</div><a href="' + MH_DONATE_URL + '" target="_blank" rel="noopener" class="copy-btn" style="display:inline-block;width:auto;text-decoration:none;">Buy me a Ko-fi</a>';
+  c.innerHTML = '<div style="font-weight:700;font-size:13.5px;color:var(--text);">☕ Help keep it free</div><div style="font-size:12.5px;color:var(--text3);line-height:1.5;margin:4px 0 8px;">These allowances are paid for by me, not by ads or your data. Tips help keep them free. Entirely optional, and it never unlocks anything.</div><a href="' + MH_DONATE_URL + '" target="_blank" rel="noopener" class="copy-btn" style="display:inline-block;width:auto;text-decoration:none;">Buy me a Ko-fi</a>';
 }
 try { document.addEventListener('DOMContentLoaded', mhDonateRender); setTimeout(mhDonateRender, 1500); } catch (e) {}
 function mhShowPremiumCard() {
@@ -57769,7 +57784,67 @@ function mhAllowanceRefresh() {
   el.textContent = a.tier === 'starter' ? `Free AI answers left: ${a.remaining}` : a.tier === 'topup' ? `Starter allowance used. Today's top-up left: ${a.remaining}` : a.tier ? `AI answers left today: ${a.remaining}` : '';
 }
 
+
+// "Your allowances" (v3.10.1790): reads what is left from the Worker WITHOUT spending any (GET /allowance), so running out is visible and never mistaken for a fault.
+const MH_ALLOW_URL = 'https://maxhealth-ai.bogginsuk.workers.dev/allowance';
+function mhAllowStatus() { try { return JSON.parse(localStorage.getItem('mh_allow_status') || 'null'); } catch (e) { return null; } }
+function mhAllowOwnKey() { try { return !!localStorage.getItem('mh_apikey'); } catch (e) { return false; } }
+function mhAllowRender() {
+  const rows = document.getElementById('mhAllowRows'), note = document.getElementById('mhAllowNote'); if (!rows) return;
+  if (localStorage.getItem('mh_demo_active')) { rows.textContent = ''; if (note) note.textContent = mhLangT('Demo mode: nothing here is used.'); return; }
+  const st = mhAllowStatus(), out = [];
+  if (st && st.speech) {
+    if (st.speech.pooled === false) out.push(mhLangT('Spoken answers are paused for everyone until next month. The written answer is still there.'));
+    else out.push(mhLangF('Spoken answers left today: {0} of {1}', st.speech.left, st.speech.of));
+  }
+  if (mhAllowOwnKey()) out.unshift(mhLangT('Using your own AI key: no allowance used.'));
+  rows.innerHTML = out.map(x => '<div>' + x.replace(/[<&]/g, c => c === '<' ? '&lt;' : '&amp;') + '</div>').join('');
+  if (note) {
+    let msg = '';
+    if (st && st.t) { const mins = Math.max(0, Math.round((Date.now() - st.t) / 60000)); msg = st.failed ? mhLangT("Couldn't check just now, so these are the last known counts.") : (mins < 1 ? mhLangT('Checked just now.') : mhLangF('Checked {0} min ago.', mins)); }
+    else msg = mhLangT('Not checked yet. Tap Check now.');
+    if (st && st.ai && st.ai.resets && st.ai.resets !== 'never' && st.ai.left === 0) msg = mhLangF('AI answers resume {0}.', mhLangT(st.ai.resets)) + ' ' + msg;
+    note.textContent = msg;
+  }
+}
+async function mhAllowanceCheck(manual) {
+  if (localStorage.getItem('mh_demo_active')) { mhAllowRender(); return null; }
+  let st = mhAllowStatus() || {};
+  try {
+    if (navigator.onLine === false) throw new Error('offline');
+    const h = { 'X-MH-Device': (window.mhDeviceId ? window.mhDeviceId() : '') }; const lic = localStorage.getItem('mh_licence'); if (lic) h['X-MH-Licence'] = lic;
+    const r = await fetch(MH_ALLOW_URL, { headers: h, cache: 'no-store', signal: AbortSignal.timeout(6000) });
+    if (!r.ok) throw new Error('status ' + r.status);
+    const j = await r.json(); if (!j || !j.ok || !j.counters) throw new Error('no counters');
+    st = { t: Date.now(), ai: j.ai, speech: j.speech };
+    localStorage.setItem('mh_allow_status', JSON.stringify(st));
+    localStorage.setItem('mh_ai_allowance', JSON.stringify({ remaining: j.ai.left, tier: j.ai.tier, t: Date.now() }));
+    mhAllowanceRefresh();
+  } catch (e) {
+    st.failed = true; if (!st.t) st.t = 0;
+    try { localStorage.setItem('mh_allow_status', JSON.stringify(st)); } catch (_) {}
+    if (manual && typeof showToast === 'function') showToast(mhLangT("Couldn't check just now. Showing the last known counts."));
+  }
+  mhAllowRender();
+  return mhAllowStatus();
+}
+// One plain line for the Health check and the problem report, so a stopped feature is explained by credit before anyone writes in.
+function mhAllowSummary() {
+  if (localStorage.getItem('mh_demo_active')) return 'Demo mode (nothing used)';
+  const st = mhAllowStatus(), own = mhAllowOwnKey(); let blocked = null; try { blocked = JSON.parse(localStorage.getItem('mh_allow_blocked') || 'null'); } catch (e) {}
+  const p = [];
+  if (own) p.push('own AI key (allowance not used)');
+  else if (st && st.ai) p.push('AI answers left ' + st.ai.left + ' of ' + st.ai.of + ' (' + st.ai.tier + (st.ai.left === 0 ? ', resets ' + st.ai.resets : '') + ')');
+  else p.push('AI allowance not checked');
+  if (st && st.speech) p.push(st.speech.pooled === false ? 'spoken answers paused for everyone this month' : 'spoken answers left today ' + st.speech.left + ' of ' + st.speech.of);
+  if (blocked && Date.now() - blocked.t < 24 * 3600 * 1000) p.push('a request was refused for credit ' + Math.max(1, Math.round((Date.now() - blocked.t) / 60000)) + ' min ago');
+  if (st && st.failed) p.push('last check failed');
+  return p.join('; ');
+}
+// True when the figures say credit is the reason something stopped (no own key, AI left 0 or spoken paused), so support is not needed.
+function mhAllowIsCreditStop() { const st = mhAllowStatus(); if (!st || mhAllowOwnKey()) return false; return !!((st.ai && st.ai.left === 0) || (st.speech && st.speech.pooled === false)); }
 window.addEventListener('load', function () { setTimeout(function () { try { mhAllowanceRefresh(); } catch (e) {} }, 800); });
+window.addEventListener('load', function () { setTimeout(function () { try { mhAllowRender(); const st = mhAllowStatus(); if (!st || !st.t || Date.now() - st.t > 10 * 60000) mhAllowanceCheck(false); } catch (e) {} }, 1600); });
 
 // Premium licence (v3.10.1011): activate a key or start the 14-day trial, then keep the signed token fresh.
 const MH_LICENCE_URL = 'https://maxedhealth-licence.bogginsuk.workers.dev/licence';
@@ -62492,6 +62567,10 @@ async function runAppHealthCheck() {
     } else {
       lines.push('Service workers not supported in this browser context');
     }
+
+    // ── Allowances (read only, spends nothing) ──
+    lines.push('\n── ALLOWANCES ──');
+    try { await mhAllowanceCheck(false); lines.push(`${mhAllowIsCreditStop() ? warn : ok} ${mhAllowSummary()}`); if (mhAllowIsCreditStop()) lines.push('Credit running out is not a fault: it comes back by itself (see Settings > AI Provider > Your allowances).'); } catch (e) { lines.push(`${warn} Allowance check failed: ${e.message}`); }
 
     // ── 6. AI connection — live test ──
     // Cuts through every layer of app logic (proxy vs direct, which key,

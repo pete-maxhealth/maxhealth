@@ -520,12 +520,42 @@ async function ttsHandler(request, env) {
 	return new Response(pcmToWav(pcm, 24000), { status: 200, headers: { 'Content-Type': 'audio/wav', 'Cache-Control': 'no-store', ...CORS_HEADERS } });
 }
 
+// GET /allowance: read-only. Tells the app what is left WITHOUT spending anything, so people (and the Health check) can see the credit position
+// and "ran out" is never mistaken for a fault. Mirrors allowance() and ttsHandler() exactly, but only reads. (15 Dec 2026)
+async function allowanceStatus(request, env) {
+	const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...CORS_HEADERS } });
+	const dev = request.headers.get('X-MH-Device') || '';
+	if (!/^[A-Za-z0-9_-]{16,64}$/.test(dev)) return json({ ok: false, error: 'Not allowed' }, 403);
+	if (!env.RATE_LIMIT_KV) return json({ ok: true, counters: false });
+	try {
+		const L = await getLimits(env), day = new Date().toISOString().slice(0, 10), month = day.slice(0, 7);
+		const lic = await verifyLicence(request.headers.get('X-MH-Licence'), env, dev);
+		const num = async (k) => parseInt((await env.RATE_LIMIT_KV.get(k)) || '0', 10);
+		let ai;
+		if (lic) {
+			const used = await num(`lic:${lic.id}:${day}`);
+			ai = { tier: lic.tier || 'premium', left: Math.max(0, L.licenceDaily - used), of: L.licenceDaily, resets: 'tomorrow' };
+			if (L.licenceMonthlyEach > 0) { const mu = await num(`lic:${lic.id}:m:${month}`); ai.monthLeft = Math.max(0, L.licenceMonthlyEach - mu); ai.monthOf = L.licenceMonthlyEach; if (ai.monthLeft < ai.left) { ai.left = ai.monthLeft; ai.resets = 'next month'; } }
+		} else {
+			let s; try { s = JSON.parse((await env.RATE_LIMIT_KV.get(`starter:${dev}`)) || 'null'); } catch (e) { s = null; }
+			if (!s) s = { used: 0, day, dayUsed: 0 };
+			if (s.day !== day) s.dayUsed = 0;
+			if (s.used < L.starterTotal) ai = { tier: 'starter', left: L.starterTotal - s.used, of: L.starterTotal, resets: 'never' };
+			else ai = { tier: 'topup', left: Math.max(0, L.starterTopup - s.dayUsed), of: L.starterTopup, resets: 'tomorrow' };
+		}
+		const cap = lic ? L.ttsDailyLicence : L.ttsDailyFree, tu = await num('tts:' + dev + ':' + day), pool = await num('tts:m:' + month);
+		const speech = { left: Math.max(0, cap - tu), of: cap, resets: 'tomorrow', pooled: pool < L.ttsMonthly };   // pooled false = everyone's spoken answers are paused until next month
+		return json({ ok: true, counters: true, ai, speech, asOf: new Date().toISOString() });
+	} catch (e) { return json({ ok: false, error: 'Counters unavailable' }, 503); }
+}
+
 export default {
 	async fetch(request, env) {
 		const path = new URL(request.url).pathname;
 		if (path === '/admin/limits') return adminLimits(request, env);
 		if (path === '/admin/usage') return adminUsage(request, env);
 		if (path === '/ping' && request.method === 'GET') return pingHandler(request, env);
+		if (path === '/allowance' && request.method === 'GET') return allowanceStatus(request, env);
 		if (request.method !== 'POST') return handler.fetch(request, env);
 		const isTts = path === '/tts';
 		let weight = 1;
