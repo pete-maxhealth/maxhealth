@@ -6,6 +6,13 @@
 - Spoken answers (/tts) cost cap, from the worst-case cash review. The old rule was 120 pieces a day per device with no licence check and no overall ceiling; device codes are self-made, so that did not bound the bill. Now: a valid Premium licence gets `ttsDailyLicence` (60) pieces a day, a device without a licence `ttsDailyFree` (20, enough to try the preview), and ALL devices together `ttsMonthly` (2500 a month, about $22-35 at most). All three are adjustable at /admin/limits without redeploying. If the counters are unavailable the voice fails closed (the app falls back to the phone voice).
 - Test tests/worker/worker_tts_caps.mjs fails on the previous Worker (65 pieces allowed, no monthly counter) and passes; worker_allowance, worker_ping, worker_stream, licence_worker, licence_devices, verify_token, xfer_worker_test and p128 pass. Rollback: Cloudflare Deployments tab, version bf50d5af, Rollback.
 
+## v3.10.1795
+- Written summary in a Report Profile (Pete chose option (a), 15 Dec). The profile wizard's last step asks "Add a written summary at the top?" (No by default). Yes puts a short system-written summary above the numbers in the shared text and the PDF: days logged out of the period, the average kcal / protein / carbs / fat per logged day, your targets, and "From logged figures only. Nothing is estimated." No advice wording, no AI. Period follows the schedule (7, 14 or 30 days).
+- Fix: the wizard only asked "Which day?" for weekly. Fortnightly and monthly silently used Sunday, which the new report-due reminder would have followed. It now asks for all three.
+- Saved-reports button in Make a report now matches the neighbouring buttons (p308 caught a font-size difference).
+- Test p736 (fails on v3.10.1794). Neighbours p112, p735, p734, p709, p586, p191, p111, p131, p308 pass. Not looked at rendered; the PDF layout with a summary has not been opened (no PDF viewer here).
+- Not done: Max's write-up (Premium) as an alternative to the system summary; profile feeding the carer link.
+
 ## v3.10.1794
 - Saved reports inside "Make a report to hand to someone" (Reports) [clinical audit finding 2, first half]. Your saved Report Profiles are listed there (hidden when you have none), each with "Generate now" (the same generator as Settings > Report Profiles), when it was last sent, and a "Make a new saved report" link. One place to make or send a report. The two engines stay separate on purpose: Export (Personal / Clinical / Custom) writes a summary; a profile is a treatment before/during/after comparison with PDF and CSV.
 - Test p735 (fails on v3.10.1793). Neighbours p112, p16, p394, p518, p709, p734, p586, p191, p111, p131 pass. Not looked at rendered.

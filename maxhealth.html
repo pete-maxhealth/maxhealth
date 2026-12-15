@@ -7210,7 +7210,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1794'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1795'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -13577,7 +13577,7 @@ function _hexToRgbArr(hex) {
 // that could drift from it). Returns null (not a thrown error) if the
 // jsPDF CDN library failed to load, so the caller can fall back to
 // CSV/text-only exactly as the report worked before this existed.
-function buildProfileReportPDF(profile, treatment, headerLine, csvRows, anySkippedUnsupported) {
+function buildProfileReportPDF(profile, treatment, headerLine, csvRows, anySkippedUnsupported, summaryLines) {
   if (!window.jspdf || !window.jspdf.jsPDF) return null;
   try {
     const { jsPDF } = window.jspdf;
@@ -13615,8 +13615,10 @@ function buildProfileReportPDF(profile, treatment, headerLine, csvRows, anySkipp
     doc.setTextColor(85, 85, 85);
     doc.text(`Generated ${new Date().toLocaleDateString('en-GB')} · Profile: ${profile.name}`, 14, 47);
 
+    let tableY = 54;
+    if (summaryLines && summaryLines.length) { doc.setFontSize(10); doc.setTextColor(17, 17, 17); const wrapped = doc.splitTextToSize(summaryLines.join('\n'), pageWidth - 28); doc.text(wrapped, 14, tableY); tableY += wrapped.length * 5 + 4; }
     doc.autoTable({
-      startY: 54,
+      startY: tableY,
       head: [csvRows[0]],
       body: csvRows.slice(1),
       theme: 'grid',
@@ -35493,7 +35495,7 @@ function mhExportProfilesRender() {
   const esc = x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   el.style.display = '';
   el.innerHTML = '<div style="font-size:12px;color:var(--text3);margin-bottom:8px;line-height:1.5;">' + esc(mhLangT('Your saved reports')) + '</div>'
-    + ps.map(p => '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><div style="flex:1;min-width:0;"><div style="font-size:13px;color:var(--text);font-weight:600;overflow-wrap:anywhere;">' + esc(p.name || p.orgName || mhLangT('Report')) + '</div><div style="font-size:11px;color:var(--text3);">' + esc(p.lastSent ? mhLangF('Last sent {0}', new Date(p.lastSent).toLocaleDateString('en-GB')) : mhLangT('Never sent')) + '</div></div><button class="copy-btn" data-rp="' + esc(p.id) + '" style="width:auto;font-size:12px;padding:7px 12px;" onclick="generateProfileReport(this.dataset.rp)">📦 ' + esc(mhLangT('Generate now')) + '</button></div>').join('')
+    + ps.map(p => '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><div style="flex:1;min-width:0;"><div style="font-size:13px;color:var(--text);font-weight:600;overflow-wrap:anywhere;">' + esc(p.name || p.orgName || mhLangT('Report')) + '</div><div style="font-size:11px;color:var(--text3);">' + esc(p.lastSent ? mhLangF('Last sent {0}', new Date(p.lastSent).toLocaleDateString('en-GB')) : mhLangT('Never sent')) + '</div></div><button class="copy-btn" data-rp="' + esc(p.id) + '" style="width:auto;padding:7px 12px;" onclick="generateProfileReport(this.dataset.rp)">📦 ' + esc(mhLangT('Generate now')) + '</button></div>').join('')
     + '<div style="margin-top:6px;"><span style="color:var(--accent);cursor:pointer;text-decoration:underline;font-size:12px;" onclick="openReportProfileWizard()">' + esc(mhLangT('Make a new saved report')) + '</span></div>';
 }
 
@@ -35569,7 +35571,7 @@ function openReportProfileWizard(editId) {
       name: '', orgName: localStorage.getItem('mh_org_name') || '', orgColor: REPORT_WIZARD_COLORS[0],
       treatmentId: null,
       metrics: standardKeys,
-      includeSymptoms: false, symptomIds: [],
+      includeSymptoms: false, symptomIds: [], includeSummary: false,
       schedule: { frequency: 'none', dayOfWeek: 0 },
       lastSent: null,
     };
@@ -35709,11 +35711,16 @@ function renderReportWizardStep() {
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
         ${['none','weekly','fortnightly','monthly'].map(f => `<div onclick="window._reportWizardDraft.schedule.frequency='${f}';renderReportWizardStep();" style="padding:8px 14px;border-radius:20px;cursor:pointer;font-size:13px;border:1px solid ${freq === f ? 'var(--accent)' : 'var(--border)'};background:${freq === f ? 'var(--accent-dim)' : 'var(--surface2)'};color:${freq === f ? 'var(--accent)' : 'var(--text2)'};">${f === 'none' ? 'No reminder' : f[0].toUpperCase()+f.slice(1)}</div>`).join('')}
       </div>
-      ${freq === 'weekly' ? `
+      ${freq !== 'none' ? `
       <div style="font-size:11px;color:var(--text3);margin-bottom:8px;">Which day?</div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;">
         ${days.map((day, i) => `<div onclick="window._reportWizardDraft.schedule.dayOfWeek=${i};renderReportWizardStep();" style="padding:6px 10px;border-radius:14px;cursor:pointer;font-size:12px;border:1px solid ${d.schedule.dayOfWeek === i ? 'var(--accent)' : 'var(--border)'};background:${d.schedule.dayOfWeek === i ? 'var(--accent-dim)' : 'var(--surface2)'};color:${d.schedule.dayOfWeek === i ? 'var(--accent)' : 'var(--text2)'};">${day.slice(0,3)}</div>`).join('')}
       </div>` : ''}
+      <div style="font-size:11px;color:var(--text3);margin-bottom:8px;">Add a written summary at the top?</div>
+      <div style="display:flex;gap:8px;margin-bottom:6px;">
+        ${[[false,'No'],[true,'Yes']].map(([v,l]) => `<div onclick="window._reportWizardDraft.includeSummary=${v};renderReportWizardStep();" style="padding:8px 14px;border-radius:20px;cursor:pointer;font-size:13px;border:1px solid ${!!d.includeSummary === v ? 'var(--accent)' : 'var(--border)'};background:${!!d.includeSummary === v ? 'var(--accent-dim)' : 'var(--surface2)'};color:${!!d.includeSummary === v ? 'var(--accent)' : 'var(--text2)'};">${l}</div>`).join('')}
+      </div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:14px;line-height:1.5;">Yes adds a short plain summary of your logged days for the period (averages only, nothing estimated, no advice).</div>
       <div style="font-size:11px;color:var(--text3);padding:10px;background:var(--surface2);border-radius:8px;">This only ever reminds you — nothing is sent automatically. You review and send it yourself each time.</div>`;
   }
 
@@ -35772,6 +35779,22 @@ function computeReportMetricStats(treatmentId, metricObj, windowDays) {
   return computeTreatmentSessionStats(treatmentId, metricObj.key, windowDays, '0');
 }
 
+// A short plain summary for the top of a report (v3.10.1795): averages over the logged days in the profile's period. From logged figures only: nothing estimated, no advice.
+function mhProfileSummaryLines(profile) {
+  const sc = profile && profile.schedule, span = ({ weekly: 7, fortnightly: 14, monthly: 30 })[sc && sc.frequency] || 7;
+  const since = new Date(); since.setHours(0, 0, 0, 0); since.setDate(since.getDate() - span + 1);
+  const days = (state.history || []).filter(e => { if (!e || !e.date || !e.log || !e.log.length) return false; const [dd, mm, yy] = String(e.date).split('/'); const d = new Date('20' + yy + '-' + mm + '-' + dd); return d >= since; });
+  const head = mhLangF('Summary of the last {0} days', span);
+  if (!days.length) return [head, mhLangT('No days were logged in this period.')];
+  const avg = f => Math.round(days.reduce((a, e) => a + (f(e) || 0), 0) / days.length);
+  const t = e => e.totals || calcTotals(e.log || []);
+  const lines = [head, mhLangF('{0} of {1} days logged.', days.length, span),
+    mhLangF('Average per logged day: {0} kcal, {1} g protein, {2} g carbs, {3} g fat.', avg(e => t(e).kcal), avg(e => t(e).protein), avg(e => getEffectiveCarbsForDay(e)), avg(e => t(e).fat))];
+  const tg = (getTargets() || {}).standard || {};
+  if (tg.kcal) lines.push(mhLangF('Your targets: {0} kcal, {1} g protein.', Math.round(tg.kcal), Math.round(tg.protein || 0)));
+  lines.push(mhLangT('From logged figures only. Nothing is estimated.'));
+  return lines;
+}
 async function generateProfileReport(id) {
   const profile = loadReportProfiles().find(p => p.id === id);
   if (!profile) { showToast('Report profile not found'); return; }
@@ -35817,10 +35840,12 @@ async function generateProfileReport(id) {
   const dateStamp = todayStr().replace(/\//g,'-');
   const title = profile.orgName ? `${profile.orgName} — ${profile.name}` : profile.name;
   const headerLine = profile.orgName ? `Report for ${profile.orgName} — ${treatment.name}` : `${treatment.name} progress report`;
+  const summaryLines = profile.includeSummary ? mhProfileSummaryLines(profile) : null;
   const bodyParts = [
     headerLine,
     `Generated ${new Date().toLocaleDateString('en-GB')} via MaxedHealth`,
     '',
+    ...(summaryLines ? [...summaryLines, ''] : []),
     'Before / during / after each session:',
     ...lines,
   ];
@@ -35834,7 +35859,7 @@ async function generateProfileReport(id) {
   // CSV above. Returns null (not thrown) if the jsPDF CDN library failed
   // to load, so this degrades to CSV/text-only exactly as before rather
   // than breaking report generation entirely.
-  const pdfBlob = buildProfileReportPDF(profile, treatment, headerLine, csvRows, anySkippedUnsupported);
+  const pdfBlob = buildProfileReportPDF(profile, treatment, headerLine, csvRows, anySkippedUnsupported, summaryLines);
   const pdfFile = pdfBlob ? new File([pdfBlob], `${(profile.orgName||'maxedhealth').toLowerCase().replace(/\s+/g,'-')}-report-${dateStamp}.pdf`, { type: 'application/pdf' }) : null;
 
   const markSent = () => {
