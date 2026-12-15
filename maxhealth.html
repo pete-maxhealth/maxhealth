@@ -4700,6 +4700,7 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
     <div class="mh-rpt-part-label" id="title-rpt-query" style="cursor:pointer;color:var(--blue);margin-top:18px;border-top:1px solid var(--border);padding-top:14px;" onclick="toggleSection('rpt-query','rpt-query-wrap','rpt-query-icon')">Query Builder (build your own question from your data) <span id="rpt-query-icon" style="font-size:12px;color:var(--text3);">▾ hide</span></div>
     <div id="rpt-query-wrap">
     <div class="settings-card" style="padding:14px 16px;">
+      <button type="button" class="run-btn" id="rptQueryToMax" style="margin-bottom:12px;" onclick="mhMaxOpen(); mhMaxQueryOpen();">🧮 Build a question in Max (group by, having, number or list)</button>
       <div style="font-size:12px;color:var(--text3);margin-bottom:14px;">
         Filter your wearable and nutrition data for the selected period.<span class="help-slot" data-id="querybuilder" data-text="Filter your wearable and nutrition data for the selected period. Results show matching days with a summary. Keep a question you use, then tap its chart button to chart the matching days in Statistics."></span>
         <span style="color:var(--accent);cursor:pointer;text-decoration:underline;margin-left:6px;font-size:11px;" onclick="toggleColumnRef()">Available columns ▾</span>
@@ -7228,7 +7229,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1798'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1799'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -60777,9 +60778,10 @@ function mhMaxVerbs() {
 // v3.10.1798 "Build a question": SHOW (average/total/highest/lowest/count of a column) FOR (last N days) WHERE (one condition) SORT/top AS (number/chart/report), in plain words, no code. Reads the same columns (QUERY_COLS) and the same day totals as Reports > Query builder; it does not depend on the Reports date range.
 const MH_MAXQ_AGG = [['average', 'average'], ['total', 'total'], ['highest', 'highest'], ['lowest', 'lowest'], ['count', 'number of days']];
 const MH_MAXQ_DAYS = [[7, 'last 7 days'], [14, 'last 14 days'], [30, 'last 30 days'], [90, 'last 90 days'], [365, 'last year'], [0, 'all my days']];
+const MH_MAXQ_GROUP = [['day', 'each day'], ['week', 'each week'], ['month', 'each month'], ['weekday', 'each weekday']];
 const MH_MAXQ_OPS = [['gt', 'above'], ['lt', 'below'], ['eq', 'equal to']];
 function mhMaxQCols() { return Object.keys(QUERY_COLS).filter(k => QUERY_COLS[k].src === 'nutrition' || QUERY_COLS[k].src === 'wearable'); }
-function mhMaxQDefault() { return { agg: 'average', col: 'protein', days: 30, wcol: '', wop: 'lt', wval: '', sort: 'high', top: 10, as: 'number' }; }
+function mhMaxQDefault() { return { agg: 'average', col: 'protein', days: 30, wcol: '', wop: 'lt', wval: '', sort: 'high', top: 10, as: 'number', group: 'day', hop: 'gt', hval: '' }; }
 function mhMaxQRun(q) {
   const meta = QUERY_COLS[q.col]; if (!meta) return { err: mhLangT('Pick something to show.') };
   const today = todayStr(), now = new Date(); now.setHours(0, 0, 0, 0);
@@ -60794,13 +60796,28 @@ function mhMaxQRun(q) {
   const pts = rows.map(x => ({ date: x.e.date, t: +x.d, v: getColValue(x.e, q.col) })).filter(x => x.v !== null && !isNaN(x.v)).sort((a, b) => a.t - b.t);
   const vals = pts.map(x => x.v); let val = null;
   if (q.agg === 'count') val = pts.length; else if (vals.length) val = q.agg === 'total' ? vals.reduce((a, b) => a + b, 0) : q.agg === 'highest' ? Math.max(...vals) : q.agg === 'lowest' ? Math.min(...vals) : vals.reduce((a, b) => a + b, 0) / vals.length;
-  return { pts, val, inRange, meta };
+  // GROUP BY: each day (default), week (starting Monday), month or weekday; the same SHOW is worked out inside each group. HAVING keeps only groups whose value passes the test.
+  const ag = vs => q.agg === 'count' ? vs.length : q.agg === 'total' ? vs.reduce((a, b) => a + b, 0) : q.agg === 'highest' ? Math.max(...vs) : q.agg === 'lowest' ? Math.min(...vs) : vs.reduce((a, b) => a + b, 0) / vs.length;
+  let groups = pts.map(x => ({ label: x.date, t: x.t, v: x.v, n: 1 }));
+  if (q.group && q.group !== 'day') {
+    const B = {}, WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    pts.forEach(x => { const d = new Date(x.t), wd = (d.getDay() + 6) % 7; let k, lab, t = x.t;
+      if (q.group === 'weekday') { k = wd; lab = mhLangT(WD[wd]); t = wd; } else if (q.group === 'month') { k = d.getFullYear() * 12 + d.getMonth(); lab = d.toLocaleDateString(undefined, { month: 'short', year: '2-digit' }); t = +new Date(d.getFullYear(), d.getMonth(), 1); }
+      else { const m = new Date(d); m.setDate(d.getDate() - wd); k = +m; lab = m.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); t = +m; }
+      (B[k] = B[k] || { label: lab, t, vs: [] }).vs.push(x.v); });
+    groups = Object.values(B).map(g => ({ label: g.label, t: g.t, v: q.agg === 'count' ? g.vs.length : ag(g.vs), n: g.vs.length })).sort((a, b) => a.t - b.t);
+  }
+  const hv = parseFloat(q.hval);
+  if (q.hval !== '' && q.hval !== undefined && !isNaN(hv)) groups = groups.filter(g => q.hop === 'lt' ? g.v < hv : g.v > hv);
+  return { pts, groups, val, inRange, meta };
 }
 function mhMaxQSentence(q) {
   const T = mhLangT, meta = QUERY_COLS[q.col] || { label: q.col }; const agg = (MH_MAXQ_AGG.find(a => a[0] === q.agg) || [0, q.agg])[1];
   const days = (MH_MAXQ_DAYS.find(d => d[0] === q.days) || [0, ''])[1];
   const w = q.wcol ? ' ' + T('where') + ' ' + ((QUERY_COLS[q.wcol] || {}).label || q.wcol).toLowerCase() + ' ' + T((MH_MAXQ_OPS.find(o => o[0] === q.wop) || [0, ''])[1]) + ' ' + q.wval : '';
-  return (q.agg === 'count' ? T('Number of days with') + ' ' + meta.label.toLowerCase() : T(agg).charAt(0).toUpperCase() + T(agg).slice(1) + ' ' + meta.label.toLowerCase()) + ', ' + T(days) + w;
+  const gp = q.group && q.group !== 'day' ? ', ' + T('by') + ' ' + T((MH_MAXQ_GROUP.find(g => g[0] === q.group) || [0, ''])[1]).replace(/^\S+\s/, '') : '';
+  const hv = q.hval !== '' && q.hval !== undefined ? ', ' + T('keeping groups') + ' ' + T((MH_MAXQ_OPS.find(o => o[0] === q.hop) || [0, ''])[1]) + ' ' + q.hval : '';
+  return (q.agg === 'count' ? T('Number of days with') + ' ' + meta.label.toLowerCase() : T(agg).charAt(0).toUpperCase() + T(agg).slice(1) + ' ' + meta.label.toLowerCase()) + ', ' + T(days) + w + gp + hv;
 }
 function mhMaxQOpt(list, cur) { return list.map(o => '<option value="' + o[0] + '"' + (String(o[0]) === String(cur) ? ' selected' : '') + '>' + mhLangT(o[1]) + '</option>').join(''); }
 function mhMaxQOpen(q) {
@@ -60814,6 +60831,8 @@ function mhMaxQOpen(q) {
     + row(T('SHOW'), '<select id="mhQAgg" ' + sel + '>' + mhMaxQOpt(MH_MAXQ_AGG, x.agg) + '</select><select id="mhQCol" ' + sel + '>' + mhMaxQOpt(cols, x.col) + '</select>')
     + row(T('FOR'), '<select id="mhQDays" ' + sel + '>' + mhMaxQOpt(MH_MAXQ_DAYS, x.days) + '</select>')
     + row(T('WHERE'), '<select id="mhQWcol" ' + sel + '><option value="">' + T('no condition') + '</option>' + mhMaxQOpt(cols, x.wcol) + '</select><select id="mhQWop" ' + sel + '>' + mhMaxQOpt(MH_MAXQ_OPS, x.wop) + '</select><input id="mhQWval" type="number" inputmode="decimal" value="' + String(x.wval).replace(/"/g, '') + '" aria-label="' + T('Value') + '" class="modal-input" style="flex:1 1 70px;width:auto;min-width:0;padding:7px 8px;font-size:13px;">')
+    + row(T('GROUP'), '<select id="mhQGroup" ' + sel + '>' + mhMaxQOpt(MH_MAXQ_GROUP, x.group) + '</select>')
+    + row(T('HAVING'), '<span style="font-size:12.5px;color:var(--text2);">' + T('group value') + '</span><select id="mhQHop" ' + sel + '>' + mhMaxQOpt(MH_MAXQ_OPS.slice(0, 2), x.hop) + '</select><input id="mhQHval" type="number" inputmode="decimal" value="' + String(x.hval).replace(/"/g, '') + '" aria-label="' + T('Value') + '" class="modal-input" style="flex:1 1 70px;width:auto;min-width:0;padding:7px 8px;font-size:13px;">')
     + row(T('SORT'), '<select id="mhQSort" ' + sel + '>' + mhMaxQOpt([['high', 'highest first'], ['low', 'lowest first'], ['date', 'by date']], x.sort) + '</select><select id="mhQTop" ' + sel + '>' + mhMaxQOpt([[5, 'top 5'], [10, 'top 10'], [30, 'top 30']], x.top) + '</select>')
     + row(T('AS'), '<select id="mhQAs" ' + sel + '>' + mhMaxQOpt([['number', 'one number'], ['chart', 'chart'], ['report', 'list of days']], x.as) + '</select>')
     + '<div style="display:flex;gap:8px;margin-top:10px;"><button type="button" class="run-btn" style="flex:1;padding:11px;" onclick="mhMaxQGo()">' + T('Run') + '</button><button type="button" class="copy-btn" style="flex:1;width:auto;" onclick="mhMaxQSave()">💾 ' + T('Save to prompts') + '</button></div>'
@@ -60822,7 +60841,7 @@ function mhMaxQOpen(q) {
 function mhMaxQueryOpen() { mhMaxQOpen(); }  // opens the builder in the Max sheet
 function mhMaxQRead() {
   const g = id => (document.getElementById(id) || {}).value, x = window._mhMaxQ || mhMaxQDefault();
-  const q = { agg: g('mhQAgg') || x.agg, col: g('mhQCol') || x.col, days: parseInt(g('mhQDays')), wcol: g('mhQWcol') || '', wop: g('mhQWop') || 'lt', wval: g('mhQWval') || '', sort: g('mhQSort') || 'high', top: parseInt(g('mhQTop')) || 10, as: g('mhQAs') || 'number' };
+  const q = { agg: g('mhQAgg') || x.agg, col: g('mhQCol') || x.col, days: parseInt(g('mhQDays')), wcol: g('mhQWcol') || '', wop: g('mhQWop') || 'lt', wval: g('mhQWval') || '', sort: g('mhQSort') || 'high', top: parseInt(g('mhQTop')) || 10, as: g('mhQAs') || 'number', group: g('mhQGroup') || 'day', hop: g('mhQHop') || 'gt', hval: g('mhQHval') || '' };
   if (isNaN(q.days)) q.days = 30; window._mhMaxQ = q; return q;
 }
 function mhMaxQGo(spec) {
@@ -60831,16 +60850,16 @@ function mhMaxQGo(spec) {
   const T = mhLangT, r = mhMaxQRun(q), unit = (QUERY_COLS[q.col] || {}).unit || '';
   if (r.err) { res.innerHTML = '<div style="color:var(--red);font-weight:700;font-size:13px;">' + r.err + '</div>'; return; }
   const head = '<div style="font-size:12px;color:var(--text3);margin-bottom:6px;">' + mhMaxQSentence(q).replace(/</g, '&lt;') + '</div>';
-  if (!r.pts.length) { res.innerHTML = head + '<div style="font-size:14px;color:var(--text);">' + T('No days matched. Try a longer period or a looser condition.') + '</div>'; return; }
+  if (!r.pts.length || !r.groups.length) { res.innerHTML = head + '<div style="font-size:14px;color:var(--text);">' + T('No days matched. Try a longer period or a looser condition.') + '</div>'; return; }
   const fmt = v => (Math.round(v * 10) / 10).toLocaleString(), n = r.pts.length;
   const sum = (q.agg === 'count' ? fmt(r.val) + ' ' + T('days') : fmt(r.val) + (unit ? ' ' + unit : '')) + ' <span style="font-size:12px;font-weight:400;color:var(--text3);">(' + n + ' ' + T('of') + ' ' + r.inRange + ' ' + T('days') + ')</span>';
   let body = '<div style="font-size:22px;font-weight:700;color:var(--text);">' + sum + '</div>';
   if (q.as === 'chart') {
-    const pts = r.pts.slice(-40), mx = Math.max(...pts.map(p => p.v), 1), W = 320, H = 90, bw = W / pts.length;
-    body += '<svg role="img" aria-label="' + T('Bar chart of') + ' ' + ((QUERY_COLS[q.col] || {}).label || '') + ', ' + pts.length + ' ' + T('days') + ', ' + T('highest') + ' ' + fmt(mx) + '" viewBox="0 0 ' + W + ' ' + (H + 4) + '" style="width:100%;height:auto;margin-top:8px;"><g fill="var(--accent)">' + pts.map((p, i) => { const h = Math.max(2, p.v / mx * H); return '<rect x="' + (i * bw + 1).toFixed(1) + '" y="' + (H - h + 2).toFixed(1) + '" width="' + Math.max(1, bw - 2).toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2"/>'; }).join('') + '</g></svg><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);"><span>' + pts[0].date + '</span><span>' + pts[pts.length - 1].date + '</span></div>';
+    const pts = r.groups.slice(-40), mx = Math.max(...pts.map(p => p.v), 1), W = 320, H = 90, bw = W / pts.length;
+    body += '<svg role="img" aria-label="' + T('Bar chart of') + ' ' + ((QUERY_COLS[q.col] || {}).label || '') + ', ' + pts.length + ' ' + T('days') + ', ' + T('highest') + ' ' + fmt(mx) + '" viewBox="0 0 ' + W + ' ' + (H + 4) + '" style="width:100%;height:auto;margin-top:8px;"><g fill="var(--accent)">' + pts.map((p, i) => { const h = Math.max(2, p.v / mx * H); return '<rect x="' + (i * bw + 1).toFixed(1) + '" y="' + (H - h + 2).toFixed(1) + '" width="' + Math.max(1, bw - 2).toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2"/>'; }).join('') + '</g></svg><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);"><span>' + pts[0].label + '</span><span>' + pts[pts.length - 1].label + '</span></div>';
   } else if (q.as === 'report') {
-    const list = r.pts.slice().sort((a, b) => q.sort === 'date' ? a.t - b.t : q.sort === 'low' ? a.v - b.v : b.v - a.v).slice(0, q.top);
-    body += '<table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;color:var(--text);">' + list.map(p => '<tr style="border-top:1px solid var(--border);"><td style="padding:6px 4px;">' + p.date + '</td><td style="padding:6px 4px;text-align:right;">' + fmt(p.v) + (unit ? ' ' + unit : '') + '</td></tr>').join('') + '</table>';
+    const list = r.groups.slice().sort((a, b) => q.sort === 'date' ? a.t - b.t : q.sort === 'low' ? a.v - b.v : b.v - a.v).slice(0, q.top);
+    body += '<table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;color:var(--text);">' + list.map(p => '<tr style="border-top:1px solid var(--border);"><td style="padding:6px 4px;">' + p.label + '</td><td style="padding:6px 4px;text-align:right;">' + fmt(p.v) + (unit ? ' ' + unit : '') + '</td></tr>').join('') + '</table>';
   }
   res.innerHTML = head + body;
 }

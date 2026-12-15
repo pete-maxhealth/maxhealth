@@ -38,6 +38,15 @@ with fresh_server() as root, sync_playwright() as pw:
     # 6 list, highest first, top 5
     run(mhQAs='report', mhQSort='high', mhQTop=5); vs = ev("[...document.querySelectorAll('#mhMaxQRes table tr')].map(r=>parseFloat(r.children[1].innerText.replace(/,/g,'')))")
     chk(len(vs) == min(5, i['n']) and vs == sorted(vs, reverse=True) and vs[0] == round(i['max'] * 10) / 10, f'6: top list {vs} (max {i["max"]})')
+    # 7b GROUP BY week + HAVING, against an independent calculation
+    GRP = """()=>{const t=todayStr(),now=new Date();now.setHours(0,0,0,0);const B={};for(const e of state.history||[]){if(e.date===t)continue;const m=e.date.match(/^(\\d+)\\/(\\d+)\\/(\\d+)$/);if(!m)continue;const d=new Date(2000+ +m[3],m[2]-1,+m[1]);if((now-d)/864e5>90)continue;const v=parseFloat((e.totals||{}).protein);if(isNaN(v))continue;const wd=(d.getDay()+6)%7;const k=+new Date(2000+ +m[3],m[2]-1,+m[1]-wd);(B[k]=B[k]||[]).push(v)}return Object.entries(B).map(([k,vs])=>[+k,vs.reduce((a,b)=>a+b,0)/vs.length]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}"""
+    gv = ev("(" + GRP + ")()"); thr = sorted(gv)[len(gv) // 2]
+    run(mhQAgg='average', mhQCol='protein', mhQDays=90, mhQWcol='', mhQGroup='week', mhQHop='gt', mhQHval='', mhQAs='report', mhQSort='date', mhQTop=30)
+    rowsw = ev("[...document.querySelectorAll('#mhMaxQRes table tr')].map(r=>parseFloat(r.children[1].innerText.replace(/,/g,'')))")
+    chk(len(rowsw) == min(30, len(gv)) and all(abs(a - round(b * 10) / 10) < 0.11 for a, b in zip(rowsw, gv[-30:] if len(gv) > 30 else gv)), f'7b: weekly averages {rowsw} vs independent {[round(x,1) for x in gv]}')
+    run(mhQHval=thr, mhQHop='gt'); kept = ev("document.querySelectorAll('#mhMaxQRes table tr').length")
+    chk(kept == len([x for x in gv if x > thr]), f'7c: HAVING above {thr:.1f} kept {kept} weeks, want {len([x for x in gv if x > thr])}')
+    run(mhQGroup='day', mhQHval='')
     # 7 save once, run from saved prompts
     run(mhQAs='number'); ev("mhMaxQSave()"); ev("mhMaxQSave()"); sp = ev("loadSavedPrompts().filter(p=>p.q)")
     chk(len(sp) == 1, f'7: saved {len(sp)} copies of the question (want 1)')
