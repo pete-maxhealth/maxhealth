@@ -5830,6 +5830,11 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
           A report is due to send (the days you set in Report Profiles, at this time)
         </label>
         <div style="margin-left:26px;margin-top:-4px;"><input type="time" id="notif-reportdue-time" value="09:00" onchange="saveNotifPrefs()" class="settings-input" style="font-size:13px;padding:5px 8px;width:110px;"></div>
+        <label style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text2);cursor:pointer;">
+          <input type="checkbox" id="notif-checkin" onchange="saveNotifPrefs()" style="width:16px;height:16px;accent-color:var(--green);">
+          Log your treatments and symptoms (only if you have some set up and none are logged yet today)
+        </label>
+        <div style="margin-left:26px;margin-top:-4px;"><input type="time" id="notif-checkin-time" value="20:00" onchange="saveNotifPrefs()" class="settings-input" style="font-size:13px;padding:5px 8px;width:110px;"></div>
         <button class="copy-btn" style="width:100%;margin-top:4px;" onclick="testSupplementReminder()">🔍 Test supplement reminder now</button>
         <div id="suppReminderTestResult" style="display:none;font-size:12px;color:var(--text2);background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px;white-space:pre-wrap;font-family:'Space Mono',monospace;line-height:1.6;"></div>
       </div>
@@ -7210,7 +7215,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1795'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1796'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -57181,7 +57186,10 @@ function saveNotifPrefs() {
     badge: document.getElementById('notif-badge')?.checked || false,
     reportdue: document.getElementById('notif-reportdue')?.checked || false,
     reportdueTime: document.getElementById('notif-reportdue-time')?.value || '09:00',
+    checkin: document.getElementById('notif-checkin')?.checked || false,
+    checkinTime: document.getElementById('notif-checkin-time')?.value || '20:00',
   };
+  try { setTimeout(mhNotifOnSummary, 0); } catch (_) {}
   // First time this specific pref is turned on, record when - the actual
   // reminder checks (in checkNotifications) hold off firing for 2 hours
   // after this moment, so enabling it doesn't immediately start pestering
@@ -57194,6 +57202,13 @@ function saveNotifPrefs() {
   showToast('Notification preferences saved');
 }
 
+// One line naming everything that is switched on, so "what can notify me" and "what is on" are visible at a glance (v3.10.1796).
+function mhNotifOnSummary() {
+  const el = document.getElementById('rpt-notif-status'); if (!el || !('Notification' in window) || Notification.permission !== 'granted') return;
+  const p = getNotifPrefs(), names = [['eod', 'end of day'], ['carb', 'carb warning'], ['weekly', 'weekly summary'], ['supplement', 'supplements'], ['water', 'water'], ['macros', "what's left"], ['badge', 'badges'], ['reportdue', 'report due'], ['checkin', 'treatments and symptoms']];
+  const on = names.filter(([k]) => p[k]).map(([, n]) => mhLangT(n));
+  el.textContent = mhLangT('Notifications enabled. Choose which alerts to receive:') + ' ' + (on.length ? mhLangF('On now: {0}.', on.join(', ')) : mhLangT('None switched on yet.'));
+}
 function initNotifUI() {
   const btn=document.getElementById('rptNotifBtn');
   const statusEl=document.getElementById('rpt-notif-status');
@@ -57209,7 +57224,9 @@ function initNotifUI() {
     if (statusEl) statusEl.textContent='Notifications enabled. Choose which alerts to receive:';
     const p=getNotifPrefs();
     ['eod','carb','weekly','supplement'].forEach(k=>{ const el=document.getElementById(`notif-${k}`); if(el) el.checked=p[k]||false; });
-    ['water','macros','badge','reportdue'].forEach(k=>{ const el=document.getElementById(`notif-${k}`); if(el) el.checked=p[k]||false; });
+    ['water','macros','badge','reportdue','checkin'].forEach(k=>{ const el=document.getElementById(`notif-${k}`); if(el) el.checked=p[k]||false; });
+    const ct=document.getElementById('notif-checkin-time'); if(ct) ct.value=p.checkinTime||'20:00';
+    mhNotifOnSummary();
     const rt=document.getElementById('notif-reportdue-time'); if(rt) rt.value=p.reportdueTime||'09:00';
     const wt=document.getElementById('notif-water-time'), mt=document.getElementById('notif-macros-time'); if(wt) wt.value=p.waterTime||'15:00'; if(mt) mt.value=p.macrosTime||'18:00';
   } else if (perm==='denied') {
@@ -57316,6 +57333,20 @@ function mhCheckNewReminders(prefs, now, todayKey) {
       if (have < goal / 2) sendLocalNotif('MaxedHealth', mhLangF('Water so far: {0} of {1} ml. A glass now?', have, goal), 'today').then(sent => { if (sent) localStorage.setItem(k, '1'); });
       else localStorage.setItem(k, '1');
     }
+  }
+  if (prefs.checkin && mhReminderDue(prefs.checkinTime || '20:00', now)) {
+    try {
+      const k = `mh_notif_checkin_${todayKey}`;
+      if (!localStorage.getItem(k)) {
+        const hasT = (loadTreatmentDefs() || []).some(d => d && d.active !== false), hasS = (loadSymptomDefs() || []).some(d => d && d.active !== false);
+        const sl = loadSymptomLog() || {}, doneS = Object.keys(sl).some(x => x !== 'date');
+        const doneT = (loadTreatmentLog() || []).some(e => e && e.date === todayStr());
+        if ((hasT || hasS) && !doneS && !doneT) {
+          const msg = hasT && hasS ? 'Time to log your treatments and symptoms.' : hasT ? 'Time to log your treatment.' : 'Time to log your symptoms.';
+          sendLocalNotif('MaxedHealth', mhLangT(msg), 'today').then(sent => { if (sent) localStorage.setItem(k, '1'); });
+        }
+      }
+    } catch (_) {}
   }
   if (prefs.reportdue && mhReminderDue(prefs.reportdueTime || '09:00', now)) {
     try {
