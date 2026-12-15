@@ -34,9 +34,9 @@ with fresh_server() as root, sync_playwright() as pw:
     r = pg.evaluate("(()=>{const d=mhStatLoad().find(x=>x.id==='st_demo_active');const res=mhStatRun(d);return {filt:!!res.filt,matched:res.filt&&res.filt.matched,backup:JSON.stringify(buildFullBackupPayload()).includes('Higher-calorie days')}})()")
     r['filt'] or f.add('FAIL', 'statistic stopped filtering after the saved query was deleted')
     r['backup'] or f.add('FAIL', 'statistic filter missing from the full backup')
-    # 5. tag queries keep their tag (saved empty before)
-    t = pg.evaluate("""(()=>{document.getElementById('rptQueryName').value='Tagged x';document.getElementById('rptQueryMetric').value='tag';document.getElementById('rptQueryTagVal').value='  Holiday ';saveReportQuery();const q=JSON.parse(localStorage.getItem('mh_saved_queries')||'[]').pop();return q&&q.val1})()""")
-    t == 'Holiday' or f.add('FAIL', f'tag query saved with value {t!r}')
+    # 5. a saved tag query keeps its tag and runs in Max (the old save box was retired in v3.10.1804; the old save path is gone)
+    t = pg.evaluate("(()=>{const q={name:'Tagged x',metric:'tag',op:'gt',val1:'Holiday',range:90};return mhSavedQueryToSpec(q).tag})()")
+    t == 'Holiday' or f.add('FAIL', f'saved tag query turned into tag {t!r}')
     # 6. text/export carries the filter; non-day statistics drop it
     tx = pg.evaluate("mhStatText(mhStatLoad().find(x=>x.id==='st_demo_active'))")
     'only days when Calories above' in tx or f.add('FAIL', 'text export missing the filter')

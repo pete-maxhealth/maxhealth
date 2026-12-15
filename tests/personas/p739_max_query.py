@@ -63,6 +63,16 @@ with fresh_server() as root, sync_playwright() as pw:
     if True:
         tags = ('travel', 3); run(mhQWcol='', mhQTag=tags[0], mhQDays=365); t10 = ev("document.getElementById('mhMaxQRes').innerText"); c10 = cnt({'days': 365, 'col': 'protein', 'tag': tags[0]}); chk(f'({c10} of' in t10 and c10 == 3, f'7g: tagged {tags[0]!r} {t10!r} want {c10}')
     run(mhQTag='', mhQWcol='', mhQDays=30)
+    # 7h old saved Reports queries run in Max (the Reports builder was retired in v3.10.1804): a range query and a tag query
+    ev("""localStorage.setItem('mh_saved_queries', JSON.stringify([{name:'Big days',metric:'kcal',op:'gt',val1:'2000',val2:'',range:90},{name:'Trips',metric:'tag',op:'gt',val1:'Travel',val2:'',range:0},{name:'EMF vs HR',type:'treatment',treatmentIds:['gone'],metricKeys:['hr_avg'],windowDays:'1'}]))""")
+    ev("mhMaxClose()"); ev("loadSavedQuery(0)"); pg.wait_for_timeout(500)
+    t11 = ev("document.getElementById('mhMaxQRes').innerText"); c11 = cnt({'days': 90, 'col': 'kcal', 'wcol': 'kcal', 'wop': 'gt', 'a': 0, 'b': 0}) if False else None
+    exp11 = ev("(()=>{const t=todayStr(),now=new Date();now.setHours(0,0,0,0);let n=0;for(const e of state.history||[]){if(e.date===t)continue;const m=e.date.match(/^(\\d+)\\/(\\d+)\\/(\\d+)$/);if(!m)continue;const d=new Date(2000+ +m[3],m[2]-1,+m[1]);if((now-d)/864e5>90)continue;const v=parseFloat((e.totals||{}).kcal);if(!isNaN(v)&&v>2000)n++}return n})()")
+    chk(exp11 > 0 and f'({exp11} of' in t11, f'7h: old range query in Max {t11!r} want {exp11} days')
+    ev("mhMaxClose()"); ev("loadSavedQuery(1)"); pg.wait_for_timeout(500); t12 = ev("document.getElementById('mhMaxQRes').innerText"); chk('(3 of' in t12 and 'tagged Travel' in t12, f'7i: old tag query in Max {t12!r}')
+    ev("mhMaxClose();switchTab('insights');switchSubTab('insights','reports');renderSavedQueries()"); pg.wait_for_timeout(800)
+    chk('(treatment removed)' in ev("document.getElementById('rpt-saved-queries').innerText"), '7j: a treatment query whose treatment is gone is not labelled clearly')
+    chk(not ev("!!document.getElementById('rptQueryMetric')||!!document.getElementById('rptQueryVal')||typeof runReportQuery!=='undefined'"), '7k: old Reports query controls or function still present')
     # 7 save once, run from saved prompts
     run(mhQAs='number'); ev("mhMaxQSave()"); ev("mhMaxQSave()"); sp = ev("loadSavedPrompts().filter(p=>p.q)")
     chk(len(sp) == 1, f'7: saved {len(sp)} copies of the question (want 1)')

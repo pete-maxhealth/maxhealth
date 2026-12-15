@@ -49,7 +49,7 @@ for label, cond, ndays in (('no-data', 'general', 0), ('45-days', 'general', 45)
                 if d == -1:
                     pg.evaluate("setReportRange(-1)"); pg.evaluate("document.getElementById('rptDateFrom').value='%s'" % days(30)[0]); pg.evaluate("document.getElementById('rptDateTo').value='%s'" % days(1)[0])
                 else: pg.evaluate(f"setReportRange({d})")
-                pg.evaluate("runReportQuery()"); pg.wait_for_timeout(250)
+                pg.wait_for_timeout(250)
             except Exception as e: f.add('BUG', f'{label}: range {d}: {str(e)[:100]}')
             screens[f'range{d}'] = pg.evaluate(VISIBLE)
         # compare periods, report summary, insights, performance report
