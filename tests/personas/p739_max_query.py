@@ -1,0 +1,47 @@
+"""Persona 739 (Max, 15 Dec 2026, Pete's A2: a SQL-style query constructor in Ask Max): Max > "Build a question" (SHOW agg of a column, FOR last N days, WHERE one condition, SORT/top, AS number/chart/list). The numbers are checked against an
+independent calculation from state.history (today excluded), the empty "where" value gives a visible warning, chart and list outputs are right, Save puts it in Saved prompts once, and running that saved prompt opens it in Max instead of Ask AI.
+NOT covered: translations of the new words (stage 2b); the Reports Query builder (separate engine, same columns and day totals)."""
+import sys, json; sys.path.insert(0, __file__.rsplit('/',1)[0])
+from harness import *
+from playwright.sync_api import sync_playwright
+f = Findings(); chk = lambda ok, m: None if ok else f.add('BUG', m)
+INDEP = """(spec)=>{const t=todayStr(),now=new Date();now.setHours(0,0,0,0);const out=[];for(const e of state.history||[]){if(e.date===t)continue;const m=e.date.match(/^(\\d+)\\/(\\d+)\\/(\\d+)$/);if(!m)continue;const d=new Date(2000+ +m[3],m[2]-1,+m[1]);if(spec.days&&(now-d)/864e5>spec.days)continue;
+ const g=c=>{const v=(e.totals||{})[c];return (v===undefined||v===null||v==='')?null:parseFloat(v)};
+ if(spec.wcol){const w=g(spec.wcol);if(w===null||!(spec.wop==='lt'?w<spec.wval:w>spec.wval))continue}
+ const v=g(spec.col);if(v!==null&&!isNaN(v))out.push(v)}
+ return {n:out.length,avg:out.length?out.reduce((a,b)=>a+b,0)/out.length:null,sum:out.reduce((a,b)=>a+b,0),max:Math.max(...out)}}"""
+with fresh_server() as root, sync_playwright() as pw:
+    b = pw.chromium.launch(); errs = []
+    pg = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block').new_page(); ev = pg.evaluate
+    pg.on('pageerror', lambda e: errs.append(str(e)[:150])); pg.on('dialog', lambda d: d.accept())
+    pg.goto('http://localhost:5757/?demo=alex'); pg.wait_for_timeout(3000)
+    ev("mhMaxOpen()"); pg.wait_for_timeout(300)
+    ev("[...document.querySelectorAll('#mhMaxSayings .mh-max-card')].find(c=>/question/i.test(c.textContent)).click()"); pg.wait_for_timeout(300)
+    chk(ev("!!document.getElementById('mhMaxQ')"), '1: Build a question card did not open the builder')
+    def run(**kw):
+        for k, v in kw.items():
+            ev("([k,v])=>{const e=document.getElementById(k);e.value=String(v)}", [k, v])
+        ev("mhMaxQGo()"); pg.wait_for_timeout(200); return ev("document.getElementById('mhMaxQRes').innerText")
+    # 2 average protein, 30 days
+    t = run(mhQAgg='average', mhQCol='protein', mhQDays=30, mhQWcol='', mhQAs='number'); i = ev("(" + INDEP + ")({days:30,col:'protein'})")
+    chk(i['n'] > 5, f'2a: demo has too little data to test ({i})')
+    chk(f"{round(i['avg'] * 10) / 10:,}".replace('.0', '') in t.replace('.0', '') and f"({i['n']} of" in t, f'2: average protein result {t!r} vs independent {i}')
+    # 3 where carbs below the median-ish value
+    cm = ev("(()=>{const v=(state.history||[]).map(e=>parseFloat((e.totals||{}).carbs)).filter(x=>!isNaN(x)).sort((a,b)=>a-b);return v[Math.floor(v.length/2)]})()")
+    t3 = run(mhQAgg='total', mhQCol='protein', mhQDays=90, mhQWcol='carbs', mhQWop='lt', mhQWval=cm); i3 = ev("(" + INDEP + f")({{days:90,col:'protein',wcol:'carbs',wop:'lt',wval:{cm}}})")
+    chk(f"({i3['n']} of" in t3 and f"{round(i3['sum'] * 10) / 10:,}".replace('.0', '') in t3.replace('.0', ''), f'3: total protein where carbs<{cm}: {t3!r} vs {i3}')
+    # 4 empty where value
+    t4 = run(mhQWcol='carbs', mhQWval=''); chk('number' in t4.lower() or 'where' in t4.lower(), f'4: empty where value gave no warning ({t4!r})')
+    # 5 chart
+    run(mhQWcol='', mhQWval='', mhQDays=30, mhQAs='chart'); bars = ev("document.querySelectorAll('#mhMaxQRes svg rect').length"); chk(bars == min(40, i['n']), f'5: chart bars {bars}, days {i["n"]}')
+    chk('Bar chart' in (ev("document.querySelector('#mhMaxQRes svg').getAttribute('aria-label')") or ''), '5b: chart has no text label')
+    # 6 list, highest first, top 5
+    run(mhQAs='report', mhQSort='high', mhQTop=5); vs = ev("[...document.querySelectorAll('#mhMaxQRes table tr')].map(r=>parseFloat(r.children[1].innerText.replace(/,/g,'')))")
+    chk(len(vs) == min(5, i['n']) and vs == sorted(vs, reverse=True) and vs[0] == round(i['max'] * 10) / 10, f'6: top list {vs} (max {i["max"]})')
+    # 7 save once, run from saved prompts
+    run(mhQAs='number'); ev("mhMaxQSave()"); ev("mhMaxQSave()"); sp = ev("loadSavedPrompts().filter(p=>p.q)")
+    chk(len(sp) == 1, f'7: saved {len(sp)} copies of the question (want 1)')
+    ev("mhMaxClose()"); pg.wait_for_timeout(200); ev("(t=>quickPrompt(t))(%s)" % json.dumps(sp[0]['text'] if sp else '')); pg.wait_for_timeout(400)
+    chk(ev("getComputedStyle(document.getElementById('mhMaxModal')).display") != 'none' and '(' in ev("document.getElementById('mhMaxQRes').innerText"), '8: running the saved question did not open it in Max')
+    chk(not errs, f'9: page errors {errs}'); b.close()
+print('findings', len(f)); [print(x) for x in f] if f else None; sys.exit(1 if f else 0)

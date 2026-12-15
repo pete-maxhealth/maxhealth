@@ -881,6 +881,7 @@
   .mh-max-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .mh-max-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 11px; cursor: pointer; text-align: left; font-family: inherit; color: var(--text); }
   .mh-max-card.on { border-color: var(--accent); box-shadow: 0 0 14px var(--accent-glow); grid-column: 1 / 3; }
+  .mh-max-card.wide { grid-column: 1 / 3; }
   .mh-max-card .v { font-weight: 700; font-size: 14px; }
   .mh-max-card .v i { font-style: normal; color: var(--accent); border-bottom: 1.5px dashed var(--accent); }
   .mh-max-card .e { font-size: 11.5px; color: var(--text3); margin-top: 3px; line-height: 1.35; }
@@ -7227,7 +7228,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1797'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1798'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -21281,6 +21282,7 @@ function deleteSavedPromptConfirm(id) {
 }
 
 function quickPrompt(text) {
+  try { const sq = loadSavedPrompts().find(p => p.q && p.text === text); if (sq) { mhMaxOpen(); mhMaxQGo(sq.q); return; } } catch (_) {}   // a saved Max question runs in the Max sheet, not as an AI chat
   addBubble(text, 'user');
   processMessage(text, null, null);
 }
@@ -60768,11 +60770,91 @@ function mhMaxVerbs() {
     { ico: '🛒', v: T('Add'), s: T('food') + ' ' + T('to the shop'), e: T('"add eggs to the shop"'), fill: 'Add ' },
     { ico: '🔢', v: T('How much'), s: T('nutrient'), e: T('"how much protein"'), slots: MH_MAX_NUTRIENTS.map(n => [T(n), 'How much ' + n + ' have I had today']) },
     { ico: '👁', v: T('Show / hide'), s: T('a card'), e: T('"hide the water card"'), slots: MH_MAX_SAYINGS[2].items.map(t => [t, t]) },
-    { ico: '💬', v: T('Ask'), s: T('about today'), e: T('Your own numbers, on this phone'), slots: MH_MAX_SAYINGS[1].items.map(t => [t, t]) }
+    { ico: '💬', v: T('Ask'), s: T('about today'), e: T('Your own numbers, on this phone'), slots: MH_MAX_SAYINGS[1].items.map(t => [t, t]) },
+    { ico: '🧮', v: T('Build'), s: T('a question'), e: T('Pick what to show, for which days, as a number, chart or report'), build: true, wide: true }
   ];
+}
+// v3.10.1798 "Build a question": SHOW (average/total/highest/lowest/count of a column) FOR (last N days) WHERE (one condition) SORT/top AS (number/chart/report), in plain words, no code. Reads the same columns (QUERY_COLS) and the same day totals as Reports > Query builder; it does not depend on the Reports date range.
+const MH_MAXQ_AGG = [['average', 'average'], ['total', 'total'], ['highest', 'highest'], ['lowest', 'lowest'], ['count', 'number of days']];
+const MH_MAXQ_DAYS = [[7, 'last 7 days'], [14, 'last 14 days'], [30, 'last 30 days'], [90, 'last 90 days'], [365, 'last year'], [0, 'all my days']];
+const MH_MAXQ_OPS = [['gt', 'above'], ['lt', 'below'], ['eq', 'equal to']];
+function mhMaxQCols() { return Object.keys(QUERY_COLS).filter(k => QUERY_COLS[k].src === 'nutrition' || QUERY_COLS[k].src === 'wearable'); }
+function mhMaxQDefault() { return { agg: 'average', col: 'protein', days: 30, wcol: '', wop: 'lt', wval: '', sort: 'high', top: 10, as: 'number' }; }
+function mhMaxQRun(q) {
+  const meta = QUERY_COLS[q.col]; if (!meta) return { err: mhLangT('Pick something to show.') };
+  const today = todayStr(), now = new Date(); now.setHours(0, 0, 0, 0);
+  let rows = (state.history || []).filter(e => e.date !== today).map(e => ({ e, d: parseDateStr(e.date) })).filter(x => x.d);
+  if (q.days) rows = rows.filter(x => (now - x.d) / 864e5 <= q.days);
+  const inRange = rows.length; const wv = parseFloat(q.wval);
+  if (q.wcol) {
+    if (isNaN(wv)) return { err: mhLangT('Type a number for the "where" part, or set it to none.') };
+    const f = { gt: (a, b) => a > b, lt: (a, b) => a < b, eq: (a, b) => Math.abs(a - b) < 0.01 }[q.wop];
+    rows = rows.filter(x => { const v = getColValue(x.e, q.wcol); return v !== null && f(v, wv); });
+  }
+  const pts = rows.map(x => ({ date: x.e.date, t: +x.d, v: getColValue(x.e, q.col) })).filter(x => x.v !== null && !isNaN(x.v)).sort((a, b) => a.t - b.t);
+  const vals = pts.map(x => x.v); let val = null;
+  if (q.agg === 'count') val = pts.length; else if (vals.length) val = q.agg === 'total' ? vals.reduce((a, b) => a + b, 0) : q.agg === 'highest' ? Math.max(...vals) : q.agg === 'lowest' ? Math.min(...vals) : vals.reduce((a, b) => a + b, 0) / vals.length;
+  return { pts, val, inRange, meta };
+}
+function mhMaxQSentence(q) {
+  const T = mhLangT, meta = QUERY_COLS[q.col] || { label: q.col }; const agg = (MH_MAXQ_AGG.find(a => a[0] === q.agg) || [0, q.agg])[1];
+  const days = (MH_MAXQ_DAYS.find(d => d[0] === q.days) || [0, ''])[1];
+  const w = q.wcol ? ' ' + T('where') + ' ' + ((QUERY_COLS[q.wcol] || {}).label || q.wcol).toLowerCase() + ' ' + T((MH_MAXQ_OPS.find(o => o[0] === q.wop) || [0, ''])[1]) + ' ' + q.wval : '';
+  return (q.agg === 'count' ? T('Number of days with') + ' ' + meta.label.toLowerCase() : T(agg).charAt(0).toUpperCase() + T(agg).slice(1) + ' ' + meta.label.toLowerCase()) + ', ' + T(days) + w;
+}
+function mhMaxQOpt(list, cur) { return list.map(o => '<option value="' + o[0] + '"' + (String(o[0]) === String(cur) ? ' selected' : '') + '>' + mhLangT(o[1]) + '</option>').join(''); }
+function mhMaxQOpen(q) {
+  window._mhMaxQ = Object.assign(mhMaxQDefault(), q || window._mhMaxQ || {}); const x = window._mhMaxQ;
+  const T = mhLangT, o = document.getElementById('mhMaxOut'); if (!o) return;
+  const cols = mhMaxQCols().map(k => [k, QUERY_COLS[k].label]);
+  const sel = 'class="modal-input" style="flex:1 1 84px;width:auto;min-width:0;max-width:100%;padding:7px 4px;font-size:12.5px;"';
+  const row = (k, inner) => '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;"><span style="width:50px;flex:none;font:700 10px Space Mono,monospace;color:var(--text3);">' + k + '</span>' + inner + '</div>';
+  o.innerHTML = '<div id="mhMaxQ" style="border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:12px;">'
+    + '<div style="display:flex;align-items:center;margin-bottom:10px;"><span style="font-weight:700;font-size:14px;color:var(--text);">🧮 ' + T('Build a question') + '</span><span class="mh-q" onclick="showToast(mhLangT(\'Pick what to show and for which days. Add one condition if you like, for example carbs below 30. Choose a number, a chart or a list of days. Save it to your prompts to run it again with one tap. It uses your own logged days on this phone; nothing is sent anywhere.\'),null,null,8000)">?</span></div>'
+    + row(T('SHOW'), '<select id="mhQAgg" ' + sel + '>' + mhMaxQOpt(MH_MAXQ_AGG, x.agg) + '</select><select id="mhQCol" ' + sel + '>' + mhMaxQOpt(cols, x.col) + '</select>')
+    + row(T('FOR'), '<select id="mhQDays" ' + sel + '>' + mhMaxQOpt(MH_MAXQ_DAYS, x.days) + '</select>')
+    + row(T('WHERE'), '<select id="mhQWcol" ' + sel + '><option value="">' + T('no condition') + '</option>' + mhMaxQOpt(cols, x.wcol) + '</select><select id="mhQWop" ' + sel + '>' + mhMaxQOpt(MH_MAXQ_OPS, x.wop) + '</select><input id="mhQWval" type="number" inputmode="decimal" value="' + String(x.wval).replace(/"/g, '') + '" aria-label="' + T('Value') + '" class="modal-input" style="flex:1 1 70px;width:auto;min-width:0;padding:7px 8px;font-size:13px;">')
+    + row(T('SORT'), '<select id="mhQSort" ' + sel + '>' + mhMaxQOpt([['high', 'highest first'], ['low', 'lowest first'], ['date', 'by date']], x.sort) + '</select><select id="mhQTop" ' + sel + '>' + mhMaxQOpt([[5, 'top 5'], [10, 'top 10'], [30, 'top 30']], x.top) + '</select>')
+    + row(T('AS'), '<select id="mhQAs" ' + sel + '>' + mhMaxQOpt([['number', 'one number'], ['chart', 'chart'], ['report', 'list of days']], x.as) + '</select>')
+    + '<div style="display:flex;gap:8px;margin-top:10px;"><button type="button" class="run-btn" style="flex:1;padding:11px;" onclick="mhMaxQGo()">' + T('Run') + '</button><button type="button" class="copy-btn" style="flex:1;width:auto;" onclick="mhMaxQSave()">💾 ' + T('Save to prompts') + '</button></div>'
+    + '<div id="mhMaxQRes" aria-live="polite" style="margin-top:12px;"></div></div>';
+}
+function mhMaxQueryOpen() { mhMaxQOpen(); }  // opens the builder in the Max sheet
+function mhMaxQRead() {
+  const g = id => (document.getElementById(id) || {}).value, x = window._mhMaxQ || mhMaxQDefault();
+  const q = { agg: g('mhQAgg') || x.agg, col: g('mhQCol') || x.col, days: parseInt(g('mhQDays')), wcol: g('mhQWcol') || '', wop: g('mhQWop') || 'lt', wval: g('mhQWval') || '', sort: g('mhQSort') || 'high', top: parseInt(g('mhQTop')) || 10, as: g('mhQAs') || 'number' };
+  if (isNaN(q.days)) q.days = 30; window._mhMaxQ = q; return q;
+}
+function mhMaxQGo(spec) {
+  if (spec) mhMaxQOpen(spec);
+  const q = spec ? window._mhMaxQ : mhMaxQRead(), res = document.getElementById('mhMaxQRes'); if (!res) return;
+  const T = mhLangT, r = mhMaxQRun(q), unit = (QUERY_COLS[q.col] || {}).unit || '';
+  if (r.err) { res.innerHTML = '<div style="color:var(--red);font-weight:700;font-size:13px;">' + r.err + '</div>'; return; }
+  const head = '<div style="font-size:12px;color:var(--text3);margin-bottom:6px;">' + mhMaxQSentence(q).replace(/</g, '&lt;') + '</div>';
+  if (!r.pts.length) { res.innerHTML = head + '<div style="font-size:14px;color:var(--text);">' + T('No days matched. Try a longer period or a looser condition.') + '</div>'; return; }
+  const fmt = v => (Math.round(v * 10) / 10).toLocaleString(), n = r.pts.length;
+  const sum = (q.agg === 'count' ? fmt(r.val) + ' ' + T('days') : fmt(r.val) + (unit ? ' ' + unit : '')) + ' <span style="font-size:12px;font-weight:400;color:var(--text3);">(' + n + ' ' + T('of') + ' ' + r.inRange + ' ' + T('days') + ')</span>';
+  let body = '<div style="font-size:22px;font-weight:700;color:var(--text);">' + sum + '</div>';
+  if (q.as === 'chart') {
+    const pts = r.pts.slice(-40), mx = Math.max(...pts.map(p => p.v), 1), W = 320, H = 90, bw = W / pts.length;
+    body += '<svg role="img" aria-label="' + T('Bar chart of') + ' ' + ((QUERY_COLS[q.col] || {}).label || '') + ', ' + pts.length + ' ' + T('days') + ', ' + T('highest') + ' ' + fmt(mx) + '" viewBox="0 0 ' + W + ' ' + (H + 4) + '" style="width:100%;height:auto;margin-top:8px;"><g fill="var(--accent)">' + pts.map((p, i) => { const h = Math.max(2, p.v / mx * H); return '<rect x="' + (i * bw + 1).toFixed(1) + '" y="' + (H - h + 2).toFixed(1) + '" width="' + Math.max(1, bw - 2).toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2"/>'; }).join('') + '</g></svg><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);"><span>' + pts[0].date + '</span><span>' + pts[pts.length - 1].date + '</span></div>';
+  } else if (q.as === 'report') {
+    const list = r.pts.slice().sort((a, b) => q.sort === 'date' ? a.t - b.t : q.sort === 'low' ? a.v - b.v : b.v - a.v).slice(0, q.top);
+    body += '<table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;color:var(--text);">' + list.map(p => '<tr style="border-top:1px solid var(--border);"><td style="padding:6px 4px;">' + p.date + '</td><td style="padding:6px 4px;text-align:right;">' + fmt(p.v) + (unit ? ' ' + unit : '') + '</td></tr>').join('') + '</table>';
+  }
+  res.innerHTML = head + body;
+}
+function mhMaxQSave() {
+  const q = mhMaxQRead(); const text = mhMaxQSentence(q); const prompts = loadSavedPrompts();
+  if (prompts.some(p => p.q && p.text === text)) { showToast(mhLangT('Already in your saved prompts.')); return; }
+  const nextId = prompts.length ? Math.max(...prompts.map(p => p.id)) + 1 : 1;
+  prompts.push({ id: nextId, name: text, text, scope: 'both', q }); saveSavedPrompts(prompts);
+  try { refreshAllSavedPromptPillRows(); } catch (_) {}
+  showToast(mhLangT('Saved to your prompts ✓'));
 }
 function mhMaxCardTap(k) {
   const vb = mhMaxVerbs()[k]; if (!vb) return;
+  if (vb.build) { window._mhMaxOpenCard = -1; mhMaxRenderSayings(); mhMaxQueryOpen(); return; }
   if (vb.fill) { const i = document.getElementById('mhMaxInput'); if (i) { i.value = vb.fill; i.focus(); } window._mhMaxOpenCard = -1; mhMaxRenderSayings(); return; }
   window._mhMaxOpenCard = window._mhMaxOpenCard === k ? -1 : k; mhMaxRenderSayings();
 }
@@ -60780,7 +60862,7 @@ function mhMaxRenderSayings() {
   const el = document.getElementById('mhMaxSayings'); if (!el) return;
   const esc = t => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   const open = typeof window._mhMaxOpenCard === 'number' ? window._mhMaxOpenCard : -1;
-  el.innerHTML = '<div class="mh-max-grid">' + mhMaxVerbs().map((vb, k) => '<div class="mh-max-card' + (k === open ? ' on' : '') + '" role="button" tabindex="0" aria-expanded="' + (k === open) + '" onclick="if(!event.target.closest(\'.mh-max-chip\'))mhMaxCardTap(' + k + ')" onkeydown="if(event.key===\'Enter\')mhMaxCardTap(' + k + ')">'
+  el.innerHTML = '<div class="mh-max-grid">' + mhMaxVerbs().map((vb, k) => '<div class="mh-max-card' + (k === open ? ' on' : '') + (vb.wide ? ' wide' : '') + '" role="button" tabindex="0" aria-expanded="' + (k === open) + '" onclick="if(!event.target.closest(\'.mh-max-chip\'))mhMaxCardTap(' + k + ')" onkeydown="if(event.key===\'Enter\')mhMaxCardTap(' + k + ')">'
     + '<div class="v">' + vb.ico + ' ' + vb.v + ' <i>' + vb.s + '</i></div><div class="e">' + esc(vb.e) + '</div>'
     + (k === open && vb.slots ? '<div class="mh-max-slots">' + vb.slots.map(sl => '<span class="mh-max-chip" role="button" tabindex="0" data-say="' + esc(sl[1]) + '" onclick="mhMaxSay(this.getAttribute(\'data-say\'))">' + esc(sl[0]) + '</span>').join('') + '</div>' : '') + '</div>').join('') + '</div>';
 
