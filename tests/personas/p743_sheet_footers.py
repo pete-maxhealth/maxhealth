@@ -26,6 +26,10 @@ with fresh_server() as root, sync_playwright() as pw:
     for v, sc in [('reports','reportsScroll'),('library','libraryScroll')]:
         r = ev("([v,sc])=>{const s=document.getElementById(sc),f=s&&s.querySelector('.mh-sheet-foot');return !!f&&f.parentElement===s&&s.lastElementChild===f}", [v, sc])
         if not r: F.add('BUG', f'{v}: footer is not the last thing inside {sc}')
+    # the mic button never covers a footer link on a screen
+    ev("switchTab('log');switchSubTab('log','library')"); pg.wait_for_timeout(1200)
+    ov = ev("""(()=>{const m=document.getElementById('mhMaxFab');const f=document.querySelector('#libraryScroll .mh-sheet-foot a');if(!m||!f)return 'nomic';const a=m.getBoundingClientRect(),b=f.getBoundingClientRect();return b.left < a.right-1})()""")
+    if ov is True: F.add('BUG', 'the first footer link on Library starts under the mic button')
     # visible when the sheet opens and sits inside the scroll area
     ev("document.getElementById('missedDayModal').style.display='flex'"); pg.wait_for_timeout(200)
     vis = ev("(()=>{const f=document.querySelector('#missedDayModal .mh-sheet-foot');f.scrollIntoView();const r=f.getBoundingClientRect();return r.bottom<=innerHeight+1&&r.top>=0})()")

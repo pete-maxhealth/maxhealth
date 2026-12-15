@@ -2,6 +2,12 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1817
+- **Max "Guide me" wizard** (8th card on the Max sheet): four plain steps (what you want to find out, which measure, for which days, an optional or required condition) that end in the same Build a question screen with the answer worked out. Goals: average, unusual days, week-by-week pattern, weekday pattern, count of days. A question that needs a number refuses politely until one is typed. Back works at every step. [roadmap:max-redesign]
+- **Reminder after adding a question to a saved report**: choose Weekly / Fortnightly / Monthly / No reminder. It only reminds; you still send the report yourself.
+- **Fix:** screen footers no longer sit under the Max mic button (indented to clear it). Test p743 fails without the fix.
+- Tests: new p750 (wizard end to end, checked against worked-out numbers; fails when the condition operator is mutated). Strings machine-written in 8 languages, native review wanted.
+
 ## v3.10.1816
 - **Reports > Summary gets a "Go deeper" row**: chips for Insights, Monthly Summary and This week at a glance, each opening / scrolling to that tile (a chip only shows if its tile exists for you). **Patterns & routine** (Trends) and **Fasting & when you eat** (Reports) now point at each other. Tile-overlap audit step 2 (C6).
 - **Fix:** the help / guide / YouTube footer sat below each screen's scroller (so it stayed on screen while the content scrolled behind it). It now lives inside the screen's own scroller, at the very end. Tests p749 (new), p743 (extended), p748; each fails without its change.

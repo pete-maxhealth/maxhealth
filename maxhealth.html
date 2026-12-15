@@ -7162,7 +7162,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1816'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1817'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -35627,6 +35627,18 @@ function mhProfileQuestions(profile) {
   return out;
 }
 // Max builder: put the question you are looking at into a saved report (saved to your prompts first if it is not there yet).
+// After a question joins a saved report: offer a reminder to send it (it only ever reminds; nothing is sent by itself).
+function mhMaxQRemindAsk(pid) {
+  const res = document.getElementById('mhMaxQRes'); if (!res) return;
+  const chip = (t, f) => '<span class="mh-chip" role="button" tabindex="0" style="margin:0 6px 6px 0;display:inline-block;" onclick="mhMaxQRemind(\'' + pid + '\',\'' + f + '\')">' + t + '</span>';
+  res.innerHTML = '<div style="font-size:12px;color:var(--text3);margin-bottom:6px;">' + mhLangT('Remind me to send this report:') + '</div>' + chip(mhLangT('Weekly'), 'weekly') + chip(mhLangT('Fortnightly'), 'fortnightly') + chip(mhLangT('Monthly'), 'monthly') + chip(mhLangT('No reminder'), 'none');
+}
+function mhMaxQRemind(pid, freq) {
+  const profs = loadReportProfiles(), pr = profs.find(x => x.id === pid); if (!pr) return;
+  pr.schedule = { frequency: freq, dayOfWeek: (pr.schedule && pr.schedule.dayOfWeek) || 1 }; saveReportProfiles(profs);
+  try { renderReportProfileList(); } catch (_) {}
+  const res = document.getElementById('mhMaxQRes'); if (res) res.innerHTML = '<div style="font-size:13px;color:var(--text);">' + (freq === 'none' ? mhLangT('No reminder set.') : mhLangT('Reminder set. It only reminds you; you send the report yourself.')) + '</div>';
+}
 function mhMaxQToReport(pid) {
   const q = mhMaxQRead(), text = mhMaxQSentence(q), prompts = loadSavedPrompts(); let p = prompts.find(x => x.q && x.text === text);
   if (!p) { const nextId = prompts.length ? Math.max(...prompts.map(x => x.id)) + 1 : 1; p = { id: nextId, name: text, text, scope: 'both', q, used: 0 }; prompts.push(p); saveSavedPrompts(prompts); try { refreshAllSavedPromptPillRows(); } catch (_) {} }
@@ -35634,11 +35646,11 @@ function mhMaxQToReport(pid) {
   if (pid) {
     const pr = profs.find(x => x.id === pid); if (!pr) return;
     pr.questions = pr.questions || []; if (!pr.questions.includes(p.id)) pr.questions.push(p.id);
-    saveReportProfiles(profs); showToast(mhLangF('Added to {0} ✓', pr.name)); try { renderReportProfileList(); } catch (_) {} return;
+    saveReportProfiles(profs); showToast(mhLangF('Added to {0} ✓', pr.name)); try { renderReportProfileList(); } catch (_) {} mhMaxQRemindAsk(pr.id); return;
   }
   if (!profs.length) {
     profs.push({ id: 'rptprof_' + Date.now(), name: mhLangT('My report'), orgName: localStorage.getItem('mh_org_name') || '', orgColor: REPORT_WIZARD_COLORS[0], treatmentId: null, metrics: [], includeSymptoms: false, symptomIds: [], includeSummary: false, schedule: { frequency: 'none', dayOfWeek: 0 }, lastSent: null, questions: [p.id] });
-    saveReportProfiles(profs); showToast(mhLangF('Added to {0} ✓', mhLangT('My report'))); try { renderReportProfileList(); } catch (_) {} return;
+    saveReportProfiles(profs); showToast(mhLangF('Added to {0} ✓', mhLangT('My report'))); try { renderReportProfileList(); } catch (_) {} mhMaxQRemindAsk(profs[profs.length - 1].id); return;
   }
   if (profs.length === 1) return mhMaxQToReport(profs[0].id);
   if (res) res.innerHTML = '<div style="font-size:12px;color:var(--text3);margin-bottom:6px;">' + mhLangT('Add to which report?') + '</div>' + profs.map(x => '<button type="button" class="copy-btn" style="width:100%;margin-bottom:6px;" onclick="mhMaxQToReport(\'' + x.id + '\')">' + String(x.name).replace(/</g, '&lt;') + '</button>').join('');
@@ -43039,7 +43051,7 @@ function mhSheetFootersApply() {
   Object.keys(MH_SHEET_FOOT).forEach(id => {
     const panel = mhSheetFootHost(id); if (!panel) return;
     let d = panel.querySelector(':scope > .mh-sheet-foot'); const stray = document.getElementById(id).querySelector(':scope > .mh-sheet-foot'); if (stray && stray !== d) { if (d) stray.remove(); else d = stray; }
-    if (!d) { d = document.createElement('div'); d.className = 'mh-sheet-foot'; d.style.cssText = 'margin-left:16px;margin-right:16px;margin-top:' + (MH_SHEET_FOOT[id].padTop || 14) + 'px;margin-bottom:' + (MH_SHEET_FOOT[id].pad || (MH_SHEET_FOOT[id].self ? 84 : 24)) + 'px;padding-top:10px;border-top:1px solid var(--border);'; panel.appendChild(d); }
+    if (!d) { d = document.createElement('div'); d.className = 'mh-sheet-foot'; d.style.cssText = 'margin-left:16px;margin-right:16px;margin-top:' + (MH_SHEET_FOOT[id].padTop || 14) + 'px;margin-bottom:' + (MH_SHEET_FOOT[id].pad || (MH_SHEET_FOOT[id].self ? 84 : 24)) + 'px;padding-top:10px;' + (MH_SHEET_FOOT[id].self ? 'padding-left:50px;' : '') + 'border-top:1px solid var(--border);'; panel.appendChild(d); }   /* screens: 50px in, clear of the round mic button at the bottom left */
     if (d.parentElement !== panel) panel.appendChild(d);
     d.innerHTML = mhSheetFootHtml(id);
   });
@@ -60700,10 +60712,55 @@ function mhMaxVerbs() {
     { ico: '🔢', v: T('How much'), s: T('nutrient'), e: T('"how much protein"'), slots: MH_MAX_NUTRIENTS.map(n => [T(n), 'How much ' + n + ' have I had today']) },
     { ico: '👁', v: T('Show / hide'), s: T('a card'), e: T('"hide the water card"'), slots: MH_MAX_SAYINGS[2].items.map(t => [t, t]) },
     { ico: '💬', v: T('Ask'), s: T('about today'), e: T('Your own numbers, on this phone'), slots: MH_MAX_SAYINGS[1].items.map(t => [t, t]) },
-    { ico: '🧮', v: T('Build'), s: T('a question'), e: T('Pick what to show, for which days, as a number, chart or report'), build: true, wide: true }
+    { ico: '🧮', v: T('Build'), s: T('a question'), e: T('Pick what to show, for which days, as a number, chart or report'), build: true, wide: true },
+    { ico: '🧙', v: T('Guide me'), s: T('step by step'), e: T('Answer four plain questions and Max builds it'), wiz: true, wide: true }
   ];
 }
 // v3.10.1798 "Build a question": SHOW (average/total/highest/lowest/count of a column) FOR (last N days) WHERE (one condition) SORT/top AS (number/chart/report), in plain words, no code. Reads the same columns (QUERY_COLS) and the same day totals as Reports > Query builder; it does not depend on the Reports date range.
+// v3.10.1817 (Pete 14 Dec, A3: "a wizard to help design ... guide the user through statistics, metrics, reports and scheduling"): four plain steps that end in the same builder, so the result can be saved, shown in Statistics or put in a saved report (with a reminder if wanted). Nothing here is new maths: it fills in a Build a question spec.
+const MH_WIZ_GOALS = [
+  { k: 'avg', ico: '📏', t: 'How am I doing on average?', e: 'One number for a measure', spec: { agg: 'average', as: 'number', group: 'day' }, needCond: false },
+  { k: 'bad', ico: '🔎', t: 'Find my unusual days', e: 'List the days above or below a number', spec: { agg: 'count', as: 'report', group: 'day', sort: 'date', top: 30 }, needCond: true },
+  { k: 'pattern', ico: '📈', t: 'See a pattern week by week', e: 'A chart, one bar a week', spec: { agg: 'average', as: 'chart', group: 'week' }, needCond: false },
+  { k: 'weekday', ico: '📅', t: 'Which weekdays are different?', e: 'A chart, one bar per weekday', spec: { agg: 'average', as: 'chart', group: 'weekday' }, needCond: false },
+  { k: 'count', ico: '🔢', t: 'Count the days that match', e: 'How many days were above or below a number', spec: { agg: 'count', as: 'number', group: 'day' }, needCond: true },
+];
+function mhMaxWizOpen() { window._mhMaxWiz = { step: 1, goal: null, col: 'protein', days: 30, op: '', val: '' }; mhMaxWizRender(); }
+function mhMaxWizSet(k, v) { const w = window._mhMaxWiz; if (!w) return; w[k] = v; if (k === 'goal') w.step = 2; else if (k === 'col') w.step = 3; else if (k === 'days') w.step = 4; mhMaxWizRender(); }
+function mhMaxWizBack() { const w = window._mhMaxWiz; if (!w) return; if (w.step <= 1) { const o = document.getElementById('mhMaxOut'); if (o) o.innerHTML = ''; window._mhMaxWiz = null; mhMaxRenderSayings(); return; } w.step--; mhMaxWizRender(); }
+function mhMaxWizSpec() {
+  const w = window._mhMaxWiz, g = MH_WIZ_GOALS.find(x => x.k === w.goal) || MH_WIZ_GOALS[0];
+  const q = Object.assign(mhMaxQDefault(), g.spec, { col: w.col, days: w.days });
+  if (w.op) { q.wcol = w.col; q.wop = w.op; q.wval = String(w.val); }
+  return q;
+}
+function mhMaxWizCondGo() {
+  const w = window._mhMaxWiz, g = MH_WIZ_GOALS.find(x => x.k === w.goal) || MH_WIZ_GOALS[0];
+  const v = (document.getElementById('mhWizVal') || {}).value;
+  if (w.op && (v === '' || v == null || isNaN(parseFloat(v)))) { showToast(mhLangT('Type a number first.')); return; }
+  if (!w.op && g.needCond) { showToast(mhLangT('This kind of question needs a number to compare with.')); return; }
+  w.val = v || ''; const spec = mhMaxWizSpec(); window._mhMaxWiz = null; mhMaxQGo(spec);
+}
+function mhMaxWizOp(op) { const w = window._mhMaxWiz; if (!w) return; const v = (document.getElementById('mhWizVal') || {}).value; w.op = op; if (v) w.val = v; mhMaxWizRender(); }
+function mhMaxWizRender() {
+  const w = window._mhMaxWiz, o = document.getElementById('mhMaxOut'); if (!w || !o) return;
+  const T = mhLangT, esc = x => String(x).replace(/</g, '&lt;'), g = MH_WIZ_GOALS.find(x => x.k === w.goal);
+  const chip = (txt, js, on) => '<span class="mh-chip" role="button" tabindex="0" onclick="' + js + '" style="margin:0 6px 6px 0;display:inline-block;' + (on ? 'border-color:var(--accent);color:var(--accent);background:var(--accent-dim);' : '') + '">' + esc(txt) + '</span>';
+  let body = '', title = '';
+  if (w.step === 1) { title = T('What do you want to find out?'); body = MH_WIZ_GOALS.map(x => '<div role="button" tabindex="0" onclick="mhMaxWizSet(\'goal\',\'' + x.k + '\')" style="display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;cursor:pointer;"><span style="font-size:20px;">' + x.ico + '</span><span><div style="font-size:13px;font-weight:700;color:var(--text);">' + esc(T(x.t)) + '</div><div style="font-size:11px;color:var(--text3);">' + esc(T(x.e)) + '</div></span></div>').join(''); }
+  else if (w.step === 2) { title = T('Which measure?'); body = mhMaxQCols().map(k => chip(T(QUERY_COLS[k].label), 'mhMaxWizSet(\'col\',\'' + k + '\')', w.col === k)).join(''); }
+  else if (w.step === 3) { title = T('For which days?'); body = MH_MAXQ_DAYS.map(d => chip(T(d[1]), 'mhMaxWizSet(\'days\',' + d[0] + ')', w.days === d[0])).join(''); }
+  else { title = g && g.needCond ? T('Compared with which number?') : T('Only certain days? (optional)'); const meta = QUERY_COLS[w.col] || {};
+    body = '<div style="font-size:12px;color:var(--text3);margin-bottom:8px;">' + esc(T(meta.label || w.col)) + (meta.unit ? ' (' + esc(meta.unit) + ')' : '') + '</div>'
+      + (g && g.needCond ? '' : chip(T('Every day'), 'mhMaxWizOp(\'\')', !w.op))
+      + chip(T('Only days above'), 'mhMaxWizOp(\'gt\')', w.op === 'gt') + chip(T('Only days below'), 'mhMaxWizOp(\'lt\')', w.op === 'lt')
+      + (w.op ? '<div style="margin:6px 0 10px;"><input id="mhWizVal" type="number" inputmode="decimal" class="modal-input" value="' + esc(w.val) + '" placeholder="' + esc(T('a number')) + '" style="width:140px;font-size:14px;padding:8px 10px;"></div>' : '<div style="height:8px;"></div>')
+      + '<button type="button" class="run-btn" style="width:100%;" onclick="mhMaxWizCondGo()">' + esc(T('Show me')) + ' →</button>'; }
+  o.innerHTML = '<div id="mhMaxWiz" style="border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:12px;">'
+    + '<div style="display:flex;align-items:center;margin-bottom:4px;"><span style="font-weight:700;font-size:14px;color:var(--text);">🧙 ' + esc(T('Guide me')) + '</span><span style="margin-left:auto;font-size:11px;color:var(--text3);">' + esc(T('Step')) + ' ' + w.step + ' / 4</span></div>'
+    + '<div style="font-size:13px;color:var(--text2);margin:6px 0 10px;">' + esc(title) + '</div>' + body
+    + '<div style="margin-top:8px;"><span class="mh-chip" role="button" tabindex="0" onclick="mhMaxWizBack()">← ' + esc(T('Back')) + '</span></div></div>';
+}
 const MH_MAXQ_AGG = [['average', 'average'], ['total', 'total'], ['highest', 'highest'], ['lowest', 'lowest'], ['count', 'number of days']];
 const MH_MAXQ_DAYS = [[7, 'last 7 days'], [14, 'last 14 days'], [30, 'last 30 days'], [60, 'last 60 days'], [90, 'last 90 days'], [365, 'last year'], [0, 'all my days']];
 const MH_MAXQ_GROUP = [['day', 'each day'], ['week', 'each week'], ['month', 'each month'], ['weekday', 'each weekday']];
@@ -60820,6 +60877,7 @@ function mhMaxQSave() {
 function mhMaxCardTap(k) {
   const vb = mhMaxVerbs()[k]; if (!vb) return;
   if (vb.build) { window._mhMaxOpenCard = -1; mhMaxRenderSayings(); mhMaxQueryOpen(); return; }
+  if (vb.wiz) { window._mhMaxOpenCard = -1; mhMaxRenderSayings(); mhMaxWizOpen(); return; }
   if (vb.fill) { const i = document.getElementById('mhMaxInput'); if (i) { i.value = vb.fill; i.focus(); } window._mhMaxOpenCard = -1; mhMaxRenderSayings(); return; }
   window._mhMaxOpenCard = window._mhMaxOpenCard === k ? -1 : k; mhMaxRenderSayings();
 }
