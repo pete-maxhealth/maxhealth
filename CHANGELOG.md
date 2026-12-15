@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1806
+- **Recipe builder restyled to match Max.** Same glow header with a round icon, sticky title and close, same panel. Nothing else changed. Checked: recipe tests p22, p393, p578, p622, p372, light and dark screenshots.
+
 ## v3.10.1805
 - **One list of saved questions.** Questions saved from Max's "Build a question" and the old Reports range / tag queries now live in one list (Saved prompts). Old saved queries move across automatically (once, no duplicates); correlation (treatment) queries stay as they were. Reports > Questions shows the whole list with Run (opens in Max), Chart (Statistics) and delete. Tests p739 (migration, one list, mutation-checked), p515, p541.
 

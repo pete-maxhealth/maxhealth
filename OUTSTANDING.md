@@ -334,3 +334,4 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - [x] 2026-12-15 (22:10) Old Reports query builder RETIRED (v3.10.1804); old saved queries open in Max. Left: distinct and notes-containing; saved Max questions live in Saved prompts, old ones in Reports > Questions (two lists: merge later?); roadmap.json entry; recipe builder restyle; other sheets flat panel; C4-C6.
 
 - (done) One list of saved questions (v3.10.1805): old Reports queries migrate into Saved prompts; Reports > Questions shows one list.
+- (done) Recipe builder restyled in the Max family (v3.10.1806). Other 10 bottom sheets still flat: decide with Pete.
