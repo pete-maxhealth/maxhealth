@@ -33,5 +33,10 @@ with fresh_server() as root, sync_playwright() as pw:
     chk(order.index('dashSection-fibre') > order.index('dashSection-macros') and (ev("getDashboardOrder().indexOf('fibre')") > ev("getDashboardOrder().indexOf('macros')")), f'8b: own-card place wrong {order}')
     ev("mhNutToggleMode()"); ev("mhNutLayer(true)"); ev("mhDoResetLayout(mhLayoutKeys(null))"); pg.wait_for_timeout(4000)
     chk(not v('macrosNutLayer'), '9: Reset layout left the layer open')
+    # 11 search: the Nutrients entry exists and opens the layer (also when the card was hidden), the Calories & macros entry exists
+    ev("mhNutLayer(false)"); ev("toggleDashboardSectionHidden('fibre')")
+    have = ev("SITE_SEARCH_SETTINGS.filter(e=>/^(dash-fibre|dash-macros)$/.test(e.key)).map(e=>e.key)"); chk(sorted(have) == ['dash-fibre', 'dash-macros'], f'11: search entries missing {have}')
+    ev("siteSearchOpenSettings('dash-fibre','dash','today','dashSection-fibre')"); pg.wait_for_timeout(900)
+    chk(v('macrosNutLayer') and v('fibreAmount') and not ev("getDashboardHidden().includes('fibre')"), '11b: search for Nutrients did not open the layer (and unhide the card)')
     chk(not errs, f'10: page errors {errs}'); b.close()
 print('findings', len(f)); [print(x) for x in f] if f else None; sys.exit(1 if f else 0)
