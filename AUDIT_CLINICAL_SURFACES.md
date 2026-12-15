@@ -31,3 +31,6 @@ D. Carer link using a profile (6); Max hand-off (7).
 ## Needs Pete
 - Closed-phone push (app shut) stays Premium and needs the launcher or a push service: not started.
 - Any wording that could read as medical advice in reminders: keep to "Time to log X", never dose guidance.
+
+## Audit 2 result (15 Dec, "new food" routes), read-only
+Checked every place a food can be created. Add Food modal, Library category add, flagged recipe ingredient, shopping "create new" and My cupboards new food all offer Search online / Try AI / Scan barcode / Read a label with typing last (tests p399, p494, p495, p501). The recipe builder's "Add ingredient" row shows My Foods, Online Search, Barcode, Manual and Voice; its Online Search opens the same food search panel, which carries Try AI and Photo of label, so all routes are reachable but only behind the button called "Online Search". Verdict: no missing route. Optional polish: rename that button "Find food" so the AI and label routes are not hidden (Pete's call). Typed-macro forms that remain are meal-level or last-resort (AI unavailable fallback, Manual).

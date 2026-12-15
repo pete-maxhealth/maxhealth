@@ -608,6 +608,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - Search your History (playlist: Logging; tour floor: ?)
 - One door: tiles hand their question to Ask Max (playlist: Insights; tour floor: ?)
 - See what AI and voice credit you have left (playlist: Settings; tour floor: ?)
+- A nudge when a report is due to send (playlist: Reports; tour floor: ?)
 
 ## User guide still to update
 - Phone setup backup: no guide keyword set
@@ -633,6 +634,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - Search your History: no guide keyword set
 - One door: tiles hand their question to Ask Max: no guide keyword set
 - See what AI and voice credit you have left: no guide keyword set
+- A nudge when a report is due to send: no guide keyword set
 
 ## Translations still to add (lang packs)
 Nothing open.
