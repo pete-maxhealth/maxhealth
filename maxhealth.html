@@ -7156,7 +7156,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1810'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1811'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -60673,7 +60673,7 @@ function mhMaxQOpen(q) {
     + row(T('HAVING'), '<span style="font-size:12.5px;color:var(--text2);">' + T('group value') + '</span><select id="mhQHop" ' + sel + '>' + mhMaxQOpt(MH_MAXQ_OPS.slice(0, 2), x.hop) + '</select><input id="mhQHval" type="number" inputmode="decimal" value="' + String(x.hval).replace(/"/g, '') + '" aria-label="' + T('Value') + '" class="modal-input" style="flex:1 1 70px;width:auto;min-width:0;padding:7px 8px;font-size:13px;">')
     + row(T('SORT'), '<select id="mhQSort" ' + sel + '>' + mhMaxQOpt([['high', 'highest first'], ['low', 'lowest first'], ['date', 'by date']], x.sort) + '</select><select id="mhQTop" ' + sel + '>' + mhMaxQOpt([[5, 'top 5'], [10, 'top 10'], [30, 'top 30']], x.top) + '</select>')
     + row(T('AS'), '<select id="mhQAs" ' + sel + '>' + mhMaxQOpt([['number', 'one number'], ['chart', 'chart'], ['report', 'list of days']], x.as) + '</select>')
-    + '<div style="display:flex;gap:8px;margin-top:10px;"><button type="button" class="run-btn" style="flex:1;padding:11px;" onclick="mhMaxQGo()">' + T('Run') + '</button><button type="button" class="copy-btn" style="flex:1;width:auto;" onclick="mhMaxQSave()">💾 ' + T('Save to prompts') + '</button></div>'
+    + '<div style="display:flex;gap:8px;margin-top:10px;"><button type="button" class="run-btn" style="flex:1;padding:11px;" onclick="mhMaxQGo()">' + T('Run') + '</button><button type="button" class="copy-btn" style="flex:1;width:auto;" onclick="mhMaxQSave()">💾 ' + T('Save to prompts') + '</button></div><div style="margin-top:8px;"><button type="button" class="copy-btn" style="width:100%;" onclick="mhMaxQToStats()">📊 ' + T('Show in Statistics') + '</button></div>'
     + '<div id="mhMaxQRes" aria-live="polite" style="margin-top:12px;"></div></div>';
 }
 function mhMaxQOpChange() { const op = (document.getElementById('mhQWop') || {}).value, a = document.getElementById('mhQWval'), b = document.getElementById('mhQWval2'); if (a) a.style.display = ['has', 'missing'].includes(op) ? 'none' : ''; if (b) b.style.display = op === 'between' ? '' : 'none'; }
@@ -60701,6 +60701,14 @@ function mhMaxQGo(spec) {
     body += '<table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;color:var(--text);">' + list.map(p => '<tr style="border-top:1px solid var(--border);"><td style="padding:6px 4px;">' + p.label + '</td><td style="padding:6px 4px;text-align:right;">' + fmt(p.v) + (unit ? ' ' + unit : '') + '</td></tr>').join('') + '</table>';
   }
   res.innerHTML = head + body;
+}
+// v3.10.1811 (Pete 14 Dec: every result offered as a chart / statistic): from the builder, the days the conditions pick out open in Statistics, the same way a saved question's Chart button does.
+function mhMaxQToStats() {
+  const q = mhMaxQRead(); let m;
+  if (q.tag) m = { name: mhMaxQSentence(q), metric: 'tag', op: 'eq', val1: q.tag, val2: '', range: q.days };
+  else if (q.wcol && QUERY_COLS[q.wcol]) m = { name: mhMaxQSentence(q), metric: q.wcol, op: q.wop, val1: q.wval, val2: q.wval2, range: q.days };
+  if (!m) { showToast(mhLangT('Add a condition first, then Statistics can show the days it picks out')); return; }
+  mhMaxClose(); mhStatOpenFromQ(m);
 }
 function mhMaxQSave() {
   const q = mhMaxQRead(); const text = mhMaxQSentence(q); const prompts = loadSavedPrompts();
@@ -63068,9 +63076,9 @@ function mhStatQueryMatch(f, d) {
   return f.op === 'gt' ? v > a : f.op === 'lt' ? v < a : Math.abs(v - a) < 0.01;
 }
 // From a Reports saved query: open a new statistic already set to chart it (the matching days, newest 20, as bars)
-function mhStatFromQuery(i) {
-  const q = mhRangeQueries()[i];
-  if (!q || !QUERY_COLS[q.metric]) { showToast('This kind of query cannot be charted'); return; }
+function mhStatFromQuery(i) { return mhStatOpenFromQ(mhRangeQueries()[i]); }
+function mhStatOpenFromQ(q) {
+  if (!q || !(QUERY_COLS[q.metric] || q.metric === 'tag')) { showToast('This kind of query cannot be charted'); return; }
   const period = [7, 30, 90, 365, 0].includes(q.range) ? q.range : (q.range === 60 ? 90 : 90);
   const def = { subject: 'days', measure: MH_ST_QMAP[q.metric] || 'kcal', agg: 'sum', order: 'time', top: 20, period, output: 'bars', name: q.name || '', filter: mhStatFilterFromQuery(q) };
   switchTab('insights'); switchSubTab('insights', 'stats'); mhStatsOpen(); mhStatOpenBuilder(def);

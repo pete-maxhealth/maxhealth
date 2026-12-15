@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1811
+- **Build a question: 📊 Show in Statistics.** With a condition (or a tag) set, the button closes Max and opens Statistics filtered to the days the question picks out, the same view a saved question's Chart button gives. With no condition it says so instead. Test p739 (10a/10b, fails when the hand-off is removed).
+
 ## v3.10.1810
 - **Quick up / down arrows on every long bottom sheet**, the same round arrows as the rest of the app (↑ appears once you scroll down, ↓ until you reach the end). One pair moves between sheets. Test p744 (fails without the arrows).
 

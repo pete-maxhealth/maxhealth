@@ -340,3 +340,4 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - (cleared 15 Dec) Water quick-add buttons: Pete says fine on his phone.
 - (done) User guide: Max cards, Build a question, Nutrients layer written up in g-max (docs only).
 - (done) Quick up/down arrows on long bottom sheets (v3.10.1810; Pete 14 Dec ask). Full-screen views already had the page arrows.
+- (done) Build a question > Show in Statistics (v3.10.1811). Still to do for A2 'every result as chart / report / statistic': an 'add to a report' route, and Statistics for questions with no condition (group-by series).
