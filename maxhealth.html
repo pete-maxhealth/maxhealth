@@ -881,6 +881,14 @@
   .mh-max-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .mh-max-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 11px; cursor: pointer; text-align: left; font-family: inherit; color: var(--text); }
   .mh-max-card.on { border-color: var(--accent); box-shadow: 0 0 14px var(--accent-glow); grid-column: 1 / 3; }
+  /* v3.10.1800 (C3): Nutrients sits behind Calories & macros as a layer over the four boxes, closed with the standard X. */
+  .mh-nut-btn { display: inline-block; margin-left: 6px; padding: 3px 9px; border: 1px solid var(--accent); border-radius: 12px; font: 700 11px 'Space Mono', monospace; color: var(--accent); cursor: pointer; vertical-align: middle; white-space: nowrap; }
+  .mh-nut-head { display: flex; justify-content: space-between; align-items: center; margin: 0 0 8px; font-size: 12px; color: var(--text3); }
+  .mh-nut-head b { color: var(--text); }
+  body.mh-nut-layer #dashSection-fibre:not(.mh-in-layer) { display: none !important; }
+  #dashSection-fibre.mh-in-layer { margin: 0; }
+  #dashSection-fibre.mh-in-layer .mh-mv, #dashSection-fibre.mh-in-layer [title="Hide"] { display: none; }
+  #macrosBody.mh-nut-covered { display: none !important; }
   .mh-max-card.wide { grid-column: 1 / 3; }
   .mh-max-card .v { font-weight: 700; font-size: 14px; }
   .mh-max-card .v i { font-style: normal; color: var(--accent); border-bottom: 1.5px dashed var(--accent); }
@@ -2855,7 +2863,7 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
     </div>
     <div id="dashSection-macros" style="position:relative;">
       <div class="water-header" style="display:block;">
-        <div class="water-title">Calories &amp; macros <span title="Details" onclick="mhCardInfo('macros')" class="mh-q">?</span></div>
+        <div class="water-title">Calories &amp; macros <span title="Details" onclick="mhCardInfo('macros')" class="mh-q">?</span> <span id="macrosNutBtn" class="mh-nut-btn" role="button" tabindex="0" aria-controls="macrosNutLayer" onclick="mhNutLayer(true)" onkeydown="if(event.key==='Enter')mhNutLayer(true)" style="display:none;">🥦 Nutrients ›</span></div>
         <div class="mh-ctl">
         <span class="mh-mv" onclick="moveDashboardSection('macros','up')">▲</span>
         <span class="mh-mv" onclick="moveDashboardSection('macros','down')">▼</span>
@@ -2863,6 +2871,10 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
         <span id="macrosBodyIcon" onclick="mhCardBody('macros')" style="cursor:pointer;color:var(--text3);font-size:12px;padding:2px 4px;">▾ hide</span>
         </div>
       </div>
+    <div id="macrosNutLayer" style="display:none;">
+      <div class="mh-nut-head"><span>Calories &amp; macros › <b>Nutrients</b></span><span class="mh-x" role="button" tabindex="0" onclick="mhNutLayer(false)" onkeydown="if(event.key==='Enter')mhNutLayer(false)" style="cursor:pointer;" title="Close" aria-label="Close Nutrients">✕</span></div>
+      <div id="macrosNutrientsMount"></div>
+    </div>
     <div id="macrosBody">
     <div id="macrosDetail" style="display:none;font-size:12px;color:var(--text3);margin:0 0 8px;line-height:1.5;">Today’s calories, protein, carbs and fat against your targets, then food in, exercise out and what is left. Tap a tile to see its chart.</div>
     <div class="progress-grid">
@@ -6179,6 +6191,7 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
       <button class="run-btn" style="background:transparent;border:1px solid var(--accent);color:var(--accent);width:100%;margin-bottom:8px;" onclick="previewOnboarding()">🔍 Preview setup wizard (safe — nothing is saved)</button>
       <button class="run-btn" style="background:var(--accent-dim);border:1px solid var(--accent);color:var(--accent);width:100%;margin-bottom:8px;" onclick="mhFocusOpen()">🎯 Change my focus (what are you tracking now?)</button>
       <button class="run-btn" style="background:transparent;border:1px solid var(--accent);color:var(--accent);width:100%;margin-bottom:8px;" onclick="mhStarterPacks()">🌱 Starter packs (ready-made lists to begin from)</button>
+      <button class="run-btn" id="mhNutModeBtn" style="background:transparent;border:1px solid var(--accent);color:var(--accent);width:100%;margin-top:8px;" onclick="mhNutToggleMode()">🥦 Nutrients: behind Calories &amp; macros</button>
       <button class="run-btn" style="background:transparent;border:1px solid var(--accent);color:var(--accent);width:100%;margin-top:8px;" onclick="mhResetAllLayout()">↺ Reset layout on every screen</button>
       <details style="margin-top:10px;"><summary style="font-size:11px;color:var(--text3);cursor:pointer;">Advanced</summary>
         <button class="run-btn" style="background:transparent;border:1px solid var(--red);color:var(--red);width:100%;margin-top:8px;" onclick="resetOnboarding()">↺ Redo setup wizard (replaces your settings)</button>
@@ -7229,7 +7242,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1799'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1800'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -28001,7 +28014,7 @@ function mhGoMove(id) {
 function applyDashboardOrder() {
   const order = getDashboardOrder();
   const elGroups = order.map(key => (DASHBOARD_SECTION_IDS[key] || []).map(id => document.getElementById(id)).filter(Boolean));
-  const allEls = elGroups.flat();
+  const allEls = elGroups.flat().filter(el => !el.closest('#macrosNutrientsMount'));   // the Nutrients card is held in its layer while open
   const hidden = getDashboardHidden();
   if (!allEls.length) { renderDashboardRestoreStrip(hidden); try { applyMoveOrder(); } catch (_) {} return; }
   const parent = allEls[0].parentNode;
@@ -28025,6 +28038,7 @@ function applyDashboardOrder() {
   });
   renderDashboardRestoreStrip(hidden);
   try { applyMoveOrder(); } catch (_) {}
+  try { mhNutApply(); } catch (_) {}
 }
 function moveDashboardSection(key, direction) {
   const order = getDashboardOrder();
@@ -52788,7 +52802,7 @@ function mhDcSummary(k) {
 // Put a screen (or the whole app) back to its standard layout: which cards are open, hidden, in what order, and the topic
 // filter. Only layout is touched; nothing you logged. State lives in the browser, so the page reloads and returns to the
 // same screen.
-const MH_LAYOUT_ALL_RE = /^(mh_collapse_|mh_card(body|info)_|mh_reorder_|mh_topic_|mh_pills_open$|mh_dashboard_(order|hidden)$|mh_move_(order|hidden)$|mh_library_section_order$|mh_library_hidden$|mh_mm_(legend|section)_(hidden|order)$|mh_trend_cards_(hidden|order)$|mh_trends_group$)/;
+const MH_LAYOUT_ALL_RE = /^(mh_nut_layer_open$|mh_collapse_|mh_card(body|info)_|mh_reorder_|mh_topic_|mh_pills_open$|mh_dashboard_(order|hidden)$|mh_move_(order|hidden)$|mh_library_section_order$|mh_library_hidden$|mh_mm_(legend|section)_(hidden|order)$|mh_trend_cards_(hidden|order)$|mh_trends_group$)/;
 function mhLayoutKeys(root) {
   const all = []; try { for (let i = 0; i < localStorage.length; i++) all.push(localStorage.key(i)); } catch (_) {}
   if (!root) return all.filter(k => MH_LAYOUT_ALL_RE.test(k));
@@ -52858,6 +52872,30 @@ function mhTcAll(open, ids) {   // returns how many visible cards changed; ids =
 }
 function mhDcGet(k) { try { return localStorage.getItem('mh_collapse_dc_' + k) === 'closed'; } catch (_) { return false; } }
 function mhDcSet(k, closed) { try { localStorage.setItem('mh_collapse_dc_' + k, closed ? 'closed' : 'open'); } catch (_) {} }
+// v3.10.1800 (Pete's C3, 14 Dec: "Nutrients should sit with calories and macros, maybe behind the title as a clickable layer over the 4 boxes, dismissed with a close button"). The Nutrients card keeps all its own controls and Filter entry; with the layer on (default), it appears behind a button in the Calories & macros title instead of as a separate card. Settings > Setup can turn that off. Open or shut is remembered.
+function mhNutMode() { try { return localStorage.getItem('mh_nut_layer') !== '0'; } catch (_) { return true; } }
+function mhNutOpenGet() { try { return localStorage.getItem('mh_nut_layer_open') === '1'; } catch (_) { return false; } }
+function mhNutApply() {
+  const card = document.getElementById('dashSection-fibre'), host = document.getElementById('dashSection-macros'); if (!card || !host) return;
+  const mount = document.getElementById('macrosNutrientsMount'), layer = document.getElementById('macrosNutLayer'), btn = document.getElementById('macrosNutBtn'), body = document.getElementById('macrosBody');
+  mhNutModeLabel();
+  const on = mhNutMode(), hid = getDashboardHidden().includes('fibre'), wantOpen = on && !hid && mhNutOpenGet();
+  document.body.classList.toggle('mh-nut-layer', on);
+  if (btn) btn.style.display = on && !hid ? '' : 'none';
+  if (wantOpen) {
+    if (card.parentNode !== mount) { if (!window._mhNutHome) window._mhNutHome = { p: card.parentNode }; mount.appendChild(card); }
+    card.classList.add('mh-in-layer'); layer.style.display = 'block'; if (body) body.classList.add('mh-nut-covered');
+  } else {
+    if (card.parentNode === mount && window._mhNutHome && window._mhNutHome.p) { window._mhNutHome.p.appendChild(card); card.classList.remove('mh-in-layer'); try { applyDashboardOrder(); } catch (_) {} }
+    card.classList.remove('mh-in-layer'); if (layer) layer.style.display = 'none'; if (body) body.classList.remove('mh-nut-covered');
+  }
+}
+function mhNutLayer(open) { try { localStorage.setItem('mh_nut_layer_open', open ? '1' : '0'); } catch (_) {} mhNutApply(); }
+function mhNutToggleMode() {
+  const on = mhNutMode(); try { localStorage.setItem('mh_nut_layer', on ? '0' : '1'); if (on) localStorage.setItem('mh_nut_layer_open', '0'); } catch (_) {}
+  mhNutApply(); mhNutModeLabel(); showToast(on ? 'Nutrients is its own card again' : 'Nutrients now sits behind Calories & macros');
+}
+function mhNutModeLabel() { const b = document.getElementById('mhNutModeBtn'); if (b) b.textContent = mhNutMode() ? '🥦 Nutrients: behind Calories & macros (tap to make it its own card)' : '🥦 Nutrients: its own card (tap to put it behind Calories & macros)'; }
 function mhDcApply() {
   MH_DASH_CARDS.forEach(([k, id, title0]) => {
     const title = (k === 'ketosis' && !isKetogenicCondition()) ? 'Carbs' : title0;   // v3.10.1252
@@ -52873,6 +52911,7 @@ function mhDcApply() {
     el.classList.toggle('mh-dc-closed', mhDcGet(k));
     const hint = bar.querySelector('.mh-dc-hint'); if (hint) hint.textContent = (mhDcSummary(k) || 'show') + ' \u25B8';
   });
+  try { mhNutApply(); } catch (_) {}
 }
 function mhDcAll(open) {   // returns how many visible cards changed
   let n = 0;

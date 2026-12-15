@@ -12,7 +12,7 @@ with fresh_server() as root, sync_playwright() as pw:
     page.on('pageerror', lambda e: f.add('JS-exception', str(e)[:300])); page.on('dialog', lambda d: d.dismiss())
     ev = page.evaluate
     page.goto('http://localhost:5757/'); page.wait_for_timeout(1500); ev("startDemoMode('doris')"); page.wait_for_timeout(2500)
-    ev("localStorage.setItem('mh_condition','gbm'); mhRenderFastingCard(); mhFibreRender(); switchTab('today'); switchSubTab('today','dash')"); page.wait_for_timeout(600)
+    ev("localStorage.setItem('mh_condition','gbm'); localStorage.setItem('mh_nut_layer','0'); mhNutApply(); mhRenderFastingCard(); mhFibreRender(); switchTab('today'); switchSubTab('today','dash')"); page.wait_for_timeout(600)
     for k in ('fasting', 'fibre'):
         if not ev(f"!!document.getElementById('dashSection-{k}')?.offsetParent"): f.add('BUG', f'0: the {k} card is not on screen, so the check below would prove nothing')
         v = ev(VIS, k)
