@@ -25,7 +25,7 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("document.getElementById('mainbtn-max').click()"); pg.wait_for_timeout(300)
     chk(ev("getComputedStyle(document.getElementById('mhMaxModal')).display") == 'flex', '9: sheet opens')
     chk(ev("document.querySelector('#mainTabRow .tab.active').id") == 'maintab-today', '10: Max must never become the active tab')
-    chk(ev("document.querySelectorAll('#mhMaxSayings .mh-max-chip').length") >= 12, '11: Things you can say chips present')
+    chk(ev("document.querySelectorAll('#mhMaxSayings .mh-max-card').length") >= 6, '11: What I can do cards present')
     def say(t):
         ev(f"document.getElementById('mhMaxInput').value={t!r}; mhMaxSubmit()"); pg.wait_for_timeout(250); return ev("document.getElementById('mhMaxOut').innerText")
     reqs.clear()

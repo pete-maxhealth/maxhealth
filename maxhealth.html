@@ -874,6 +874,18 @@
     border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px;
   }
   #mhShopPane .copy-btn { width:auto !important; }
+  /* v3.10.1797: the Max sheet uses the app's own background with an accent glow at the top (it was a flat white slab in the light theme), and "what I can do" is a set of verb cards. */
+  .mh-max-panel { background: radial-gradient(120% 220px at 50% 0%, var(--accent-dim), transparent 70%), var(--bg); border-top: 1px solid var(--accent-glow); box-shadow: 0 -8px 30px rgba(0,0,0,0.25); }
+  .mh-max-head { background: radial-gradient(120% 220px at 50% 0%, var(--accent-dim), transparent 70%), var(--bg); }
+  #mhMaxModal #mhMaxInput { font-size: 15px; }
+  .mh-max-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mh-max-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 11px; cursor: pointer; text-align: left; font-family: inherit; color: var(--text); }
+  .mh-max-card.on { border-color: var(--accent); box-shadow: 0 0 14px var(--accent-glow); grid-column: 1 / 3; }
+  .mh-max-card .v { font-weight: 700; font-size: 14px; }
+  .mh-max-card .v i { font-style: normal; color: var(--accent); border-bottom: 1.5px dashed var(--accent); }
+  .mh-max-card .e { font-size: 11.5px; color: var(--text3); margin-top: 3px; line-height: 1.35; }
+  .mh-max-slots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .mh-max-slots .mh-max-chip { padding: 6px 10px; border: 1px solid var(--accent); border-radius: 14px; font-size: 12px; color: var(--accent); background: var(--surface2); cursor: pointer; }
   .mh-q { display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);color:var(--text3);font-size:11px;font-weight:700;cursor:pointer;vertical-align:middle;margin-left:6px;text-transform:none;letter-spacing:0; }
   .mh-ctl { display:flex;align-items:center;justify-content:flex-end;gap:2px;flex-wrap:wrap;margin:2px 0 8px; }
   .mh-tiles { display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px; }
@@ -7215,7 +7227,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1796'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1797'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -60746,10 +60758,31 @@ function mhMaxCloseUser() {
   try { const pr = mhMaxPrefs(); if (pr.eggs && !window._mhMaxBye) { window._mhMaxBye = 1; const nm = pr.playful ? mhMaxFirstName() : ''; const bye = nm ? mhLangF('Very good, {0}. I shall be here whenever you wish to speak to me.', nm) : mhLangT('Very good. I shall be here whenever you wish to speak to me.'); showToast(bye); mhMaxVoicePlay(bye); } } catch (_) {}
 }
 function mhMaxClose() { const m = document.getElementById('mhMaxModal'); if (m) m.style.display = 'none'; try { mhMaxStopMic(); } catch (_) {} }
+// v3.10.1797: "what I can do" as verb cards with slots. One "Open" card covers every screen Max knows (MH_MAX_SCREENS); the other cards fill the start of a sentence or offer their own slot chips. MH_MAX_SAYINGS is kept: Search and Saved prompts still read it.
+const MH_MAX_NUTRIENTS = ['protein', 'carbs', 'fat', 'fibre', 'calories', 'sugar', 'salt'];
+function mhMaxVerbs() {
+  const T = mhLangT;
+  return [
+    { ico: '🧭', v: T('Open'), s: T('a screen'), e: T('Today, Log, Library, Trends…') + ' · ' + MH_MAX_SCREENS.length + ' ' + T('screens'), slots: MH_MAX_SCREENS.map(x => [x.name, 'Open ' + x.name]) },
+    { ico: '🍽', v: T('Log'), s: T('a food'), e: T('"log toast", you confirm'), fill: 'Log ' },
+    { ico: '🛒', v: T('Add'), s: T('food') + ' ' + T('to the shop'), e: T('"add eggs to the shop"'), fill: 'Add ' },
+    { ico: '🔢', v: T('How much'), s: T('nutrient'), e: T('"how much protein"'), slots: MH_MAX_NUTRIENTS.map(n => [T(n), 'How much ' + n + ' have I had today']) },
+    { ico: '👁', v: T('Show / hide'), s: T('a card'), e: T('"hide the water card"'), slots: MH_MAX_SAYINGS[2].items.map(t => [t, t]) },
+    { ico: '💬', v: T('Ask'), s: T('about today'), e: T('Your own numbers, on this phone'), slots: MH_MAX_SAYINGS[1].items.map(t => [t, t]) }
+  ];
+}
+function mhMaxCardTap(k) {
+  const vb = mhMaxVerbs()[k]; if (!vb) return;
+  if (vb.fill) { const i = document.getElementById('mhMaxInput'); if (i) { i.value = vb.fill; i.focus(); } window._mhMaxOpenCard = -1; mhMaxRenderSayings(); return; }
+  window._mhMaxOpenCard = window._mhMaxOpenCard === k ? -1 : k; mhMaxRenderSayings();
+}
 function mhMaxRenderSayings() {
   const el = document.getElementById('mhMaxSayings'); if (!el) return;
-  el.innerHTML = MH_MAX_SAYINGS.map(g => '<div style="font-size:10px;color:var(--text3);font-family:Space Mono,monospace;margin:12px 0 6px;">' + mhLangT(g.g).toUpperCase() + '</div><div style="display:flex;flex-wrap:wrap;gap:6px;">'
-    + g.items.map(t => '<span class="mh-max-chip" data-say="' + t.replace(/"/g, '&quot;') + '" onclick="mhMaxSay(this.getAttribute(\'data-say\'))" style="padding:7px 11px;border:1px solid var(--border);border-radius:16px;font-size:12.5px;color:var(--text);cursor:pointer;">' + t + '</span>').join('') + '</div>').join('');
+  const esc = t => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  const open = typeof window._mhMaxOpenCard === 'number' ? window._mhMaxOpenCard : -1;
+  el.innerHTML = '<div class="mh-max-grid">' + mhMaxVerbs().map((vb, k) => '<div class="mh-max-card' + (k === open ? ' on' : '') + '" role="button" tabindex="0" aria-expanded="' + (k === open) + '" onclick="if(!event.target.closest(\'.mh-max-chip\'))mhMaxCardTap(' + k + ')" onkeydown="if(event.key===\'Enter\')mhMaxCardTap(' + k + ')">'
+    + '<div class="v">' + vb.ico + ' ' + vb.v + ' <i>' + vb.s + '</i></div><div class="e">' + esc(vb.e) + '</div>'
+    + (k === open && vb.slots ? '<div class="mh-max-slots">' + vb.slots.map(sl => '<span class="mh-max-chip" role="button" tabindex="0" data-say="' + esc(sl[1]) + '" onclick="mhMaxSay(this.getAttribute(\'data-say\'))">' + esc(sl[0]) + '</span>').join('') + '</div>' : '') + '</div>').join('') + '</div>';
 
   const pr = mhMaxIsPremium();
   el.innerHTML += '<div style="display:flex;align-items:center;gap:6px;margin:16px 0 6px;"><span style="font-size:10px;color:var(--text3);font-family:Space Mono,monospace;">' + mhLangT('ASK ANYTHING').toUpperCase() + '</span><span style="font-size:10px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:1px 6px;">' + mhLangT('Premium') + (pr ? '' : ' · ' + mhLangT('coming soon')) + '</span>'
@@ -63812,9 +63845,9 @@ function mhHold(fn) {
 </div>
 
 <div class="modal-overlay" id="mhMaxModal" onclick="if(event.target===this)mhMaxClose()" style="display:none;position:fixed;inset:0;z-index:215;background:rgba(0,0,0,0.8);align-items:flex-end;">
-  <div style="width:100%;background:var(--surface);border-radius:18px 18px 0 0;max-height:85vh;max-height:85dvh;overflow-y:auto;animation:slideUp 0.25s ease;">
-    <div style="position:sticky;top:0;z-index:1;background:var(--surface);display:flex;justify-content:space-between;align-items:center;padding:20px 16px 12px;">
-      <div data-nolang="1" style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--accent);">MAX</div>
+  <div class="mh-max-panel" style="width:100%;border-radius:18px 18px 0 0;max-height:85vh;max-height:85dvh;overflow-y:auto;animation:slideUp 0.25s ease;">
+    <div class="mh-max-head" style="position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:20px 16px 12px;">
+      <div style="display:flex;align-items:center;gap:8px;"><span aria-hidden="true" style="width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font:700 13px Syne,sans-serif;">M</span><span data-nolang="1" style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--text);letter-spacing:.08em;">MAX</span></div>
       <span class="mh-x" onclick="mhMaxCloseUser()" style="cursor:pointer;" title="Close">✕</span>
     </div>
     <div style="padding:0 16px 36px;">
@@ -63825,7 +63858,7 @@ function mhHold(fn) {
       </div>
       <button type="button" id="mhMaxStop" class="copy-btn" style="display:none;width:100%;margin-top:10px;font-size:12px;" onclick="mhMaxStopSpeaking(true)">⏹ Stop speaking</button>
       <div id="mhMaxOut" style="margin-top:14px;min-height:20px;"></div>
-      <div style="display:flex;align-items:center;gap:6px;margin-top:14px;"><span style="font-size:12px;font-weight:700;color:var(--text2);">Things you can say</span><span class="mh-q" onclick="showToast(mhLangT('Tap a phrase to run it. Max answers from your own numbers on this phone. Nothing is sent anywhere.'),null,null,5000)" style="cursor:pointer;">?</span></div>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:14px;"><span style="font:700 10px Space Mono,monospace;color:var(--text3);letter-spacing:.06em;">WHAT I CAN DO</span><span class="mh-q" onclick="showToast(mhLangT('Tap a card, then pick one. Or just say it in your own words. Max answers from your own numbers on this phone. Nothing is sent anywhere.'),null,null,5000)" style="cursor:pointer;">?</span></div>
       <div id="mhMaxSayings"></div>
       <div style="font-size:12px;color:var(--text3);margin-top:12px;">Say "log" and part of a food name from your library, for example "log toast". You set the amount and confirm before anything is saved.</div>
     </div>
