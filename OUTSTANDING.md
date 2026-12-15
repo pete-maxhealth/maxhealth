@@ -283,3 +283,5 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - 2026-12-14 (00:10): v3.10.1779 pushed (Coach note: "Talk this through with Max" for Premium). PETE: `bash ~/mh_autoupdate.sh`. Next: Ask about this period, Monthly summary; then B7 live conversation stages 1-2.
 
 - 2026-12-15 (00:25): v3.10.1780 pushed (Reports Ask AI typed question goes to Max for Premium). PETE: `bash ~/mh_autoupdate.sh`. Next: Monthly summary, then B7 live conversation stages 1-2.
+
+- 2026-12-15 (00:50): v3.10.1781 pushed (Monthly Summary: "Talk this through with Max" for Premium). One-door tiles from the audit are all done. PETE: `bash ~/mh_autoupdate.sh`; to try: Settings > Max button > Preview Premium Max, then any of: Statistics Explain, Compare, Timing advice, Coach note, Reports Ask AI, Monthly Summary. Next: free vs Premium decided once at the door; B7 live conversation stages 1-2. Found, not fixed (BACKLOG): Monthly Summary Copy-all-text button squeezed on a phone.

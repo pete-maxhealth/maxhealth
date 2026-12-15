@@ -493,3 +493,4 @@ Before any merge: list every place the tile appears, keep show/hide and saved or
 - [ ] 6 Dec: Coach LIVE v3.10.1622 (Premium licence, real AI call via callHealthAI). Still to do: check on a real phone with a real licence; weekly saved note in History; Coach in reports and the opt-in clinician share; AI allowance wording once the worker limits endpoint exists; "what Premium adds" list of extra AI checks; starring Short and flagship segment.
 
 - p198_move_tab: failed on main 8 Dec (custom order not kept), passes again on 9 Dec at v3.10.1693 (0 findings, single run). Likely flaky or fixed by another session; watch the nightly.
+- (15 Dec) Reports > Monthly Summary action row: in the 390 px render the 'Copy all text' button is squeezed to a narrow column and the read-aloud button stretches wide (existing layout, seen while adding the Max button). Needs a look for uniformity with the other Copy rows.

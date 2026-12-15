@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1781
+- **One door, step 5** [roadmap:one-door-ask-max]. A written Monthly Summary now has **Talk this through with Max** on its own full-width row under Copy all text / read aloud (Premium or the preview switch only; hidden until a summary exists). It opens Max with the summary text as context. The summary, Copy and read-aloud are unchanged. This finishes the tiles in the one-door audit: Max, Explain, What moves what, Compare, Timing advice, Coach, Reports Ask AI and Monthly Summary. Not changed on purpose: Today "Get a suggestion", Make a report and the Research Digest (they write a record or need web search, not a chat).
+- 1 new language string x 8 (tools/lang_add_max8.py).
+- Tests: new p724 (hidden before a summary and for free users; Premium shows it; Max gets the summary text; summary unchanged); p47, p524, p531, p315, p723, p586 (reachability) pass. Rendered at 390 px, dark and light. Not checked: a real AI answer, a phone. Rollback: revert this release commit.
+
 ## v3.10.1780
 - **One door, step 4** [roadmap:one-door-ask-max]. A question typed in Reports > Ask AI goes to Ask Max for Premium (or the preview switch): the Max sheet opens with your question, follow-ups work, and the box is cleared. Max already sees all your history, which is also what the Reports box sent. Full Summary and the questions that tiles build still use their own path, the web-search guard still comes first, and free users see no change.
 - No new language strings.
