@@ -29,7 +29,7 @@ const CORS_HEADERS = {
 // overrides in KV under "cfg:limits" with the admin command (POST /admin/limits, header
 // X-MH-Admin = the ADMIN_SECRET secret on this Worker). If nothing is stored, or KV is
 // unavailable, the defaults apply.
-const LIMIT_DEFAULTS = { licenceDaily: LICENCE_DAILY, licenceMonthly: LICENCE_MONTHLY_CAP, freeMonthly: MONTHLY_CALL_CAP, perIpDaily: PER_IP_DAILY_CAP, starterTotal: STARTER_TOTAL, starterTopup: STARTER_TOPUP, licenceMonthlyEach: 0 };   // licenceMonthlyEach: calls per MONTH for each licence on its own (10 Dec 2026, Premium Max). 0 = off until a number is chosen from measured use; set it with POST /admin/limits, no deploy needed.
+const LIMIT_DEFAULTS = { licenceDaily: LICENCE_DAILY, licenceMonthly: LICENCE_MONTHLY_CAP, freeMonthly: MONTHLY_CALL_CAP, perIpDaily: PER_IP_DAILY_CAP, starterTotal: STARTER_TOTAL, starterTopup: STARTER_TOPUP, licenceMonthlyEach: 0, ttsDailyLicence: 60, ttsDailyFree: 20, ttsMonthly: 2500 };   // licenceMonthlyEach: calls per MONTH for each licence on its own (10 Dec 2026, Premium Max). 0 = off until a number is chosen from measured use; set it with POST /admin/limits, no deploy needed.
 let limitCache = null;   // { t, v } kept per Worker instance for 30 seconds to save KV reads
 async function getLimits(env) {
 	if (limitCache && Date.now() - limitCache.t < 30000) return limitCache.v;
@@ -477,7 +477,9 @@ const handler = {
 // ── Spoken answers for Premium Max (12 Dec 2026) ───────────────────────────────────────────────
 // POST /tts { text, voice } -> audio/wav (Gemini text-to-speech, 24 kHz mono). Counted against the same allowance as an AI call (in the default export below), text is cut to TTS_MAX_CHARS, only the named voices are allowed. The text is sent to Google; nothing is stored here. Model name can be changed without a deploy: set GEMINI_TTS_MODEL as a Worker variable.
 const TTS_MAX_CHARS = 700;
-const TTS_DAILY_PER_DEVICE = 120;
+// Spoken-answer caps (15 Dec 2026, worst-case cash review): a Gemini voice piece costs about $0.01-0.015, and device codes are self-made, so a per-device cap alone does not bound the bill. Three limits, all adjustable at /admin/limits without redeploying:
+// ttsDailyLicence (pieces a day for a valid Premium licence: 15 answers x up to 4 pieces), ttsDailyFree (devices without a licence, enough to try the preview), ttsMonthly (ALL devices together: the hard monthly ceiling, about $22-35 at most).
+// (the old fixed 120 a day per device is replaced by these)
 const TTS_VOICES = ['Charon', 'Iapetus', 'Achird', 'Kore', 'Sulafat', 'Vindemiatrix'];
 function pcmToWav(pcm, rate) {
 	const h = new ArrayBuffer(44), v = new DataView(h), w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
@@ -492,13 +494,19 @@ async function ttsHandler(request, env) {
 	let b; try { b = await request.json(); } catch (e) { return err('Bad JSON', 400); }
 	const text = String((b && b.text) || '').replace(/\s+/g, ' ').trim().slice(0, TTS_MAX_CHARS);
 	if (!text) return err('No text', 400);
-	// Spoken answers are sent in 2-3 short pieces so the first words arrive quickly, so they are not charged to the AI allowance; instead each device has its own daily cap (TTS_DAILY_PER_DEVICE pieces).
+	// Spoken answers are sent in 2-3 short pieces so the first words arrive quickly, so they are not charged to the AI allowance; instead the caps below apply (per device a day, split licensed and not, plus one monthly ceiling for all devices).
 	if (env.RATE_LIMIT_KV) {
 		try {
-			const dev = request.headers.get('X-MH-Device'), k = 'tts:' + dev + ':' + new Date().toISOString().slice(0, 10), n = parseInt((await env.RATE_LIMIT_KV.get(k)) || '0', 10);
-			if (n >= TTS_DAILY_PER_DEVICE) return err('Daily spoken-answer limit reached. It resets tomorrow.', 429);
+			const L = await getLimits(env), dev = request.headers.get('X-MH-Device'), day = new Date().toISOString().slice(0, 10);
+			const lic = await verifyLicence(request.headers.get('X-MH-Licence'), env, dev);
+			const cap = lic ? L.ttsDailyLicence : L.ttsDailyFree;
+			const k = 'tts:' + dev + ':' + day, n = parseInt((await env.RATE_LIMIT_KV.get(k)) || '0', 10);
+			if (n >= cap) return err('Daily spoken-answer limit reached. It resets tomorrow.', 429);
+			const mk = 'tts:m:' + day.slice(0, 7), mn = parseInt((await env.RATE_LIMIT_KV.get(mk)) || '0', 10);
+			if (mn >= L.ttsMonthly) return err('Spoken answers are paused until next month. The written answer is still there.', 429);
 			await env.RATE_LIMIT_KV.put(k, String(n + 1), { expirationTtl: 60 * 60 * 36 });
-		} catch (e) { /* counters unavailable: carry on, the text cap above still applies */ }
+			await env.RATE_LIMIT_KV.put(mk, String(mn + 1), { expirationTtl: 60 * 60 * 24 * 40 });
+		} catch (e) { return err('Spoken answers are temporarily unavailable.', 503); }   // counters unavailable: fail closed (no uncounted voice), the app falls back to the phone voice
 	}
 	const voice = TTS_VOICES.includes(b.voice) ? b.voice : 'Charon';
 	const model = env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts';

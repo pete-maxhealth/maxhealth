@@ -34,6 +34,7 @@
 - Whenever there is a gap or a natural pause, send Pete the outstanding list (see below) before carrying on.
 
 ## Standing rules from Pete
+- Accessible colour contrast is a MUST on everything, every time (Pete, 15 Dec 2026): text and controls meet WCAG AA (4.5:1 for normal text, 3:1 for large text and for icons and borders that carry meaning) in EVERY theme, light and dark, including accent, yellow and "muted" text. Check new screens with test p191 / p729 (contrast sweep), never trade readability for a look, and when a design choice would fail, pick the accessible colour and say so.
 - Every new card needs show/hide and reorder controls.
 - Never guess nutrition values or portions; a missing figure stays missing until he adds it.
 - No ad or public page may link to the Premium page until it is live: Premium is "coming soon" with the Tally register-interest link.

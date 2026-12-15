@@ -6,7 +6,7 @@ Pete: Ask AI, Ask Max, Saved Prompts (Log), Statistics library and Reports query
 - A1. DONE (AUDIT_ADVICE_SURFACES.md, 14 Dec): audit table of every tile / report / advice box and what it duplicates (Pattern, This week at a glance, Coach, full AI report, What moves what, Today goal check, timing advice, run query). 
 - A2. Query builder in plain words: choose metric, group by, filter, order, distinct, having, containing. Output as chart / report / stats. Saved to the prompt library. NOT started. Worth checking it for demand first; "I believe no mainstream food tracker does this" is unproven.
 - A3. Wizard: goals, then metrics, then report, then schedule. NOT started.
-- A4. Ask AI vs Ask Max: a user cannot tell which is which. Proposal: one name, Ask Max; Ask AI becomes "full report" inside it.
+- A4. DECIDED 15 Dec (Pete): leave the names as they are (Ask AI for free, Ask Max for Premium). No rename.
 - A5. Statistics "Explain" drives one dynamic advice box that changes with the chosen metrics (with limits so it cannot be abused). Retire duplicated advice boxes. NOT started.
 - A6. Report links open the multi-metric builder showing how the report was built, so users can "roll their own". NOT started.
 - A7. Ask Max looks smarter; recipe builder joins the same family. NOT started.
