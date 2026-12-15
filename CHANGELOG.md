@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1815
+- **Reports > Insights & what moves what now shows only what needs a look.** Lines that are fine fold into one "On track" line (with the figures); anything off gets a full line with a **See the detail** link that opens and scrolls to the tile holding it (weight, sleep, summary). "Nothing here needs a look" when all is well. First step of the tile-overlap audit (C6).
+- **Fix:** the help / guide / YouTube footer on Reports and Trends could end up in the middle of the page, because those screens re-order their tiles after it was added. It is now kept last. Tests p748 (new), p743 (extended); both fail without their change.
+
 ## v3.10.1814
 - **Minimise / Expand and scrolling for long read-outs, including the research digest, for every condition.** The small bar under any output (Select all, Copy) gains **Minimise** (shrinks the output to a few lines; Expand brings it back) once the text is long, and an output of more than about a page scrolls inside itself instead of pushing the screen down. Applies to every output the bar covers (research digest entries, Monthly Summary, AI answers, reports). Editing a research entry always opens clear of the clipped frame. Test p747 (fails without scroll / minimise); p586 now skips these in-page scroll frames.
 

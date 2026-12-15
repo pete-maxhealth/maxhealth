@@ -18,6 +18,9 @@ with fresh_server() as root, sync_playwright() as pw:
         r = ev("v=>{const e=document.getElementById('view-'+v),f=e&&e.querySelector(':scope > .mh-sheet-foot');return f?[...f.querySelectorAll('a')].map(a=>a.getAttribute('href')):null}", v)
         if not r: F.add('BUG', f'view-{v}: no footer'); continue
         if not any('user-guide.html#' in (h or '') for h in r) or not any('youtube.com' in (h or '') for h in r): F.add('BUG', f'view-{v}: footer links wrong {r}')
+    # a tile added after the footer (screens re-order tiles by appending them) must not leave the footer in the middle
+    ev("(()=>{const v=document.getElementById('view-reports');const d=document.createElement('div');d.id='p743_late';d.textContent='late tile';v.appendChild(d)})()"); pg.wait_for_timeout(800)
+    if not ev("document.getElementById('view-reports').lastElementChild.classList.contains('mh-sheet-foot')"): F.add('BUG', 'footer left in the middle of Reports after a tile was added after it')
     if ev("document.querySelectorAll('#view-insights > .mh-sheet-foot, #view-log > .mh-sheet-foot').length"): F.add('BUG', 'footer on a wrapper view (would repeat under every sub-screen)')
     # visible when the sheet opens and sits inside the scroll area
     ev("document.getElementById('missedDayModal').style.display='flex'"); pg.wait_for_timeout(200)

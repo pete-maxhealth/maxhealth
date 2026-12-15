@@ -7159,7 +7159,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1814'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1815'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -43045,6 +43045,8 @@ function mhSheetArrowsEnsure() {
   document.body.appendChild(b); return b;
 }
 function mhSheetArrowsTick() {
+  // the screens re-order their tiles by appending them, which would leave a footer in the middle: keep each one last
+  Object.keys(MH_SHEET_FOOT).forEach(id => { const o = document.getElementById(id), d = o && o.querySelector(':scope > .mh-sheet-foot'); if (d && d.nextElementSibling) o.appendChild(d); });
   const b = mhSheetArrowsEnsure(); let panel = null;
   Object.keys(MH_SHEET_FOOT).forEach(id => { if (MH_SHEET_FOOT[id].self) return; const o = document.getElementById(id); if (o && o.style.display && o.style.display !== 'none' && getComputedStyle(o).display !== 'none') panel = o.firstElementChild; });
   b._p = panel;
@@ -56329,7 +56331,7 @@ function renderReportInsights() {
     var rAvg = av(recent), oAvg = older.length ? av(older) : null;
     if (oAvg) {
       var delta = (rAvg - oAvg).toFixed(1);
-      insights.push({icon:"&#9878;", color: delta > 0 ? "var(--accent)" : "var(--yellow)", title:"Weight trend", text: (delta > 0 ? "\u2191" : "\u2193") + Math.abs(delta) + "kg over period. Recent avg: " + rAvg + "kg vs earlier: " + oAvg + "kg."});
+      insights.push({icon:"&#9878;", color: delta > 0 ? "var(--accent)" : "var(--yellow)", owner:"title-rpt-weightproto", short:"Weight " + (delta > 0 ? "\u2191" : "\u2193") + Math.abs(delta) + "kg", title:"Weight trend", text: (delta > 0 ? "\u2191" : "\u2193") + Math.abs(delta) + "kg over period. Recent avg: " + rAvg + "kg vs earlier: " + oAvg + "kg."});
     }
   }
 
@@ -56338,7 +56340,7 @@ function renderReportInsights() {
     var avgSleep = av(sleepDays.map(function(e){return e.sleep_duration;}));
     var poorN = sleepDays.filter(function(e){return e.sleep_duration<360;}).length;
     var sc = avgSleep >= 420 ? "var(--accent)" : avgSleep >= 360 ? "var(--yellow)" : "var(--red)";
-    insights.push({icon:"&#127769;", color:sc, title:"Sleep", text:"Avg " + Math.round(avgSleep/60*10)/10 + "h/night over " + sleepDays.length + " nights. " + poorN + " nights under 6h."});
+    insights.push({icon:"&#127769;", color:sc, owner:"title-rpt-sleepketo", short:"Sleep " + Math.round(avgSleep/60*10)/10 + "h", title:"Sleep", text:"Avg " + Math.round(avgSleep/60*10)/10 + "h/night over " + sleepDays.length + " nights. " + poorN + " nights under 6h."});
   }
 
   var carbDays = h.filter(function(e){return e.totals&&e.totals.carbs>0;});
@@ -56346,7 +56348,7 @@ function renderReportInsights() {
     var onT = carbDays.filter(function(e){return getEffectiveCarbsForDay(e)<=t.carbs;}).length;
     var adh = Math.round(onT/carbDays.length*100);
     var cc = adh >= 80 ? "var(--accent)" : adh >= 60 ? "var(--yellow)" : "var(--red)";
-    insights.push({icon:"&#127807;", color:cc, title:"Carb adherence", text: adh + "% of logged days within " + t.carbs + "g ceiling (" + onT + "/" + carbDays.length + " days)."});
+    insights.push({icon:"&#127807;", color:cc, owner:"title-rpt-summary", short:"Carbs " + adh + "%", title:"Carb adherence", text: adh + "% of logged days within " + t.carbs + "g ceiling (" + onT + "/" + carbDays.length + " days)."});
   }
 
   var hrvDays = h.filter(function(e){return e.hrv>0;});
@@ -56354,7 +56356,7 @@ function renderReportInsights() {
     var avgHrv = av(hrvDays.map(function(e){return e.hrv;}));
     var lowH = hrvDays.filter(function(e){return e.hrv<30;}).length;
     var hc = avgHrv >= 40 ? "var(--accent)" : avgHrv >= 25 ? "var(--yellow)" : "var(--red)";
-    insights.push({icon:"&#128156;", color:hc, title:"HRV", text:"Avg " + avgHrv + "ms over " + hrvDays.length + " days. " + lowH + " days below 30ms."});
+    insights.push({icon:"&#128156;", color:hc, short:"HRV " + avgHrv + "ms", title:"HRV", text:"Avg " + avgHrv + "ms over " + hrvDays.length + " days. " + lowH + " days below 30ms."});
   }
 
   var protDays = h.filter(function(e){return e.totals&&e.totals.protein>0;});
@@ -56362,18 +56364,32 @@ function renderReportInsights() {
     var avgP = av(protDays.map(function(e){return e.totals.protein;}));
     var missed = protDays.filter(function(e){return e.totals.protein<t.protein;}).length;
     var pc = missed === 0 ? "var(--accent)" : missed <= 3 ? "var(--yellow)" : "var(--red)";
-    insights.push({icon:"&#128170;", color:pc, title:"Protein", text:"Avg " + avgP + "g/day. " + missed + " days below " + t.protein + "g target."});
+    insights.push({icon:"&#128170;", color:pc, owner:"title-rpt-summary", short:"Protein " + avgP + "g", title:"Protein", text:"Avg " + avgP + "g/day. " + missed + " days below " + t.protein + "g target."});
   }
 
   if (!insights.length) { el.innerHTML = "<div style=\"font-size:13px;color:var(--text3);\">Not enough data for insights in this period.</div>"; return; }
-  el.innerHTML = insights.map(function(ins) {
+  // v3.10.1815 (Pete 14 Dec: "if information is telling us something useful, why do we show it?"): full lines only for what needs a look, each with a link to the tile that holds the detail; what is on track folds into one line.
+  var esc = function(x){return String(x).replace(/</g,"&lt;");};
+  var needs = insights.filter(function(i){return i.color !== "var(--accent)";}), fine = insights.filter(function(i){return i.color === "var(--accent)";});
+  var out = needs.map(function(ins) {
     return "<div style=\"display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border);\">" +
       "<span style=\"font-size:18px;\">" + ins.icon + "</span>" +
       "<div><div style=\"font-size:12px;font-weight:700;color:" + ins.color + ";margin-bottom:2px;\">" + ins.title + "</div>" +
-      "<div style=\"font-size:13px;color:var(--text2);line-height:1.6;\">" + ins.text + "</div></div></div>";
+      "<div style=\"font-size:13px;color:var(--text2);line-height:1.6;\">" + ins.text + "</div>" +
+      (ins.owner ? "<div onclick=\"mhRptJump('" + ins.owner + "')\" style=\"font-size:12px;color:var(--accent);cursor:pointer;margin-top:4px;\">" + mhLangT("See the detail") + " &rsaquo;</div>" : "") + "</div></div>";
   }).join("");
+  if (fine.length) out += "<div style=\"padding:10px 0;font-size:13px;color:var(--text2);line-height:1.6;\"><span style=\"color:var(--accent);font-weight:700;\">&#10003; " + mhLangT("On track") + ":</span> " + fine.map(function(i){return esc(i.short || i.title);}).join(" &middot; ") + "</div>";
+  if (!needs.length) out = "<div style=\"padding:6px 0 0;font-size:13px;color:var(--text);font-weight:600;\">" + mhLangT("Nothing here needs a look.") + "</div>" + out;
+  el.innerHTML = out;
 }
 
+// Opens a Reports tile (if it is folded) and scrolls to it.
+function mhRptJump(titleId) {
+  var t = document.getElementById(titleId); if (!t) return;
+  var wrap = document.getElementById(titleId.replace('title-', '') + '-wrap');
+  if (wrap && wrap.style.display === 'none') { try { t.click(); } catch (_) {} }
+  setTimeout(function(){ t.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60);
+}
 function sendToAssistant(query) {
   var h=state.history.slice(0,30), t=getTargets();
   var av=function(arr){var f=arr.filter(function(x){return x!=null&&!isNaN(x)&&x>0;}); return f.length?Math.round(f.reduce(function(a,b){return a+b;},0)/f.length*10)/10:null;};
