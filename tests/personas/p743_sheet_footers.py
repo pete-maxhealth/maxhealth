@@ -1,0 +1,31 @@
+"""p743: every bottom sheet has one help line, a guide link and a YouTube link, the same way; offline hides YouTube; German help text."""
+import sys; sys.path.insert(0, __file__.rsplit('/', 1)[0])
+from harness import *
+from playwright.sync_api import sync_playwright
+f = Findings(); F = type('X',(),{'add':lambda self,k,m: f.add(k,m)})()
+IDS = ['mhMaxModal','savedPromptsManagerModal','siteSearchModal','recipeBuilderModal','recipeLibPicker','recipeDiscoverModal','historyCalendarModal','missedDayModal','pasteMealModal']
+with fresh_server() as root, sync_playwright() as pw:
+    b = pw.chromium.launch(); ctx = b.new_context(viewport={'width':390,'height':700}, service_workers='block'); pg = ctx.new_page(); ev = pg.evaluate
+    pg.goto('http://localhost:5757/?demo=alex'); pg.wait_for_timeout(3000)
+    for i in IDS:
+        r = ev("""id=>{const o=document.getElementById(id), f=o&&o.querySelector('.mh-sheet-foot'); if(!f) return null;
+          const as=[...f.querySelectorAll('a')].map(a=>a.getAttribute('href')); return {help:(f.firstElementChild.textContent||'').length, as}}""", i)
+        if not r: F.add('BUG', f'{i}: no footer'); continue
+        if r['help'] < 15: F.add('BUG', f'{i}: help text missing')
+        if not any('user-guide.html#' in (h or '') for h in r['as']): F.add('BUG', f'{i}: no guide link {r}')
+        if not any('youtube.com' in (h or '') for h in r['as']): F.add('BUG', f'{i}: no YouTube link {r}')
+    # visible when the sheet opens and sits inside the scroll area
+    ev("document.getElementById('missedDayModal').style.display='flex'"); pg.wait_for_timeout(200)
+    vis = ev("(()=>{const f=document.querySelector('#missedDayModal .mh-sheet-foot');f.scrollIntoView();const r=f.getBoundingClientRect();return r.bottom<=innerHeight+1&&r.top>=0})()")
+    if not vis: F.add('BUG', 'missed-day footer cannot be scrolled into view')
+    # offline: no YouTube
+    ctx.set_offline(True); ev("window.dispatchEvent(new Event('offline'))"); pg.wait_for_timeout(200)
+    if ev("!!document.querySelector('#siteSearchModal .mh-sheet-foot a[href*=youtube]')"): F.add('BUG', 'offline still shows YouTube link')
+    ctx.set_offline(False); ev("window.dispatchEvent(new Event('online'))")
+    # German
+    ev("localStorage.setItem('mh_lang','de')"); pg.reload(); pg.wait_for_timeout(3000)
+    t = ev("document.querySelector('#pasteMealModal .mh-sheet-foot').innerText")
+    if 'Anleitung' in t or 'Füge' in t: pass
+    else: F.add('BUG', f'German footer not translated: {t!r}')
+    b.close()
+print('findings', len(f)); [print(x) for x in f] if f else None; sys.exit(1 if f else 0)
