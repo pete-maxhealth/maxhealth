@@ -6,6 +6,11 @@
 - Spoken answers (/tts) cost cap, from the worst-case cash review. The old rule was 120 pieces a day per device with no licence check and no overall ceiling; device codes are self-made, so that did not bound the bill. Now: a valid Premium licence gets `ttsDailyLicence` (60) pieces a day, a device without a licence `ttsDailyFree` (20, enough to try the preview), and ALL devices together `ttsMonthly` (2500 a month, about $22-35 at most). All three are adjustable at /admin/limits without redeploying. If the counters are unavailable the voice fails closed (the app falls back to the phone voice).
 - Test tests/worker/worker_tts_caps.mjs fails on the previous Worker (65 pieces allowed, no monthly counter) and passes; worker_allowance, worker_ping, worker_stream, licence_worker, licence_devices, verify_token, xfer_worker_test and p128 pass. Rollback: Cloudflare Deployments tab, version bf50d5af, Rollback.
 
+## v3.10.1794
+- Saved reports inside "Make a report to hand to someone" (Reports) [clinical audit finding 2, first half]. Your saved Report Profiles are listed there (hidden when you have none), each with "Generate now" (the same generator as Settings > Report Profiles), when it was last sent, and a "Make a new saved report" link. One place to make or send a report. The two engines stay separate on purpose: Export (Personal / Clinical / Custom) writes a summary; a profile is a treatment before/during/after comparison with PDF and CSV.
+- Test p735 (fails on v3.10.1793). Neighbours p112, p16, p394, p518, p709, p734, p586, p191, p111, p131 pass. Not looked at rendered.
+- Not done (needs Pete's shape): the written-summary switch inside a profile; a profile feeding the carer link.
+
 ## v3.10.1793
 - Allowances card, found by Pete on his phone (15 Dec): it showed no amount at all. Cause: the live check needs the new Worker file, which is not deployed yet, so the check failed and said only "Couldn't check just now". Now, when the Worker answers 404/405 (older Worker), the card says so plainly: "The live count needs a server update that is not installed yet. Your count shows after your next AI answer." The count itself still appears after any AI answer (the old header path). The real fix is deploying worker.js. p733 covers the older-Worker message.
 

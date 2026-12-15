@@ -4821,6 +4821,8 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
             🎯 Custom
           </button>
         </div>
+        <!-- v3.10.1794: saved report profiles are reachable from here too, so there is one place to make or send a report -->
+        <div id="exportProfilesRow" style="display:none;margin-bottom:14px;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;"></div>
 
         <!-- Custom: whatever metrics are currently selected in Compare
              Metrics, written up as text - deliberately NOT locked to any
@@ -7208,7 +7210,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1793'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1794'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -35481,7 +35483,20 @@ function loadReportProfiles() {
 }
 function saveReportProfiles(profiles) {
   localStorage.setItem('mh_report_profiles', JSON.stringify(profiles));
+  try { mhExportProfilesRender(); } catch (_) {}
 }
+// Saved report profiles listed inside "Make a report to hand to someone" (v3.10.1794): send one now, or make a new one. Same data and same Generate button as Settings > Report Profiles.
+function mhExportProfilesRender() {
+  const el = document.getElementById('exportProfilesRow'); if (!el) return;
+  const ps = loadReportProfiles() || [];
+  if (!ps.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  const esc = x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  el.style.display = '';
+  el.innerHTML = '<div style="font-size:12px;color:var(--text3);margin-bottom:8px;line-height:1.5;">' + esc(mhLangT('Your saved reports')) + '</div>'
+    + ps.map(p => '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><div style="flex:1;min-width:0;"><div style="font-size:13px;color:var(--text);font-weight:600;overflow-wrap:anywhere;">' + esc(p.name || p.orgName || mhLangT('Report')) + '</div><div style="font-size:11px;color:var(--text3);">' + esc(p.lastSent ? mhLangF('Last sent {0}', new Date(p.lastSent).toLocaleDateString('en-GB')) : mhLangT('Never sent')) + '</div></div><button class="copy-btn" data-rp="' + esc(p.id) + '" style="width:auto;font-size:12px;padding:7px 12px;" onclick="generateProfileReport(this.dataset.rp)">📦 ' + esc(mhLangT('Generate now')) + '</button></div>').join('')
+    + '<div style="margin-top:6px;"><span style="color:var(--accent);cursor:pointer;text-decoration:underline;font-size:12px;" onclick="openReportProfileWizard()">' + esc(mhLangT('Make a new saved report')) + '</span></div>';
+}
+
 
 function renderReportProfileList() {
   const el = document.getElementById('reportProfileListInner');
@@ -51828,6 +51843,7 @@ function parseDateStr(str) {
 let _exportMode = 'personal';
 
 function setExportMode(mode) {
+  try { mhExportProfilesRender(); } catch (_) {}
   _exportMode = mode;
   const personal = document.getElementById('exportPersonalControls');
   const clinical = document.getElementById('exportClinicalControls');
@@ -57874,7 +57890,7 @@ function mhAllowSummary() {
 function mhAllowIsCreditStop() { const st = mhAllowStatus(); if (!st || mhAllowOwnKey()) return false; return !!((st.ai && st.ai.left === 0) || (st.speech && st.speech.pooled === false)); }
 window.addEventListener('load', function () { setTimeout(function () { try { mhAllowanceRefresh(); } catch (e) {} }, 800); });
 // No automatic check (a failed network call can flip the app to offline checks): it runs when you tap Check now, when a request is refused for credit, and in Report a problem and the Health check.
-window.addEventListener('load', function () { setTimeout(function () { try { mhAllowRender(); } catch (e) {} }, 1600); });
+window.addEventListener('load', function () { setTimeout(function () { try { mhAllowRender(); mhExportProfilesRender(); } catch (e) {} }, 1600); });
 
 // Premium licence (v3.10.1011): activate a key or start the 14-day trial, then keep the signed token fresh.
 const MH_LICENCE_URL = 'https://maxedhealth-licence.bogginsuk.workers.dev/licence';
