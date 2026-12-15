@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1809
+- **Same help line, guide link and YouTube link at the bottom of the main screens** (Trends, Statistics, Reports, History, Library, Log, Shopping, Move, Supplements, Settings). Wrapper views are skipped so nothing repeats under each sub-screen. Strings in 8 languages (machine-written). Test p743 extended.
+
 ## v3.10.1808
 - **Help line, guide link and YouTube link under every bottom sheet** (Max, Saved prompts, Search, Recipe builder, recipe pickers, Try something new, Go to date, Log missed day, Paste meal). One list (`MH_SHEET_FOOT`) holds the help text, guide section and clip; with no clip the channel link shows. YouTube hidden offline. Strings in 8 languages (machine-written, native review wanted). Test p743 (mutation-checked).
 

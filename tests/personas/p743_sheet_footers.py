@@ -14,6 +14,11 @@ with fresh_server() as root, sync_playwright() as pw:
         if r['help'] < 15: F.add('BUG', f'{i}: help text missing')
         if not any('user-guide.html#' in (h or '') for h in r['as']): F.add('BUG', f'{i}: no guide link {r}')
         if not any('youtube.com' in (h or '') for h in r['as']): F.add('BUG', f'{i}: no YouTube link {r}')
+    for v in ['reports','stats','trends','hist','library','chat','shop','move','manage','supplements']:
+        r = ev("v=>{const e=document.getElementById('view-'+v),f=e&&e.querySelector(':scope > .mh-sheet-foot');return f?[...f.querySelectorAll('a')].map(a=>a.getAttribute('href')):null}", v)
+        if not r: F.add('BUG', f'view-{v}: no footer'); continue
+        if not any('user-guide.html#' in (h or '') for h in r) or not any('youtube.com' in (h or '') for h in r): F.add('BUG', f'view-{v}: footer links wrong {r}')
+    if ev("document.querySelectorAll('#view-insights > .mh-sheet-foot, #view-log > .mh-sheet-foot').length"): F.add('BUG', 'footer on a wrapper view (would repeat under every sub-screen)')
     # visible when the sheet opens and sits inside the scroll area
     ev("document.getElementById('missedDayModal').style.display='flex'"); pg.wait_for_timeout(200)
     vis = ev("(()=>{const f=document.querySelector('#missedDayModal .mh-sheet-foot');f.scrollIntoView();const r=f.getBoundingClientRect();return r.bottom<=innerHeight+1&&r.top>=0})()")

@@ -336,4 +336,5 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - (done) One list of saved questions (v3.10.1805): old Reports queries migrate into Saved prompts; Reports > Questions shows one list.
 - (done) Recipe builder restyled in the Max family (v3.10.1806). Other 10 bottom sheets still flat: decide with Pete.
 - (done) All flat bottom sheets restyled to the Max look (v3.10.1807).
-- [ ] (v3.10.1808) Sheet footers show the channel link until clips exist: film Max, Build a question, Nutrients layer, Missed day, Paste meal clips, then put each id in MH_SHEET_FOOT.video. Native review of the 9 new help strings. Footer still to add: other full screens (Statistics, Reports) and the remaining small sheets.
+- [ ] (v3.10.1808) Sheet footers show the channel link until clips exist: film Max, Build a question, Nutrients layer, Missed day, Paste meal clips, then put each id in MH_SHEET_FOOT.video. Native review of the 9 new help strings. Main screens done in v3.10.1809; remaining small sheets still to add.
+- (cleared 15 Dec) Water quick-add buttons: Pete says fine on his phone.
