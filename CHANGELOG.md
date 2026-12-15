@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1816
+- **Reports > Summary gets a "Go deeper" row**: chips for Insights, Monthly Summary and This week at a glance, each opening / scrolling to that tile (a chip only shows if its tile exists for you). **Patterns & routine** (Trends) and **Fasting & when you eat** (Reports) now point at each other. Tile-overlap audit step 2 (C6).
+- **Fix:** the help / guide / YouTube footer sat below each screen's scroller (so it stayed on screen while the content scrolled behind it). It now lives inside the screen's own scroller, at the very end. Tests p749 (new), p743 (extended), p748; each fails without its change.
+
 ## v3.10.1815
 - **Reports > Insights & what moves what now shows only what needs a look.** Lines that are fine fold into one "On track" line (with the figures); anything off gets a full line with a **See the detail** link that opens and scrolls to the tile holding it (weight, sleep, summary). "Nothing here needs a look" when all is well. First step of the tile-overlap audit (C6).
 - **Fix:** the help / guide / YouTube footer on Reports and Trends could end up in the middle of the page, because those screens re-order their tiles after it was added. It is now kept last. Tests p748 (new), p743 (extended); both fail without their change.

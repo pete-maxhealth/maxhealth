@@ -3954,6 +3954,7 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
       <div class="section-title" id="title-trends-patterns" style="cursor:pointer;margin-bottom:10px;" onclick="toggleSection('trends-patterns','trends-patterns-wrap','trends-patterns-icon')">🔍 Patterns &amp; routine <span id="trends-patterns-icon" style="font-size:12px;color:var(--text3);">▾ hide</span></div>
       <div id="trends-patterns-wrap">
         <div class="mh-qline">Your usual, then early warnings and what goes with what. Needs a few weeks of logging.</div>
+        <div style="margin-bottom:10px;"><span class="mh-chip" onclick="switchSubTab('insights','reports');setTimeout(function(){mhRptJump('title-rpt-fasting')},150)">🕒 Fasting &amp; eating window ›</span></div>
         <div id="mcRoutine" hidden style="margin-bottom:12px;"><div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:2px;">🧭 Your usual</div><div id="mcRoutineBody"></div></div>
         <div id="patternsContent" style="font-size:12px;color:var(--text2);line-height:1.6;"></div>
       </div>
@@ -4654,6 +4655,7 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
       <div style="grid-column:1/-1;font-size:13px;color:var(--text3);padding:8px 0;">Log meals for 3+ days to see your summary.</div>
     </div>
     <div id="rpt-carb-pattern" style="display:none;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 12px;margin-top:10px;"></div>
+    <div id="rptDeeper" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px;"><span style="font-size:11px;color:var(--text3);">Go deeper</span><span class="mh-chip" data-t="title-rpt-insights-box" onclick="mhRptJump('title-rpt-insights-box','rpt-insights-wrap')">Insights ›</span><span class="mh-chip" data-t="rpt-gbm-title" onclick="mhRptJump('rpt-gbm-title','rpt-gbm-wrap')">Monthly Summary ›</span><span class="mh-chip" data-t="week" onclick="mhRptWeekGlance()">This week at a glance ›</span></div>
     </div>
 
     <div class="section-title" id="title-rpt-insights-box" style="cursor:pointer;" onclick="toggleSection('rpt-insights-box','rpt-insights-wrap','rpt-insights-icon')">Insights &amp; what moves what <span id="rpt-insights-icon" style="font-size:12px;color:var(--text3);">▾ hide</span></div>
@@ -4843,6 +4845,7 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
     <div id="rpt-fastcard" class="card-unit" style="display:none;margin-bottom:20px;">
       <div class="section-title" id="title-rpt-fasting" style="color:#4d9fff;cursor:pointer;" onclick="toggleSection('rpt-fasting','rpt-fasting-wrap','rpt-fasting-icon')">Fasting &amp; when you eat <span id="rpt-fasting-icon" style="font-size:12px;color:var(--text3);">▾ hide</span></div>
       <div id="rpt-fasting-wrap">
+      <div style="margin-bottom:8px;"><span class="mh-chip" onclick="switchSubTab('insights','trends');setTimeout(function(){mhRptJump('title-trends-patterns')},150)">🧭 Your usual meal times &amp; routine ›</span></div>
       <div id="fasting-report-section" class="mh-rpt-part" style="display:none;">
         <div class="mh-rpt-part-label" style="color:#4d9fff;">Fasting</div>
         <div class="settings-card" style="padding:14px 16px;">
@@ -7159,7 +7162,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1815'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1816'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -43018,6 +43021,13 @@ const MH_SHEET_FOOT = {
   'view-supplements': { self: 1, help: 'Your supplements and treatments, with doses and reminders.', guide: 'daily' },
   pasteMealModal: { help: 'Paste a line copied from Today’s Log or History to add it with the exact values.', guide: 'daily' },
 };
+// The screen's own scroller (reportsScroll, libraryScroll ...) when it has one, so the footer scrolls with the content instead of sitting under it.
+function mhSheetFootHost(id) {
+  const o = document.getElementById(id); if (!o) return null;
+  if (!MH_SHEET_FOOT[id].self) return o.firstElementChild;
+  const sc = Array.from(o.children).find(c => !c.classList.contains('mh-sheet-foot') && ['auto', 'scroll'].includes(getComputedStyle(c).overflowY));
+  return sc || o;
+}
 function mhSheetFootHtml(id) {
   const f = MH_SHEET_FOOT[id]; if (!f) return '';
   const on = (typeof navigator === 'undefined') || navigator.onLine !== false;
@@ -43027,9 +43037,10 @@ function mhSheetFootHtml(id) {
 }
 function mhSheetFootersApply() {
   Object.keys(MH_SHEET_FOOT).forEach(id => {
-    const o = document.getElementById(id), panel = o && (MH_SHEET_FOOT[id].self ? o : o.firstElementChild); if (!panel) return;
-    let d = panel.querySelector(':scope > .mh-sheet-foot');
+    const panel = mhSheetFootHost(id); if (!panel) return;
+    let d = panel.querySelector(':scope > .mh-sheet-foot'); const stray = document.getElementById(id).querySelector(':scope > .mh-sheet-foot'); if (stray && stray !== d) { if (d) stray.remove(); else d = stray; }
     if (!d) { d = document.createElement('div'); d.className = 'mh-sheet-foot'; d.style.cssText = 'margin-left:16px;margin-right:16px;margin-top:' + (MH_SHEET_FOOT[id].padTop || 14) + 'px;margin-bottom:' + (MH_SHEET_FOOT[id].pad || (MH_SHEET_FOOT[id].self ? 84 : 24)) + 'px;padding-top:10px;border-top:1px solid var(--border);'; panel.appendChild(d); }
+    if (d.parentElement !== panel) panel.appendChild(d);
     d.innerHTML = mhSheetFootHtml(id);
   });
 }
@@ -43046,7 +43057,7 @@ function mhSheetArrowsEnsure() {
 }
 function mhSheetArrowsTick() {
   // the screens re-order their tiles by appending them, which would leave a footer in the middle: keep each one last
-  Object.keys(MH_SHEET_FOOT).forEach(id => { const o = document.getElementById(id), d = o && o.querySelector(':scope > .mh-sheet-foot'); if (d && d.nextElementSibling) o.appendChild(d); });
+  Object.keys(MH_SHEET_FOOT).forEach(id => { const h = mhSheetFootHost(id), d = h && h.querySelector(':scope > .mh-sheet-foot'); if (d && d.nextElementSibling) h.appendChild(d); });
   const b = mhSheetArrowsEnsure(); let panel = null;
   Object.keys(MH_SHEET_FOOT).forEach(id => { if (MH_SHEET_FOOT[id].self) return; const o = document.getElementById(id); if (o && o.style.display && o.style.display !== 'none' && getComputedStyle(o).display !== 'none') panel = o.firstElementChild; });
   b._p = panel;
@@ -56383,12 +56394,21 @@ function renderReportInsights() {
   el.innerHTML = out;
 }
 
-// Opens a Reports tile (if it is folded) and scrolls to it.
-function mhRptJump(titleId) {
+// Opens a Reports tile (if it is folded) and scrolls to it. wrapId is only needed when the tile's ids do not follow title-X / X-wrap.
+function mhRptJump(titleId, wrapId) {
   var t = document.getElementById(titleId); if (!t) return;
-  var wrap = document.getElementById(titleId.replace('title-', '') + '-wrap');
+  var wrap = document.getElementById(wrapId || (titleId.replace('title-', '') + '-wrap'));
   if (wrap && wrap.style.display === 'none') { try { t.click(); } catch (_) {} }
   setTimeout(function(){ t.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60);
+}
+// v3.10.1816 (C6): the headline Summary tile points at the tiles that go deeper, and shows only the ones that exist for this person.
+function mhRptWeekGlance() { try { switchTab('insights'); switchSubTab('insights', 'trends'); setTimeout(function(){ var t = document.getElementById('title-trends-digest'); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); else window.scrollTo({ top: 0, behavior: 'smooth' }); }, 120); } catch (_) {} }
+function mhRptDeeperApply() {
+  var row = document.getElementById('rptDeeper'); if (!row) return;
+  var vis = function(id){ var e = document.getElementById(id); return !!e && e.offsetParent !== null; };
+  var n = 0;
+  row.querySelectorAll('[data-t]').forEach(function(c){ var k = c.getAttribute('data-t'); var ok = k === 'week' ? !getGenericHidden('trends').includes('trends-digest') : vis(k); c.style.display = ok ? '' : 'none'; if (ok) n++; });
+  row.style.display = n ? 'flex' : 'none';
 }
 function sendToAssistant(query) {
   var h=state.history.slice(0,30), t=getTargets();
@@ -56429,6 +56449,7 @@ function mhAskBoxApply() {
 }
 function renderReports() {
   mhAskBoxApply();
+  setTimeout(function(){ try { mhRptDeeperApply(); } catch (_) {} }, 50);
   renderSleepKetosisCorrelation();
   try { renderFastingReport(); } catch (e) { console.warn('[fasting report]', e); }
   try { renderWhenYouEat(); } catch (e) { console.warn('[when you eat]', e); }

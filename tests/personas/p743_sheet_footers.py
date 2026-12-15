@@ -15,13 +15,17 @@ with fresh_server() as root, sync_playwright() as pw:
         if not any('user-guide.html#' in (h or '') for h in r['as']): F.add('BUG', f'{i}: no guide link {r}')
         if not any('youtube.com' in (h or '') for h in r['as']): F.add('BUG', f'{i}: no YouTube link {r}')
     for v in ['reports','stats','trends','hist','library','chat','shop','move','manage','supplements']:
-        r = ev("v=>{const e=document.getElementById('view-'+v),f=e&&e.querySelector(':scope > .mh-sheet-foot');return f?[...f.querySelectorAll('a')].map(a=>a.getAttribute('href')):null}", v)
+        r = ev("v=>{const e=document.getElementById('view-'+v),f=e&&e.querySelector('.mh-sheet-foot');return f?[...f.querySelectorAll('a')].map(a=>a.getAttribute('href')):null}", v)
         if not r: F.add('BUG', f'view-{v}: no footer'); continue
         if not any('user-guide.html#' in (h or '') for h in r) or not any('youtube.com' in (h or '') for h in r): F.add('BUG', f'view-{v}: footer links wrong {r}')
     # a tile added after the footer (screens re-order tiles by appending them) must not leave the footer in the middle
-    ev("(()=>{const v=document.getElementById('view-reports');const d=document.createElement('div');d.id='p743_late';d.textContent='late tile';v.appendChild(d)})()"); pg.wait_for_timeout(800)
-    if not ev("document.getElementById('view-reports').lastElementChild.classList.contains('mh-sheet-foot')"): F.add('BUG', 'footer left in the middle of Reports after a tile was added after it')
-    if ev("document.querySelectorAll('#view-insights > .mh-sheet-foot, #view-log > .mh-sheet-foot').length"): F.add('BUG', 'footer on a wrapper view (would repeat under every sub-screen)')
+    ev("(()=>{const v=document.getElementById('reportsScroll');const d=document.createElement('div');d.id='p743_late';d.textContent='late tile';v.appendChild(d)})()"); pg.wait_for_timeout(800)
+    if not ev("document.getElementById('reportsScroll').lastElementChild.classList.contains('mh-sheet-foot')"): F.add('BUG', 'footer left in the middle of Reports after a tile was added after it')
+    if ev("document.querySelectorAll('#view-insights .mh-sheet-foot:not(#view-trends .mh-sheet-foot):not(#view-stats .mh-sheet-foot):not(#view-reports .mh-sheet-foot), #view-log .mh-sheet-foot:not(#view-chat .mh-sheet-foot):not(#view-hist .mh-sheet-foot):not(#view-shop .mh-sheet-foot):not(#view-library .mh-sheet-foot)').length"): F.add('BUG', 'footer on a wrapper view (would repeat under every sub-screen)')
+    # the footer lives inside the screen's own scroller (so it scrolls with the content), at the very end
+    for v, sc in [('reports','reportsScroll'),('library','libraryScroll')]:
+        r = ev("([v,sc])=>{const s=document.getElementById(sc),f=s&&s.querySelector('.mh-sheet-foot');return !!f&&f.parentElement===s&&s.lastElementChild===f}", [v, sc])
+        if not r: F.add('BUG', f'{v}: footer is not the last thing inside {sc}')
     # visible when the sheet opens and sits inside the scroll area
     ev("document.getElementById('missedDayModal').style.display='flex'"); pg.wait_for_timeout(200)
     vis = ev("(()=>{const f=document.querySelector('#missedDayModal .mh-sheet-foot');f.scrollIntoView();const r=f.getBoundingClientRect();return r.bottom<=innerHeight+1&&r.top>=0})()")
