@@ -435,6 +435,8 @@ const handler = {
 				const ws = body.tools.filter(x => x && x.type === 'web_search_20250305').slice(0, 1).map(x => ({ type: x.type, name: 'web_search', max_uses: 3 }));
 				if (ws.length) anthropicBody.tools = ws;
 			}
+			// v3.10.1783: the app can ask for a streamed reply (Max speaks sooner). Not combined with web search. Older apps never send this.
+			if (body.stream === true && !anthropicBody.tools) anthropicBody.stream = true;
 
 			const response = await fetch('https://api.anthropic.com/v1/messages', {
 				method: 'POST',
@@ -445,6 +447,10 @@ const handler = {
 				},
 				body: JSON.stringify(anthropicBody)
 			});
+
+			if (anthropicBody.stream && response.ok) {
+				return new Response(response.body, { headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' } });
+			}
 
 			const data = await response.json();
 

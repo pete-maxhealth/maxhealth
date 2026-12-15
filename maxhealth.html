@@ -7152,7 +7152,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1782'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1783'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -56067,7 +56067,25 @@ Keep each section to 3-4 sentences. Prose only. Clinical and direct.`;
 // fail identically with no way to tell whether it's one shared cause (the
 // proxy itself) or five separate problems. This returns the real error
 // instead of swallowing it, and callers all share the same fix from here on.
-async function callHealthAI(prompt, { maxTokens = 800, system = null, image = null, images = null, webSearch = false } = {}) {
+// v3.10.1783 (live conversation, B7 stage 1): reads a streamed (server-sent events) Claude reply and calls onText(textSoFar) as words arrive. Used only when a caller passes onText; a server that does not stream just returns the whole answer as before.
+async function mhReadClaudeStream(res, onText) {
+  const rd = res.body.getReader(), dec = new TextDecoder(); let buf = '', full = '';
+  for (;;) {
+    const { done, value } = await rd.read(); if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+      if (line.indexOf('data:') !== 0) continue;
+      const js = line.slice(5).trim(); if (!js || js === '[DONE]') continue;
+      let ev; try { ev = JSON.parse(js); } catch (_) { continue; }
+      if (ev.type === 'content_block_delta' && ev.delta && ev.delta.type === 'text_delta') { full += ev.delta.text || ''; try { onText(full); } catch (_) {} }
+      else if (ev.type === 'error') return { ok: false, error: (ev.error && ev.error.message) || 'The reply was cut off' };
+    }
+  }
+  full = full.trim(); return full ? { ok: true, text: full } : { ok: false, error: 'The AI returned an empty response' };
+}
+async function callHealthAI(prompt, { maxTokens = 800, system = null, image = null, images = null, webSearch = false, onText = null } = {}) {
   const _imgs = (images && images.length) ? images : (image ? [image] : []);   // v3.10.1481: several photos in one call (front of pack + label)
   const { provider, apiKey } = getAIConfig();
   const PROXY = 'https://maxhealth-ai.bogginsuk.workers.dev';
@@ -56104,8 +56122,9 @@ async function callHealthAI(prompt, { maxTokens = 800, system = null, image = nu
       res = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-        body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: maxTokens, ...(system ? { system } : {}), ...webSearchTool, messages: [{ role: 'user', content: claudeContent }] })
+        body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: maxTokens, ...(system ? { system } : {}), ...webSearchTool, ...(onText && !webSearch ? { stream: true } : {}), messages: [{ role: 'user', content: claudeContent }] })
       });
+      if (onText && !webSearch && res.ok && /event-stream/i.test(res.headers.get('content-type') || '')) return await mhReadClaudeStream(res, onText);
       body = await res.json().catch(() => null);
       if (!res.ok || !body) return { ok: false, error: `Claude API error (HTTP ${res.status})${body?.error?.message ? ': ' + body.error.message : ''}` };
       if (body.error) return { ok: false, error: body.error.message || 'Claude API returned an error' };
@@ -56132,8 +56151,9 @@ async function callHealthAI(prompt, { maxTokens = 800, system = null, image = nu
       res = await fetch(PROXY, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: maxTokens, ...(system ? { system } : {}), ...webSearchTool, messages: [{ role: 'user', content: claudeContent }] })
+        body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: maxTokens, ...(system ? { system } : {}), ...webSearchTool, ...(onText && !webSearch ? { stream: true } : {}), messages: [{ role: 'user', content: claudeContent }] })
       });
+      if (onText && !webSearch && res.ok && /event-stream/i.test(res.headers.get('content-type') || '')) return await mhReadClaudeStream(res, onText);
       body = await res.json().catch(() => null);
       if (!res.ok || !body) return { ok: false, error: `Proxy error (HTTP ${res.status})${body?.error?.message ? ': ' + body.error.message : ''}` };
       if (body.error) return { ok: false, error: body.error.message || JSON.stringify(body.error) };
@@ -60652,7 +60672,7 @@ async function mhMaxConverse(text, screenCtx) {
   const o = document.getElementById('mhMaxOut'); if (!o) return;
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>');
   const th = window._mhMaxThread; th.push({ r: 'you', t: text });
-  const draw = (pending) => { o.innerHTML = th.map(m => m.r === 'you' ? '<div style="color:var(--text3);font-size:12px;margin:8px 0 4px;">' + esc(m.t) + '</div>' : '<div class="mh-max-reply" style="font-size:14px;line-height:1.5;color:var(--text);margin-bottom:8px;">' + esc(m.t) + '</div>').join('') + (pending ? '<div class="mh-max-reply" style="font-size:13px;color:var(--text3);">' + esc(mhLangT('Thinking…')) + '</div>' : ''); o.scrollTop = o.scrollHeight; };
+  const draw = (pending, partial) => { o.innerHTML = th.map(m => m.r === 'you' ? '<div style="color:var(--text3);font-size:12px;margin:8px 0 4px;">' + esc(m.t) + '</div>' : '<div class="mh-max-reply" style="font-size:14px;line-height:1.5;color:var(--text);margin-bottom:8px;">' + esc(m.t) + '</div>').join('') + (pending ? '<div class="mh-max-reply" style="font-size:13px;color:var(--text3);">' + esc(mhLangT('Thinking…')) + '</div>' : '') + (partial ? '<div class="mh-max-reply" style="font-size:14px;line-height:1.5;color:var(--text);margin-bottom:8px;">' + esc(partial) + '</div>' : ''); o.scrollTop = o.scrollHeight; };
   draw(true);
   // A follow-up in the same conversation sends the most recent 120 days, not the whole year, to keep each turn light (the first turn still sends everything).
   const h = _historyIncludingToday(), blk = mhAiDataBlock(th.length > 1 ? h.slice(0, 120) : h);
@@ -60668,7 +60688,7 @@ ${convo ? 'Conversation so far:\n' + convo + '\n\n' : ''}${screenCtx ? 'What the
 Answer directly from the data above, quoting their own numbers and targets. Where health claims are made, label them Proven, Early Stage or Speculative. Never invent a figure that is not in the data; say what is missing. Keep it to a short reply (about ${mhMaxSpeakOn() ? '50 to 90' : '80 to 150'} words), plain prose, no disclaimer boilerplate.`;
   let reply;
   try {
-    const r = await callHealthAI(prompt + mhLangAINote(), { maxTokens: 700, system: 'You are Max, a careful health-data assistant. Use only the supplied data for figures. Be concise and warm.' });
+    const r = await callHealthAI(prompt + mhLangAINote(), { maxTokens: 700, system: 'You are Max, a careful health-data assistant. Use only the supplied data for figures. Be concise and warm.', onText: t => draw(false, t) });
     reply = r.ok ? r.text : mhLangF('I could not answer just now: {0}', r.error || '');
   } catch (e) { reply = mhLangT('I could not reach the AI. Check your connection and try again.'); }
   th.push({ r: 'max', t: reply }); if (th.length > 20) th.splice(0, th.length - 20);
