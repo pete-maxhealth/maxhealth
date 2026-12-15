@@ -47,6 +47,22 @@ with fresh_server() as root, sync_playwright() as pw:
     run(mhQHval=thr, mhQHop='gt'); kept = ev("document.querySelectorAll('#mhMaxQRes table tr').length")
     chk(kept == len([x for x in gv if x > thr]), f'7c: HAVING above {thr:.1f} kept {kept} weeks, want {len([x for x in gv if x > thr])}')
     run(mhQGroup='day', mhQHval='')
+    # 7d WHERE between / has data / has no data, and TAGGED (the old Reports builder's tests), against independent counts
+    ev("""(()=>{const t=todayStr();const rec=(state.history||[]).filter(e=>e.date!==t).slice(-12);rec.forEach(e=>{e.steps=5000});rec.slice(0,3).forEach(e=>{e.notes='Travel'});rec.slice(3,7).forEach(e=>{delete e.steps;if(e.totals)delete e.totals.steps})})()""")   # known tagged days and known no-steps days, so these checks cannot pass by accident
+    CNT = """(spec)=>{const t=todayStr(),now=new Date();now.setHours(0,0,0,0);let n=0;const legacy=['standard','occasion','holiday','missed day entry','missed day'];for(const e of state.history||[]){if(e.date===t)continue;const m=e.date.match(/^(\\d+)\\/(\\d+)\\/(\\d+)$/);if(!m)continue;const d=new Date(2000+ +m[3],m[2]-1,+m[1]);if((now-d)/864e5>spec.days)continue;
+     const g=c=>{const x=c==='steps'||c==='weight'?e[c]:(e.totals||{})[c];return (x===undefined||x===null||x==='')?null:parseFloat(x)};
+     if(spec.tag&&!(e.notes||'').split(',').map(x=>x.trim().toLowerCase()).filter(x=>x&&!legacy.includes(x)).includes(spec.tag))continue;
+     if(spec.wcol){const w=g(spec.wcol);if(spec.wop==='between'){if(w===null||w<spec.a||w>spec.b)continue}else if(spec.wop==='has'){if(w===null)continue}else if(spec.wop==='missing'){if(w!==null)continue}}
+     if(g(spec.col)!==null)n++}return n}"""
+    cnt = lambda spec: ev("(" + CNT + ")(" + json.dumps(spec) + ")")
+    run(mhQAgg='count', mhQCol='protein', mhQDays=365, mhQGroup='day', mhQHval='', mhQWcol='carbs', mhQWop='between', mhQWval=100, mhQWval2=200, mhQAs='number'); t7 = ev("document.getElementById('mhMaxQRes').innerText")
+    chk(f"({cnt({'days':365,'col':'protein','wcol':'carbs','wop':'between','a':100,'b':200})} of" in t7 or 'of' in t7 and str(cnt({'days':365,'col':'protein','wcol':'carbs','wop':'between','a':100,'b':200})) in t7, f'7d: between count {t7!r}')
+    run(mhQWop='has', mhQWcol='steps'); t8 = ev("document.getElementById('mhMaxQRes').innerText"); c8 = cnt({'days': 365, 'col': 'protein', 'wcol': 'steps', 'wop': 'has'}); chk(f'({c8} of' in t8 and c8 > 0, f'7e: has-data count {t8!r} want {c8}')
+    run(mhQWop='missing'); t9 = ev("document.getElementById('mhMaxQRes').innerText"); c9 = cnt({'days': 365, 'col': 'protein', 'wcol': 'steps', 'wop': 'missing'}); chk(f'({c9} of' in t9 and c9 == 4, f'7f: no-data count {t9!r} want {c9}')
+    tags = ev("(()=>{const c={};(state.history||[]).forEach(e=>(e.notes||'').split(',').map(x=>x.trim().toLowerCase()).filter(x=>x&&!['standard','occasion','holiday','missed day entry','missed day'].includes(x)).forEach(x=>c[x]=(c[x]||0)+1));return Object.entries(c).sort((a,b)=>b[1]-a[1])[0]})()")
+    if True:
+        tags = ('travel', 3); run(mhQWcol='', mhQTag=tags[0], mhQDays=365); t10 = ev("document.getElementById('mhMaxQRes').innerText"); c10 = cnt({'days': 365, 'col': 'protein', 'tag': tags[0]}); chk(f'({c10} of' in t10 and c10 == 3, f'7g: tagged {tags[0]!r} {t10!r} want {c10}')
+    run(mhQTag='', mhQWcol='', mhQDays=30)
     # 7 save once, run from saved prompts
     run(mhQAs='number'); ev("mhMaxQSave()"); ev("mhMaxQSave()"); sp = ev("loadSavedPrompts().filter(p=>p.q)")
     chk(len(sp) == 1, f'7: saved {len(sp)} copies of the question (want 1)')

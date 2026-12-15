@@ -14,6 +14,7 @@ with fresh_server() as root, sync_playwright() as pw:
         page.goto(f'http://localhost:5757/?demo={persona}'); page.wait_for_timeout(3000); ev=page.evaluate
         ev("var o=document.getElementById('onboardingOverlay'); if(o) o.style.display='none'")
         page.click('#maintab-insights'); page.wait_for_timeout(500); page.click('#insightstab-reports'); page.wait_for_timeout(1200)
+        ev("document.getElementById('rptClassicQuery').open=true"); page.wait_for_timeout(200)   # the original controls sit in a fold since v3.10.1803
         t=ev("document.getElementById('rpt-query-result').innerText.trim()")
         check(f'{persona}: opening Reports shows no filter warning', not t.startswith('Enter'), t)
         ev("document.getElementById('rptQueryVal').value=''"); ev("renderReportSummary(); runReportQuery()"); page.wait_for_timeout(300)

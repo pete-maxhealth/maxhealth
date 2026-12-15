@@ -5,7 +5,9 @@ from harness import *
 from playwright.sync_api import sync_playwright
 f = Findings(); chk = lambda ok, m: None if ok else f.add('BUG', m)
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); p = os.path.join(ROOT, 'tools', 'lang_add_max_builder.py')
-ns = {'__file__': p}; exec(open(p, encoding='utf-8').read().split("if __name__")[0].replace('from lang_lib import apply', 'apply=None'), ns); T = ns['T']
+T = {}
+for fn in ('lang_add_max_builder.py', 'lang_add_max_builder2.py'):
+    p = os.path.join(ROOT, 'tools', fn); ns = {'__file__': p}; exec(open(p, encoding='utf-8').read().split("if __name__")[0].replace('from lang_lib import apply', 'apply=None'), ns); T.update(ns['T'])
 for l in ['es', 'de', 'fr', 'tr', 'pt', 'it', 'pl', 'nl']:
     d = json.load(open(os.path.join(ROOT, 'lang', l + '.json'), encoding='utf-8')); miss = [k[:40] for k in T if k not in d]; chk(not miss, f'1: {l} missing {miss[:3]}')
 with fresh_server() as root, sync_playwright() as pw:
