@@ -7152,7 +7152,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1787'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1788'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -61349,13 +61349,19 @@ function mhMaxChartVoice(lower, cap, out) {
 }
 // Free Max and My cupboards (v3.10.1698): "how many tins of chopped tomatoes do I have". A read-out of the number you hold; no amount set means it says so.
 function mhMaxStockQuery(lower) {
-  const m = /^how (?:many|much) (?:(?:tins?|cans?|packs?|packets?|jars?|bottles?|bags?|boxes|box) of )?(.+?)(?: do i (?:have|got)| have i (?:got|left)| are there| is there| do we have| have i)(?: left)?(?: in (?:my |the )?(?:cupboards?|pantry|stock|kitchen))?$/.exec(lower);
+  // v3.10.1788 (Pete Spence 15 Dec, his phone: "how many tins of tomatoes do I currently have" fell through to the AI because "currently" was not allowed): also "still / now / currently", and "do I have any X" / "have I got any X" (only answered when X is a cupboard item).
+  const where = '(?:cupboards?|pantry|stock|kitchen|fridge|freezer)', tail = '(?:(?:do (?:i|we)|have (?:i|we)|are there|is there)(?: (?:currently|still|now))*(?: (?:have|got))?(?: left)?(?: in (?:my |the |our )?' + where + ')?|(?:are|is) (?:left )?in (?:my |the |our )?' + where + ')';
+  const lq = String(lower || '').replace(/[?!.,]+/g, ' ').replace(/\s+/g, ' ').trim();
+  let m = new RegExp('^how (?:many|much) (?:(?:tins?|cans?|packs?|packets?|jars?|bottles?|bags?|boxes|box) of )?(.+?) ' + tail + '$').exec(lq), soft = false;
+  if (!m) { m = /^(?:do (?:i|we) (?:still |currently )?have|have (?:i|we) (?:still )?got) (?:any |some |the |a |an )?(?:(?:tins?|cans?|packs?|packets?|jars?|bottles?|bags?|boxes|box) of )?(.+?)(?: left)?(?: in (?:my |the |our )?(?:cupboards?|pantry|stock|kitchen|fridge|freezer))?$/.exec(lq); soft = true; }
   if (!m) return false;
-  const so = mhStockLoad(); if (!so.enabled && !Object.keys(so.items).length) return false;
+  if (/\b(?:carbs?|protein|fat|fibre|fiber|kcal|calories?|sugar|salt|water|weight|steps|sleep|budget|today)\b/.test(m[1])) return false;
+  const so = mhStockLoad(); if (!so.enabled) return false;
   const want = mhShopKey(m[1].replace(/^(?:the |any |my )/, '').trim()); if (!want) return false;
   const items = Object.values(so.items).filter(x => x && x.name && !x.held);
-  const it = items.find(x => mhShopKey(x.name) === want) || items.find(x => mhShopKey(x.name).includes(want) || (want.includes(mhShopKey(x.name)) && mhShopKey(x.name).length > 3));
-  if (!it) { addBubble(mhLangF('I do not have {0} in My cupboards.', m[1]), 'system'); return true; }
+  const qw = m[1].toLowerCase().replace(/^(?:the |any |my )/, '').split(/[^a-z0-9']+/).filter(w => w && !/\d/.test(w) && !['of', 'and', 'the'].includes(w)).map(w => (w.length > 3 && /s$/.test(w) && !/ss$/.test(w)) ? w.slice(0, -1) : w);   // same words in any order, plurals ignored
+  const it = items.find(x => mhShopKey(x.name) === want) || items.find(x => mhShopKey(x.name).includes(want) || (want.includes(mhShopKey(x.name)) && mhShopKey(x.name).length > 3)) || (qw.length ? items.find(x => { const iw = mhStockDupeWords(x, []); return qw.every(w => iw.includes(w)); }) : null);
+  if (!it) { if (soft) return false; addBubble(mhLangF('I do not have {0} in My cupboards.', m[1]), 'system'); return true; }
   if (it.level == null) { addBubble(mhLangF('{0} is in My cupboards but no amount is set yet.', it.name), 'system'); return true; }
   window._mhMaxLastItem = { name: it.name, t: Date.now() };
   addBubble(mhLangF('{0}: {1} in your cupboards.', it.name, mhStockFmt(it, it.level)), 'system'); return true;
@@ -61425,7 +61431,7 @@ function mhMaxListenNote(on) {
 function mhMaxListenStop() { _mhListenWant = false; try { if (_mhListenRec) { const r = _mhListenRec; _mhListenRec = null; r.onend = null; r.stop(); } } catch (_) {} mhMaxListenNote(false); }
 function mhMaxListenHeard(text) {
   try { if (window.speechSynthesis && speechSynthesis.speaking) return; } catch (_) {}   // do not hear Max's own spoken answer
-  window._mhListenLast = String(text).slice(0, 40); mhMaxListenNote(true);   // show what the phone heard, so a miss can be seen
+  window._mhListenLast = String(text).slice(0, 120); mhMaxListenNote(true);   // show what the phone heard, so a miss can be seen
   const w = mhMaxWakeParse(text);
   if (w) { if (w.cmd) { _mhListenArm = 0; showToast(mhLangF('Heard: {0}', w.cmd), null, null, 2500); mhMaxHandsFree(w.cmd); } else { _mhListenArm = Date.now() + 8000; showToast(mhLangT('Listening... say what you want'), null, null, 4000); } return; }
   if (_mhListenArm && Date.now() < _mhListenArm) { _mhListenArm = 0; showToast(mhLangF('Heard: {0}', text), null, null, 2500); mhMaxHandsFree(String(text).trim()); }
