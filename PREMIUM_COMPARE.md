@@ -19,6 +19,10 @@ Logging (library search, recipes, cupboards, shopping list, 27 starter packs, vo
 | Bigger AI allowance | Starter allowance or own key | Larger daily allowance with the licence | Pete confirmed 5 Dec. CHECK the exact numbers before showing any |
 | Family licence | n/a | Up to 5 devices per key (configurable on Pete's side) | |
 | Support, updates, setup help | Community and guide | Real help | |
+| Max conversation (added 15 Dec audit) | The Max button answers fixed phrases from your own numbers, no AI | Real conversation with follow-ups, answers stream in, can read aloud in a chosen voice and listen hands-free ("Hey Max"). IN PREVIEW (Settings > Max button > Preview Premium Max), not sold yet | The headline difference: say it first |
+| One door (added 15 Dec) | Tiles keep their own Ask AI / Explain boxes | Tiles (Explain, What moves what, Compare, Timing advice, Coach, Reports question, Monthly Summary) hand their question to Max, so there is one place to ask and follow up | Ask AI and Ask Max names stay (Pete 15 Dec) |
+| See your allowance (added 15 Dec) | Your allowances card: AI answers and spoken answers left | Same card, larger daily amounts | Live counts need the new Worker deployed. Numbers: free 60 starter + 5 a day; Premium 15 a day; spoken 20 free / 60 Premium a day, 1,000 a month overall. CHECK before showing |
+| Report due nudge (added 15 Dec) | Reminder when a scheduled report is due | Same | Free |
 
 ## THREE TIERS in the closing segment (Pete 5 Dec): Working now / Coming soon (planned) / Under investigation (exploring, 'direction and intention, not a promise'). Keep in step is EXPLORING in roadmap.json (switch-device), so it goes under Under investigation, not Coming soon. Public wording for the third tier is new: roadmap.json 'exploring' items are not public today, so choose which ones to name with Pete.
 
