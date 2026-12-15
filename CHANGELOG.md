@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1786
+- **Live conversation, stage 1b: Max starts speaking while the answer is still being written** (IMPROVEMENT_IDEAS B7, `[roadmap:one-door-ask-max]`). For Premium Max with the cloud voice, once the streamed reply has its first full piece, that piece is sent to the voice straight away and plays while the rest arrives; the remaining pieces follow as before. Stop speaking during a stream also stops the rest of the answer being spoken. Short answers behave as before.
+- Not covered: the "phone voice" setting (`mh_max_cloud_voice` = local) still speaks after the full answer. Not checked on a real phone: needs Pete's ear (does the voice start sooner?).
+- Test p727 (fails on v3.10.1785: the live-speech helpers do not exist); neighbours p702, p703, p713, p718, p725, p726, p64, p131, p685 pass. Rollback: revert this release commit.
+
 ## v3.10.1785
 - Nightly fix (15 Dec). Seven code comments added in recent releases named the developer without the surname; now Pete Spence. Comments only, no change to what the app does.
 - Test p685 updated for v3.10.1771: Max now questions a similar food you already hold before adding it, so the test checks that warning and then tests the shop questions from a clean cupboard.
