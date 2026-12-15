@@ -281,3 +281,5 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - 2026-12-14 (23:25): v3.10.1778 pushed (Max understands "read this comparison" and "timing advice"; from Pete's screenshot). PETE: `bash ~/mh_autoupdate.sh`. New idea logged: IMPROVEMENT_IDEAS B7 live conversation with Max (stages 1-2 free to build, stage 3 Gemini Live is a cost decision). Next: Coach, Ask about this period, Monthly summary tiles; then B7 stages 1-2.
 
 - 2026-12-14 (00:10): v3.10.1779 pushed (Coach note: "Talk this through with Max" for Premium). PETE: `bash ~/mh_autoupdate.sh`. Next: Ask about this period, Monthly summary; then B7 live conversation stages 1-2.
+
+- 2026-12-15 (00:25): v3.10.1780 pushed (Reports Ask AI typed question goes to Max for Premium). PETE: `bash ~/mh_autoupdate.sh`. Next: Monthly summary, then B7 live conversation stages 1-2.

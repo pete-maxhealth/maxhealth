@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1780
+- **One door, step 4** [roadmap:one-door-ask-max]. A question typed in Reports > Ask AI goes to Ask Max for Premium (or the preview switch): the Max sheet opens with your question, follow-ups work, and the box is cleared. Max already sees all your history, which is also what the Reports box sent. Full Summary and the questions that tiles build still use their own path, the web-search guard still comes first, and free users see no change.
+- No new language strings.
+- Tests: new p723 (free inline, Premium to Max, box cleared, no double answer, Full Summary inline, web-search guard, empty question; verified to fail on v3.10.1779); p315, p682, p689, p702, p717, p720, p721 pass. Not checked: a real AI answer, a phone. Remaining: Monthly summary. Rollback: revert this release commit.
+
 ## v3.10.1779
 - **One door, step 3** [roadmap:one-door-ask-max]. A Coach note now has **Talk this through with Max** (Premium, or the preview switch), in the same row and button style as See meal times / See sleep / See fasting. It opens Max with the note's own text as context, so you can ask follow-ups. The Coach itself is unchanged: it still writes a dated, saved note with its Earlier list, because that is a record, not a chat. Free users and the demo sample note do not get the button.
 - 2 new language strings x 8 languages (tools/lang_add_max7.py).
