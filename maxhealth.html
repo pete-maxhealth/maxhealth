@@ -7152,7 +7152,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1785'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1786'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -60600,9 +60600,44 @@ function mhMaxMissCopy() {
   try { navigator.clipboard.writeText(t).then(() => showToast(mhLangT('Copied')), () => showToast(mhLangT('Could not copy'))); } catch (_) { showToast(mhLangT('Could not copy')); }
 }
 function mhMaxMissClear() { try { localStorage.removeItem('mh_max_missed'); } catch (_) {} mhMaxMissRender(); showToast(mhLangT('List cleared')); }
+// v3.10.1784 (live conversation, B7 stage 1b): with a streamed answer, the Gemini voice starts on the first piece while the rest is still being written.
+// mhMaxGroupPieces is the one place that cuts sentences into spoken pieces (first piece up to 150 characters, later ones up to 420), shared by the finished-answer path and this one.
+function mhMaxSpeechText(text) { return String(text || '').replace(/[*_#`>]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+function mhMaxSpeechChunks(t) { return (t.match(/[^.!?]+[.!?]*\s*/g) || [t]).map(c => c.trim()).filter(Boolean); }
+function mhMaxGroupPieces(chunks) {
+  const pieces = []; let cur = '';
+  chunks.forEach(c => { if (cur && (cur + ' ' + c).length > (pieces.length ? 420 : 150)) { pieces.push(cur); cur = c; } else cur = cur ? cur + ' ' + c : c; });
+  if (cur) pieces.push(cur);
+  return pieces;
+}
+function mhMaxTtsBlob(txt) {
+  return fetch('https://maxhealth-ai.bogginsuk.workers.dev/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(30000), body: JSON.stringify({ text: txt.slice(0, 700), voice: mhMaxCloudVoice() }) })
+    .then(r => { if (!r.ok || !/audio/.test(r.headers.get('Content-Type') || '')) throw new Error('voice ' + r.status); return r.blob(); });
+}
+// Called with the answer so far while it streams. Once the first piece can no longer change (a later complete sentence no longer fits it), it is requested and played at once.
+function mhMaxLiveSpeak(partial) {
+  if (!mhMaxSpeakOn() || !window.speechSynthesis || !mhMaxIsPremium() || mhMaxCloudVoice() === 'local') return;
+  if (window._mhLive) return;
+  const chunks = mhMaxSpeechChunks(mhMaxSpeechText(partial)); if (chunks.length < 3) return;
+  const pieces = mhMaxGroupPieces(chunks.slice(0, -1));   // the last chunk may still be growing
+  if (pieces.length < 2) return;
+  const live = window._mhLive = { text: pieces[0], id: (window._mhMaxCloud = (window._mhMaxCloud || 0) + 1), ended: false, failed: false, next: null };
+  try { if (_mhListenRec) mhMaxListenStop(); } catch (_) {}
+  try { if (_mhMaxRec) mhMaxStopMic(); } catch (_) {}
+  try { mhMaxStopShow(true); } catch (_) {}
+  live.p = mhMaxTtsBlob(pieces[0]); live.p.catch(() => {});
+  live.p.then(bl => {
+    if (live.id !== window._mhMaxCloud) return;
+    window._mhCloudPlaying = true; const a = new Audio(URL.createObjectURL(bl)); window._mhMaxCloudAudio = a;
+    const done = () => { window._mhCloudPlaying = false; live.ended = true; if (live.next) live.next(); };
+    a.onended = done; a.onerror = () => { live.failed = true; done(); };
+    const pr = a.play(); if (pr && pr.catch) pr.catch(() => { live.failed = true; done(); });
+  }).catch(() => { live.failed = true; if (live.next) live.next(); });
+}
 // v3.10.1782 (live conversation, B7 stage 2): a Stop speaking button while Max talks, and "stop" / "thanks" / "that's all" by voice or typing. Barge-in (talking over Max) is NOT possible: many Androids silence the speaker while the mic is open (see mhMaxSpeakAnswer).
 function mhMaxStopShow(on) { const b = document.getElementById('mhMaxStop'); if (!b) return; b.style.display = on ? '' : 'none'; if (on) b.textContent = '⏹ ' + mhLangT('Stop speaking'); }
 function mhMaxStopSpeaking(listenAgain) {
+  if (window._mhLive) { window._mhLiveStopped = true; window._mhLive = null; }   // stopped while the answer is still streaming: the finished answer must not start speaking afterwards
   window._mhMaxCloud = (window._mhMaxCloud || 0) + 1;
   try { if (window._mhMaxCloudAudio) window._mhMaxCloudAudio.pause(); } catch (_) {}
   window._mhCloudPlaying = false;
@@ -60612,9 +60647,10 @@ function mhMaxStopSpeaking(listenAgain) {
 }
 function mhMaxSpeakAnswer(text) {
   try {
+    if (window._mhLiveStopped) { window._mhLiveStopped = false; return; }
     if (!mhMaxSpeakOn() || !window.speechSynthesis) return;
-    const t = String(text || '').replace(/[*_#`>]+/g, ' ').replace(/\s+/g, ' ').trim(); if (!t) return;
-    const chunks = (t.match(/[^.!?]+[.!?]*\s*/g) || [t]).map(c => c.trim()).filter(Boolean);
+    const t = mhMaxSpeechText(text); if (!t) return;
+    const chunks = mhMaxSpeechChunks(t);
     // While the phone's listener is open (Hey Max, or the Max mic) many Androids keep the speaker silent, so stop it first and start it again when Max has finished.
     const resume = () => { try { mhMaxStopShow(false); } catch (_) {} try { if (mhMaxListenOn() && mhMaxIsPremium()) mhMaxListenApply(); } catch (_) {} try { mhMaxListenAfterSpeech(); } catch (_) {} };
     try { if (_mhListenRec) mhMaxListenStop(); } catch (_) {}
@@ -60633,14 +60669,14 @@ function mhMaxSpeakAnswer(text) {
     const phoneVoice = () => { if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(go, 250); } else go(); };
     if (mhMaxIsPremium() && mhMaxCloudVoice() !== 'local') {
       // Latency: the answer goes to the voice service in short pieces (first sentence or two first), all requested at once, played in order, so the first words start as soon as piece 1 is ready.
-      window._mhMaxCloud = (window._mhMaxCloud || 0) + 1; const my = window._mhMaxCloud;
-      if (window._mhMaxCloudAudio) { try { window._mhMaxCloudAudio.pause(); } catch (_) {} }
-      const pieces = []; let cur = '';
-      chunks.forEach(c => { if (cur && (cur + ' ' + c).length > (pieces.length ? 420 : 150)) { pieces.push(cur); cur = c; } else cur = cur ? cur + ' ' + c : c; });
-      if (cur) pieces.push(cur);
-      const get = txt => fetch('https://maxhealth-ai.bogginsuk.workers.dev/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(30000), body: JSON.stringify({ text: txt.slice(0, 700), voice: mhMaxCloudVoice() }) })
-        .then(r => { if (!r.ok || !/audio/.test(r.headers.get('Content-Type') || '')) throw new Error('voice ' + r.status); return r.blob(); });
-      const reqs = pieces.slice(0, 4).map(get); reqs.forEach(p => p.catch(() => {}));
+      const pieces = mhMaxGroupPieces(chunks);
+      // Streamed answer: the first piece may already be playing (mhMaxLiveSpeak). If it is the same piece, carry on from the second one without a gap; otherwise start again from the top.
+      const lv = window._mhLive; window._mhLive = null;
+      const liveOk = !!(lv && !lv.failed && lv.id === window._mhMaxCloud && lv.text === pieces[0]);
+      if (!liveOk) { window._mhMaxCloud = (window._mhMaxCloud || 0) + 1; if (window._mhMaxCloudAudio) { try { window._mhMaxCloudAudio.pause(); } catch (_) {} } }
+      const my = window._mhMaxCloud;
+      const get = mhMaxTtsBlob;
+      const reqs = (liveOk ? [lv.p] : [pieces[0]].map(get)).concat(pieces.slice(1, 4).map(get)); reqs.forEach(p => p.catch(() => {}));
       const rest = pieces.slice(4).join(' ');   // anything longer is left to the phone voice after the pieces
       const playAt = k => {
         if (my !== window._mhMaxCloud) return;
@@ -60648,7 +60684,8 @@ function mhMaxSpeakAnswer(text) {
         reqs[k].then(bl => { if (my !== window._mhMaxCloud) return; window._mhCloudPlaying = true; const a = new Audio(URL.createObjectURL(bl)); window._mhMaxCloudAudio = a; a.onended = () => { window._mhCloudPlaying = false; playAt(k + 1); }; a.onerror = () => { if (k === 0) phoneVoice(); else playAt(k + 1); }; const pr = a.play(); if (pr && pr.catch) pr.catch(() => { if (k === 0) phoneVoice(); else playAt(k + 1); }); })
           .catch(() => { if (my !== window._mhMaxCloud) return; if (k === 0) phoneVoice(); else playAt(k + 1); });
       };
-      playAt(0);
+      if (liveOk) { if (lv.ended) playAt(1); else lv.next = () => { if (lv.failed) { if (my === window._mhMaxCloud) phoneVoice(); } else playAt(1); }; }
+      else playAt(0);
       return;
     }
     phoneVoice();   // a cancel straight before a speak drops the speech on some phones, so it waits a moment
@@ -60671,6 +60708,7 @@ function mhAskMax(question, screenCtx) {
 async function mhMaxConverse(text, screenCtx) {
   const o = document.getElementById('mhMaxOut'); if (!o) return;
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>');
+  window._mhLive = null; window._mhLiveStopped = false;
   const th = window._mhMaxThread; th.push({ r: 'you', t: text });
   const draw = (pending, partial) => { o.innerHTML = th.map(m => m.r === 'you' ? '<div style="color:var(--text3);font-size:12px;margin:8px 0 4px;">' + esc(m.t) + '</div>' : '<div class="mh-max-reply" style="font-size:14px;line-height:1.5;color:var(--text);margin-bottom:8px;">' + esc(m.t) + '</div>').join('') + (pending ? '<div class="mh-max-reply" style="font-size:13px;color:var(--text3);">' + esc(mhLangT('Thinking…')) + '</div>' : '') + (partial ? '<div class="mh-max-reply" style="font-size:14px;line-height:1.5;color:var(--text);margin-bottom:8px;">' + esc(partial) + '</div>' : ''); o.scrollTop = o.scrollHeight; };
   draw(true);
@@ -60688,7 +60726,7 @@ ${convo ? 'Conversation so far:\n' + convo + '\n\n' : ''}${screenCtx ? 'What the
 Answer directly from the data above, quoting their own numbers and targets. Where health claims are made, label them Proven, Early Stage or Speculative. Never invent a figure that is not in the data; say what is missing. Keep it to a short reply (about ${mhMaxSpeakOn() ? '50 to 90' : '80 to 150'} words), plain prose, no disclaimer boilerplate.`;
   let reply;
   try {
-    const r = await callHealthAI(prompt + mhLangAINote(), { maxTokens: 700, system: 'You are Max, a careful health-data assistant. Use only the supplied data for figures. Be concise and warm.', onText: t => draw(false, t) });
+    const r = await callHealthAI(prompt + mhLangAINote(), { maxTokens: 700, system: 'You are Max, a careful health-data assistant. Use only the supplied data for figures. Be concise and warm.', onText: t => { draw(false, t); try { mhMaxLiveSpeak(t); } catch (_) {} } });
     reply = r.ok ? r.text : mhLangF('I could not answer just now: {0}', r.error || '');
   } catch (e) { reply = mhLangT('I could not reach the AI. Check your connection and try again.'); }
   th.push({ r: 'max', t: reply }); if (th.length > 20) th.splice(0, th.length - 20);
