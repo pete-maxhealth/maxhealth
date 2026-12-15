@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1810
+- **Quick up / down arrows on every long bottom sheet**, the same round arrows as the rest of the app (↑ appears once you scroll down, ↓ until you reach the end). One pair moves between sheets. Test p744 (fails without the arrows).
+
 ## v3.10.1809
 - **Same help line, guide link and YouTube link at the bottom of the main screens** (Trends, Statistics, Reports, History, Library, Log, Shopping, Move, Supplements, Settings). Wrapper views are skipped so nothing repeats under each sub-screen. Strings in 8 languages (machine-written). Test p743 extended.
 
