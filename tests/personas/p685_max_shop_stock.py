@@ -31,6 +31,11 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("(function(){const s=mhShopLoad(); s.shops=['Asda','Tesco','Butchers']; s.shop='Tesco'; mhShopSave(s); mhShopOffSave(['Butchers']); const l=loadLibrary(); l.push({name:'Zzqx Baked Beans',kcal:80,protein:5,carbs:12,fat:0,portion:'100g',per100g:true,shops:['Tesco','Asda']},{name:'Zzqx HP Beans',kcal:80,protein:5,carbs:12,fat:0,portion:'100g',per100g:true,shops:['Tesco']},{name:'Zzqx Sausages',kcal:200,protein:12,carbs:2,fat:15,portion:'100g',per100g:true,shops:['Butchers']}); saveLibrary(l);})()")
     shopOf = lambda n: ev("(mhShopLoad().items.find(i=>i.name.toLowerCase()==%r)||{}).shop" % n.lower())
     o = say('add zzqx marmite to my shopping list'); chk(shopOf('Zzqx marmite') == 'Tesco', '13: unknown-food add goes to the open shop now (Tesco): ' + str(shopOf('Zzqx marmite')))
+    # v3.10.1771: a similar food already held (Zzqx beans, seeded above) is questioned first, as in the typed shopping box
+    o = say('add zzqx baked beans to my shopping list')
+    chk('already hold' in o and 'Zzqx beans' in o and shopOf('Zzqx baked beans') is None, '13b: similar held food is questioned and nothing added: ' + o[:120])
+    # clear the seeded cupboard so the shop questions below are tested on their own
+    ev("localStorage.removeItem('mh_shopping_stock_v1'); window._mhMaxDupePending=null")
     o = say('add zzqx baked beans to my shopping list')
     chk('which shop' in o.lower() and ev("document.querySelectorAll('.mh-max-row').length") == 2, '14: two open shops sell it, no shop named: asks: ' + o[:120])
     chk(shopOf('Zzqx baked beans') is None, '15: nothing added before the person picks')
@@ -38,6 +43,7 @@ with fresh_server() as root, sync_playwright() as pw:
     chk(shopOf('Zzqx baked beans') == 'Asda', '16: picking Asda puts it on Asda: ' + str(shopOf('Zzqx baked beans')))
     ev("mhShopSave(Object.assign(mhShopLoad(), {items: mhShopLoad().items.filter(i=>!/zzqx baked beans/i.test(i.name))}))")
     o = say('add zzqx baked beans to my Tesco shopping list'); chk(shopOf('Zzqx baked beans') == 'Tesco', '17: named shop is used: ' + str(shopOf('Zzqx baked beans')))
+    ev("mhShopSave(Object.assign(mhShopLoad(), {items: mhShopLoad().items.filter(i=>!/zzqx baked beans/i.test(i.name))}))")
     o = say('add asda zzqx hp beans to my shopping list'); chk(shopOf('Zzqx hp beans') == 'Asda', '18: shop said in front of the food is used and stripped: ' + str(ev("mhShopLoad().items.map(i=>i.name+'|'+i.shop).slice(-2)")))
     o = say('add zzqx sausages to my shopping list'); chk('which shop' not in o.lower() and shopOf('Zzqx sausages') in ('Tesco',), '19: a food sold only at a hidden shop goes to the open shop now: ' + str(shopOf('Zzqx sausages')))
     o = say('add zzqx eggs to my butchers list'); chk('not open' in o.lower() and shopOf('Zzqx eggs') is None, '20: named shop that is hidden says so: ' + o[:100])

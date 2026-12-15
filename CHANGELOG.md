@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1785
+- Nightly fix (15 Dec). Seven code comments added in recent releases named the developer without the surname; now Pete Spence. Comments only, no change to what the app does.
+- Test p685 updated for v3.10.1771: Max now questions a similar food you already hold before adding it, so the test checks that warning and then tests the shop questions from a clean cupboard.
+- v3.10.1784 is skipped here: that number is on the parked, unreleased live-voice branch, which needs the next free number when it ships. Rollback: revert this release commit.
+
 ## v3.10.1783
 - **Live conversation, stage 1: streaming** (IMPROVEMENT_IDEAS B7). Premium Max now shows its answer as it is written, word by word, instead of "Thinking…" until the whole reply is ready. `callHealthAI` gained an optional `onText` callback (it asks for a streamed reply and reads the server-sent events, including ones split across network chunks); only Max's conversation uses it so far. A server that does not stream, which is **today's deployed Worker**, still works exactly as before (whole answer at once), so nothing changes for anyone until the Worker is updated.
 - **worker.js changed but NOT deployed**: when the app sends `stream:true` (and no web search) the Worker forwards the stream flag to Anthropic and passes the stream straight back; every other call is untouched. Allowance counting is unchanged (it happens before the call). Deploy = paste worker.js into the Cloudflare dashboard as before; rollback = previous active version (see OUTSTANDING.md, 12 Dec entries). Until then streaming simply does not happen.
