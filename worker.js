@@ -29,7 +29,7 @@ const CORS_HEADERS = {
 // overrides in KV under "cfg:limits" with the admin command (POST /admin/limits, header
 // X-MH-Admin = the ADMIN_SECRET secret on this Worker). If nothing is stored, or KV is
 // unavailable, the defaults apply.
-const LIMIT_DEFAULTS = { licenceDaily: LICENCE_DAILY, licenceMonthly: LICENCE_MONTHLY_CAP, freeMonthly: MONTHLY_CALL_CAP, perIpDaily: PER_IP_DAILY_CAP, starterTotal: STARTER_TOTAL, starterTopup: STARTER_TOPUP, licenceMonthlyEach: 0, ttsDailyLicence: 60, ttsDailyFree: 20, ttsMonthly: 2500 };   // licenceMonthlyEach: calls per MONTH for each licence on its own (10 Dec 2026, Premium Max). 0 = off until a number is chosen from measured use; set it with POST /admin/limits, no deploy needed.
+const LIMIT_DEFAULTS = { licenceDaily: LICENCE_DAILY, licenceMonthly: LICENCE_MONTHLY_CAP, freeMonthly: MONTHLY_CALL_CAP, perIpDaily: PER_IP_DAILY_CAP, starterTotal: STARTER_TOTAL, starterTopup: STARTER_TOPUP, licenceMonthlyEach: 0, ttsDailyLicence: 60, ttsDailyFree: 20, ttsMonthly: 1000 };   // licenceMonthlyEach: calls per MONTH for each licence on its own (10 Dec 2026, Premium Max). 0 = off until a number is chosen from measured use; set it with POST /admin/limits, no deploy needed.
 let limitCache = null;   // { t, v } kept per Worker instance for 30 seconds to save KV reads
 async function getLimits(env) {
 	if (limitCache && Date.now() - limitCache.t < 30000) return limitCache.v;
@@ -478,7 +478,7 @@ const handler = {
 // POST /tts { text, voice } -> audio/wav (Gemini text-to-speech, 24 kHz mono). Counted against the same allowance as an AI call (in the default export below), text is cut to TTS_MAX_CHARS, only the named voices are allowed. The text is sent to Google; nothing is stored here. Model name can be changed without a deploy: set GEMINI_TTS_MODEL as a Worker variable.
 const TTS_MAX_CHARS = 700;
 // Spoken-answer caps (15 Dec 2026, worst-case cash review): a Gemini voice piece costs about $0.01-0.015, and device codes are self-made, so a per-device cap alone does not bound the bill. Three limits, all adjustable at /admin/limits without redeploying:
-// ttsDailyLicence (pieces a day for a valid Premium licence: 15 answers x up to 4 pieces), ttsDailyFree (devices without a licence, enough to try the preview), ttsMonthly (ALL devices together: the hard monthly ceiling, about $22-35 at most).
+// ttsDailyLicence (pieces a day for a valid Premium licence: 15 answers x up to 4 pieces), ttsDailyFree (devices without a licence, enough to try the preview), ttsMonthly (ALL devices together: the hard monthly ceiling, about $8-15 at most).
 // (the old fixed 120 a day per device is replaced by these)
 const TTS_VOICES = ['Charon', 'Iapetus', 'Achird', 'Kore', 'Sulafat', 'Vindemiatrix'];
 function pcmToWav(pcm, rate) {
