@@ -115,7 +115,7 @@ ASKMAX = dict(title='Ask Max: just say it', chapter='Ask Max', url=C[1]['URL'], 
 
 
 EVERYONE = "MaxedHealth is for everyone. Whether you want to eat better, lose weight, build muscle, or manage a health condition, you choose what to track."
-SCENES = [
+_OLD = [
  dict(title='For everyone', chapter='Start', url=C[1]['URL'], setup=C[1]['setup'], both=lambda h: h.wait(2.0), lines=[
    (F, EVERYONE), (P, "Same person, same day, same data. On the left, the free app. On the right, the same app with Premium switched on."),
    (F, "We will run eight real journeys through both, and say plainly where they match."), (P, "Free is good. Premium goes deeper. Let's see where.")]),
@@ -224,6 +224,76 @@ SCENES = [
     [('✅', 'Free', 'Stays free, and does the job'), ('⭐', 'Premium', 'Will be priced competitively'), ('💷', 'Most paid food trackers', 'Around £40 to £60 a year ($52 to $78). Approximate, converted December 2026'), ('📩', 'Register your interest', 'Link in the description')], kind='now',
     foot='Sample data shown. Not medical advice.'),
 ]
+# ---- v2 (15 Dec 2026, Pete: Premium first, as long as it needs to be) ----
+def _t(title):
+    for sc in _OLD:
+        if sc['title'] == title: return sc
+    raise KeyError(title)
+
+
+START2 = dict(title='For everyone', chapter='Start', url=C[1]['URL'], setup=C[1]['setup'], both=lambda h: h.wait(2.0), lines=[
+   (F, EVERYONE), (P, "Same person, same day, same data. On the right, the app with Premium switched on. On the left, the free app."),
+   (F, "We start with what Premium adds, because that is the question. Then we will show how much the free app already does."),
+   (P, "Free is good. Premium goes deeper. Let's see how.")])
+
+ASKMAX2 = dict(ASKMAX, title='Premium starts with Max', chapter='Max: a conversation', lines=[
+   (P, "Premium starts with Max. The round microphone is on every screen, and on Premium, Max holds a real conversation. Ask in your own words, why has my weight been flat this fortnight, and it answers from your numbers, and says what is missing."),
+   (F, "Free has Max too, with a shorter vocabulary. Say a phrase like open history, or how is my protein, and it answers from your own last seven days. No AI, and no cost."),
+   (P, "Then you follow up. What is the one thing to change first? Each answer builds on the last, so you can narrow it down."),
+   (F, "On free, Max says plainly when it cannot help, and shows you what you can ask."),
+   (P, "Premium Max can also read the answer aloud in a voice you choose, and Hey Max listens hands-free."),
+   (F, "Premium Max is in preview, because Premium is opening soon. In this video the reply is a labelled sample, because the demo makes no AI calls.")])
+
+ONEDOOR = pn('prem_onedoor', [
+   (P, "Max is also one place to ask. On Premium, tiles hand their question to Max: Explain on a Statistics tile, what moves what, compare two periods, timing advice, and the Coach note. Max opens with what that screen was showing, and you can keep asking."),
+   (F, "On free, the same tiles still answer, right inside the tile. Nothing is taken away. You just do not get the conversation.")],
+   "One door: ask from any tile", 'HOW IT WORKS',
+   [('📊', 'Ask from any tile', 'Explain, what moves what, compare, timing advice, the Coach'), ('🎙️', 'Max opens with the screen as context', 'Your figures, plus what the tile was showing'),
+    ('💬', 'Keep asking', 'Follow-ups carry the whole conversation'), ('🆓', 'Free: the answer stays inside the tile', 'Nothing is taken away')],
+   foot='A diagram of how it works. Premium Max is in preview.')
+
+REPORTS2 = pn('prem_reports', [
+   (P, "Reports go further with Max. Ask a question about your report, and it opens in Max with your history, so you can follow up."),
+   (F, "Saved reports are free. Build one once, for your clinic or your coach, add a short written summary at the top, tap Generate now, and get a reminder when the next one is due.")],
+   "Reports: build once, talk it through", 'HOW IT WORKS',
+   [('🗂️', 'Build a saved report once', 'Choose the measures and who it is for'), ('📝', 'Add a written summary', 'From your logged figures only. Nothing is estimated'),
+    ('📄', 'Generate now', 'A PDF and a CSV, any time'), ('🔔', 'A reminder when it is due', 'Free. You choose the day'), ('💬', 'Premium: talk it through with Max', 'Ask a question, then follow up')],
+   foot='A diagram of how it works. Premium Max is in preview.')
+
+ALLOW = pn('prem_allow', [
+   (P, "Premium also means more room. A bigger daily AI allowance, shared by up to five devices on one key, and more spoken answers a day."),
+   (F, "And you can always see what is left. The Your allowances card in AI Provider shows your AI answers and spoken answers left today, and why they are free: they are paid for by the person who built it, not by ads or your data.")],
+   "More room, and you can see it", 'HOW IT WORKS',
+   [('🤖', 'A bigger AI allowance', 'Shared by up to five devices on one key'), ('🔊', 'More spoken answers a day', 'Max reading aloud'), ('👀', 'Your allowances card', 'Settings, AI Provider: what is left today'), ('🔑', 'Or use your own AI key', 'Add more yourself')],
+   foot='The figures are shown live in the app itself.')
+
+BRIDGE = dict(title='Free already does a lot', chapter='Free: eight real journeys', url=C[1]['URL'], setup=C[1]['setup'], both=lambda h: h.wait(2.0), lines=[
+   (F, "That is what Premium adds. And the free app already does a great deal. Here are eight real journeys, same person, both phones."),
+   (P, "We will say plainly where they match.")])
+
+
+def _swap(title, role, old_start, new_text):
+    sc = _t(title)
+    sc['lines'] = [(r, new_text) if (r == role and t.startswith(old_start)) else (r, t) for r, t in sc['lines']]
+
+
+_swap('5. Watch, ring or scales to your day: the free way', P, "That is the free way", "That is the free way, and it works. In this video the sync log is a stand-in, because the recording machine has no wearable exports. Premium syncs by itself, as you saw earlier.")
+_swap('8. Safe in your pocket: the free way', P, "That is everything free gives you", "That is everything free gives you, and it is a lot.")
+
+NOW2 = pn('now_list', [
+   (F, "That is what works today. Everything free, and on top of it, Premium: Max in conversation, one door for your questions, the Coach, syncing by itself, daily backups, send by code, locked files, a family licence and a bigger AI allowance."),
+   (P, "Now, what is coming, and what we are only exploring. Everything from here on is labelled, because none of it is built yet.")],
+   "Working now", 'WORKING NOW',
+   [('✅', 'Free', 'Logging, Plan my week, shopping, cupboards, Trends, saved reports, sharing, Max by phrase'), ('⭐', 'Premium: Max in conversation', 'Follow-ups, read aloud, Hey Max. In preview'), ('⭐', 'Premium: one door and the Coach', 'Ask from any tile; a plain-words note'),
+    ('⭐', 'Premium: syncing and keeping safe', 'By itself; daily backup, send by code, locked files'), ('⭐', 'Premium: more room', 'Family licence, bigger AI allowance, real help')], kind='now')
+
+_J = [_t(x['title']) if isinstance(x, dict) else x for x in []]
+SCENES = [START2, ASKMAX2, ONEDOOR, COACH,
+          _t('Premium syncs your devices by itself'), _t('Premium backs up every day, for you'), _t('Send by code, end to end encrypted'), _t('A file locked with your own passphrase'),
+          REPORTS2, ALLOW, _t('Quietly working for you'), BRIDGE]
+SCENES += [sc for sc in _OLD if sc['title'][:2] in ('1.', '2.', '3.', '4.', '5.', '6.', '7.', '8.') or sc['title'] in ('The list is counted once', 'Cupboards topped up, meals logged', 'Fill everything: only what agrees, marked verify', 'It is already in your Trends', 'And it is in your Statistics', 'You choose what is shared')]
+SCENES += [NOW2, _t('Coming soon'), _t('Keep in step'), _t('Free is good. Premium goes deeper.')]
+
 if __name__ == '__main__':
     if LINES_ONLY:
         import json; json.dump([[r, t] for sc in SCENES for r, t in sc['lines']], open(os.path.join(HERE, 'flagship_duo_lines.json'), 'w'), indent=1, ensure_ascii=False); print(sum(len(sc['lines']) for sc in SCENES), 'lines written')

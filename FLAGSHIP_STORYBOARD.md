@@ -56,3 +56,6 @@ Live check of the old cut: 10:50, 8 chains, 5 "how it works" diagram panels, 4 c
 - Real AI answers are not filmed (the demo makes no AI calls): the Premium reply is a labelled sample, as in the 7 Dec cut.
 - Narrator: male Gemini voice, quiet lyric-free music, as agreed 24/26 Nov.
 - Every claim ticked against PREMIUM_COMPARE.md; the allowance numbers (free 60 starter + 5 a day; Premium 15 a day; spoken 20 / 60 a day, 1,000 a month overall) shown only from the live card, not typed.
+
+## Pete's rulings 15 Dec (13:25): Premium comes FIRST ("we're meant to be showing it off"); no length limit ("as long as it needs to be to show off all of the premium features"). Built that way in c_flagship_duo.py (SCENES, 30 scenes, about 12 min of narration): Start, Max conversation, one door, Coach, sync, daily backup, send by code, locked file, reports, allowances, quiet extras; then "Free already does a lot" and the eight journeys; then Working now, Coming soon, Under investigation, Price. Premium Max carries "in preview" in the narration (no on-screen tag asked for; add one if Pete wants).
+21 narration lines are new (49 cached): see /tmp/flag_missing.json; made by gemini_narration_make.py flagship_duo on Pete's phone.
