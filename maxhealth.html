@@ -7152,7 +7152,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1781'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1782'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -60580,15 +60580,26 @@ function mhMaxMissCopy() {
   try { navigator.clipboard.writeText(t).then(() => showToast(mhLangT('Copied')), () => showToast(mhLangT('Could not copy'))); } catch (_) { showToast(mhLangT('Could not copy')); }
 }
 function mhMaxMissClear() { try { localStorage.removeItem('mh_max_missed'); } catch (_) {} mhMaxMissRender(); showToast(mhLangT('List cleared')); }
+// v3.10.1782 (live conversation, B7 stage 2): a Stop speaking button while Max talks, and "stop" / "thanks" / "that's all" by voice or typing. Barge-in (talking over Max) is NOT possible: many Androids silence the speaker while the mic is open (see mhMaxSpeakAnswer).
+function mhMaxStopShow(on) { const b = document.getElementById('mhMaxStop'); if (!b) return; b.style.display = on ? '' : 'none'; if (on) b.textContent = '⏹ ' + mhLangT('Stop speaking'); }
+function mhMaxStopSpeaking(listenAgain) {
+  window._mhMaxCloud = (window._mhMaxCloud || 0) + 1;
+  try { if (window._mhMaxCloudAudio) window._mhMaxCloudAudio.pause(); } catch (_) {}
+  window._mhCloudPlaying = false;
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (_) {}
+  mhMaxStopShow(false);
+  if (listenAgain) { try { if (mhMaxListenOn() && mhMaxIsPremium()) mhMaxListenApply(); } catch (_) {} try { mhMaxListenAfterSpeech(); } catch (_) {} }
+}
 function mhMaxSpeakAnswer(text) {
   try {
     if (!mhMaxSpeakOn() || !window.speechSynthesis) return;
     const t = String(text || '').replace(/[*_#`>]+/g, ' ').replace(/\s+/g, ' ').trim(); if (!t) return;
     const chunks = (t.match(/[^.!?]+[.!?]*\s*/g) || [t]).map(c => c.trim()).filter(Boolean);
     // While the phone's listener is open (Hey Max, or the Max mic) many Androids keep the speaker silent, so stop it first and start it again when Max has finished.
-    const resume = () => { try { if (mhMaxListenOn() && mhMaxIsPremium()) mhMaxListenApply(); } catch (_) {} try { mhMaxListenAfterSpeech(); } catch (_) {} };
+    const resume = () => { try { mhMaxStopShow(false); } catch (_) {} try { if (mhMaxListenOn() && mhMaxIsPremium()) mhMaxListenApply(); } catch (_) {} try { mhMaxListenAfterSpeech(); } catch (_) {} };
     try { if (_mhListenRec) mhMaxListenStop(); } catch (_) {}
     try { if (_mhMaxRec) mhMaxStopMic(); } catch (_) {}
+    try { mhMaxStopShow(true); } catch (_) {}
     const go = () => {
       chunks.forEach((c, k) => {
         const u = new SpeechSynthesisUtterance(c); try { u.lang = mhSpeechLang(); } catch (_) {}
@@ -60956,6 +60967,14 @@ function mhMaxRoute(text) {
       out.handled = true; return out;
     }
     if (mhMaxEgg(lower, out, cap)) return out;
+    // v3.10.1782: "stop" quiets Max; "thanks" / "that's all" ends the conversation (no more listening, and no AI call in Premium).
+    if (/^(?:ok |okay )?(?:stop|stop it|stop talking|stop speaking|be quiet|quiet|hush|shush|enough|that'?s enough)(?: max)?$/.test(lower)) {
+      mhMaxStopSpeaking(false); cap.push({ text: mhLangT('Okay.'), type: 'system' }); out.handled = true; return out;
+    }
+    if (/^(?:that'?s all|that is all|that'?s it|thanks|thank you|thanks max|thank you max|thank you very much|cheers|cheers max|no thanks|no thank you|nothing else|i'?m done|goodbye|bye|bye bye|see you)(?: max)?$/.test(lower)) {
+      mhMaxStopSpeaking(false); window._mhMaxLastVoice = false; try { mhMaxStopMic(); } catch (_) {}
+      cap.push({ text: mhLangT('Okay. I am here when you need me.'), type: 'system' }); out.handled = true; return out;
+    }
     // Premium: "run a clinical report for last week and let me read it". The same clinical report as Reports > Export, built from your own saved data (no AI needed), shown here with a Read aloud button. Nothing is sent or shared.
     if (mhMaxIsPremium() && /\b(clinical|clinic|doctor|oncology|consultant)\b.*\breport\b|\breport\b.*\b(clinical|clinic|doctor|oncology|consultant)\b/.test(lower) && /\b(run|generate|create|make|write|produce|build|prepare|read|show)\b/.test(lower) && !/\?\s*$/.test(text)) {
       out.handled = true;
@@ -63496,6 +63515,7 @@ function mhHold(fn) {
         <div id="mhMaxMic" class="mh-x" onclick="mhMaxMic()" title="Speak" aria-label="Speak" style="flex-shrink:0;cursor:pointer;border-left:1px solid var(--border);">🎤</div>
         <div class="mh-x" onclick="mhMaxSubmit()" title="Go" aria-label="Go" style="flex-shrink:0;cursor:pointer;border-left:1px solid var(--border);">➤</div>
       </div>
+      <button type="button" id="mhMaxStop" class="copy-btn" style="display:none;width:100%;margin-top:10px;font-size:12px;" onclick="mhMaxStopSpeaking(true)">⏹ Stop speaking</button>
       <div id="mhMaxOut" style="margin-top:14px;min-height:20px;"></div>
       <div style="display:flex;align-items:center;gap:6px;margin-top:14px;"><span style="font-size:12px;font-weight:700;color:var(--text2);">Things you can say</span><span class="mh-q" onclick="showToast(mhLangT('Tap a phrase to run it. Max answers from your own numbers on this phone. Nothing is sent anywhere.'),null,null,5000)" style="cursor:pointer;">?</span></div>
       <div id="mhMaxSayings"></div>
