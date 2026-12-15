@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1807
+- **All bottom sheets now share the Max look** (glow top, accent edge, shadow): Search, Saved prompts, Voice commands, Go to date, Log missed day, Paste meal, Library picker, Try something new, the recipe-library picker and the confirm/choice sheet. Styling only; no behaviour changed. Checked: reachability sweep p586, sheet tests, light and dark screenshots.
+
 ## v3.10.1806
 - **Recipe builder restyled to match Max.** Same glow header with a round icon, sticky title and close, same panel. Nothing else changed. Checked: recipe tests p22, p393, p578, p622, p372, light and dark screenshots.
 

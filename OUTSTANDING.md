@@ -335,3 +335,4 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 
 - (done) One list of saved questions (v3.10.1805): old Reports queries migrate into Saved prompts; Reports > Questions shows one list.
 - (done) Recipe builder restyled in the Max family (v3.10.1806). Other 10 bottom sheets still flat: decide with Pete.
+- (done) All flat bottom sheets restyled to the Max look (v3.10.1807).
