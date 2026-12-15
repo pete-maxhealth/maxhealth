@@ -26,6 +26,7 @@ with fresh_server() as root, sync_playwright() as pw:
     page.evaluate("state.onboarded=true; saveState(); localStorage.setItem('mh_licence','tok.sig'); localStorage.removeItem('mh_allow_status')"); page.reload(); page.wait_for_timeout(2600)
     page.evaluate("switchTab('settings'); switchSubTab('settings','manage')"); page.wait_for_timeout(500)
     T = lambda: page.evaluate("(()=>{const g=i=>(document.getElementById(i)||{}).textContent||'';return {line:g('aiAllowanceLine'),rows:g('mhAllowRows'),note:g('mhAllowNote'),card:!!document.getElementById('mhAllowCard'),ko:(document.getElementById('mhDonateCard')||{}).parentElement&&document.getElementById('mhDonateCard').parentElement.id,kotxt:g('mhDonateCard')}})()")
+    if state['gets']: f.add('BUG', f"no allowance check may run at launch or when Settings opens (a failed call can flip the app offline), saw {len(state['gets'])}")
     # 1 check now fills everything and spends nothing
     page.evaluate("mhAllowanceCheck(true)"); page.wait_for_timeout(700); t = T()
     if not t['card']: f.add('BUG', 'allowances card missing')
