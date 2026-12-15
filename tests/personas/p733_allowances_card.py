@@ -12,6 +12,7 @@ def h(route):
     if r.method == 'GET' and r.url.split('?')[0].rstrip('/').endswith('/allowance'):
         state['gets'].append(dict(r.headers))
         if state['mode'] == 'down': return route.abort()
+        if state['mode'] == 'old': return route.fulfill(status=405, headers=cors, body='Method not allowed')
         return route.fulfill(status=200, content_type='application/json', headers=cors, body=json.dumps({'ok': True, 'counters': True, 'ai': state['ai'], 'speech': state['sp']}))
     if r.method == 'POST':
         state['posts'] += 1
@@ -45,6 +46,10 @@ with fresh_server() as root, sync_playwright() as pw:
     state['mode'] = 'down'; page.evaluate("mhAllowanceCheck(false)"); page.wait_for_timeout(600); t = T()
     if "last known" not in t['note'] or '3 of 20' not in t['rows']: f.add('BUG', f"failed check should keep last counts and say so {t}")
     state['mode'] = 'ok'
+    # 3b an older Worker (405) says why, plainly
+    state['mode'] = 'old'; page.evaluate("mhAllowanceCheck(true)"); page.wait_for_timeout(600)
+    if 'server update' not in T()['note']: f.add('BUG', f"older Worker should be explained {T()['note']!r}")
+    state['mode'] = 'ok'; page.evaluate("mhAllowanceCheck(true)"); page.wait_for_timeout(600)
     # 4 credit gone: report flow explains first, Credit line is in the report text and the health check
     state['ai'] = {'tier': 'topup', 'left': 0, 'of': 5, 'resets': 'tomorrow'}
     page.evaluate("mhReportBug()"); page.wait_for_timeout(900)
