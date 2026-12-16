@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1840 (16 Dec 2026)
+- **Example text no longer names a real company.** The Report Profile name box and the organisation name box showed "e.g. PEMFiT" as their example; they now show "e.g. Clinic visit report" and "e.g. Riverside Clinic" (the example appears in the saved-reports video). Wording only, no behaviour change.
+
 ## v3.10.1839 (16 Dec 2026)
 - **Voice sheets finished the same way as the rest:** "What you can say" and "Voice add to library" now have the help line, Read how it works and More videos on YouTube footer, and the voice-add sheet has the same Max look as the other sheets. Test p743 extended (fails without the footer); p13, p39, p475 and the reachability sweep p586 pass. Two strings in 8 languages (machine-written).
 
