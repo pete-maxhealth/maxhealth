@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1831
+- **Search jumps now leave a way back (C4).** Jumping to a section from search remembers the screen *and* how far down you were, even when the section is on the same screen; the top-left ← returns you to that spot. The back arrow after any screen change also restores your scroll place. [roadmap:max-redesign]
+- Tests: new p757 (both halves proven by mutation); back-arrow tests p81, p416, p418, p489 and the search-jump tests p50, p155, p157, p343, p440, p512 pass.
+
 ## v3.10.1830
 - **Statistics: one Explain box at the top** that reads whatever statistics are showing (up to six) and gives one plain-English read. Change the filter or search and it reads the new set; an answer already given is shown again instantly without asking the AI twice. The per-card Explain buttons stay. Hidden when nothing matches. [roadmap:max-redesign]
 - Tests: new p756 (fails when the cached re-show is removed). Two new strings in 8 languages, machine-written.

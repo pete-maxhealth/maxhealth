@@ -7162,7 +7162,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1830'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1831'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -9047,7 +9047,7 @@ function updateGlobalScrollNav() {
 // ── Back button (v3.10.956) ─ remembers the screen you came from and shows a top-left ← once you have scrolled down,
 // where every other back button in the app lives. It goes back one screen; pressing it again returns you.
 window._navPrev = null; window._navDepth = 0;
-function _navSnap() { const a = document.querySelector('#mainTabRow .tab.active'); const tab = a && a.id ? a.id.replace('maintab-', '') : null; return tab ? { tab, sub: _activeSubTab[tab] || null } : null; }
+function _navSnap() { const a = document.querySelector('#mainTabRow .tab.active'); const tab = a && a.id ? a.id.replace('maintab-', '') : null; let sc = 0; try { const e = window._activeScrollContainerId ? document.getElementById(window._activeScrollContainerId) : null; sc = e ? Math.round(e.scrollTop) : 0; } catch (_) {} return tab ? { tab, sub: _activeSubTab[tab] || null, scroll: sc } : null; }
 (function () {
   ['switchTab', 'switchSubTab'].forEach(name => {
     const orig = window[name]; if (typeof orig !== 'function') return;
@@ -9066,6 +9066,8 @@ function mhNavBack() {
   const prev = window._navPrev; if (!prev) { globalScrollToTop(); return; }
   if (prev.sub) _activeSubTab[prev.tab] = prev.sub;
   switchTab(prev.tab, document.getElementById('maintab-' + prev.tab));
+  // v3.10.1831 (C4): back also returns to where you were scrolled on that screen (a search jump within one screen has nowhere else to go back to)
+  if (prev.scroll > 0) setTimeout(() => { try { const e = window._activeScrollContainerId ? document.getElementById(window._activeScrollContainerId) : null; if (e) e.scrollTo({ top: prev.scroll, behavior: 'smooth' }); } catch (_) {} }, 350);
 }
 function globalScrollToTop() {
   const scrollEl = window._activeScrollContainerId ? document.getElementById(window._activeScrollContainerId) : null;
@@ -20762,6 +20764,7 @@ function runSavedPromptTrackedById(id) {
 
 function siteSearchOpenSettings(key, subtab, tab, wrapId) {
   closeSiteSearch();
+  try { const snap = _navSnap(); if (snap) window._navPrev = snap; } catch (_) {}   // v3.10.1831 (C4): a search jump always leaves a way back to where you were, even on the same screen
   try { mhTopicResetAll(); } catch (e) {}   // a topic chip must never hide the section the person just searched for
   // Defaults to 'settings' - every existing index entry was written before
   // this parameter existed, so this keeps all of them working exactly as
