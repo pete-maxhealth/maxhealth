@@ -1,6 +1,10 @@
 # Outstanding work (kept by Max; tick and delete as cleared). Last updated 4 Dec 2026.
 
 
+## 16 Dec 2026 (evening)
+- [x] v3.10.1835 released: My AIs for the food check (Settings > AI Provider; p605) and Max finds a food when a meal word is said with it ("log Heylo breakfast", p606). Backup branch backup/pre-v3.10.1835 (tags cannot be pushed from the cloud session).
+- [ ] Pete: update the app, then try "log Heylo breakfast" and add one AI under My AIs and press Test. Live Claude/ChatGPT/Gemini calls with real keys are untested.
+- [ ] Next for Max: My AIs still lacks language strings, demo sample data, user guide entry and a clip (see ROADMAP_WORK.md).
 ## 16 Dec 2026
 - [x] v3.10.1819: Build a question has 'different values' and 'notes containing' (p751). Pete: try on the phone; native read of the new words.
 - [x] 1820 Back button and narrow-phone layout; 1821 Show in Statistics for grouped questions; 1822 Max cards read as examples.

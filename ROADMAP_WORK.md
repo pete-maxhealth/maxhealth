@@ -573,6 +573,26 @@ Every item being built or shipped carries the same steps. Items not started yet 
   - [ ] Video: clip, tour floor, playlist
   - [ ] Persona test walks it end to end
   - [x] CHANGELOG entry marked [roadmap:id]
+- **Pick your own AIs for the food check** (shipped)
+  - [ ] Show/hide control
+  - [ ] Reorder controls
+  - [ ] Filter pill entry
+  - [ ] "?" for text longer than a couple of lines
+  - [ ] Standard date range (if it has a period)
+  - [ ] Settings tile or entry
+  - [ ] Uniform look checked side by side, light and dark
+  - [ ] Findable in the search list
+  - [ ] AI context
+  - [ ] Reports / clinician report
+  - [ ] History
+  - [ ] Backup / export
+  - [ ] Carer/clinician share (opt-in only)
+  - [ ] Language strings in all packs
+  - [ ] Demo personas carry sample data
+  - [ ] User guide
+  - [ ] Video: clip, tour floor, playlist
+  - [ ] Persona test walks it end to end
+  - [x] CHANGELOG entry marked [roadmap:id]
 
 ## Videos still to make (shipped or released features without a clip)
 - What you really burn (playlist: Insights and reports; tour floor: ?)
@@ -613,6 +633,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - A nudge when a report is due to send (playlist: Reports; tour floor: ?)
 - Max: ask, build a question, guided steps (playlist: Ask Max; tour floor: ?)
 - Start a carer link from a saved report (playlist: Insights and reports; tour floor: ?)
+- Pick your own AIs for the food check (playlist: Settings and AI; tour floor: ?)
 
 ## User guide still to update
 - Phone setup backup: no guide keyword set
@@ -640,6 +661,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - See what AI and voice credit you have left: no guide keyword set
 - A nudge when a report is due to send: no guide keyword set
 - Max: ask, build a question, guided steps: no guide keyword set
+- Pick your own AIs for the food check: user guide has no "My AIs"
 
 ## Translations still to add (lang packs)
 Nothing open.
