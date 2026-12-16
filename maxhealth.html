@@ -7162,7 +7162,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1829'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1830'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -55443,10 +55443,11 @@ function renderOutcomesReport() {
 // ✨ Plain-English explanation of what a screen shows (v3.10.1089). Uses the same AI route as the other reports, so it runs on the
 // free starter allowance or the person's own key, and Premium simply includes the AI. Cached against the exact figures so it only
 // costs a call when something changed.
+function mhAiSig(kind, dataText) { try { return kind + ':' + dataText.length + ':' + Array.from(dataText).reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7); } catch (_) { return kind; } }
 async function mhAiExplain(kind, dataText, outId, btn) {
   try { if (mhAskMax(mhLangT('Explain what this screen shows and what I should do about it.'), dataText)) return; } catch (_) {}
   const out = document.getElementById(outId); if (!out) return;
-  let sig = ''; try { sig = kind + ':' + dataText.length + ':' + Array.from(dataText).reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7); } catch (_) {}
+  const sig = mhAiSig(kind, dataText);
   let cache = {}; try { cache = JSON.parse(localStorage.getItem('mh_ai_explain') || '{}') || {}; } catch (_) {}
   out.style.display = 'block';
   if (cache[sig]) { out.textContent = cache[sig]; return; }
@@ -63569,6 +63570,16 @@ function mhStatsOpen() { mhStatSeedDefaults(); mhStatRenderList(); }
 function mhStatSetUI(k, v) { _stUI[k] = v; mhStatRenderList(); }
 function mhStatToggleSec(sec) { _stUI.collapsed[sec] = !_stUI.collapsed[sec]; try { localStorage.setItem('mh_stats_ui', JSON.stringify(_stUI.collapsed)); } catch (_) {} mhStatRenderList(); }
 function mhStatMatches(d, q) { if (!q) return true; q = q.toLowerCase(); return [d.name, mhStatTitle(d), MH_ST_SUBJECTS[d.subject].label, (MH_ST_SECTIONS[mhStatSection(d)] || [])[1]].join(' ').toLowerCase().includes(q); }
+function mhStatsExplainText() {
+  const all = mhStatLoad();
+  const shown = all.filter(d => mhStatMatches(d, _stUI.q) && (_stUI.sec === 'hidden' ? d.hidden : (!d.hidden && (_stUI.sec === 'all' || mhStatSection(d) === _stUI.sec)))).slice(0, 6);
+  return shown.length ? 'The statistics this person is looking at (' + shown.length + ' shown):\n\n' + shown.map(d => { try { return mhStatText(d); } catch (_) { return ''; } }).filter(Boolean).join('\n\n---\n\n') : '';
+}
+function mhStatsExplainAll() { const t = mhStatsExplainText(); if (!t) return; mhAiExplain('statsAll', t, 'stExplainAll', document.getElementById('stExplainAllBtn')); }
+function mhStatsExplainCached() {
+  const out = document.getElementById('stExplainAll'); if (!out) return;
+  try { const t = mhStatsExplainText(), c = JSON.parse(localStorage.getItem('mh_ai_explain') || '{}') || {}, k = mhAiSig('statsAll', t); if (t && c[k]) { out.textContent = c[k]; out.style.display = 'block'; } } catch (_) {}
+}
 function mhStatRenderList() {
   const el = document.getElementById('statsList'); if (!el) return;
   const all = mhStatLoad(), hiddenN = all.filter(d => d.hidden).length;
@@ -63577,6 +63588,7 @@ function mhStatRenderList() {
   const secs = Object.keys(MH_ST_SECTIONS).filter(k => all.some(d => !d.hidden && mhStatSection(d) === k));
   let h = '<div style="display:flex;gap:8px;margin-bottom:10px;"><input id="stSearch" value="' + mhStatEsc(_stUI.q) + '" placeholder="🔍 Search my statistics" oninput="_stUI.q=this.value;mhStatRenderListKeep()" style="flex:1;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:14px;"></div>';
   h += '<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;"><span class="mh-chip' + (_stUI.sec === 'all' ? ' on' : '') + '" onclick="mhStatSetUI(\'sec\',\'all\')">All (' + (all.length - hiddenN) + ')</span>' + secs.map(k => '<span class="mh-chip' + (_stUI.sec === k ? ' on' : '') + '" onclick="mhStatSetUI(\'sec\',\'' + k + '\')">' + MH_ST_SECTIONS[k][0] + ' ' + MH_ST_SECTIONS[k][1] + '</span>').join('') + (hiddenN ? '<span class="mh-chip' + (_stUI.sec === 'hidden' ? ' on' : '') + '" onclick="mhStatSetUI(\'sec\',\'hidden\')">👁 Hidden (' + hiddenN + ')</span>' : '') + '</div>';
+  if (shown.length) h += '<div id="stExplainAllBox" class="mh-pick" style="margin:0 0 12px;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);"><div style="display:flex;gap:8px;align-items:center;"><div style="flex:1;font-size:13px;color:var(--text2);line-height:1.5;">' + mhLangT('One plain-English read of the statistics shown below.') + '</div><button id="stExplainAllBtn" class="run-btn" style="padding:9px 12px;" onclick="mhStatsExplainAll()">✨ ' + mhLangT('Explain') + '</button></div><div id="stExplainAll" style="display:none;margin-top:10px;font-size:13px;color:var(--text);line-height:1.6;white-space:pre-wrap;"></div></div>';
   if (!all.length) h += '<div style="text-align:center;color:var(--text3);font-size:13px;padding:26px 10px;line-height:1.6;">No statistics yet.<br>Tap <strong style="color:var(--accent);">＋ Create</strong> to ask your data a question, or open the <strong style="color:var(--accent);">📚 Library</strong> for ready-made ones.</div>';
   else if (!shown.length) h += '<div style="text-align:center;color:var(--text3);font-size:13px;padding:20px 10px;">Nothing matches that. Try clearing the search or filter.</div>';
   const order = _stUI.sec === 'hidden' ? ['__h'] : Object.keys(MH_ST_SECTIONS);
@@ -63587,7 +63599,7 @@ function mhStatRenderList() {
     if (open) items.forEach(d => { h += mhStatCardHtml(d, all); });
   });
   h += '<div id="stToQuery" style="font-size:11px;color:var(--text3);text-align:center;margin:14px 0 4px;">Want a chart of days matching a rule? Save a question in <span onclick="mhGoQueryBuilder()" style="color:var(--accent);cursor:pointer;text-decoration:underline;">Reports → Query Builder</span>, then tap its 📊 button.</div>';
-  el.innerHTML = h;
+  el.innerHTML = h; mhStatsExplainCached();
 }
 // v3.10.1488: Statistics and the Query Builder are one loop; the builder already has a chart button per saved query, this is the way back.
 function mhGoQueryBuilder() {
