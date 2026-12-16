@@ -3,7 +3,7 @@ import sys; sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from harness import *
 from playwright.sync_api import sync_playwright
 f = Findings(); F = type('X',(),{'add':lambda self,k,m: f.add(k,m)})()
-IDS = ['mhMaxModal','savedPromptsManagerModal','siteSearchModal','recipeBuilderModal','recipeLibPicker','recipeDiscoverModal','historyCalendarModal','missedDayModal','pasteMealModal']
+IDS = ['mhMaxModal','savedPromptsManagerModal','siteSearchModal','recipeBuilderModal','recipeLibPicker','recipeDiscoverModal','historyCalendarModal','missedDayModal','pasteMealModal','addFoodModal','saveLibraryModal','gkiModal','weightModal']
 with fresh_server() as root, sync_playwright() as pw:
     b = pw.chromium.launch(); ctx = b.new_context(viewport={'width':390,'height':700}, service_workers='block'); pg = ctx.new_page(); ev = pg.evaluate
     pg.goto('http://localhost:5757/?demo=alex'); pg.wait_for_timeout(3000)
