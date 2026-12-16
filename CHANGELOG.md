@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1834
+- **Carer link from a saved report:** the report ticks what the link shows to match it (never food names), says what a link cannot show, and offers Undo. Nothing is made or sent until you check the ticks and make the link. [roadmap:carer-link-from-report]
+
 ## v3.10.1833
 - **Fix:** a long hint or message (for example the Max "?" popup) could be slightly wider than the visible screen on a phone and clip at both edges. The toast is now sized and centred on the visible part of the screen. Test p758 (fails without the fix). Not reproducible with the workspace's emulated screen, so the cause on the phone is inferred (layout wider than the visible screen): please confirm on the phone.
 

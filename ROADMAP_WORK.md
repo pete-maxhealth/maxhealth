@@ -610,6 +610,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - See what AI and voice credit you have left (playlist: Settings; tour floor: ?)
 - A nudge when a report is due to send (playlist: Reports; tour floor: ?)
 - Max: ask, build a question, guided steps (playlist: Ask Max; tour floor: ?)
+- Start a carer link from a saved report (playlist: Insights and reports; tour floor: ?)
 
 ## User guide still to update
 - Phone setup backup: no guide keyword set
