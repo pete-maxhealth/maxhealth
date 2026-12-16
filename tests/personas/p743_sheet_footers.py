@@ -34,6 +34,11 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("document.getElementById('missedDayModal').style.display='flex'"); pg.wait_for_timeout(200)
     vis = ev("(()=>{const f=document.querySelector('#missedDayModal .mh-sheet-foot');f.scrollIntoView();const r=f.getBoundingClientRect();return r.bottom<=innerHeight+1&&r.top>=0})()")
     if not vis: F.add('BUG', 'missed-day footer cannot be scrolled into view')
+    # the lab panel redraws its body each time it opens: the help line must come back, once, at the end
+    ev("openLabPanelModal(); closeLabPanelModal(); openLabPanelModal()"); pg.wait_for_timeout(800)
+    r = ev("(()=>{const b=document.getElementById('labPanelModalBody'),a=b.querySelectorAll('.mh-sheet-foot');return [a.length, b.lastElementChild===a[0], a[0]&&a[0].querySelectorAll('a').length]})()")
+    if r != [1, True, 2]: F.add('BUG', f'lab panel footer wrong {r}')
+    ev("closeLabPanelModal()")
     # offline: no YouTube
     ctx.set_offline(True); ev("window.dispatchEvent(new Event('offline'))"); pg.wait_for_timeout(200)
     if ev("!!document.querySelector('#siteSearchModal .mh-sheet-foot a[href*=youtube]')"): F.add('BUG', 'offline still shows YouTube link')
