@@ -7179,7 +7179,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1837'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1838'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -20916,6 +20916,7 @@ function runSavedPromptTrackedById(id) {
 function siteSearchOpenSettings(key, subtab, tab, wrapId) {
   closeSiteSearch();
   try { const snap = _navSnap(); if (snap) window._navPrev = snap; } catch (_) {}   // v3.10.1831 (C4): a search jump always leaves a way back to where you were, even on the same screen
+  let _undoTopics = null; try { _undoTopics = Object.keys(MH_TOPIC_SCOPES).map(sc => [sc, mhTopicGet(sc)]).filter(x => x[1] !== 'all'); } catch (e) {}   // v3.10.1838 (C4): remember what search is about to change, so it can be put back
   try { mhTopicResetAll(); } catch (e) {}   // a topic chip must never hide the section the person just searched for
   // Defaults to 'settings' - every existing index entry was written before
   // this parameter existed, so this keeps all of them working exactly as
@@ -20936,7 +20937,10 @@ function siteSearchOpenSettings(key, subtab, tab, wrapId) {
     const gScope = subtab || tab || 'settings';
     if (typeof GENERIC_SECTION_IDS !== 'undefined' && GENERIC_SECTION_IDS[gScope] && getGenericHidden(gScope).includes(key)) {
       toggleGenericSectionHidden(gScope, key);
-      showToast((genericSectionLabel(gScope, key) || 'That card') + ' was hidden, so it is shown again');
+      const undoAll = () => { try { if (!getGenericHidden(gScope).includes(key)) toggleGenericSectionHidden(gScope, key); } catch (_) {} try { (_undoTopics || []).forEach(x => { localStorage.setItem('mh_topic_' + x[0], x[1]); mhTopicApply(x[0]); }); } catch (_) {} };
+      showToast((genericSectionLabel(gScope, key) || 'That card') + ' was hidden, so it is shown again', 'Hide it again', undoAll, 6000);
+    } else if (_undoTopics && _undoTopics.length) {
+      showToast('The topic filter was cleared so you can see it', 'Put it back', () => { try { _undoTopics.forEach(x => { localStorage.setItem('mh_topic_' + x[0], x[1]); mhTopicApply(x[0]); }); } catch (_) {} }, 6000);
     }
   } catch (e) {}
   if (key === 'dash-fibre') { try { if (getDashboardHidden().includes('fibre')) toggleDashboardSectionHidden('fibre'); if (mhNutMode()) mhNutLayer(true); } catch (_) {} }   // Nutrients may sit behind Calories & macros: asking for it opens the layer

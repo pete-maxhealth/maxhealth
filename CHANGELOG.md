@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1838 (16 Dec 2026)
+- **Search jumps can be undone (C4).** When a search result re-shows a card you had hidden, the message now has "Hide it again"; when it clears a topic filter to reach the section, it has "Put it back". Nothing is offered when search changed nothing. Test p760 (fails without the Undo); the search-jump tests p50, p155, p157, p343, p440, p512 and p757 pass. [roadmap:max-redesign]
+
 ## v3.10.1837 (16 Dec 2026)
 - **Max "Did you mean" for foods that sound close.** Said "log Halo breakfast" and the phone had heard Halo for Heylo: when the library has no match, Max now also lists foods with a word that is close (same first letter, at most two letters different, 4+ letters) so you can tap Heylo and get its amount screen. The "Add as a new food" button stays. Nothing is logged until you confirm. Test p759 (fails without the suggestion); p606, p671, p674, p680, p684, p704 and p715 pass. One new string in 8 languages (machine-written).
 
