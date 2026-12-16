@@ -15,7 +15,7 @@ with fresh_server() as root, sync_playwright() as pw:
     pg.goto('http://localhost:5757/?demo=alex'); pg.wait_for_timeout(2500); ev("mhLangSet('de')"); pg.wait_for_timeout(3500); ev("mhMaxOpen()"); pg.wait_for_timeout(500)
     t = ev("document.getElementById('mhMaxModal').innerText")
     chk('Öffnen' in t and 'Eine Frage erstellen' in t or 'eine Frage' in t, '2: card words not German')
-    chk('WHAT I CAN DO' not in t and 'DAS KANN ICH' in t, '3: heading not translated')
+    chk('FOR EXAMPLE' not in t and 'ZUM BEISPIEL' in t and 'These are examples' not in t, '3: heading not translated')
     ev("mhMaxCardTap(6)"); ev("document.getElementById('mhQCol').value='protein';mhMaxQGo()"); pg.wait_for_timeout(400)
     s = ev("document.getElementById('mhMaxQRes').innerText.split('\\n')[0]"); chk('protein' not in s.lower() and 'Durchschnitt' in s, f'4: builder sentence not translated: {s!r}')
     b.close()

@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1822
+- **Max sheet: the cards are shown as examples.** The heading "What I can do" is now "For example", with a line saying it is not the full list, and the quoted phrases start "e.g.".
+
 ## v3.10.1821
 - **Build a question > Show in Statistics** now opens the question itself: grouped by day, week, month or weekday, with or without a condition, over the same days (today left out). Where Statistics cannot show something (note text, HAVING, counts by group, some measures, tag plus condition) it says so instead of charting something else.
 - **Fix:** a measure Statistics does not have could open as a calories chart.
