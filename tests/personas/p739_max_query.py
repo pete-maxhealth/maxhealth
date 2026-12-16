@@ -84,7 +84,7 @@ with fresh_server() as root, sync_playwright() as pw:
     chk(len(sp) == 1, f'7: saved {len(sp)} copies of the question (want 1)')
     ev("mhMaxClose()"); pg.wait_for_timeout(200); ev("(t=>quickPrompt(t))(%s)" % json.dumps(sp[0]['text'] if sp else '')); pg.wait_for_timeout(400)
     chk(ev("getComputedStyle(document.getElementById('mhMaxModal')).display") != 'none' and '(' in ev("document.getElementById('mhMaxQRes').innerText"), '8: running the saved question did not open it in Max')
-    # 10 Show in Statistics: condition -> Statistics opens with the matching filter; no condition -> a hint, Statistics stays closed
+    # 10 Show in Statistics: condition -> Statistics opens with the matching filter; no condition -> Statistics opens too
     ev("switchTab('today');mhMaxOpen();mhMaxQueryOpen()"); pg.wait_for_timeout(300)
     run(mhQAgg='average', mhQCol='protein', mhQDays=30, mhQWcol='kcal', mhQWop='gt', mhQWval='2000', mhQWval2='', mhQTag='', mhQGroup='day', mhQHval='', mhQAs='number')
     ev("mhMaxQToStats()"); pg.wait_for_timeout(1200)
@@ -93,6 +93,6 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("switchTab('today');mhMaxOpen();mhMaxQueryOpen()"); pg.wait_for_timeout(300)
     run(mhQAgg='average', mhQCol='protein', mhQDays=30, mhQWcol='', mhQTag='', mhQGroup='day', mhQHval='', mhQAs='number')
     ev("mhMaxQToStats()"); pg.wait_for_timeout(500)
-    chk(ev("getComputedStyle(document.getElementById('mhMaxModal')).display")!='none', '10b: no condition should leave Max open with a hint')
+    chk(ev("getComputedStyle(document.getElementById('mhMaxModal')).display")=='none', '10b: with no condition Statistics should open (v3.10.1821)')
     chk(not errs, f'9: page errors {errs}'); b.close()
 print('findings', len(f)); [print(x) for x in f] if f else None; sys.exit(1 if f else 0)

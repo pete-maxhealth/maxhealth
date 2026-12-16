@@ -7162,7 +7162,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1820'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1821'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -60868,12 +60868,22 @@ function mhMaxQGo(spec) {
 }
 // v3.10.1811 (Pete Spence 14 Dec: every result offered as a chart / statistic): from the builder, the days the conditions pick out open in Statistics, the same way a saved question's Chart button does.
 function mhMaxQToStats() {
-  const q = mhMaxQRead(); let m;
-  if ((q.has || '').trim()) { showToast(mhLangT('Statistics cannot filter by note text yet. Clear the NOTES box first.')); return; }
-  if (q.tag) m = { name: mhMaxQSentence(q), metric: 'tag', op: 'eq', val1: q.tag, val2: '', range: q.days };
-  else if (q.wcol && QUERY_COLS[q.wcol]) m = { name: mhMaxQSentence(q), metric: q.wcol, op: q.wop, val1: q.wval, val2: q.wval2, range: q.days };
-  if (!m) { showToast(mhLangT('Add a condition first, then Statistics can show the days it picks out')); return; }
-  mhMaxClose(); mhStatOpenFromQ(m);
+  // v3.10.1821: the question itself opens in Statistics, grouped the same way, with or without a condition. Anything Statistics cannot show says so, never a different chart.
+  const q = mhMaxQRead(), no = m => showToast(mhLangT(m));
+  const measure = MH_ST_QMAP[q.col] || (MH_ST_DAYM[q.col] ? q.col : ''), grouped = q.group && q.group !== 'day';
+  if ((q.has || '').trim()) return no('Statistics cannot filter by note text yet. Clear the NOTES box first.');
+  if (!measure) return no('Statistics cannot chart this measure yet.');
+  if (grouped && (q.agg === 'count' || q.agg === 'distinct')) return no('Statistics cannot count days or values by group yet.');
+  if (q.hval !== '' && !isNaN(parseFloat(q.hval))) return no('Statistics cannot apply HAVING yet. Clear that box first.');
+  if (q.tag && q.wcol) return no('Statistics can use the tag or the WHERE condition, not both yet.');
+  if (q.wcol && !['has', 'missing'].includes(q.wop) && (isNaN(parseFloat(q.wval)) || q.wop === 'between' && isNaN(parseFloat(q.wval2)))) return no('Type a number for the "where" part, or set it to none.');
+  const day = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const def = { subject: { week: 'weeks', month: 'months', weekday: 'weekdays' }[q.group] || 'days', measure, agg: { average: 'avg', total: 'sum', highest: 'max', lowest: 'min' }[q.agg] || 'sum',
+    order: q.as === 'report' && q.sort !== 'date' ? q.sort : 'time', top: q.as === 'report' ? (q.top > 10 ? 50 : q.top) : 0, period: -1, from: q.days ? day(q.days) : '', to: day(1),   // the same days Max counts: today left out
+    output: q.as === 'report' ? 'list' : 'bars', name: mhMaxQSentence(q) };
+  if (q.tag) def.filter = mhStatFilterFromQuery({ name: def.name, metric: 'tag', op: 'eq', val1: q.tag });
+  else if (q.wcol && QUERY_COLS[q.wcol]) def.filter = mhStatFilterFromQuery({ name: def.name, metric: q.wcol, op: q.wop, val1: q.wval, val2: q.wval2 });
+  mhMaxClose(); switchTab('insights'); switchSubTab('insights', 'stats'); mhStatsOpen(); mhStatOpenBuilder(def);
 }
 function mhMaxQSave() {
   const q = mhMaxQRead(); const text = mhMaxQSentence(q); const prompts = loadSavedPrompts();
