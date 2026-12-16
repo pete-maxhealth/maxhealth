@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1846 (16 Dec 2026)
+- **Max "Ask anything" ?: the explanation now opens in place** under the heading, like every other "?" in the app, instead of as a pop-up toast that ran off the right of Pete's screen (three attempts at sizing the toast did not fix his phone).
+
 ## v3.10.1845 (16 Dec 2026)
 - **Long hint toasts stay on the screen (second fix).** After the toast is shown it is measured, and if its right or left end is outside the narrowest width the browser reports it is pulled back in and centred. Pete's phone still showed the right end of the Max "?" hint cut off after v3.10.1833.
 
