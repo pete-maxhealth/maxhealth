@@ -362,3 +362,10 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - NOTE: the phone mic button overlaps the footer's first link on very short screens (Library when empty). Small; not fixed.
 - [ ] 2026-12-16 (14:00) Videos: max_questions and nutrients_layer recorded with draft Alba voice (watch the two mp4s). Pete's phone needed: `python3 gemini_narration_make.py max_questions nutrients_layer saved_reports checkin_reminder` then send the zip (saved_reports and checkin_reminder clips also recorded 16 Dec). Then mix, upload, and put the YouTube ids in MH_SHEET_FOOT. ask_max needs no re-film. Missed day / Paste meal clips NOT made (AI + typing); decide whether to mention them in another narration. Voices for the 4 new clips done 16 Dec 15:00 and mixed (mp4s sent). The five touch-up clips were re-run and checked: fine, no re-film. Still to do on videos: upload the four new clips (Pete) and send the ids; (full tour v16 rebuilt 16 Dec with the four new chapters, sent: watch it, upload it, use tools/video/tour_v16_chapters.txt as the chapter list); 2 of the 4 new clips are done (saved reports, check-in reminder); Your allowances cannot be filmed here (needs the Worker) and Talk it through with Max is Premium and not built. video-coverage branch merged into main (v-less, scripts only).
 - (done 16 Dec) C4: search jump back arrow remembers scroll (v3.10.1831); search can be undone: Hide it again / Put it back (v3.10.1838). Statistics one Explain box (v3.10.1830/1832). Toast fits the visible screen (v3.10.1833). Max did-you-mean (v3.10.1837).
+
+## YouTube Shorts drafts (16 Dec 2026) — titled, described, NOT published (Pete presses Publish)
+- Max questions (Guide me wizard): NraVi3i75YI -> wire into MH_SHEET_FOOT (Max sheet) once published
+- Nutrients layer: a5LRz0kHeNg -> wire into Nutrients footer once published
+- Saved reports: juZqVf9D2io (older duplicate p1LpSM5oyJ8 deleted)
+- Check-in reminder: 9A9MdxmOy5w
+- Duplicate "c ..." drafts deleted (Pete's OK). Tour v16: check processing in Studio, description text in tools/video/tour_v16_chapters.txt
