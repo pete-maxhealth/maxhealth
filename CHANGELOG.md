@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1820
+- **Build a question has a Back button** (top and bottom), returning to the Max cards with your choices kept.
+- **Layout on narrower phones:** row labels line up with their first box, and the NOTES hint fits.
+
 ## v3.10.1819
 - **Build a question: "different values" and "notes containing".** SHOW can now count how many different values a measure had, and a NOTES box keeps only days whose notes contain your text (any case). Both carry into saved prompts and saved reports. Statistics cannot filter by note text yet, and says so.
 - **Fix:** a grouped "number of days" list no longer shows the measure's unit after the count. The SHOW and WHERE boxes are wide enough to read their choices.

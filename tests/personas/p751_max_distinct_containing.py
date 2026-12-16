@@ -33,6 +33,10 @@ with fresh_server() as root, sync_playwright() as pw:
     if p:
         ev("runSavedPromptTrackedById(%d)" % p['id']); pg.wait_for_timeout(500)
         t = ev("document.getElementById('mhMaxQRes').innerText"); chk(f'{hd} different values' in t and ev("document.getElementById('mhQHas').value") == 'airport', f'8: saved prompt rerun {t!r}')
+    ev("document.querySelector('#mhMaxQ [data-qback]').click()"); pg.wait_for_timeout(300)
+    chk(not ev("!!document.getElementById('mhMaxQ')") and ev("document.querySelectorAll('#mhMaxSayings .mh-max-card').length") >= 7, '10: Back did not return to the Max cards')
+    ev("mhMaxQueryOpen()"); chk(ev("document.getElementById('mhQHas').value") == 'airport', '10b: Back lost the choices')
+    chk(ev("document.querySelectorAll('#mhMaxQ [data-qback]').length") == 2, '10c: Back should be at top and bottom')
     chk(not errs, f'9: page errors {errs[:2]}')
     b.close()
 print('findings', len(f)); [print(x) for x in f] if f else None; sys.exit(1 if f else 0)
