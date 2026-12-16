@@ -1,15 +1,17 @@
 # Tile audit
 
-99 tiles in the search registry. Candidates are ranked by shared label words, then shared keywords. A candidate is a question, not a verdict: merge, show in the same tile, link, or leave (say why).
+103 tiles in the search registry. Candidates are ranked by shared label words, then shared keywords. A candidate is a question, not a verdict: merge, show in the same tile, link, or leave (say why).
 
 ## Tiles by place
 
 ### today
 - dash: Badges (Today) (`dash-badges`)
+- dash: Calories & macros (Today) (`dash-macros`)
 - dash: Dashboard Guides (`dash-guides`)
 - dash: Drinks (Today) (`dash-drinks`)
 - dash: How Are You Today? (Symptoms) (`dash-symptoms`)
 - dash: Macro Advice (`dash-macroadvice`)
+- dash: Nutrients (Today) (`dash-fibre`)
 - dash: Treatment Sessions Today (`dash-treatment`)
 - move: Body Composition (Move) (`move-bodycomp-wrap`)
 - move: Daily Steps (Today) (`dash-steps`)
@@ -93,8 +95,8 @@
 - **Symptom Tracking** (/manage) ↔ **How Are You Today? (Symptoms)** (today/dash): ACROSS tabs, label words 0, similarity 0.36; shared: energy, mood, symptom, today
 - **Drinks (Today)** (today/dash) ↔ **Weekly alcohol (Trends)** (insights/trends): ACROSS tabs, label words 0, similarity 0.31; shared: alcohol, beer, drink, drinks, lager, spirits, units, wine
 - **Copy Diagnostics for Claude** (/manage) ↔ **💾 Save Debug Trace** (/manage): same tab, label words 0, similarity 0.3; shared: debug, trace, troubleshooting
+- **Nutrient cover (Reports)** (insights/reports) ↔ **Nutrients (Today)** (today/dash): ACROSS tabs, label words 0, similarity 0.3; shared: fibre, iron, magnesium, micronutrients, minerals, omega, potassium, salt
 - **Manual Entry** (/import) ↔ **Wearable History** (/import): same tab, label words 0, similarity 0.28; shared: heart, rate, sleep, steps, weight
-- **AI Provider Settings** (/manage) ↔ **Ask AI (Reports)** (insights/reports): ACROSS tabs, label words 0, similarity 0.25; shared: anthropic, claude, gpt, openai
 - **Manual Entry Log** (/manage) ↔ **Wearable History** (/import): same tab, label words 0, similarity 0.25; shared: history, sleep, steps, weight
 - **Missing Data & Coverage** (/import) ↔ **Wearable History** (/import): same tab, label words 0, similarity 0.25; shared: heart, history, rate, sleep, steps
 - **Pinch zoom** (/manage) ↔ **Screen check** (/manage): same tab, label words 0, similarity 0.21; shared: fit, screen, size, text, zoom
@@ -115,7 +117,7 @@
 - log/hist: 0 titles
 - insights/trends: 9 titles; not matched: ACTIVITY & VITALS    👁; MEALS — BY CALORIE CONTRIBUTION    👁; 🧭 Coach (Premium, coming soon)      👁
 - insights/stats: 3 titles; not matched: 🍽 FOOD (2); ⚖ BODY & WELLBEING (1)
-- insights/reports: 14 titles; not matched: Date Range; Ask about this period ✨ Ask AI · Full Summary      👁; QUERY BUILDER (BUILD YOUR OWN QUESTION FROM YOUR DATA)
+- insights/reports: 14 titles; not matched: Date Range; Ask about this period ✨ Ask AI · Full Summary      👁; QUESTIONS (BUILD YOUR OWN FROM YOUR DATA)
 - settings/customise: 2 titles
 - settings/manage: 30 titles; not matched: ⚠ What changing these numbers actually does; 📐 Formulas & Technical Reference      👁; Carer & Clinician      👁; Supplements   Clear all + Add    👁; Symptom Tracking   Clear all + Add    👁; Treatment Tracking   Clear all + Add    👁; 🩸 Lab Results   + Log Panel    👁; ⚠ Advanced — Troubleshooting Tools
 - settings/import: 10 titles; not matched: RUN A DEVICE BY HAND (ADVANCED)
