@@ -7162,7 +7162,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1823'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1824'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -60705,7 +60705,8 @@ function mhMaxClose() { const m = document.getElementById('mhMaxModal'); if (m) 
 const MH_MAX_NUTRIENTS = ['protein', 'carbs', 'fat', 'fibre', 'calories', 'sugar', 'salt'];
 function mhMaxVerbs() {
   const T = mhLangT;
-  return [
+  let mine = []; try { mine = loadSavedPrompts().filter(p => p.q); } catch (_) {}
+  const cards = [
     { ico: '🧭', v: T('Open'), s: T('a screen'), e: T('Today, Log, Library, Trends…') + ' · ' + MH_MAX_SCREENS.length + ' ' + T('screens'), slots: MH_MAX_SCREENS.map(x => [x.name, 'Open ' + x.name]) },
     { ico: '🍽', v: T('Log'), s: T('a food'), e: T('e.g.') + ' ' + T('"log toast", you confirm'), fill: 'Log ' },
     { ico: '🛒', v: T('Add'), s: T('food') + ' ' + T('to the shop'), e: T('e.g.') + ' ' + T('"add eggs to the shop"'), fill: 'Add ' },
@@ -60715,6 +60716,9 @@ function mhMaxVerbs() {
     { ico: '🧮', v: T('Build'), s: T('a question'), e: T('Pick what to show, for which days, as a number, chart or report'), build: true, wide: true },
     { ico: '🧙', v: T('Guide me'), s: T('step by step'), e: T('Answer four plain questions and Max builds it'), wiz: true, wide: true }
   ];
+  // v3.10.1824 (Pete Spence 16 Dec: "where do I access saved prompts and run them?"): your saved questions, run from where you save them. Last, so the other cards keep their places; only there once you have one.
+  if (mine.length) cards.push({ ico: '💾', v: T('My'), s: T('saved questions'), e: T('Tap one to run it'), saved: mine, wide: true });
+  return cards;
 }
 // v3.10.1798 "Build a question": SHOW (average/total/highest/lowest/count of a column) FOR (last N days) WHERE (one condition) SORT/top AS (number/chart/report), in plain words, no code. Reads the same columns (QUERY_COLS) and the same day totals as Reports > Query builder; it does not depend on the Reports date range.
 // v3.10.1817 (Pete Spence 14 Dec, A3: "a wizard to help design ... guide the user through statistics, metrics, reports and scheduling"): four plain steps that end in the same builder, so the result can be saved, shown in Statistics or put in a saved report (with a reminder if wanted). Nothing here is new maths: it fills in a Build a question spec.
@@ -60864,6 +60868,8 @@ function mhMaxQRead() {
 }
 function mhMaxQGo(spec) {
   if (spec) { mhMaxQOpen(spec); mhMaxQOpChange(); }
+  // v3.10.1824: a question run from somewhere else lands on its answer, not the top of the form; after mhMaxOpen's focus, which would pull the view back and raise the keyboard
+  if (spec) setTimeout(() => { try { if (document.activeElement && document.activeElement.id === 'mhMaxInput') document.activeElement.blur(); document.getElementById('mhMaxQRes').scrollIntoView({ block: 'center' }); } catch (_) {} }, 200);
   const q = spec ? window._mhMaxQ : mhMaxQRead(), res = document.getElementById('mhMaxQRes'); if (!res) return;
   const T = mhLangT, r = mhMaxQRun(q), unit = (QUERY_COLS[q.col] || {}).unit || '';
   if (r.err) { res.innerHTML = '<div style="color:var(--red);font-weight:700;font-size:13px;">' + r.err + '</div>'; return; }
@@ -60908,6 +60914,7 @@ function mhMaxQSave() {
   prompts.push({ id: nextId, name: text, text, scope: 'both', q }); saveSavedPrompts(prompts);
   try { refreshAllSavedPromptPillRows(); } catch (_) {}
   showToast(mhLangT('Saved to your prompts ✓'));
+  try { mhMaxRenderSayings(); } catch (_) {}
 }
 function mhMaxCardTap(k) {
   const vb = mhMaxVerbs()[k]; if (!vb) return;
@@ -60916,13 +60923,14 @@ function mhMaxCardTap(k) {
   if (vb.fill) { const i = document.getElementById('mhMaxInput'); if (i) { i.value = vb.fill; i.focus(); } window._mhMaxOpenCard = -1; mhMaxRenderSayings(); return; }
   window._mhMaxOpenCard = window._mhMaxOpenCard === k ? -1 : k; mhMaxRenderSayings();
 }
+function mhMaxRunSaved(id) { window._mhMaxOpenCard = -1; mhMaxRenderSayings(); try { runSavedPromptTrackedById(id); } catch (_) {} try { document.getElementById('mhMaxQ').scrollIntoView({ block: 'start' }); } catch (_) {} }
 function mhMaxRenderSayings() {
   const el = document.getElementById('mhMaxSayings'); if (!el) return;
   const esc = t => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   const open = typeof window._mhMaxOpenCard === 'number' ? window._mhMaxOpenCard : -1;
   el.innerHTML = '<div class="mh-max-grid">' + mhMaxVerbs().map((vb, k) => '<div class="mh-max-card' + (k === open ? ' on' : '') + (vb.wide ? ' wide' : '') + '" role="button" tabindex="0" aria-expanded="' + (k === open) + '" onclick="if(!event.target.closest(\'.mh-max-chip\'))mhMaxCardTap(' + k + ')" onkeydown="if(event.key===\'Enter\')mhMaxCardTap(' + k + ')">'
     + '<div class="v">' + vb.ico + ' ' + vb.v + ' <i>' + vb.s + '</i></div><div class="e">' + esc(vb.e) + '</div>'
-    + (k === open && vb.slots ? '<div class="mh-max-slots">' + vb.slots.map(sl => '<span class="mh-max-chip" role="button" tabindex="0" data-say="' + esc(sl[1]) + '" onclick="mhMaxSay(this.getAttribute(\'data-say\'))">' + esc(sl[0]) + '</span>').join('') + '</div>' : '') + '</div>').join('') + '</div>';
+    + (k === open && vb.slots ? '<div class="mh-max-slots">' + vb.slots.map(sl => '<span class="mh-max-chip" role="button" tabindex="0" data-say="' + esc(sl[1]) + '" onclick="mhMaxSay(this.getAttribute(\'data-say\'))">' + esc(sl[0]) + '</span>').join('') + '</div>' : '') + (k === open && vb.saved ? '<div class="mh-max-slots">' + vb.saved.map(p => '<span class="mh-max-chip" role="button" tabindex="0" data-qid="' + Number(p.id) + '" onclick="mhMaxRunSaved(' + Number(p.id) + ')">' + esc(p.name) + '</span>').join('') + '</div>' : '') + '</div>').join('') + '</div>';
 
   const pr = mhMaxIsPremium();
   el.innerHTML += '<div style="display:flex;align-items:center;gap:6px;margin:16px 0 6px;"><span style="font-size:10px;color:var(--text3);font-family:Space Mono,monospace;">' + mhLangT('ASK ANYTHING').toUpperCase() + '</span><span style="font-size:10px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:1px 6px;">' + mhLangT('Premium') + (pr ? '' : ' · ' + mhLangT('coming soon')) + '</span>'
@@ -60932,9 +60940,28 @@ function mhMaxRenderSayings() {
 // v3.10.1771: "I could not find that" is no longer a dead end. One tap opens the same Add to library box Log uses, with the name filled in and the same routes (search online, AI, barcode, label photo).
 function mhMaxNewFood(name) { mhMaxClose(); try { openAddFoodModal(); const i = document.getElementById('addFoodName'); if (i) i.value = String(name || ''); } catch (_) {} }
 function mhMaxSay(text) { const i = document.getElementById('mhMaxInput'); if (i) i.value = text; mhMaxSubmit(); }
+// v3.10.1824 (Pete Spence 16 Dec: "run the prompts from anywhere spoken"): say or type a saved question's name, or "run" plus some of its words. Anything that matches none goes on to Max as before.
+function mhMaxSavedRoute(text) {
+  const norm = x => String(x || '').toLowerCase().replace(/[?!.,"']/g, ' ').replace(/\s+/g, ' ').trim();
+  const said = norm(text).replace(/^(?:(?:hey|hi|okay|ok) max|max) (?=\S)/, '');
+  let mine = []; try { mine = loadSavedPrompts().filter(p => p.q); } catch (_) {}
+  if (!mine.length || !said) return false;
+  const o = document.getElementById('mhMaxOut'), list = () => { window._mhMaxOpenCard = mhMaxVerbs().findIndex(v => v.saved); mhMaxRenderSayings(); try { document.querySelector('#mhMaxSayings .mh-max-card.on').scrollIntoView({ block: 'nearest' }); } catch (_) {} };
+  if (/^(?:(?:run|show|open|list)(?: me)? )?(?:my )?saved (?:questions|prompts)$/.test(said)) { if (o) o.innerHTML = ''; list(); return true; }
+  let hits = mine.filter(p => norm(p.name) === said);
+  const m = /^(?:run|ask)(?: my)?(?: saved)?(?: question| prompt)? (.+)$/.exec(said);
+  if (!hits.length && m) { const words = m[1].split(' '); hits = mine.filter(p => { const have = norm(p.name).split(' '); return words.every(w => have.includes(w)); }); }
+  if (!hits.length) return false;
+  if (hits.length > 1) { if (o) o.innerHTML = '<div style="font-size:13px;color:var(--text);">' + mhLangT('More than one saved question matches. Tap the one you want.') + '</div>'; list(); return true; }
+  const spoken = !!window._mhMaxLastVoice;
+  runSavedPromptTrackedById(hits[0].id);
+  if (spoken) setTimeout(() => { try { const r = document.getElementById('mhMaxQRes'); if (r && r.children[1]) mhMaxSpeakAnswer(r.children[1].innerText); } catch (_) {} }, 300);
+  return true;
+}
 function mhMaxSubmit() {
   const i = document.getElementById('mhMaxInput'); const text = (i && i.value || '').trim(); if (!text) return;
   window._mhMaxLastVoice = !!window._mhMaxVoiceQ; window._mhMaxVoiceQ = false;   // was this question spoken? then Max answers aloud and listens again
+  if (mhMaxSavedRoute(text)) { if (i) i.value = ''; return; }
   mhMaxRender(text, mhMaxRoute(text));
 }
 function mhMaxRender(text, r) {
