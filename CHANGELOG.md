@@ -4,6 +4,7 @@
 
 ## v3.10.1835 (16 Dec 2026)
 New: pick your own AIs for the food check [roadmap:my-own-ais]. Settings > AI Provider > My AIs for the food check lets you add Claude, ChatGPT or Gemini with your own key, or any other service that takes an OpenAI-style request (its address, a model name, a key if it needs one). Tick which ones answer Verify across AIs (Library edit, Log/History edit, Recipe add, the meal preview check); they are asked straight from your device, in parallel, and your provider bills you, not the shared account. Each has Test, move up/down and Remove (with confirm). With none ticked the shared Claude, Gemini and ChatGPT check works exactly as before. The comparison, agreement note and average now cope with any number of answers. Keys are stored under mh_myais_keys, left out of backups, transfers, reports and the share by the existing "key" skip rule (test p605 proves it). Not changed: Premium, the shared account's daily cap, the main Provider buttons.
+Fix (Pete, 16 Dec: "log Heylo breakfast" would not find a food he had renamed Heylo): Max now drops a meal word (breakfast, brunch, lunch, dinner, supper, snack, with or without for/at/as/in) when the whole phrase finds nothing, before it tries the brand-in-front step, which used to drop "Heylo" and match any food with "breakfast" in its name. The no-match message and the Add button now offer the clean name (Heylo), not "Heylo breakfast". Test p606.
 Rollback: branch backup/pre-v3.10.1835 (revert the release commit).
 
 ## v3.10.1834

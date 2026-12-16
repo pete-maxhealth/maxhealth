@@ -61803,12 +61803,19 @@ function mhMaxRoute(text) {
       const find0 = find, shopsL = (() => { try { return mhShopLoad().shops || []; } catch (_) { return []; } })();
       find = t => { let h = find0(t); if (h.length) return h; const A = mhStockDupeWords({ name: t }, shopsL); if (!A.length) return h;
         return lib.filter(x => { const B = mhStockDupeWords({ name: x.name }, shopsL); return A.every(w => B.includes(w)); }); };
-      let hits = find(q);
+      let hits = find(q), qName = q;
+      // v3.10.1835 (Pete, 16 Dec: "log Heylo breakfast" did not find a food he had renamed Heylo): a meal word said with the food ("Heylo breakfast", "toast for lunch").
+      // Only tried when the full phrase found nothing, so a food really named "Breakfast Bar" still matches first, and done BEFORE the brand-in-front step below,
+      // which would otherwise drop "heylo" and match any food with "breakfast" in its name. The new-food button then offers the clean name.
+      if (!hits.length) {
+        const noSlot = q.replace(/\b(?:(?:for|at|as|in) )?(?:my )?(?:breakfast|brunch|lunch|dinner|supper|snacks?)\b/g, ' ').replace(/\s+/g, ' ').trim();
+        if (noSlot && noSlot !== q) { q = qName = noSlot; hits = find(q); }
+      }
       // a brand said in front ("Asda double cream"): drop leading words until the library has a match, at most two
       for (let w = q.split(' '), k = 0; !hits.length && k < 2 && w.length > 1; k++) { w.shift(); hits = find(w.join(' ')); }
       window._mhMaxAmt = amt || 0;
       out.handled = true;
-      if (!hits.length) { cap.push({ text: mhLangT('I could not find that in your library. Add it from Log, then say it again.') + ' (' + q + ')', type: 'system' }); out.newFood = q.charAt(0).toUpperCase() + q.slice(1); }
+      if (!hits.length) { cap.push({ text: mhLangT('I could not find that in your library. Add it from Log, then say it again.') + ' (' + qName + ')', type: 'system' }); out.newFood = qName.charAt(0).toUpperCase() + qName.slice(1); }
       else if (hits.length === 1) { out.pick = hits[0].name; out.closeSheet = true; cap.push({ text: mhLangT('Opening the amount screen. Nothing is logged until you confirm.'), type: 'system' }); }
       else { out.rows = hits.slice(0, 8).map(x => x.name); cap.push({ text: mhLangT('Which one? Tap it to set the amount. Nothing is logged until you confirm.'), type: 'system' }); }
       return out;
