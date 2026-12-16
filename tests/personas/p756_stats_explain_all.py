@@ -10,6 +10,8 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("switchTab('insights');switchSubTab('insights','stats');mhStatsOpen()"); pg.wait_for_timeout(600)
     chk(ev("document.querySelectorAll('#stExplainAllBox').length")==1, '1: want exactly one Explain box')
     chk(ev("document.getElementById('stExplainAllBtn').innerText").strip().lower().endswith('explain'), '2: box button label')
+    bx = ev("(()=>{const r=document.getElementById('stExplainAllBox').getBoundingClientRect(),t=document.getElementById('stExplainAllBox').firstElementChild.getBoundingClientRect(),k=document.getElementById('stExplainAllBtn').getBoundingClientRect();return {h:r.height,w:r.width,tw:t.width,kt:k.top,tb:t.bottom}})()")
+    chk(bx['h'] < 160 and bx['tw'] > bx['w']*0.8 and bx['kt'] >= bx['tb']-1, f'2b: box layout off (tall or squeezed text, button not below it): {bx}')
     ev("mhStatsExplainAll()"); pg.wait_for_timeout(500)
     chk(ev("document.getElementById('stExplainAll').innerText")=='ANSWER 1', '3: answer not shown in the box')
     n_all = ev("(window._calls[0].match(/---/g)||[]).length")
