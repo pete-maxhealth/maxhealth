@@ -5041,6 +5041,22 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
       </div>
       <div class="settings-hint" id="providerStatus" style="margin-top:4px"></div>
     </div>
+    <div class="settings-card" id="myAIsCard" style="margin-top:10px;">
+      <div class="settings-row"><div class="settings-label">My AIs for the food check<span class="help-slot" data-id="myais" data-text="Add any AI you trust with your own key and tick which ones check a food's calories and macros side by side in Verify across AIs. Claude, ChatGPT and Gemini work with their own keys; any other service that accepts an OpenAI-style request works too (give its address and model name). Only the food description goes to each AI you tick, straight from this device, and your provider bills you for what you use. Your keys stay on this device: they are left out of backups, exports, reports, the clinician or carer share and everything the app sends to an AI. With none ticked, the shared Claude, Gemini and ChatGPT check is used instead."></span></div></div>
+      <div id="myAIsList"></div>
+      <div id="myAIsAdd" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+        <select class="settings-input" id="myAIType" onchange="mhMyAIsFormType()" style="width:100%;">
+          <option value="claude">Claude (Anthropic)</option><option value="openai">ChatGPT (OpenAI)</option><option value="gemini">Gemini (Google)</option><option value="custom">Other (OpenAI-style address)</option>
+        </select>
+        <input class="settings-input" id="myAILabel" type="text" autocomplete="off" placeholder="Name (optional)" onfocus="settingsInputCapture(this)">
+        <input class="settings-input" id="myAIBase" type="url" autocomplete="off" placeholder="Address, e.g. https://api.groq.com/openai/v1" style="display:none;" onfocus="settingsInputCapture(this)">
+        <input class="settings-input" id="myAIModel" type="text" autocomplete="off" placeholder="Model (optional)" onfocus="settingsInputCapture(this)">
+        <input class="settings-input" id="myAIKey" type="password" autocomplete="off" placeholder="Paste your API key here" onfocus="settingsInputCapture(this)">
+        <button class="copy-btn" id="myAIAddBtn" style="width:100%;" onclick="mhMyAIsAdd()">Add this AI</button>
+        <div class="settings-hint" id="myAIHint"></div>
+      </div>
+      <div class="settings-hint" id="myAIsStatus" style="margin-top:4px"></div>
+    </div>
     </div>
 
     <div class="section-title" id="title-set-language" style="cursor:pointer;" onclick="toggleSection('set-language','set-language-wrap','set-language-icon')">🌐 Language <span id="set-language-icon" style="font-size:12px;color:var(--text3);">▾ hide</span></div>
@@ -5706,7 +5722,7 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
           <strong style="color:var(--text);">Tableware &amp; portion sizes</strong> (Settings → Tableware) — the set you have in use (plate, bowl, mug and spoon sizes) is added to the photo/meal prompt and the 3-AI check as context for judging portions, and only for an item that is visible or named. It improves the estimate; it never replaces a weight you type, and Home's sizes are typical until you change them.<br><br>
           <strong style="color:var(--text);">Barcode scanning</strong> — the AI's only job here is reading the digits off the barcode photo. The actual nutrition data comes from Open Food Facts, a real independent database — not an AI guess.<br><br>
           <strong style="color:var(--text);">Ingredient search fallback</strong> — only triggered when an Open Food Facts search comes up empty. A clearly-marked AI estimate, not a database value.<br><br>
-          <strong style="color:var(--text);">Verify across 3 AIs</strong> (Library edit, Log/History edit, Recipe add) — queries Claude, Gemini, and ChatGPT independently for the same food. On a logged meal an amount is only sent if you typed or said it; a guessed amount is left out so each AI judges the portion itself (the answers are scaled back to the logged amount to compare and average). Where you entered the amount yourself (library or edit forms), it is sent, shows where they agree or disagree, and only applies a value if you choose to.<br><br>
+          <strong style="color:var(--text);">Verify across 3 AIs</strong> (Library edit, Log/History edit, Recipe add) — queries Claude, Gemini, and ChatGPT independently for the same food (or the AIs you tick under My AIs for the food check in AI Provider). On a logged meal an amount is only sent if you typed or said it; a guessed amount is left out so each AI judges the portion itself (the answers are scaled back to the logged amount to compare and average). Where you entered the amount yourself (library or edit forms), it is sent, shows where they agree or disagree, and only applies a value if you choose to.<br><br>
           <strong style="color:var(--text);">Balance my macros / Next meal idea</strong> — the AI is given today's real remaining macro budget and your actual library, and picks or combines from it — it isn't estimating new nutrition data here, only choosing and composing from figures that are already real.<br><br>
           <strong style="color:var(--text);">Reports — Ask a question / Full Summary</strong> — free-text answers and narrative summaries generated from your own logged history. Informational, not used to change any stored value.<br><br>
           <span id="helpLineGbm"><strong style="color:var(--text);">Research Digest / Trial Watch / Monthly Summary</strong> — for GBM or any condition you track; narrative generation only, explicitly categorised Proven / Early Stage / Speculative rather than presented as one undifferentiated answer.<br><br></span>
@@ -7163,7 +7179,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1834'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1835'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -10322,7 +10338,7 @@ async function runLibraryEditTripleAI(index) {
   const container = document.getElementById('lib-edit-aicheck-' + index);
   if (!container) return;
   container.style.display = 'block';
-  container.innerHTML = mhWaitHTML('🔍 Asking Claude, Gemini and ChatGPT independently — this can take a little while…');
+  container.innerHTML = mhWaitHTML(`🔍 ${mhMultiAIAsking()} — this can take a little while…`);
   try {
     const { providers, agreementNote, avg } = await estimateNutritionViaTripleAI(desc);
     renderTripleAICompare(container, desc, providers, agreementNote);
@@ -12491,6 +12507,137 @@ function saveApiKey() {
   showToast('API key saved ✓');
 }
 
+// ── My AIs for the food check (v3.10.1569) ───────────────────────────────────────────────────────────
+// The person adds any AIs they trust, with their own keys, and ticks which ones answer Verify across AIs.
+// Calls go straight from this device to each provider, so the shared account pays nothing for them.
+// Stored under mh_myais_keys: the word "key" in the name is what keeps the whole list out of backups,
+// exports and the carer/clinician share (the backup skip rule matches it), and it is never put in any AI context.
+const MYAI_KEY = 'mh_myais_keys';
+const MYAI_TYPES = {
+  claude: { label: 'Claude (Anthropic)', short: 'Claude', model: 'claude-sonnet-4-6', hint: 'Get your key at console.anthropic.com' },
+  openai: { label: 'ChatGPT (OpenAI)', short: 'ChatGPT', model: 'gpt-4o-mini', hint: 'Get your key at platform.openai.com' },
+  gemini: { label: 'Gemini (Google)', short: 'Gemini', model: 'gemini-2.5-flash', hint: 'Get your key at aistudio.google.com' },
+  custom: { label: 'Other (OpenAI-style address)', short: 'Other AI', model: '', hint: 'Any service that accepts an OpenAI-style chat request. Give its address (ending in /v1) and a model name; the key can be blank for a local one.' }
+};
+function mhMyAIs() { try { const a = JSON.parse(localStorage.getItem(MYAI_KEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && MYAI_TYPES[x.type]) : []; } catch (e) { return []; } }
+function mhMyAIsSave(a) { try { localStorage.setItem(MYAI_KEY, JSON.stringify(a)); return true; } catch (e) { return false; } }
+function mhMyAIsOn() { return mhMyAIs().filter(a => a.on !== false); }
+function mhMyAIName(a) { return (a.label || '').trim() || MYAI_TYPES[a.type].short; }
+function mhMultiAIAsking() {
+  const on = mhMyAIsOn();
+  const names = on.length ? on.map(mhMyAIName) : ['Claude', 'Gemini', 'ChatGPT'];
+  return 'Asking ' + (names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0]) + ' independently';
+}
+function mhMyAIClean(msg, a) { let m = String(msg || '').slice(0, 200); if (a && a.key) m = m.split(a.key).join('…'); return m; }
+async function mhMyAICall(a, prompt) {
+  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 45000);
+  try {
+    try { if (localStorage.getItem('mh_demo_active')) return { ok: true, text: 'KCAL: 420\nPROTEIN: 30\nFAT: 22\nCARBS: 25\nNOTE: Sample answer: live AI is switched off in demo mode.' }; } catch (e) {}
+    const model = ((a.model || '').trim() || MYAI_TYPES[a.type].model);
+    let url, headers = { 'Content-Type': 'application/json' }, body, pick;
+    if (a.type === 'claude') {
+      url = 'https://api.anthropic.com/v1/messages';
+      headers['x-api-key'] = a.key; headers['anthropic-version'] = '2023-06-01'; headers['anthropic-dangerous-direct-browser-access'] = 'true';
+      body = { model, max_tokens: 300, messages: [{ role: 'user', content: prompt }] };
+      pick = d => d && d.content && d.content[0] && d.content[0].text;
+    } else if (a.type === 'gemini') {
+      url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+      headers['x-goog-api-key'] = a.key;
+      body = { contents: [{ parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 300, temperature: 0 } };
+      pick = d => d && d.candidates && d.candidates[0] && d.candidates[0].content && (d.candidates[0].content.parts || []).map(x => x.text || '').join('');
+    } else {
+      const base = a.type === 'openai' ? 'https://api.openai.com/v1' : String(a.base || '').trim().replace(/\/+$/, '');
+      if (!/^https?:\/\//i.test(base)) return { ok: false, error: 'the address is missing or does not start with https://' };
+      if (/^http:\/\//i.test(base) && location.protocol === 'https:' && !/^http:\/\/(localhost|127\.0\.0\.1)/i.test(base)) return { ok: false, error: 'a plain http address cannot be used from this page; use an https address' };
+      url = base + '/chat/completions';
+      if (a.key) headers['Authorization'] = 'Bearer ' + a.key;
+      body = { model, max_tokens: 300, messages: [{ role: 'user', content: prompt }] };
+      pick = d => d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
+    }
+    if (a.type !== 'custom' && !a.key) return { ok: false, error: 'no key saved' };
+    if (a.type === 'custom' && !model) return { ok: false, error: 'no model name saved' };
+    const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body), signal: ctl.signal });
+    let data = null; try { data = await res.json(); } catch (e) {}
+    if (!res.ok || (data && data.error)) return { ok: false, error: mhMyAIClean((data && data.error && (data.error.message || data.error)) || ('the provider answered with an error (' + res.status + ')'), a) };
+    const text = pick(data);
+    return text ? { ok: true, text: String(text) } : { ok: false, error: 'the provider sent back no answer' };
+  } catch (e) {
+    return { ok: false, error: e && e.name === 'AbortError' ? 'timed out after 45 seconds' : 'could not connect (the address may be wrong, or this provider may not allow use straight from a browser)' };
+  } finally { clearTimeout(timer); }
+}
+// One door for every "Verify across AIs" check: the person's ticked AIs if they have any, otherwise the shared three.
+async function mhRunMultiAI(prompt) {
+  const own = mhMyAIsOn();
+  if (own.length) {
+    const results = await Promise.all(own.map(a => mhMyAICall(a, prompt)));
+    return { own: true, providers: own.map((a, i) => ({ key: a.id, name: mhMyAIName(a), result: results[i] })) };
+  }
+  const res = await fetch('https://maxhealth-ai.bogginsuk.workers.dev', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ multiCheck: true, prompt }) });
+  const data = await res.json();
+  return { own: false, providers: [
+    { key: 'claude', name: 'Claude', result: data.claude },
+    { key: 'gemini', name: 'Gemini', result: data.gemini },
+    { key: 'openai', name: 'ChatGPT', result: data.openai }
+  ] };
+}
+function mhMyAIsFormType() {
+  const t = document.getElementById('myAIType').value;
+  document.getElementById('myAIBase').style.display = t === 'custom' ? '' : 'none';
+  document.getElementById('myAIModel').placeholder = t === 'custom' ? 'Model name (required)' : 'Model (optional, default ' + MYAI_TYPES[t].model + ')';
+  document.getElementById('myAIKey').placeholder = t === 'custom' ? 'API key (blank if none needed)' : 'Paste your API key here';
+  document.getElementById('myAIHint').textContent = MYAI_TYPES[t].hint;
+}
+function mhMyAIsAdd() {
+  const type = document.getElementById('myAIType').value;
+  const key = document.getElementById('myAIKey').value.trim();
+  const base = document.getElementById('myAIBase').value.trim();
+  const model = document.getElementById('myAIModel').value.trim();
+  const label = document.getElementById('myAILabel').value.trim().slice(0, 30);
+  const hint = document.getElementById('myAIHint');
+  const bad = m => { hint.textContent = m; hint.style.color = 'var(--yellow)'; };
+  if (type !== 'custom' && !key) { bad('Paste a key first.'); return; }
+  if (type === 'custom' && !/^https?:\/\/\S+$/i.test(base)) { bad('Give the address, starting with https://'); return; }
+  if (type === 'custom' && !model) { bad('Give the model name this service expects.'); return; }
+  const list = mhMyAIs();
+  list.push({ id: 'ai' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), type, label, key, model, base: type === 'custom' ? base : '', on: true });
+  if (!mhMyAIsSave(list)) { bad('Could not save on this device.'); return; }
+  ['myAIKey', 'myAILabel', 'myAIModel', 'myAIBase'].forEach(id => { document.getElementById(id).value = ''; });
+  hint.textContent = ''; hint.style.color = '';
+  mhMyAIsRender(); showToast('AI added ✓');
+}
+function mhMyAIsToggle(id) { const l = mhMyAIs(); const a = l.find(x => x.id === id); if (!a) return; a.on = a.on === false; mhMyAIsSave(l); mhMyAIsRender(); }
+function mhMyAIsMove(id, d) { const l = mhMyAIs(); const i = l.findIndex(x => x.id === id), j = i + d; if (i < 0 || j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]]; mhMyAIsSave(l); mhMyAIsRender(); }
+function mhMyAIsRemove(id) {
+  const a = mhMyAIs().find(x => x.id === id); if (!a) return;
+  appConfirm('Remove ' + mhMyAIName(a).replace(/[<>&]/g, '') + ' from your AIs? Its key is deleted from this device.', () => { mhMyAIsSave(mhMyAIs().filter(x => x.id !== id)); mhMyAIsRender(); showToast('Removed'); }, null, true);
+}
+async function mhMyAIsTest(id) {
+  const a = mhMyAIs().find(x => x.id === id); if (!a) return;
+  const st = document.getElementById('myAIsStatus'); st.style.color = 'var(--text3)'; st.textContent = 'Testing ' + mhMyAIName(a) + '…';
+  const r = await mhMyAICall(a, 'Reply with only the word OK.');
+  st.style.color = r.ok ? 'var(--green)' : 'var(--yellow)';
+  st.textContent = r.ok ? '✓ ' + mhMyAIName(a) + ' answered.' : mhMyAIName(a) + ': ' + r.error;
+}
+function mhMyAIsRender() {
+  const box = document.getElementById('myAIsList'); if (!box) return;
+  const list = mhMyAIs(), st = document.getElementById('myAIsStatus');
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  box.innerHTML = list.map((a, i) => `<div class="settings-row" data-myai="${a.id}" style="gap:6px;flex-wrap:wrap;align-items:center;">
+      <label style="display:flex;align-items:center;gap:8px;flex:1;min-width:140px;font-size:13px;"><input type="checkbox" ${a.on === false ? '' : 'checked'} onchange="mhMyAIsToggle('${a.id}')"><span>${esc(mhMyAIName(a))}<span style="display:block;font-size:11px;color:var(--text3);">${esc(MYAI_TYPES[a.type].label)}${a.key ? ' · key …' + esc(a.key.slice(-4)) : ''}</span></span></label>
+      <button class="copy-btn" style="width:auto;padding:4px 8px;" ${i === 0 ? 'disabled' : ''} onclick="mhMyAIsMove('${a.id}',-1)" aria-label="Move up">↑</button>
+      <button class="copy-btn" style="width:auto;padding:4px 8px;" ${i === list.length - 1 ? 'disabled' : ''} onclick="mhMyAIsMove('${a.id}',1)" aria-label="Move down">↓</button>
+      <button class="copy-btn" style="width:auto;" onclick="mhMyAIsTest('${a.id}')">Test</button>
+      <button class="copy-btn" style="width:auto;" onclick="mhMyAIsRemove('${a.id}')">Remove</button>
+    </div>`).join('');
+  const on = list.filter(a => a.on !== false).length;
+  if (st) {
+    st.textContent = list.length ? (on ? on + ' of your AIs will check foods, instead of the shared three.' : 'None ticked, so the shared Claude, Gemini and ChatGPT check is used.') : 'None added: the shared Claude, Gemini and ChatGPT check is used.';
+    st.style.color = 'var(--text3)';
+  }
+  mhMyAIsFormType();
+  if (typeof initHelpSlots === 'function') initHelpSlots();
+}
+
 function saveProfile() {
   const name = document.getElementById('settingsName').value.trim();
   if (name) localStorage.setItem('mh_name', name);
@@ -13870,6 +14017,7 @@ function initSettings() {
   initCarbMethod();
   const { provider, apiKey } = getAIConfig();
   setProvider(provider);
+  try { mhMyAIsRender(); } catch (e) {}
   const name = localStorage.getItem('mh_name') || '';
   document.getElementById('settingsName').value = name;
   const heightEl = document.getElementById('settingsHeight');
@@ -20536,6 +20684,7 @@ const SITE_SEARCH_SETTINGS = [
   { label: 'Daily targets (water and fibre)', key: 'set-water', subtab: 'manage', keywords: 'water target hydration ml ounces daily goal fibre fiber grams 30g bowel' },
   { label: 'Supplements', key: 'set-supplements', subtab: 'manage', wrapId: 'supplementSettingsContent', keywords: 'vitamins pills medication reminders' },
   { label: 'AI Provider Settings', key: 'set-aiprovider', subtab: 'manage', keywords: 'anthropic openai claude gpt model api key allowance credit left remaining ran out spoken voice answers limit tip coffee ko-fi' },
+  { label: 'My AIs for the food check', key: 'set-aiprovider', subtab: 'manage', keywords: 'my own ais api key gemini claude chatgpt openai other custom address groq mistral openrouter local verify compare check food bring your own' },
   { label: 'Appearance / Theme', key: 'set-appearance', subtab: 'manage', keywords: 'dark light colour color mode display sun sunrise sunset auto night day automatic' },
   { label: 'Organisation Branding', key: 'set-orgbrand', subtab: 'manage', keywords: 'logo company org name pemfit white label brand header report pdf' },
   { label: 'Notifications', key: 'set-notifications', subtab: 'manage', keywords: 'reminders alerts push' },
@@ -25683,13 +25832,7 @@ function mhPortionNote(providers, desc) {
 async function estimateNutritionViaTripleAI(desc) {
   const prompt = mhMultiCheckPrompt(desc, null);
 
-  const endpoint = 'https://maxhealth-ai.bogginsuk.workers.dev';
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ multiCheck: true, prompt })
-  });
-  const data = await res.json();
+  const multi = await mhRunMultiAI(prompt);
 
   const parseNums = (text) => {
     if (!text) return null;
@@ -25707,11 +25850,7 @@ async function estimateNutritionViaTripleAI(desc) {
     return { expectedKcal: Math.round(expectedKcal), consistent: pctDiff <= 0.15 };
   };
 
-  const providers = [
-    { key: 'claude', name: 'Claude', result: data.claude },
-    { key: 'gemini', name: 'Gemini', result: data.gemini },
-    { key: 'openai', name: 'ChatGPT', result: data.openai }
-  ];
+  const providers = multi.providers;
   providers.forEach(p => {
     if (p.result?.ok) {
       p.parsed = parseNums(p.result.text);
@@ -25754,7 +25893,7 @@ function renderTripleAICompare(container, desc, providers, agreementNote) {
   const noteHtml = agreementNote
     ? `<div style="margin-top:6px;padding:6px 8px;border-radius:6px;font-size:11px;${agreementNote.agrees ? 'background:var(--accent-dim);color:var(--accent);' : 'background:rgba(245,197,66,0.08);color:var(--yellow);'}">${agreementNote.agrees ? '✓' : '⚠'} ${agreementNote.agrees ? 'Reasonably consistent' : 'Disagree by 25%+'} (${agreementNote.minK}-${agreementNote.maxK}kcal)</div>`
     : '';
-  container.innerHTML = `<div style="font-size:10px;color:var(--text3);margin-bottom:4px;">3 independent estimates for: ${desc}</div>${rows}${noteHtml}${mhPortionNote(providers, desc)}`;
+  container.innerHTML = `<div style="font-size:10px;color:var(--text3);margin-bottom:4px;">${providers.length} independent estimates for: ${desc}</div>${rows}${noteHtml}${mhPortionNote(providers, desc)}`;
   container.style.display = 'block';
 }
 
@@ -25783,19 +25922,13 @@ async function runMultiAICheck(targetIndex) {
   // Only amounts the person actually gave go to the checkers. Guessed ones are left out, so each AI judges the portion for itself.
   const sendAmounts = foods.every(f => mhAmountStatedByPerson(f, window._pendingMealText));
   const descForAI = sendAmounts ? desc : foods.map(f => mhAmountStatedByPerson(f, window._pendingMealText) ? `${f.name} (${f.amount})` : f.name).join(', ');
-  const thinking = addBubble(`🔍 Asking Claude, Gemini, and ChatGPT independently about: ${descForAI}…`, 'system', 'thinking');
+  const thinking = addBubble(`🔍 ${mhMultiAIAsking()} about: ${descForAI}…`, 'system', 'thinking');
 
   const prompt = mhMultiCheckPrompt(descForAI, window._pendingMealText, { amountsGiven: sendAmounts });
   const loggedG = mhStatedGrams(desc);
 
   try {
-    const endpoint = 'https://maxhealth-ai.bogginsuk.workers.dev';
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ multiCheck: true, prompt })
-    });
-    const data = await res.json();
+    const multi = await mhRunMultiAI(prompt);
     thinking.remove();
 
     const parseNums = (text) => {
@@ -25820,11 +25953,7 @@ async function runMultiAICheck(targetIndex) {
       return { expectedKcal: Math.round(expectedKcal), consistent: pctDiff <= 0.15 };
     };
 
-    const providers = [
-      { key: 'claude', name: 'Claude', result: data.claude },
-      { key: 'gemini', name: 'Gemini', result: data.gemini },
-      { key: 'openai', name: 'ChatGPT', result: data.openai }
-    ];
+    const providers = multi.providers;
 
     const checkId = 'multiai-' + Date.now();
 
@@ -34051,7 +34180,7 @@ async function runLogEditTripleAI(id) {
   const container = document.getElementById('log-edit-aicheck-' + id);
   if (!container) return;
   container.style.display = 'block';
-  container.innerHTML = mhWaitHTML('🔍 Asking Claude, Gemini and ChatGPT independently — this can take a little while…');
+  container.innerHTML = mhWaitHTML(`🔍 ${mhMultiAIAsking()} — this can take a little while…`);
   try {
     const { providers, agreementNote, avg } = await estimateNutritionViaTripleAI(desc);
     renderTripleAICompare(container, desc, providers, agreementNote);
@@ -37117,7 +37246,7 @@ async function runHistEditTripleAI(dayIdx, entryIdx) {
   const container = document.getElementById(`hedit-aicheck-${dayIdx}-${entryIdx}`);
   if (!container) return;
   container.style.display = 'block';
-  container.innerHTML = mhWaitHTML('🔍 Asking Claude, Gemini and ChatGPT independently — this can take a little while…');
+  container.innerHTML = mhWaitHTML(`🔍 ${mhMultiAIAsking()} — this can take a little while…`);
   try {
     const { providers, agreementNote, avg } = await estimateNutritionViaTripleAI(desc);
     renderTripleAICompare(container, desc, providers, agreementNote);
@@ -38916,7 +39045,7 @@ async function runRecipeAddTripleAI() {
   const container = document.getElementById('recipeAddAicheck');
   if (!container) return;
   container.style.display = 'block';
-  container.innerHTML = mhWaitHTML('🔍 Asking Claude, Gemini and ChatGPT independently — this can take a little while…');
+  container.innerHTML = mhWaitHTML(`🔍 ${mhMultiAIAsking()} — this can take a little while…`);
   try {
     const { providers, agreementNote, avg } = await estimateNutritionViaTripleAI(desc);
     renderTripleAICompare(container, desc, providers, agreementNote);

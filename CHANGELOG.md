@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1835 (16 Dec 2026)
+New: pick your own AIs for the food check [roadmap:my-own-ais]. Settings > AI Provider > My AIs for the food check lets you add Claude, ChatGPT or Gemini with your own key, or any other service that takes an OpenAI-style request (its address, a model name, a key if it needs one). Tick which ones answer Verify across AIs (Library edit, Log/History edit, Recipe add, the meal preview check); they are asked straight from your device, in parallel, and your provider bills you, not the shared account. Each has Test, move up/down and Remove (with confirm). With none ticked the shared Claude, Gemini and ChatGPT check works exactly as before. The comparison, agreement note and average now cope with any number of answers. Keys are stored under mh_myais_keys, left out of backups, transfers, reports and the share by the existing "key" skip rule (test p605 proves it). Not changed: Premium, the shared account's daily cap, the main Provider buttons.
+Rollback: branch backup/pre-v3.10.1835 (revert the release commit).
+
 ## v3.10.1834
 - **Carer link from a saved report:** the report ticks what the link shows to match it (never food names), says what a link cannot show, and offers Undo. Nothing is made or sent until you check the ticks and make the link. [roadmap:carer-link-from-report]
 
