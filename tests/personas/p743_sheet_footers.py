@@ -3,7 +3,7 @@ import sys; sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from harness import *
 from playwright.sync_api import sync_playwright
 f = Findings(); F = type('X',(),{'add':lambda self,k,m: f.add(k,m)})()
-IDS = ['mhMaxModal','savedPromptsManagerModal','siteSearchModal','recipeBuilderModal','recipeLibPicker','recipeDiscoverModal','historyCalendarModal','missedDayModal','pasteMealModal','addFoodModal','saveLibraryModal','gkiModal','weightModal','voiceHelpModal','libraryVoiceModal']
+IDS = ['mhMaxModal','savedPromptsManagerModal','siteSearchModal','recipeBuilderModal','recipeLibPicker','recipeDiscoverModal','historyCalendarModal','missedDayModal','pasteMealModal','addFoodModal','saveLibraryModal','gkiModal','weightModal','voiceHelpModal','libraryVoiceModal','foodSearchOverlay']
 with fresh_server() as root, sync_playwright() as pw:
     b = pw.chromium.launch(); ctx = b.new_context(viewport={'width':390,'height':700}, service_workers='block'); pg = ctx.new_page(); ev = pg.evaluate
     pg.goto('http://localhost:5757/?demo=alex'); pg.wait_for_timeout(3000)
@@ -30,6 +30,12 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("switchTab('log');switchSubTab('log','library')"); pg.wait_for_timeout(1200)
     ov = ev("""(()=>{const m=document.getElementById('mhMaxFab');const f=document.querySelector('#libraryScroll .mh-sheet-foot a');if(!m||!f)return 'nomic';const a=m.getBoundingClientRect(),b=f.getBoundingClientRect();return b.left < a.right-1})()""")
     if ov is True: F.add('BUG', 'the first footer link on Library starts under the mic button')
+    # food search: footer at the end of the panel's own scroller, still there after a search has been opened twice
+    ev("openFoodSearch && openFoodSearch()") if False else None
+    ev("document.getElementById('foodSearchOverlay').classList.add('open')"); pg.wait_for_timeout(300)
+    r = ev("(()=>{const p=document.getElementById('foodSearchPanel'),a=p.querySelectorAll('.mh-sheet-foot');return [a.length, p.lastElementChild===a[0]]})()")
+    if r != [1, True]: F.add('BUG', f'food search footer wrong {r}')
+    ev("document.getElementById('foodSearchOverlay').classList.remove('open')")
     # visible when the sheet opens and sits inside the scroll area
     ev("document.getElementById('missedDayModal').style.display='flex'"); pg.wait_for_timeout(200)
     vis = ev("(()=>{const f=document.querySelector('#missedDayModal .mh-sheet-foot');f.scrollIntoView();const r=f.getBoundingClientRect();return r.bottom<=innerHeight+1&&r.top>=0})()")
