@@ -26,5 +26,15 @@ with fresh_server() as root, sync_playwright() as pw:
     chk('could not find' in o.lower() and '(wibblex)' in o.lower(), 'no-match message should show the clean name: ' + o[:120])
     chk('Add Wibblex as a new food' in o, 'the add button should offer "Wibblex", not "Wibblex breakfast": ' + o[:200])
     chk(ev("document.getElementById('foodAmountView').classList.contains('open')") is False, 'opened an amount screen for a food that is not in the library')
+    # the meal word also sets the time it is logged at (never later than now), once, and only for that pick
+    def logit(phrase, grams=50):
+        say(phrase); ev(f"document.getElementById('foodAmountGrams').value={grams}; updateFoodAmountScaled(); logFoodFromDatabase()"); pg.wait_for_timeout(400)
+        return ev("state.todayLog[state.todayLog.length-1]")
+    nowt = ev("nowTime()"); want = lambda t: t if t < nowt else nowt
+    e = logit('log Heylo breakfast'); chk(e and e['time'] == want('08:30'), f"breakfast time: got {e and e['time']}, want {want('08:30')}")
+    e = logit('log Heylo for lunch'); chk(e and e['time'] == want('13:00'), f"lunch time: got {e and e['time']}, want {want('13:00')}")
+    e = logit('log Heylo'); chk(e and e['time'] == nowt or (e and e['time'][:2] == nowt[:2]), f"plain log should use the time now: got {e and e['time']}, now {nowt}")
+    say('log Heylo breakfast'); ev("closeFoodSearch()"); chk(ev("window._mhMaxSlot") is None, 'the meal word is dropped when the amount screen is closed')
+    e = logit('log Zzqy Breakfast Bar'); chk(e and e['time'][:2] == nowt[:2], f"a food named with the word keeps the time now: got {e and e['time']}")
     for e in errs: f.add('JS-exception', e)
 print('findings', len(f))

@@ -7179,7 +7179,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1835'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1836'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -18673,6 +18673,7 @@ function openFoodSearch() {
 }
 
 function closeFoodSearch() {
+  window._mhMaxSlot = null;
   if (_mhAddFoodPaused && _ordSearchTarget && _ordSearchTarget.cb) { setTimeout(() => { if (_mhAddFoodPaused) mhAddFoodResume(); }, 400); }   // cancelled: the Add Food form comes back as it was
   const overlay = document.getElementById('foodSearchOverlay');
   overlay.classList.remove('open');
@@ -19322,7 +19323,7 @@ function logFoodFromDatabase() {
     fibre: _selectedFoodItem.fibre || 0, polyols: _selectedFoodItem.polyols || 0,
     portion: '100g', source: _lastFoodSourceType, scannedAt: Date.now()
   });
-  logFoods([food], displayName);
+  { const _st = mhMaxSlotTime(); window._mhMaxSlot = null; if (_st) window._pendingMealTimeOverride = _st; try { logFoods([food], displayName); } finally { if (_st) window._pendingMealTimeOverride = null; } }
   if (food.polyols) showToast(`🍬 Logged with ${food.polyols}g polyols — subtracted automatically in Net Carbs mode`);
   closeFoodSearch();
   // Offer save to library if not already saved
@@ -61427,12 +61428,20 @@ function mhMaxAskAi(text) {
   const sc = MH_MAX_SCREENS.find(x => x.w.includes('reports')); if (sc) mhMaxGo(sc);
   setTimeout(() => { try { setAskStarter(text); const el = document.getElementById('rptAskInput'); if (el) el.scrollIntoView({ block: 'center' }); showToast(mhLangT('That one is for Ask AI. I have put your question there. Tap Ask AI to send it. The full Max (Premium) will answer it for you here and carry on the conversation.')); } catch (_) {} }, 500);
 }
+// "log Heylo breakfast": the meal word picks the time the food is logged at (breakfast 08:30, brunch 10:30, lunch 13:00, snack 16:00, dinner or supper 19:00),
+// never later than now, so a breakfast logged at noon is stamped earlier today. It lasts 10 minutes, applies to today only, and the time can be edited in the log as always.
+function mhMaxSlotTime() {
+  const m = window._mhMaxSlot; if (!m || Date.now() - m.t > 600000 || window._logTargetDate) return null;
+  const t = ({ breakfast: '08:30', brunch: '10:30', lunch: '13:00', snack: '16:00', dinner: '19:00', supper: '19:00' })[m.k]; if (!t) return null;
+  const n = nowTime(); return t < n ? t : n;
+}
 function mhMaxLogPick(name) {
   const f = loadLibrary().find(x => x && x.name === name); if (!f) return;
   const amt = window._mhMaxAmt || 0; window._mhMaxAmt = 0;
   mhMaxClose();
   try { switchTab('log', document.getElementById('maintab-log')); switchSubTab('log', 'log'); } catch (_) {}
   _openFoodAmountPanelForLibraryItem(f);
+  { const st = mhMaxSlotTime(); if (st) setTimeout(() => { try { showToast(mhLangT('It will be logged as') + ' ' + window._mhMaxSlot.k + ' (' + st + ')'); } catch (_) {} }, 300); }
   // a spoken amount only pre-fills the box; the person still taps to log it
   if (amt > 0) setTimeout(() => { try { const g = document.getElementById('foodAmountGrams'); if (g) { g.value = amt; updateFoodAmountScaled(); } } catch (_) {} }, 250);
 }
@@ -61803,17 +61812,19 @@ function mhMaxRoute(text) {
       const find0 = find, shopsL = (() => { try { return mhShopLoad().shops || []; } catch (_) { return []; } })();
       find = t => { let h = find0(t); if (h.length) return h; const A = mhStockDupeWords({ name: t }, shopsL); if (!A.length) return h;
         return lib.filter(x => { const B = mhStockDupeWords({ name: x.name }, shopsL); return A.every(w => B.includes(w)); }); };
-      let hits = find(q), qName = q;
+      let hits = find(q), qName = q, slotWord = null;
+      window._mhMaxSlot = null;
       // v3.10.1835 (Pete Spence, 16 Dec: "log Heylo breakfast" did not find a food he had renamed Heylo): a meal word said with the food ("Heylo breakfast", "toast for lunch").
       // Only tried when the full phrase found nothing, so a food really named "Breakfast Bar" still matches first, and done BEFORE the brand-in-front step below,
       // which would otherwise drop "heylo" and match any food with "breakfast" in its name. The new-food button then offers the clean name.
       if (!hits.length) {
         const noSlot = q.replace(/\b(?:(?:for|at|as|in) )?(?:my )?(?:breakfast|brunch|lunch|dinner|supper|snacks?)\b/g, ' ').replace(/\s+/g, ' ').trim();
-        if (noSlot && noSlot !== q) { q = qName = noSlot; hits = find(q); }
+        if (noSlot && noSlot !== q) { const sm = /\b(breakfast|brunch|lunch|dinner|supper|snacks?)\b/.exec(q); slotWord = sm ? sm[1].replace(/s$/, '') : null; q = qName = noSlot; hits = find(q); }
       }
       // a brand said in front ("Asda double cream"): drop leading words until the library has a match, at most two
       for (let w = q.split(' '), k = 0; !hits.length && k < 2 && w.length > 1; k++) { w.shift(); hits = find(w.join(' ')); }
       window._mhMaxAmt = amt || 0;
+      if (hits.length && slotWord) window._mhMaxSlot = { k: slotWord, t: Date.now() };   // v3.10.1836: "log Heylo breakfast" logs it as breakfast
       out.handled = true;
       if (!hits.length) { cap.push({ text: mhLangT('I could not find that in your library. Add it from Log, then say it again.') + ' (' + qName + ')', type: 'system' }); out.newFood = qName.charAt(0).toUpperCase() + qName.slice(1); }
       else if (hits.length === 1) { out.pick = hits[0].name; out.closeSheet = true; cap.push({ text: mhLangT('Opening the amount screen. Nothing is logged until you confirm.'), type: 'system' }); }
