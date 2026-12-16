@@ -7162,7 +7162,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1825'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1826'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -13583,6 +13583,13 @@ function buildProfileReportPDF(profile, treatment, headerLine, csvRows, anySkipp
     }
 
     let finalY = (doc.lastAutoTable && doc.lastAutoTable.finalY) || 54;
+    // v3.10.1826: the chart for each question that has one (grouped, or saved as a chart)
+    (qSecs || []).filter(x => x.series && x.series.length > 1).forEach(x => {
+      doc.setFontSize(10); const title = doc.splitTextToSize(x.sentence, pageWidth - 28), need = title.length * 5 + 72;
+      if (finalY + need > doc.internal.pageSize.getHeight() - 16) { doc.addPage(); finalY = 8; }
+      doc.setTextColor(17, 17, 17); doc.setFont('helvetica', 'bold'); doc.text(title, 14, finalY + 10); doc.setFont('helvetica', 'normal');
+      finalY = mhPdfBars(doc, x.series, finalY + 10 + title.length * 5 + 3, '', [ar, ag, ab]);
+    });
     if (anySkippedUnsupported) {
       doc.setFontSize(8);
       doc.setTextColor(136, 136, 136);
@@ -35620,9 +35627,10 @@ function mhProfileQuestions(profile) {
     const q = p.q, r = mhMaxQRun(q), unit = (QUERY_COLS[q.col] || {}).unit || '', fmt = v => String(Math.round(v * 10) / 10);
     const sentence = mhMaxQSentence(q);
     if (r.err || !r.pts || !r.pts.length || !r.groups.length) { out.push({ name: p.name, sentence, result: mhLangT('No days matched.'), rows: [] }); return; }
+    const series = r.groups.length > 1 ? r.groups.slice().sort((a, b) => a.t - b.t).map(g => ({ label: String(g.label), v: g.v })) : [];
     const result = q.agg === 'count' ? fmt(r.val) + ' ' + mhLangT('days') : q.agg === 'distinct' ? fmt(r.val) + ' ' + mhLangT('different values') : fmt(r.val) + (unit ? ' ' + unit : '');
     const list = r.groups.slice().sort((a, b) => q.sort === 'date' ? a.t - b.t : q.sort === 'low' ? a.v - b.v : b.v - a.v).slice(0, Math.min(q.top || 10, 12));
-    out.push({ name: p.name, sentence, result: result + ' (' + r.pts.length + ' ' + mhLangT('of') + ' ' + r.inRange + ' ' + mhLangT('days') + ')', rows: q.group && q.group !== 'day' || q.as !== 'number' ? list.map(g => [g.label, fmt(g.v) + (q.agg === 'count' || q.agg === 'distinct' || !unit ? '' : ' ' + unit)]) : [] });
+    out.push({ name: p.name, sentence, series: q.as === 'chart' || q.group && q.group !== 'day' ? series : [], result: result + ' (' + r.pts.length + ' ' + mhLangT('of') + ' ' + r.inRange + ' ' + mhLangT('days') + ')', rows: q.group && q.group !== 'day' || q.as !== 'number' ? list.map(g => [g.label, fmt(g.v) + (q.agg === 'count' || q.agg === 'distinct' || !unit ? '' : ' ' + unit)]) : [] });
   });
   return out;
 }
@@ -60888,6 +60896,14 @@ function mhMaxQGo(spec) {
   res.innerHTML = head + body + '<button type="button" class="copy-btn" id="mhMaxQPdfBtn" style="width:100%;margin-top:10px;" onclick="mhMaxQPdf()">📄 ' + T('Save as PDF') + '</button>';
 }
 // v3.10.1825 (Pete Spence 16 Dec: "now I need to create a PDF to keep or send"): the question, its figure, the chart and every value, from what is on screen. Shared through the phone's share sheet, or downloaded.
+// Bars from zero, first and last label, highest value named. Returns the y below it.
+function mhPdfBars(doc, pts, y, unit, rgb) {
+  const W = doc.internal.pageSize.getWidth(), ch = 55, mx = Math.max(...pts.map(p => p.v), 1), bw = (W - 28) / pts.length, fmt = v => (Math.round(v * 10) / 10).toLocaleString();
+  doc.setFillColor(...(rgb || [30, 64, 175]));
+  pts.forEach((p, i) => { const h = Math.max(0.6, p.v / mx * ch); doc.rect(14 + i * bw + bw * 0.08, y + ch - h, Math.max(0.3, bw * 0.84), h, 'F'); });
+  doc.setFontSize(8); doc.setTextColor(85, 85, 85); doc.text(String(pts[0].label), 14, y + ch + 4); doc.text(String(pts[pts.length - 1].label), W - 14, y + ch + 4, { align: 'right' }); doc.text(mhLangT('highest') + ' ' + fmt(mx) + (unit || ''), 14, y - 1.5);
+  return y + ch + 9;
+}
 function mhMaxQPdf() {
   const q = mhMaxQRead(), r = mhMaxQRun(q), T = mhLangT;
   if (r.err || !r.pts.length || !r.groups.length) { showToast(T('Run a question that has a result first.')); return; }
@@ -60901,13 +60917,8 @@ function mhMaxQPdf() {
   doc.setFontSize(20); doc.text(q.agg === 'count' ? fmt(r.val) + ' ' + T('days') : q.agg === 'distinct' ? fmt(r.val) + ' ' + T('different values') : fmt(r.val) + (unit ? ' ' + unit : ''), 14, y + 4);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(85, 85, 85);
   doc.text(r.pts.length + ' ' + T('of') + ' ' + r.inRange + ' ' + T('days') + '  ·  ' + new Date().toLocaleDateString('en-GB'), 14, y + 11); y += 18;
-  const g = r.groups, mx = Math.max(...g.map(p => p.v), 1), ch = 55, bw = (W - 28) / g.length;
-  if (g.length > 1) {
-    doc.setFillColor(30, 64, 175);
-    g.forEach((p, i) => { const h = Math.max(0.6, p.v / mx * ch); doc.rect(14 + i * bw + bw * 0.08, y + ch - h, Math.max(0.3, bw * 0.84), h, 'F'); });
-    doc.setFontSize(8); doc.text(String(g[0].label), 14, y + ch + 4); doc.text(String(g[g.length - 1].label), W - 14, y + ch + 4, { align: 'right' }); doc.text(T('highest') + ' ' + fmt(mx) + gUnit, 14, y - 1.5);
-    y += ch + 9;
-  }
+  const g = r.groups;
+  if (g.length > 1) y = mhPdfBars(doc, g, y, gUnit);
   const rows = q.as === 'report' ? g.slice().sort((a, b) => q.sort === 'date' ? a.t - b.t : q.sort === 'low' ? a.v - b.v : b.v - a.v).slice(0, q.top) : g;
   if (doc.autoTable) doc.autoTable({ startY: y, head: [[T({ week: 'each week', month: 'each month', weekday: 'each weekday' }[q.group] || 'each day'), T('Value')]], body: rows.map(p => [String(p.label), fmt(p.v) + gUnit]), theme: 'grid', headStyles: { fillColor: [30, 64, 175], textColor: [255, 255, 255] }, styles: { fontSize: 9, cellPadding: 2 }, margin: { bottom: 16 } });
   const n = doc.internal.getNumberOfPages();

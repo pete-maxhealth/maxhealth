@@ -25,6 +25,9 @@ with fresh_server() as root, sync_playwright() as pw:
     chk('Average protein' in text_of(dl2), '6: typed "save as PDF" did nothing')
     say('add to report'); pg.wait_for_timeout(500); chk(ev("loadReportProfiles().some(p=>(p.questions||[]).length)"), '7: typed "add to report" did not add it')
     ev("mhMaxQueryOpen()"); say('save this question'); pg.wait_for_timeout(300); chk(ev("loadSavedPrompts().some(p=>p.q&&p.q.group==='week')"), '8: typed save did not save')
+    # the saved report's PDF carries the chart for that question
+    made = ev("(()=>{const pr=loadReportProfiles().find(p=>(p.questions||[]).length);const secs=mhProfileQuestions(pr);const calls=[];const real=window.mhPdfBars;window.mhPdfBars=(...a)=>{calls.push(a[1].length);return real(...a)};const blob=buildProfileReportPDF(pr,null,'Test',[['Metric']],false,[],secs);window.mhPdfBars=real;return {n:secs.length,pts:(secs[0].series||[]).length,calls,size:blob?blob.size:0}})()")
+    chk(made['pts'] > 5 and made['calls'] == [made['pts']] and made['size'] > 2000, f'8b: report PDF has no chart {made}')
     say('show in statistics'); pg.wait_for_timeout(700); chk(ev("getComputedStyle(document.getElementById('mhMaxModal')).display") == 'none', '9: typed statistics did nothing')
     chk(not errs, f'10: page errors {errs[:2]}'); b.close()
 print('findings', len(f)); [print(x) for x in f] if f else None; sys.exit(1 if f else 0)
