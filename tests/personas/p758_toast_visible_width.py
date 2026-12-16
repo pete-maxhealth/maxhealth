@@ -14,5 +14,9 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("Object.defineProperty(window,'visualViewport',{configurable:true,value:{width:300,offsetLeft:0,offsetTop:0,height:700,scale:1,addEventListener(){},removeEventListener(){}}})")
     ev(f"showToast({LONG!r}+' ',null,null,9000)"); pg.wait_for_timeout(600)
     l, r = ev(R); chk(l >= 0 and r <= 300, f'2: visible width 300, toast runs to ({l},{r})')
+    # the visual viewport LIES (reports 640 wide on a 400 screen, as Pete's phone seemed to): the measured fit still keeps the toast on the screen
+    ev("Object.defineProperty(window,'visualViewport',{configurable:true,value:{width:640,offsetLeft:0,offsetTop:0,height:700,scale:1,addEventListener(){},removeEventListener(){}}})")
+    ev(f"showToast({LONG!r}+'  ',null,null,9000)"); pg.wait_for_timeout(700)
+    l, r = ev(R); chk(l >= 0 and r <= 400, f'2b: viewport reports 640 on a 400 screen, toast runs to ({l},{r})')
     chk(not errs, f'3: page errors {errs}'); b.close()
 print('findings', len(f)); [print(x) for x in f] if f else None; sys.exit(1 if f else 0)
