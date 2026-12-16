@@ -7162,7 +7162,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1822'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1823'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -60767,20 +60767,28 @@ const MH_MAXQ_GROUP = [['day', 'each day'], ['week', 'each week'], ['month', 'ea
 const MH_MAXQ_OPS = [['gt', 'above'], ['lt', 'below'], ['eq', 'equal to']];
 const MH_MAXQ_WOPS = MH_MAXQ_OPS.concat([['between', 'between'], ['has', 'has data'], ['missing', 'has no data']]);   // WHERE has the old Reports builder's six tests; HAVING keeps above / below
 function mhMaxQCols() { return Object.keys(QUERY_COLS).filter(k => QUERY_COLS[k].src === 'nutrition' || QUERY_COLS[k].src === 'wearable'); }
-function mhMaxQDefault() { return { agg: 'average', col: 'protein', days: 30, wcol: '', wop: 'lt', wval: '', wval2: '', tag: '', has: '', sort: 'high', top: 10, as: 'number', group: 'day', hop: 'gt', hval: '' }; }
+function mhMaxQDefault() { return { agg: 'average', col: 'protein', days: 30, wcol: '', wop: 'lt', wval: '', wval2: '', join: '', wcol2: '', wop2: 'gt', wval3: '', wval4: '', tag: '', has: '', sort: 'high', top: 10, as: 'number', group: 'day', hop: 'gt', hval: '' }; }
 function mhMaxQRun(q) {
   const meta = QUERY_COLS[q.col]; if (!meta) return { err: mhLangT('Pick something to show.') };
   const today = todayStr(), now = new Date(); now.setHours(0, 0, 0, 0);
   let rows = (state.history || []).filter(e => e.date !== today).map(e => ({ e, d: parseDateStr(e.date) })).filter(x => x.d);
   if (q.days) rows = rows.filter(x => (now - x.d) / 864e5 <= q.days);
-  const inRange = rows.length; const wv = parseFloat(q.wval);
+  const inRange = rows.length;
+  // v3.10.1823 (Pete Spence 16 Dec, "much richer outputs"): a second condition, joined with AND or OR. A day with no figure fails that condition (except "has no data").
+  const test = (col, op, a1, a2) => {
+    const n1 = parseFloat(a1), n2 = parseFloat(a2), needNum = !['has', 'missing'].includes(op);
+    if (needNum && isNaN(n1) || op === 'between' && isNaN(n2)) return null;
+    const cmp = { gt: (a, b) => a > b, lt: (a, b) => a < b, eq: (a, b) => Math.abs(a - b) < 0.01 }[op];
+    return x => { const v = getColValue(x.e, col);
+      if (op === 'has') return v !== null; if (op === 'missing') return v === null;
+      if (v === null) return false; return op === 'between' ? (v >= Math.min(n1, n2) && v <= Math.max(n1, n2)) : cmp(v, n1); };
+  };
   if (q.wcol) {
-    const wv2 = parseFloat(q.wval2), needNum = !['has', 'missing'].includes(q.wop);
-    if (needNum && isNaN(wv) || q.wop === 'between' && isNaN(wv2)) return { err: mhLangT('Type a number for the "where" part, or set it to none.') };
-    const f = { gt: (a, b) => a > b, lt: (a, b) => a < b, eq: (a, b) => Math.abs(a - b) < 0.01 }[q.wop];
-    rows = rows.filter(x => { const v = getColValue(x.e, q.wcol);
-      if (q.wop === 'has') return v !== null; if (q.wop === 'missing') return v === null;
-      if (v === null) return false; return q.wop === 'between' ? (v >= Math.min(wv, wv2) && v <= Math.max(wv, wv2)) : f(v, wv); });
+    const bad = { err: mhLangT('Type a number for the "where" part, or set it to none.') };
+    const t1 = test(q.wcol, q.wop, q.wval, q.wval2); if (!t1) return bad;
+    let pass = t1;
+    if (mhMaxQTwo(q)) { const t2 = test(q.wcol2, q.wop2, q.wval3, q.wval4); if (!t2) return bad; pass = q.join === 'or' ? x => t1(x) || t2(x) : x => t1(x) && t2(x); }
+    rows = rows.filter(pass);
   }
   // CONTAINING a tag: the same test as Reports > Query builder (the day's tag list, legacy tags ignored)
   const tg = (q.tag || '').trim().toLowerCase();
@@ -60807,11 +60815,12 @@ function mhMaxQRun(q) {
   if (q.hval !== '' && q.hval !== undefined && !isNaN(hv)) groups = groups.filter(g => q.hop === 'lt' ? g.v < hv : g.v > hv);
   return { pts, groups, val, inRange, meta };
 }
+function mhMaxQTwo(q) { return !!(q.wcol && (q.join === 'and' || q.join === 'or') && q.wcol2 && QUERY_COLS[q.wcol2]); }
 function mhMaxQSentence(q) {
   const T = mhLangT, meta0 = QUERY_COLS[q.col] || { label: q.col }, meta = { label: T(meta0.label) }; const agg = (MH_MAXQ_AGG.find(a => a[0] === q.agg) || [0, q.agg])[1];
   const days = (MH_MAXQ_DAYS.find(d => d[0] === q.days) || [0, ''])[1];
-  const wo = (MH_MAXQ_WOPS.find(o => o[0] === q.wop) || [0, ''])[1];
-  const w = (q.wcol ? ' ' + T('where') + ' ' + T((QUERY_COLS[q.wcol] || {}).label || q.wcol).toLowerCase() + ' ' + T(wo) + (['has', 'missing'].includes(q.wop) ? '' : ' ' + q.wval + (q.wop === 'between' ? ' – ' + q.wval2 : '')) : '') + ((q.tag || '').trim() ? ', ' + T('tagged') + ' ' + q.tag.trim() : '') + ((q.has || '').trim() ? ', ' + T('notes containing') + ' "' + q.has.trim() + '"' : '');
+  const part = (col, op, a1, a2) => T((QUERY_COLS[col] || {}).label || col).toLowerCase() + ' ' + T((MH_MAXQ_WOPS.find(o => o[0] === op) || [0, ''])[1]) + (['has', 'missing'].includes(op) ? '' : ' ' + a1 + (op === 'between' ? ' – ' + a2 : ''));
+  const w = (q.wcol ? ' ' + T('where') + ' ' + part(q.wcol, q.wop, q.wval, q.wval2) : '') + (mhMaxQTwo(q) ? ' ' + T(q.join) + ' ' + part(q.wcol2, q.wop2, q.wval3, q.wval4) : '') + ((q.tag || '').trim() ? ', ' + T('tagged') + ' ' + q.tag.trim() : '') + ((q.has || '').trim() ? ', ' + T('notes containing') + ' "' + q.has.trim() + '"' : '');
   const gp = q.group && q.group !== 'day' ? ', ' + T('by') + ' ' + T((MH_MAXQ_GROUP.find(g => g[0] === q.group) || [0, ''])[1]).replace(/^\S+\s/, '') : '';
   const hv = q.hval !== '' && q.hval !== undefined ? ', ' + T('keeping groups') + ' ' + T((MH_MAXQ_OPS.find(o => o[0] === q.hop) || [0, ''])[1]) + ' ' + q.hval : '';
   return (q.agg === 'count' ? T('Number of days with') + ' ' + meta.label.toLowerCase() : q.agg === 'distinct' ? T('Number of different values of') + ' ' + meta.label.toLowerCase() : T(agg).charAt(0).toUpperCase() + T(agg).slice(1) + ' ' + meta.label.toLowerCase()) + ', ' + T(days) + w + gp + hv;
@@ -60825,10 +60834,12 @@ function mhMaxQOpen(q) {
   const row = (k, inner) => '<div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:8px;"><span style="width:50px;flex:none;padding-top:11px;font:700 10px Space Mono,monospace;color:var(--text3);">' + k + '</span><div style="flex:1;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:6px;">' + inner + '</div></div>';
   o.innerHTML = '<div id="mhMaxQ" style="border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:12px;">'
     + '<div style="margin-bottom:8px;"><span class="mh-chip" role="button" tabindex="0" data-qback onclick="mhMaxQBack()" onkeydown="if(event.key===\'Enter\')mhMaxQBack()">← ' + T('Back') + '</span></div>'
-    + '<div style="display:flex;align-items:center;margin-bottom:10px;"><span style="font-weight:700;font-size:14px;color:var(--text);">🧮 ' + T('Build a question') + '</span><span class="mh-q" onclick="showToast(mhLangT(\'Pick what to show and for which days. Add one condition if you like, for example carbs below 30. Choose a number, a chart or a list of days. Save it to your prompts to run it again with one tap. It uses your own logged days on this phone; nothing is sent anywhere.\'),null,null,8000)">?</span></div>'
+    + '<div style="display:flex;align-items:center;margin-bottom:10px;"><span style="font-weight:700;font-size:14px;color:var(--text);">🧮 ' + T('Build a question') + '</span><span class="mh-q" onclick="showToast(mhLangT(\'Pick what to show and for which days. Add a condition if you like, for example carbs below 30, and a second one with AND or OR. Choose a number, a chart or a list of days. Save it to your prompts to run it again with one tap. It uses your own logged days on this phone; nothing is sent anywhere.\'),null,null,8000)">?</span></div>'
     + row(T('SHOW'), '<select id="mhQAgg" ' + sel.replace('flex:1 1 84px', 'flex:1 1 160px') + '>' + mhMaxQOpt(MH_MAXQ_AGG, x.agg) + '</select><select id="mhQCol" ' + sel + '>' + mhMaxQOpt(cols, x.col) + '</select>')
     + row(T('FOR'), '<select id="mhQDays" ' + sel + '>' + mhMaxQOpt(MH_MAXQ_DAYS, x.days) + '</select>')
-    + row(T('WHERE'), '<select id="mhQWcol" ' + sel.replace('flex:1 1 84px', 'flex:1 1 160px') + '><option value="">' + T('no condition') + '</option>' + mhMaxQOpt(cols, x.wcol) + '</select><select id="mhQWop" ' + sel + ' onchange="mhMaxQOpChange()">' + mhMaxQOpt(MH_MAXQ_WOPS, x.wop) + '</select><input id="mhQWval" type="number" inputmode="decimal" value="' + String(x.wval).replace(/"/g, '') + '" aria-label="' + T('Value') + '" class="modal-input" style="flex:1 1 70px;width:auto;min-width:0;padding:7px 8px;font-size:13px;"><input id="mhQWval2" type="number" inputmode="decimal" value="' + String(x.wval2).replace(/"/g, '') + '" aria-label="' + T('and') + '" placeholder="' + T('and') + '" class="modal-input" style="flex:1 1 70px;width:auto;min-width:0;padding:7px 8px;font-size:13px;">')
+    + row(T('WHERE'), '<select id="mhQWcol" ' + sel.replace('flex:1 1 84px', 'flex:1 1 160px') + ' onchange="mhMaxQOpChange()"><option value="">' + T('no condition') + '</option>' + mhMaxQOpt(cols, x.wcol) + '</select><select id="mhQWop" ' + sel + ' onchange="mhMaxQOpChange()">' + mhMaxQOpt(MH_MAXQ_WOPS, x.wop) + '</select><input id="mhQWval" type="number" inputmode="decimal" value="' + String(x.wval).replace(/"/g, '') + '" aria-label="' + T('Value') + '" class="modal-input" style="flex:1 1 70px;width:auto;min-width:0;padding:7px 8px;font-size:13px;"><input id="mhQWval2" type="number" inputmode="decimal" value="' + String(x.wval2).replace(/"/g, '') + '" aria-label="' + T('and') + '" placeholder="' + T('and') + '" class="modal-input" style="flex:1 1 70px;width:auto;min-width:0;padding:7px 8px;font-size:13px;">')
+    + '<div id="mhQJoinRow">' + row(T('AND / OR'), '<select id="mhQJoin" ' + sel + ' onchange="mhMaxQOpChange()">' + mhMaxQOpt([['', 'one condition only'], ['and', 'and also'], ['or', 'or else']], x.join) + '</select>') + '</div>'
+    + '<div id="mhQW2Row">' + row('', '<select id="mhQWcol2" ' + sel.replace('flex:1 1 84px', 'flex:1 1 160px') + '>' + mhMaxQOpt(cols, x.wcol2 || cols[0][0]) + '</select><select id="mhQWop2" ' + sel + ' onchange="mhMaxQOpChange()">' + mhMaxQOpt(MH_MAXQ_WOPS, x.wop2) + '</select><input id="mhQWval3" type="number" inputmode="decimal" value="' + String(x.wval3).replace(/"/g, '') + '" aria-label="' + T('Value') + '" class="modal-input" style="flex:1 1 70px;width:auto;min-width:0;padding:7px 8px;font-size:13px;"><input id="mhQWval4" type="number" inputmode="decimal" value="' + String(x.wval4).replace(/"/g, '') + '" aria-label="' + T('and') + '" placeholder="' + T('and') + '" class="modal-input" style="flex:1 1 70px;width:auto;min-width:0;padding:7px 8px;font-size:13px;">') + '</div>'
     + row(T('TAGGED'), '<input id="mhQTag" list="rptTagSuggestions" value="' + String(x.tag).replace(/"/g, '') + '" placeholder="' + T('any tag (optional)') + '" aria-label="' + T('TAGGED') + '" class="modal-input" style="flex:1 1 140px;width:auto;min-width:0;padding:7px 8px;font-size:13px;">')
     + row(T('NOTES'), '<input id="mhQHas" value="' + String(x.has || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '" placeholder="' + T('any text (optional)') + '" aria-label="' + T('notes containing') + '" class="modal-input" style="flex:1 1 140px;width:auto;min-width:0;padding:7px 8px;font-size:13px;">')
     + row(T('GROUP'), '<select id="mhQGroup" ' + sel + '>' + mhMaxQOpt(MH_MAXQ_GROUP, x.group) + '</select>')
@@ -60838,13 +60849,17 @@ function mhMaxQOpen(q) {
     + '<div style="display:flex;gap:8px;margin-top:10px;"><button type="button" class="run-btn" style="flex:1;padding:11px;" onclick="mhMaxQGo()">' + T('Run') + '</button><button type="button" class="copy-btn" style="flex:1;width:auto;" onclick="mhMaxQSave()">💾 ' + T('Save to prompts') + '</button></div><div style="margin-top:8px;"><button type="button" class="copy-btn" style="width:100%;" onclick="mhMaxQToStats()">📊 ' + T('Show in Statistics') + '</button></div><div style="margin-top:8px;"><button type="button" class="copy-btn" style="width:100%;" onclick="mhMaxQToReport()">📄 ' + T('Add to a saved report') + '</button></div>'
     + '<div id="mhMaxQRes" aria-live="polite" style="margin-top:12px;"></div><div style="margin-top:10px;"><span class="mh-chip" role="button" tabindex="0" data-qback onclick="mhMaxQBack()" onkeydown="if(event.key===\'Enter\')mhMaxQBack()">← ' + T('Back') + '</span></div></div>';
 }
-function mhMaxQOpChange() { const op = (document.getElementById('mhQWop') || {}).value, a = document.getElementById('mhQWval'), b = document.getElementById('mhQWval2'); if (a) a.style.display = ['has', 'missing'].includes(op) ? 'none' : ''; if (b) b.style.display = op === 'between' ? '' : 'none'; }
+function mhMaxQOpChange() {
+  const v = id => (document.getElementById(id) || {}).value || '', show = (id, on) => { const e = document.getElementById(id); if (e) e.style.display = on ? '' : 'none'; };
+  [['mhQWop', 'mhQWval', 'mhQWval2'], ['mhQWop2', 'mhQWval3', 'mhQWval4']].forEach(([o, a, b]) => { show(a, !['has', 'missing'].includes(v(o))); show(b, v(o) === 'between'); });
+  show('mhQJoinRow', !!v('mhQWcol')); show('mhQW2Row', !!v('mhQWcol') && !!v('mhQJoin'));
+}
 function mhMaxQueryOpen() { mhMaxQOpen(); mhMaxQOpChange(); }  // opens the builder in the Max sheet
 // v3.10.1820 (Pete Spence 16 Dec: "how do I back out?"): Back keeps what you had picked and returns to the Max cards
 function mhMaxQBack() { mhMaxQRead(); const o = document.getElementById('mhMaxOut'); if (o) { o.innerHTML = ''; try { o.parentElement.scrollTop = 0; } catch (_) {} } window._mhMaxOpenCard = -1; mhMaxRenderSayings(); try { document.getElementById('mhMaxSayings').scrollIntoView({ block: 'nearest' }); } catch (_) {} }
 function mhMaxQRead() {
   const g = id => (document.getElementById(id) || {}).value, x = window._mhMaxQ || mhMaxQDefault();
-  const q = { agg: g('mhQAgg') || x.agg, col: g('mhQCol') || x.col, days: parseInt(g('mhQDays')), wcol: g('mhQWcol') || '', wop: g('mhQWop') || 'lt', wval: g('mhQWval') || '', wval2: g('mhQWval2') || '', tag: g('mhQTag') || '', has: g('mhQHas') || '', sort: g('mhQSort') || 'high', top: parseInt(g('mhQTop')) || 10, as: g('mhQAs') || 'number', group: g('mhQGroup') || 'day', hop: g('mhQHop') || 'gt', hval: g('mhQHval') || '' };
+  const q = { agg: g('mhQAgg') || x.agg, col: g('mhQCol') || x.col, days: parseInt(g('mhQDays')), wcol: g('mhQWcol') || '', wop: g('mhQWop') || 'lt', wval: g('mhQWval') || '', wval2: g('mhQWval2') || '', join: g('mhQJoin') || '', wcol2: g('mhQWcol2') || '', wop2: g('mhQWop2') || 'gt', wval3: g('mhQWval3') || '', wval4: g('mhQWval4') || '', tag: g('mhQTag') || '', has: g('mhQHas') || '', sort: g('mhQSort') || 'high', top: parseInt(g('mhQTop')) || 10, as: g('mhQAs') || 'number', group: g('mhQGroup') || 'day', hop: g('mhQHop') || 'gt', hval: g('mhQHval') || '' };
   if (isNaN(q.days)) q.days = 30; window._mhMaxQ = q; return q;
 }
 function mhMaxQGo(spec) {
@@ -60875,6 +60890,7 @@ function mhMaxQToStats() {
   if (!measure) return no('Statistics cannot chart this measure yet.');
   if (grouped && (q.agg === 'count' || q.agg === 'distinct')) return no('Statistics cannot count days or values by group yet.');
   if (q.hval !== '' && !isNaN(parseFloat(q.hval))) return no('Statistics cannot apply HAVING yet. Clear that box first.');
+  if (mhMaxQTwo(q)) return no('Statistics can use one condition only, not two yet.');
   if (q.tag && q.wcol) return no('Statistics can use the tag or the WHERE condition, not both yet.');
   if (q.wcol && !['has', 'missing'].includes(q.wop) && (isNaN(parseFloat(q.wval)) || q.wop === 'between' && isNaN(parseFloat(q.wval2)))) return no('Type a number for the "where" part, or set it to none.');
   const day = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -63224,7 +63240,7 @@ const MH_ST_QOPS = { gt: 'above', lt: 'below', eq: 'equal to', between: 'between
 const MH_ST_QMAP = { kcal: 'kcal', protein: 'protein', carbs: 'carbs', fat: 'fat', steps: 'steps', sleep_duration: 'sleep', sleep_deep: 'deep', sleep_rem: 'rem', sleep_light: 'light', sleep_wake: 'wake', sleep_efficiency: 'sleepeff', sleep_hr_avg: 'sleephr', hrv: 'hrv', weight: 'weight' };
 // Max questions that have a WHERE test, as the old query shape Statistics understands (metric / op / val1 / val2 / range).
 function mhRangeQueries() {
-  try { return loadSavedPrompts().filter(p => p.q && p.q.wcol && QUERY_COLS[p.q.wcol] && ['gt', 'lt', 'eq', 'between', 'has', 'missing'].includes(p.q.wop)).map(p => ({ name: p.name, metric: p.q.wcol, op: p.q.wop, val1: p.q.wval, val2: p.q.wval2, range: p.q.days, _id: p.id })); } catch (_) { return []; }
+  try { return loadSavedPrompts().filter(p => p.q && p.q.wcol && !mhMaxQTwo(p.q) && QUERY_COLS[p.q.wcol] && ['gt', 'lt', 'eq', 'between', 'has', 'missing'].includes(p.q.wop)).map(p => ({ name: p.name, metric: p.q.wcol, op: p.q.wop, val1: p.q.wval, val2: p.q.wval2, range: p.q.days, _id: p.id })); } catch (_) { return []; }
 }
 function mhStatQueryList() { return mhRangeQueries(); }
 function mhStatFilterFromQuery(q) { return { name: q.name || 'Unnamed query', metric: q.metric, op: q.op || 'gt', val1: q.val1 == null ? '' : String(q.val1), val2: q.val2 == null ? '' : String(q.val2) }; }
