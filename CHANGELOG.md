@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1844 (16 Dec 2026)
+- **Max sheet: the scroll arrows no longer sit over the "Ask anything" chips.** The chip row keeps clear of the up/down arrows on the right edge (Pete's phone screenshot).
+
 ## v3.10.1843 (16 Dec 2026)
 - **Food search sheet has the standard footer.** A short help line, a guide link and the "Log a meal from your library" clip, at the end of the search sheet, like the other sheets.
 
