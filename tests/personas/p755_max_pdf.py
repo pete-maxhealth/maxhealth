@@ -29,5 +29,9 @@ with fresh_server() as root, sync_playwright() as pw:
     made = ev("(()=>{const pr=loadReportProfiles().find(p=>(p.questions||[]).length);const secs=mhProfileQuestions(pr);const calls=[];const real=window.mhPdfBars;window.mhPdfBars=(...a)=>{calls.push(a[1].length);return real(...a)};const blob=buildProfileReportPDF(pr,null,'Test',[['Metric']],false,[],secs);window.mhPdfBars=real;return {n:secs.length,pts:(secs[0].series||[]).length,calls,size:blob?blob.size:0}})()")
     chk(made['pts'] > 5 and made['calls'] == [made['pts']] and made['size'] > 2000, f'8b: report PDF has no chart {made}')
     say('show in statistics'); pg.wait_for_timeout(700); chk(ev("getComputedStyle(document.getElementById('mhMaxModal')).display") == 'none', '9: typed statistics did nothing')
+    for i in range(4):
+        ev("mhMaxOpen(); mhMaxQueryOpen()"); ev("document.querySelectorAll('#mhQExamples .mh-chip')[%d].click()" % i); pg.wait_for_timeout(400)
+        chk(ev("!!document.getElementById('mhMaxQPdfBtn') && !!document.getElementById('mhQSayHint')"), f'11: example {i} gave no result')
+    chk(ev("(()=>{window._mhMaxQ=null;mhMaxQueryOpen();document.querySelectorAll('#mhQExamples .mh-chip')[2].click();return document.getElementById('mhQJoin').value==='and'&&document.getElementById('mhQWval3').value==='8000'})()"), '12: two-condition example did not fill the form')
     chk(not errs, f'10: page errors {errs[:2]}'); b.close()
 print('findings', len(f)); [print(x) for x in f] if f else None; sys.exit(1 if f else 0)

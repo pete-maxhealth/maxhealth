@@ -7162,7 +7162,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1826'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1827'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -60838,6 +60838,17 @@ function mhMaxQSentence(q) {
   return (q.agg === 'count' ? T('Number of days with') + ' ' + meta.label.toLowerCase() : q.agg === 'distinct' ? T('Number of different values of') + ' ' + meta.label.toLowerCase() : T(agg).charAt(0).toUpperCase() + T(agg).slice(1) + ' ' + meta.label.toLowerCase()) + ', ' + T(days) + w + gp + hv;
 }
 function mhMaxQOpt(list, cur) { return list.map(o => '<option value="' + o[0] + '"' + (String(o[0]) === String(cur) ? ' selected' : '') + '>' + mhLangT(o[1]) + '</option>').join(''); }
+// v3.10.1827 (Pete Spence 16 Dec: "have you added the above examples as help text, advice or pills?"): tap one to fill the form and see an answer, then change it.
+const MH_MAXQ_EXAMPLES = [
+  ['Protein week by week', { col: 'protein', days: 90, group: 'week', as: 'chart' }],
+  ['Days below your usual carbs', { agg: 'count', col: 'carbs', days: 90, wcol: 'carbs', wop: 'lt', wval: '50' }],
+  ['Lower carb and active days', { agg: 'count', col: 'carbs', days: 90, wcol: 'carbs', wop: 'lt', wval: '50', join: 'and', wcol2: 'steps', wop2: 'gt', wval3: '8000' }],
+  ['Which weekdays differ', { col: 'kcal', days: 90, group: 'weekday', as: 'chart' }],
+];
+function mhMaxQExample(i) { const e = MH_MAXQ_EXAMPLES[i]; if (!e) return; window._mhMaxQ = null; const q = Object.assign(mhMaxQDefault(), e[1]);
+  // the carb examples use the person's own 90-day average (to the nearest 5), so they mean something on any diet; 50 only when no carbs are logged
+  if (q.wcol === 'carbs') { const a = mhMaxQRun(Object.assign(mhMaxQDefault(), { col: 'carbs', days: q.days })).val; if (a > 0) q.wval = String(Math.round(a / 5) * 5); }
+  mhMaxQGo(q); }
 function mhMaxQOpen(q) {
   window._mhMaxQ = Object.assign(mhMaxQDefault(), q || window._mhMaxQ || {}); const x = window._mhMaxQ;
   const T = mhLangT, o = document.getElementById('mhMaxOut'); if (!o) return;
@@ -60847,6 +60858,7 @@ function mhMaxQOpen(q) {
   o.innerHTML = '<div id="mhMaxQ" style="border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:12px;">'
     + '<div style="margin-bottom:8px;"><span class="mh-chip" role="button" tabindex="0" data-qback onclick="mhMaxQBack()" onkeydown="if(event.key===\'Enter\')mhMaxQBack()">← ' + T('Back') + '</span></div>'
     + '<div style="display:flex;align-items:center;margin-bottom:10px;"><span style="font-weight:700;font-size:14px;color:var(--text);">🧮 ' + T('Build a question') + '</span><span class="mh-q" onclick="showToast(mhLangT(\'Pick what to show and for which days. Add a condition if you like, for example carbs below 30, and a second one with AND or OR. Choose a number, a chart or a list of days. Save it to your prompts to run it again with one tap. It uses your own logged days on this phone; nothing is sent anywhere.\'),null,null,8000)">?</span></div>'
+    + '<div style="font-size:11px;color:var(--text3);margin-bottom:6px;">' + T('Try an example, then change it. The numbers are only examples.') + '</div><div id="mhQExamples" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">' + MH_MAXQ_EXAMPLES.map((e, i) => '<span class="mh-chip" role="button" tabindex="0" onclick="mhMaxQExample(' + i + ')" onkeydown="if(event.key===\'Enter\')mhMaxQExample(' + i + ')">' + T(e[0]) + '</span>').join('') + '</div>'
     + row(T('SHOW'), '<select id="mhQAgg" ' + sel.replace('flex:1 1 84px', 'flex:1 1 160px') + '>' + mhMaxQOpt(MH_MAXQ_AGG, x.agg) + '</select><select id="mhQCol" ' + sel + '>' + mhMaxQOpt(cols, x.col) + '</select>')
     + row(T('FOR'), '<select id="mhQDays" ' + sel + '>' + mhMaxQOpt(MH_MAXQ_DAYS, x.days) + '</select>')
     + row(T('WHERE'), '<select id="mhQWcol" ' + sel.replace('flex:1 1 84px', 'flex:1 1 160px') + ' onchange="mhMaxQOpChange()"><option value="">' + T('no condition') + '</option>' + mhMaxQOpt(cols, x.wcol) + '</select><select id="mhQWop" ' + sel + ' onchange="mhMaxQOpChange()">' + mhMaxQOpt(MH_MAXQ_WOPS, x.wop) + '</select><input id="mhQWval" type="number" inputmode="decimal" value="' + String(x.wval).replace(/"/g, '') + '" aria-label="' + T('Value') + '" class="modal-input" style="flex:1 1 70px;width:auto;min-width:0;padding:7px 8px;font-size:13px;"><input id="mhQWval2" type="number" inputmode="decimal" value="' + String(x.wval2).replace(/"/g, '') + '" aria-label="' + T('and') + '" placeholder="' + T('and') + '" class="modal-input" style="flex:1 1 70px;width:auto;min-width:0;padding:7px 8px;font-size:13px;">')
@@ -60893,7 +60905,7 @@ function mhMaxQGo(spec) {
     const list = r.groups.slice().sort((a, b) => q.sort === 'date' ? a.t - b.t : q.sort === 'low' ? a.v - b.v : b.v - a.v).slice(0, q.top);
     body += '<table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;color:var(--text);">' + list.map(p => '<tr style="border-top:1px solid var(--border);"><td style="padding:6px 4px;">' + p.label + '</td><td style="padding:6px 4px;text-align:right;">' + fmt(p.v) + (unit && !(q.group && q.group !== 'day' && (q.agg === 'count' || q.agg === 'distinct')) ? ' ' + unit : '') + '</td></tr>').join('') + '</table>';
   }
-  res.innerHTML = head + body + '<button type="button" class="copy-btn" id="mhMaxQPdfBtn" style="width:100%;margin-top:10px;" onclick="mhMaxQPdf()">📄 ' + T('Save as PDF') + '</button>';
+  res.innerHTML = head + body + '<button type="button" class="copy-btn" id="mhMaxQPdfBtn" style="width:100%;margin-top:10px;" onclick="mhMaxQPdf()">📄 ' + T('Save as PDF') + '</button><div id="mhQSayHint" style="font-size:11px;color:var(--text3);margin-top:8px;line-height:1.5;">' + T('Or type or say: save as PDF, add to report, show in statistics, save this question.') + '</div>';
 }
 // v3.10.1825 (Pete Spence 16 Dec: "now I need to create a PDF to keep or send"): the question, its figure, the chart and every value, from what is on screen. Shared through the phone's share sheet, or downloaded.
 // Bars from zero, first and last label, highest value named. Returns the y below it.
@@ -60985,7 +60997,7 @@ function mhMaxRenderSayings() {
   const open = typeof window._mhMaxOpenCard === 'number' ? window._mhMaxOpenCard : -1;
   el.innerHTML = '<div class="mh-max-grid">' + mhMaxVerbs().map((vb, k) => '<div class="mh-max-card' + (k === open ? ' on' : '') + (vb.wide ? ' wide' : '') + '" role="button" tabindex="0" aria-expanded="' + (k === open) + '" onclick="if(!event.target.closest(\'.mh-max-chip\'))mhMaxCardTap(' + k + ')" onkeydown="if(event.key===\'Enter\')mhMaxCardTap(' + k + ')">'
     + '<div class="v">' + vb.ico + ' ' + vb.v + ' <i>' + vb.s + '</i></div><div class="e">' + esc(vb.e) + '</div>'
-    + (k === open && vb.slots ? '<div class="mh-max-slots">' + vb.slots.map(sl => '<span class="mh-max-chip" role="button" tabindex="0" data-say="' + esc(sl[1]) + '" onclick="mhMaxSay(this.getAttribute(\'data-say\'))">' + esc(sl[0]) + '</span>').join('') + '</div>' : '') + (k === open && vb.saved ? '<div class="mh-max-slots">' + vb.saved.map(p => '<span class="mh-max-chip" role="button" tabindex="0" data-qid="' + Number(p.id) + '" onclick="mhMaxRunSaved(' + Number(p.id) + ')">' + esc(p.name) + '</span>').join('') + '</div>' : '') + '</div>').join('') + '</div>';
+    + (k === open && vb.slots ? '<div class="mh-max-slots">' + vb.slots.map(sl => '<span class="mh-max-chip" role="button" tabindex="0" data-say="' + esc(sl[1]) + '" onclick="mhMaxSay(this.getAttribute(\'data-say\'))">' + esc(sl[0]) + '</span>').join('') + '</div>' : '') + (k === open && vb.saved ? '<div class="e">' + esc(mhLangT('Or type or say "run" and part of its name.')) + '</div><div class="mh-max-slots">' + vb.saved.map(p => '<span class="mh-max-chip" role="button" tabindex="0" data-qid="' + Number(p.id) + '" onclick="mhMaxRunSaved(' + Number(p.id) + ')">' + esc(p.name) + '</span>').join('') + '</div>' : '') + '</div>').join('') + '</div>';
 
   const pr = mhMaxIsPremium();
   el.innerHTML += '<div style="display:flex;align-items:center;gap:6px;margin:16px 0 6px;"><span style="font-size:10px;color:var(--text3);font-family:Space Mono,monospace;">' + mhLangT('ASK ANYTHING').toUpperCase() + '</span><span style="font-size:10px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:1px 6px;">' + mhLangT('Premium') + (pr ? '' : ' · ' + mhLangT('coming soon')) + '</span>'
