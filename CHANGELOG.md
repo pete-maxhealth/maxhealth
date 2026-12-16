@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1837 (16 Dec 2026)
+- **Max "Did you mean" for foods that sound close.** Said "log Halo breakfast" and the phone had heard Halo for Heylo: when the library has no match, Max now also lists foods with a word that is close (same first letter, at most two letters different, 4+ letters) so you can tap Heylo and get its amount screen. The "Add as a new food" button stays. Nothing is logged until you confirm. Test p759 (fails without the suggestion); p606, p671, p674, p680, p684, p704 and p715 pass. One new string in 8 languages (machine-written).
+
 ## v3.10.1836 (16 Dec 2026)
 Max: the meal word in "log Heylo breakfast" now sets the time as well as finding the food (Pete Spence, 16 Dec: "It has to. I often search for breakfast"). Breakfast logs at 08:30, brunch 10:30, lunch 13:00, snack 16:00, dinner or supper 19:00, never later than the time now, and a toast says so when the amount screen opens. It lasts 10 minutes, applies to today only, is dropped if the amount screen is closed, and a food really named with the word (Breakfast Bar) is not treated as a slot. The time can be edited in the log as always. Test p606.
 Rollback: branch backup/pre-v3.10.1836 (revert the release commit).
