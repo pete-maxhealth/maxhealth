@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1833
+- **Fix:** a long hint or message (for example the Max "?" popup) could be slightly wider than the visible screen on a phone and clip at both edges. The toast is now sized and centred on the visible part of the screen. Test p758 (fails without the fix). Not reproducible with the workspace's emulated screen, so the cause on the phone is inferred (layout wider than the visible screen): please confirm on the phone.
+
 ## v3.10.1832
 - **Fix:** the Statistics Explain box (v3.10.1830) borrowed the full-screen sheet style, so on a phone it was a tall box with the text squeezed into a thin column. Now the text runs full width with the Explain button beneath it. Test p756 now checks the box's height, text width and button position (fails on the old layout).
 
