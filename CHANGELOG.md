@@ -2,6 +2,12 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1825
+- **Save as PDF under a Build a question result:** the question, the figure, the chart and every value, to keep or send.
+- **Act on the result by typing or saying it:** "save as PDF", "add to report", "show in statistics", "save this question".
+- **Fix:** the SORT box cut off "highest first" on a phone.
+- Test p755.
+
 ## v3.10.1824
 - **Max sheet: "My saved questions" card.** Once you have saved one, it is listed there and a tap runs it.
 - **Run a saved question by typing or saying it** (its name, or "run" and some of its words). Running one from anywhere now lands on the answer.
