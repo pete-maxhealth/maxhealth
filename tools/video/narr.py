@@ -8,7 +8,7 @@ file falls back to Piper (Alba / Alan), so a clip always builds.
 
     synth(clip, role, text, path)   role 'alba' = narrator, 'alan' = persona (the old Piper names are kept)
 """
-import hashlib, os, shutil, wave
+import subprocess, hashlib, os, shutil, wave
 
 CACHE = os.environ.get('MH_NARR_CACHE', '/home/claude/voice/gemini')
 NARRATORS = ['Kore', 'Sulafat', 'Vindemiatrix']
@@ -21,13 +21,13 @@ STYLE = {
 
 
 # Clips where the person talking to the app is a woman (Doris, "Logging by voice"): she gets the clip's female voice and the narrator is the man (Pete, 26 Nov 2026).
-SWAP = {'swap_ingredient', 'photo_words', 'voice_logging', 'workouts', 'sleep', 'statistics', 'nutrient_cover', 'plan_my_week', 'flagship', 'on_your_pc', 'guided_start', 'day_alex', 'day_john', 'ketosis_carbs', 'coach_summary', 'insights_tour', 'fill_gaps', 'overview'}   # 26 Nov 2026 (Pete): the male voice narrates these; any woman speaking to the app gets the clip's female voice
+SWAP = {'gpx_import', 'digest', 'settings_tour', 'tags', 'premium_teaser', 'your_data', 'qr_or_code', 'simple_doris', 'full_doris', 'swap_ingredient', 'photo_words', 'voice_logging', 'workouts', 'sleep', 'statistics', 'nutrient_cover', 'plan_my_week', 'flagship', 'on_your_pc', 'guided_start', 'day_alex', 'day_john', 'ketosis_carbs', 'coach_summary', 'insights_tour', 'fill_gaps', 'overview', 'build_statistic', 'ingredient_routes', 'keto_tiramisu', 'shopping_trip'}   # 26 Nov 2026 (Pete): the male voice narrates these; any woman speaking to the app gets the clip's female voice
 
 
 # 30 Nov 2026 (Pete picked Charon and Iapetus): six voices, about the same number of clips each (50 clips: Achird 8, Charon 8, Iapetus 8, Kore 8, Sulafat 9, Vindemiatrix 9).
 # Achird keeps the eight clips already approved and in the full tour. Sixteen clips move to the two new male voices; seven of those were
 # female-narrated, so they join SWAP (the clip's own female voice then speaks to the app and the man narrates).
-MALE_NARRATOR = {'coach_summary': 'Charon', 'day_alex': 'Iapetus', 'day_john': 'Charon', 'fill_gaps': 'Iapetus', 'insights_tour': 'Charon', 'ketosis_carbs': 'Iapetus',
+MALE_NARRATOR = {'gpx_import': 'Charon', 'digest': 'Iapetus', 'settings_tour': 'Iapetus', 'tags': 'Charon', 'premium_teaser': 'Charon', 'your_data': 'Iapetus', 'qr_or_code': 'Charon', 'simple_doris': 'Iapetus', 'full_doris': 'Charon', 'shopping_trip': 'Charon', 'build_statistic': 'Iapetus', 'ingredient_routes': 'Charon', 'keto_tiramisu': 'Iapetus', 'coach_summary': 'Charon', 'day_alex': 'Iapetus', 'day_john': 'Charon', 'fill_gaps': 'Iapetus', 'insights_tour': 'Charon', 'ketosis_carbs': 'Iapetus',
                  'on_your_pc': 'Charon', 'photo_words': 'Iapetus', 'swap_ingredient': 'Charon', 'code_transfer': 'Iapetus', 'compare_periods': 'Charon',
                  'shopping_list': 'Iapetus', 'stock_move': 'Charon', 'use_up': 'Iapetus', 'move': 'Charon', 'steps_plan': 'Iapetus'}
 SWAP |= {'code_transfer', 'compare_periods', 'shopping_list', 'stock_move', 'use_up', 'move', 'steps_plan'}
@@ -114,7 +114,11 @@ def synth(clip, role, text, path):
     """Write the WAV for this line to `path`; return which engine made it ('gemini' or 'piper')."""
     if role == 'device':     # the app's own spoken reply: the plain, flat device voice, made here (no Gemini), as users hear it on their phone
         with wave.open(path, 'wb') as w:
-            _piper_voice('alan').synthesize_wav(text, w)
+            _piper_voice('alba').synthesize_wav(text, w)   # 2 Dec 2026 (Pete): the computerised read-aloud is Alba, not Alan
+        # 2 Dec 2026 (Pete): the read-aloud must not sound like the narrator or the persona: keep Alba's own pitch (a raised pitch sounded like a child) and give it a small-phone-speaker band and a slight metallic ring
+        tmp = path + '.dev.wav'
+        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', path, '-af', 'highpass=f=250,lowpass=f=3400,aecho=0.8:0.85:9:0.35,acompressor=threshold=0.05:ratio=8', tmp], check=True)
+        os.replace(tmp, path)
         return 'piper-device'
     c = cached(clip, role, text)
     if c:

@@ -5,7 +5,7 @@
 - [x] v3.10.1819: Build a question has 'different values' and 'notes containing' (p751). Pete: try on the phone; native read of the new words.
 - [x] 1820 Back button and narrow-phone layout; 1821 Show in Statistics for grouped questions; 1822 Max cards read as examples.
 - [x] Video notes and clip scripts copied from feature/video-coverage (31 files, new ones only). NOT merged: files both branches hold, including the newer 2x recorder in clip_lib.py; compare those before re-filming. The copied scripts have not been run.
-- [ ] Next for Max: carer link from a report profile; Statistics 'Explain' advice box; footers on remaining small sheets (4 done 16 Dec v3.10.1828; lab panel and voice help left, lab panel redraws its body so needs its own slot); compare the recorder files before re-filming.
+- [ ] Next for Max: carer link from a report profile; Statistics 'Explain' advice box; footers on remaining small sheets (4 done 16 Dec v3.10.1828; lab panel and voice help left, lab panel redraws its body so needs its own slot). Recorder files compared and merged 16 Dec (2x sharp recording and persona voices back, path fix kept; test-recorded with silent audio only).
 - [x] 16 Dec (v3.10.1819-1827): Build a question: different values, notes containing, Back, Show in Statistics, AND/OR, saved questions (run by name or voice), Save as PDF, report charts, example pills and hints. Pete to check on the phone.
 ## 15 Dec 2026
 - [x] 15 Dec 05:45 v3.10.1786 released (live voice: Max speaks the first piece while the answer streams; cloud voice only). p727 fails on 1785, passes; p702, p703, p713, p718, p725, p726, p64, p131, p685 pass.
