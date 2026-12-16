@@ -16,7 +16,7 @@ with fresh_server() as root, sync_playwright() as pw:
     page.goto('http://localhost:5757/?demo=alex'); page.wait_for_timeout(2500); ev = page.evaluate
     ev("document.getElementById('onboardingOverlay')?.remove()")
     for k, title in TILES.items():
-        t = ev("(()=>{const c=document.getElementById('dashSection-%s'); const h=c&&c.querySelector('.water-title'); return h?h.textContent.replace(/\\s+/g,' ').trim():null})()" % k)
+        t = ev("(()=>{const c=document.getElementById('dashSection-%s'); const h=c&&c.querySelector('.water-title'); if(!h) return null; const x=h.cloneNode(true); x.querySelector('.mh-nut-btn')?.remove(); return x.textContent.replace(/\\s+/g,' ').trim()})()" % k)
         check(f'{k}: title row "{title}" with ?', bool(t) and title in t and t.endswith('?'), t)
         same = ev("(()=>{const c=document.getElementById('dashSection-%s'); const q=c.querySelector('.water-title .mh-q'); const w=document.querySelector('#dashSection-water .water-title .mh-q'); return !!q && q.className===w.className && q.getAttribute('title')===w.getAttribute('title')})()" % k)
         check(f'{k}: "?" is the same control as Water\'s', same)

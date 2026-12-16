@@ -29,7 +29,7 @@ with fresh_server() as root, sync_playwright() as pw:
         for k in ADV:
             if not hid(k): f.add('BUG', f'{k} leaked into the {g} chip')
     # Troubleshooting Tools belong to Advanced: shown under All and Advanced, hidden under other chips, always last
-    trouble = lambda: page.evaluate("() => { const h = document.getElementById('advToolsHeader'), w = document.getElementById('advanced-tools-wrap'); return {hdr: getComputedStyle(h).display !== 'none', last: h.parentNode.lastElementChild === w && w.previousElementSibling === h}; }")
+    trouble = lambda: page.evaluate("() => { const h = document.getElementById('advToolsHeader'), w = document.getElementById('advanced-tools-wrap'); const rest = [...h.parentNode.children].filter(e => !e.classList.contains('mh-sheet-foot')); return {hdr: getComputedStyle(h).display !== 'none', last: rest[rest.length - 1] === w && w.previousElementSibling === h}; }")
     for g, want in [('all', True), ('adv', True), ('me', False), ('ai', False), ('tracking', False), ('about', False)]:
         page.evaluate("(g) => mhTopicSet('manage', g)", g); r = trouble()
         if r['hdr'] != want: f.add('BUG', f'Troubleshooting header visible={r["hdr"]} under {g}, expected {want}')

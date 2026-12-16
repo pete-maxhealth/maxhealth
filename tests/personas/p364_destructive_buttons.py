@@ -10,7 +10,7 @@ PERSONA = sys.argv[1] if len(sys.argv) > 1 else 'doris'
 DESTRUCTIVE = re.compile(r'delete|remove all|(?<!p)reset|erase|wipe|clear all|sign out|log ?out|restore|replace|factory|forget|uninstall|revoke|\u21ba default|^default$|\U0001F5D1|^\W*import\b|import from|redo setup|resetOnboarding', re.I)
 PROTECTED = re.compile(r'^(maxhealth_v1|mh_condition|mh_goal|mh_age|mh_sex|mh_height|mh_name|mh_target|mh_weight|mh_lib|mh_recipe|mh_planned|mh_stock|mh_combined|mh_supp|mh_fast|mh_ceil)', re.I)
 LAYOUT_ONLY = re.compile(r'default|reset layout|reset dates|reset contextual', re.I)
-VOLATILE = re.compile(r'mig_|reorder|pills|topic|filter|collapse|nudge|visit|last_|_ts$|session|_ui|scroll|seen|tab|mh_dc_|mh_stk_|installed|focus|hint|opened', re.I)
+VOLATILE = re.compile(r'mig_|^mh_q_|reorder|pills|topic|filter|collapse|nudge|visit|last_|_ts$|session|_ui|scroll|seen|tab|mh_dc_|mh_stk_|installed|focus|hint|opened', re.I)
 f = Findings(); report = []
 SCAN = """() => { const vis = e => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 4 && r.height > 4 && s.visibility !== 'hidden' && s.display !== 'none' && !e.closest('[style*="display: none"],[style*="display:none"],[hidden]'); };
   const out = []; document.querySelectorAll('button, [onclick], summary, [role=button], .tab-btn').forEach((e, i) => { if (!vis(e)) return; out.push({ i, t: (e.innerText || e.getAttribute('aria-label') || e.title || '').trim().replace(/\\s+/g, ' ').slice(0, 50), oc: (e.getAttribute('onclick') || '').slice(0, 80) }); }); return out; }"""
