@@ -369,3 +369,4 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - Saved reports: juZqVf9D2io (older duplicate p1LpSM5oyJ8 deleted)
 - Check-in reminder: 9A9MdxmOy5w
 - Duplicate "c ..." drafts deleted (Pete's OK). Tour v16: check processing in Studio, description text in tools/video/tour_v16_chapters.txt
+- [x] 2026-12-16 (23:00) Checked the "Build a question" leftovers: "containing" for notes and "distinct" are already built and tested (v3.10.1819, p751); "Add to a saved report" works for a question with no condition (creates "My report", no duplicates on a second tap). Contrast tests p729 (base themes) pass with 0 findings. p278 stays a container-only font-metrics failure (BACKLOG).
