@@ -7179,7 +7179,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1846'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1847'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -43390,12 +43390,33 @@ function mhWarnifyEl(e) {
       try { recs.forEach(r => { let t = r.target; if (t.nodeType === 3) t = t.parentElement; if (t && t.nodeType === 1 && r.type !== 'attributes') mhWarnifyEl(t); (r.addedNodes || []).forEach(n => { if (n.nodeType === 1) { mhWarnifyEl(n); if (n.children && n.children.length < 40) n.querySelectorAll('*').forEach(c => { if (!c.children.length) mhWarnifyEl(c); }); } }); }); } catch (_) {}
       if (!q) q = requestAnimationFrame(go); }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style'] }); go(); } catch (_) {} };
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start); })();
+let _longNoticeTimer = null;
+function mhLongNotice(msg, duration) {
+  let o = document.getElementById('mhLongNotice');
+  if (!o) {
+    o = document.createElement('div'); o.id = 'mhLongNotice'; o.setAttribute('role', 'status');
+    o.style.cssText = 'position:fixed;left:0;right:0;bottom:0;top:0;z-index:9500;display:none;align-items:flex-end;justify-content:center;padding:12px 12px calc(150px + env(safe-area-inset-bottom,0px));box-sizing:border-box;pointer-events:none;';
+    o.innerHTML = '<div id="mhLongNoticeBox" style="pointer-events:auto;box-sizing:border-box;width:100%;max-width:520px;background:var(--surface3);border:1px solid var(--border);color:var(--text);border-radius:16px;padding:12px 40px 12px 14px;font-size:14px;line-height:1.45;position:relative;overflow-wrap:anywhere;max-height:60vh;overflow-y:auto;box-shadow:0 6px 24px rgba(0,0,0,.35);"><span id="mhLongNoticeText"></span><span class="mh-x" role="button" tabindex="0" aria-label="Close" onclick="mhLongNoticeClose()" style="position:absolute;top:8px;right:8px;cursor:pointer;">✕</span></div>';
+    document.body.appendChild(o);
+    o.querySelector('#mhLongNoticeBox').addEventListener('click', e => { if (!e.target.closest('a,button')) mhLongNoticeClose(); });
+  }
+  const bad = mhToastIsBad(msg), box = o.querySelector('#mhLongNoticeBox');
+  box.style.borderColor = bad ? 'var(--red)' : 'var(--border)';
+  o.querySelector('#mhLongNoticeText').innerHTML = msg;
+  o.style.display = 'flex';
+  const len = String(msg).replace(/<[^>]*>/g, '').length;
+  if (_longNoticeTimer) clearTimeout(_longNoticeTimer);
+  _longNoticeTimer = setTimeout(mhLongNoticeClose, Math.min(14000, Math.max(duration || 0, 4000 + len * 45)));
+}
+function mhLongNoticeClose() { const o = document.getElementById('mhLongNotice'); if (o) o.style.display = 'none'; if (_longNoticeTimer) { clearTimeout(_longNoticeTimer); _longNoticeTimer = null; } }
 function showToast(msg, actionLabel, actionFn, duration = 2000) {
   const t = document.getElementById('toast');
   if (!t) { console.warn('Toast:', msg); return; }
   // An Undo that is still on offer is not replaced by a plain passing message (for example the "Library saved to disk" that arrives a moment after a delete); warnings and failures still get through (v3.10.1368).
   if (!(actionLabel && actionFn) && Date.now() < _toastUndoUntil && t.querySelector('.toast-undo') && !/⚠|fail|error|couldn|could not|can.t|cannot|wrong/i.test(String(msg)) && !mhToastIsBad(msg)) return;
   if (actionLabel && actionFn) _toastUndoUntil = Date.now() + Math.max(duration, 2000);
+  // v3.10.1847 (Pete Spence, 16 Dec): a long hint ran off the right of his phone as a toast, and three attempts to size it did not help. A long message with no Undo/action now shows in the same full-width box layout the app's dialogs use (it cannot be wider than the screen), stays long enough to read, and a tap closes it
+  if (!(actionLabel && actionFn) && String(msg).replace(/<[^>]*>/g, '').length > 100) { mhLongNotice(msg, duration); return; }
   if (_toastTimer) clearTimeout(_toastTimer);
   const bad = !(actionLabel && actionFn) && mhToastIsBad(msg);
   const good = !bad && !(actionLabel && actionFn) && mhToastIsGood(msg);
