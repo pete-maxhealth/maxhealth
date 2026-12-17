@@ -392,3 +392,5 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - [x] 17 Dec (Pete): succession absence period revised from 90 days to staged: 60-day heads-up, 6-month offer to the next in line, renewal trigger (due within 30 days and holder unseen 60+ days), holder-selectable period.
 
 - [x] 17 Dec v3.10.1856: SYNC GROUNDWORK step 1 shipped (invisible): recipes and stock note edited-times and remember deletions in side keys mh_sync_meta / mh_sync_tomb (items unchanged). p766, mutation-checked. Caught a name clash (existing mhSyncHash) via the test. Next: step 2 stable ids on shopping items, library, definitions; then pantry pairing. Not covered: shopping list, library, log, real phone.
+
+- [x] 17 Dec v3.10.1857: ESTIMATED DAYS option A (Pete): Settings > Estimated days switch (default ON), applied in getTrendsData (charts/averages); History keeps them marked Estimate; streaks never count them. p767 mutation-checked. STILL TO DO for A: label 'estimate' in reports, clinician share, weekly summary, AI context; marker on chart points; ketosis badge check.

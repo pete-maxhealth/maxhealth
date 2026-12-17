@@ -5894,6 +5894,16 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
       </label>
     </div>
     </div>
+    <div class="section-title" id="title-set-estdays" style="cursor:pointer;" onclick="toggleSection('set-estdays','set-estdays-wrap','set-estdays-icon')">Estimated days <span id="set-estdays-icon" style="font-size:12px;color:var(--text3);">▾ hide</span></div>
+    <div id="set-estdays-wrap">
+    <div class="settings-card" id="settingEstDaysCard" style="padding:14px 16px;">
+      <div style="font-size:12px;color:var(--text3);margin-bottom:12px;">Days MaxedHealth worked out for you (Missed day), not logged by you.<span class="help-slot" data-id="estdayshelp" data-text="On: estimated days appear in Trends and Compare Metrics, and are marked Estimate in History, so a forgotten day does not leave a gap. Off: they are left out of charts and averages but stay in History. Either way they never count towards your streaks."></span></div>
+      <label style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text2);cursor:pointer;">
+        <input type="checkbox" id="settingEstInAvgs" onchange="mhEstSet(this.checked)" style="width:16px;height:16px;accent-color:var(--green);">
+        Count estimated days in charts and averages
+      </label>
+    </div>
+    </div>
     <div class="section-title" id="title-set-logchips" style="cursor:pointer;" onclick="toggleSection('set-logchips','set-logchips-wrap','set-logchips-icon')">Log chips <span id="set-logchips-icon" style="font-size:12px;color:var(--text3);">▾ hide</span></div>
     <div id="set-logchips-wrap">
     <div class="settings-card" id="settingLogChipsCard" style="padding:14px 16px;">
@@ -7179,7 +7189,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1856'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1857'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -8119,6 +8129,12 @@ function loadLibrary() {
   return SEED_LIBRARY.slice();
 }
 
+// Estimated days (v3.10.1857, Pete: option A). Days worked out by Missed day carry estimated:true. Default ON: they show in charts and averages (and are marked Estimate in History).
+// Switch OFF: their food totals are left out of charts and averages (their other data, such as steps or weight, stays); History still lists them. Streaks never count them.
+function mhEstInAvgs() { try { return localStorage.getItem('mh_est_in_avgs') !== '0'; } catch (_) { return true; } }
+function mhEstSet(on) { try { localStorage.setItem('mh_est_in_avgs', on ? '1' : '0'); } catch (_) {} try { mhEstSyncSettings(); } catch (_) {} try { if (typeof renderTrends === 'function') renderTrends(); } catch (_) {} try { if (typeof renderMMChart === 'function' && _mmChart) renderMMChart(); } catch (_) {} }
+function mhEstSyncSettings() { const c = document.getElementById('settingEstInAvgs'); if (c) c.checked = mhEstInAvgs(); }
+function mhEstRows(rows) { if (mhEstInAvgs()) return rows; return rows.map(d => (d && d.estimated) ? { ...d, totals: calcTotals([]), _estimatedLeftOut: true } : d); }
 // ─── Sync groundwork (v3.10.1856, invisible) ───────────────────────────────
 // Keep-in-step and the family pantry need two things nothing had: when an item was last edited, and a memory of what was deleted (otherwise a merge
 // brings deleted things back or overwrites edits). Both live in SIDE keys, so the items themselves are not changed (same exports, backups, AI context):
@@ -14103,6 +14119,7 @@ function initSettings() {
   try { mhGuideSettingsLoad(); } catch (_) {}
   try { mhLogChipsApply(); } catch (_) {}
   try { mhBadgesSyncSettings(); } catch (_) {}
+  try { mhEstSyncSettings(); } catch (_) {}
   try { mhEnsurePillsToolbars(); } catch (_) {}
   const stepsBaselineInput = document.getElementById('settingStepsBaseline');
   if (stepsBaselineInput) stepsBaselineInput.value = getStepsBaseline();
@@ -20785,6 +20802,7 @@ const SITE_SEARCH_SETTINGS = [
   { label: 'Weather and my exercise (Move)', key: 'dash-weather', subtab: 'move', tab: 'today', wrapId: 'mhWxCard', keywords: 'weather rain wind heat cold exercise walking running cycling swimming gym indoor outdoor best time daylight advice' },
   { label: 'Badges (Today)', key: 'dash-badges', subtab: 'dash', tab: 'today', wrapId: 'dashSection-badges', keywords: 'badges streak streaks achievement achievements milestone milestones earned level motivation fun logging days in a row' },
   { label: 'Badges: switch on or off', key: 'set-badges', subtab: 'manage', keywords: 'badges streak achievements on off switch motivation' },
+  { label: 'Estimated days: count in charts and averages', key: 'set-estdays', subtab: 'manage', keywords: 'estimated estimate estimates missed day worked out guess charts averages trends include exclude leave out switch' },
   { label: 'Nutrients (Today)', key: 'dash-fibre', subtab: 'dash', tab: 'today', wrapId: 'dashSection-fibre', keywords: 'nutrients fibre fiber salt sodium sugar sugars saturated fat sat fat potassium magnesium iron vitamin d omega micronutrients minerals daily guide' },
   { label: 'Calories & macros (Today)', key: 'dash-macros', subtab: 'dash', tab: 'today', wrapId: 'dashSection-macros', keywords: 'calories macros protein carbs fat targets progress left room food in exercise out' },
   { label: 'Drinks (Today)', key: 'dash-drinks', subtab: 'dash', tab: 'today', wrapId: 'dashSection-drinks', keywords: 'drinks beer lager wine spirits cocktail alcohol units soft drink another one more less quick add take back' },
@@ -44063,7 +44081,7 @@ function mhScopeRender() {
   const sc = mhScope();
   [['both', 'mhScopeBoth'], ['food', 'mhScopeFood'], ['drinks', 'mhScopeDrinks']].forEach(([k, id]) => { const e = document.getElementById(id); if (e) e.classList.toggle('active', k === sc); });
 }
-function getTrendsData(forceFullHistory) { return mhScopeRows(mhTrendsDataRaw(forceFullHistory)); }
+function getTrendsData(forceFullHistory) { return mhEstRows(mhScopeRows(mhTrendsDataRaw(forceFullHistory))); }
 function mhTrendsDataRaw(forceFullHistory) {
   const todayTotals = calcTotals(state.todayLog);
   const histData = [...state.history];

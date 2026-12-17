@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1857: Estimated days: you choose whether they count in charts and averages
+New Settings > Estimated days switch, "Count estimated days in charts and averages", on by default. On: a day MaxedHealth worked out for you (Missed day) appears in Trends and Compare Metrics, so a forgotten day does not leave a gap, and is marked Estimate in History. Off: its food totals are left out of charts and averages (steps, weight and the rest of that day stay) and History still lists it. Streaks never count estimated days either way. Findable in Settings search, in 8 languages. Tests p767 (mutation-checked) and neighbours p763, p765. Not yet: the Estimate label in reports, the clinician share and the AI context.
+
 ## v3.10.1856: Groundwork for keeping devices in step (nothing changes for you)
 Recipes and your cupboards now quietly note when each item was last changed, and remember what you deleted, in two separate hidden entries, so a later "keep my devices in step" and the family pantry can merge without bringing deleted things back. The recipes and cupboards themselves are not changed, so exports, backups and the AI see exactly what they did before. Test p766.
 
