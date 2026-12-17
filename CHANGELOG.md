@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1849 (17 Dec 2026)
+- Ask Max understands everyday phrasing much better: "I weigh 82.4", "my ketones are 1.2" (open the box with the number, you tap Save), "I've just had...", "I walked 20 minutes", "I have a headache", "am I fasting", "highest/lowest/average/total carbs, protein, fat, calories, steps, sleep, weight", dark/light mode, text bigger/smaller, "plan my week", backup, reminders, reports, "who are you", "what is GKI". Nothing is saved or cleared by voice.
+- Speech slips: the phone's recogniser hears "heylo" as "halo"/"hello" and "keto" as "key to" (checked with real speech-to-text on two clean voices, so it is the recogniser, not accents). Max now joins "key to" into "keto" and offers "Did you mean Keto Breakfast", instead of listing every food with "to" in it.
+- Eight-language strings for the new answers. Tests p762 (new), p680.
+
 ## v3.10.1847 (16 Dec 2026)
 - **Long messages no longer run off the screen.** Any message over about 100 characters that has no Undo button now shows in a full-width box that cannot be wider than the screen, stays long enough to read, and closes with a tap or the ✕. Short messages and messages with Undo are unchanged.
 

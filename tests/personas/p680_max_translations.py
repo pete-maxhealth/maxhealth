@@ -6,7 +6,9 @@ from playwright.sync_api import sync_playwright
 f = Findings(); chk = lambda ok, m: None if ok else f.add('BUG', m)
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 src = open(os.path.join(ROOT, 'tools', 'lang_add_max.py'), encoding='utf-8').read()
-ns = {'__file__': os.path.join(ROOT, 'tools', 'lang_add_max.py')}; exec(src.split("if __name__")[0].replace('from lang_lib import apply', 'apply=None'), ns); T = ns['T']
+ns = {'__file__': os.path.join(ROOT, 'tools', 'lang_add_max.py')}; exec(src.split("if __name__")[0].replace('from lang_lib import apply', 'apply=None'), ns); T = dict(ns['T'])
+src2 = open(os.path.join(ROOT, 'tools', 'lang_add_max_everyday.py'), encoding='utf-8').read()
+ns2 = {'__file__': os.path.join(ROOT, 'tools', 'lang_add_max_everyday.py')}; exec(src2.split("if __name__")[0].replace('from lang_lib import apply', 'apply=None'), ns2); T.update(ns2['T'])
 for l in ['es', 'de', 'fr', 'tr', 'pt', 'it', 'pl', 'nl']:
     d = json.load(open(os.path.join(ROOT, 'lang', l + '.json'), encoding='utf-8'))
     miss = [k[:40] for k in T if k not in d]
