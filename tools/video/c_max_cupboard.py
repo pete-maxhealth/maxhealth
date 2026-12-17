@@ -14,13 +14,15 @@ LINES = [
  "Log a meal and the counts go down by themselves, so the answer is always up to date. Free for everyone. Sample data shown.",
 ]
 def setup(h): h.page.evaluate(FAKE_SR); h.page.evaluate(STOCK)
-def ask(h, q):
-    h.page.evaluate(FAKE_SR)
-    h.tap('#mhMaxMic', 0.8); print('SR', h.page.evaluate('!!window.__sr'), flush=True); d = h.speak('alan', q); h.wait(d + 0.3); h.page.evaluate("t=>window.__say(t)", q)
-def s0(h): h.page.evaluate(STOCK); h.tap('#maintab-today', 1.0); h.wait(0.8); h.tap('#mainbtn-max', 1.5); h.wait(0.8); ask(h, 'how many tins of chopped tomatoes do I have'); h.wait(2.5)
+def mic(h): h.page.evaluate(FAKE_SR); h.tap('#mhMaxMic', 0.8)
+def said(h, d, q): h.wait(d + 0.3); h.page.evaluate("t=>window.__say(t)", q)
+def s0(h):
+    h.page.evaluate(STOCK); h.tap('#maintab-today', 1.0); h.wait(0.8); h.tap('#mainbtn-max', 1.5); h.wait(0.8); mic(h)
+    said(h, h.speak('alan', 'how many tins of chopped tomatoes do I have'), 'how many tins of chopped tomatoes do I have'); h.wait(2.5)
 def s1(h): h.wait(2.0)
 def s2(h):
-    ask(h, 'how much rice do I have'); h.wait(2.5); ask(h, 'how many tins of beans do I have'); h.wait(2.5)
+    mic(h); said(h, h.speak('alan', 'how much rice do I have'), 'how much rice do I have'); h.wait(2.5)
+    mic(h); said(h, h.speak('alan', 'how many tins of beans do I have'), 'how many tins of beans do I have'); h.wait(2.5)
 def s3(h): h.wait(3.5)
 run_clip('max_cupboard', LINES, [s0, s1, s2, s3], 'http://localhost:5757/?demo=alex', setup=setup, trim_lead=True)
 sheet('max_cupboard', [3, 7, 12, 17])
