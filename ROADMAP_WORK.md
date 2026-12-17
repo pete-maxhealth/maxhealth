@@ -678,6 +678,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - Max: ask, build a question, guided steps (playlist: Ask Max; tour floor: ?)
 - Start a carer link from a saved report (playlist: Insights and reports; tour floor: ?)
 - Pick your own AIs for the food check (playlist: Settings and AI; tour floor: ?)
+- Missed day, worked out for you (playlist: ?; tour floor: ?)
 
 ## User guide still to update
 - Phone setup backup: no guide keyword set
@@ -706,6 +707,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - A nudge when a report is due to send: no guide keyword set
 - Max: ask, build a question, guided steps: no guide keyword set
 - Pick your own AIs for the food check: user guide has no "My AIs"
+- Missed day, worked out for you: no guide keyword set
 
 ## Translations still to add (lang packs)
 Nothing open.
