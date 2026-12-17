@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 import narr
 RING = """(xy)=>{const d=document.createElement('div');d.style.cssText='position:fixed;z-index:99999;pointer-events:none;width:46px;height:46px;border-radius:50%;border:4px solid #0ea875;background:rgba(14,168,117,.25);left:'+(xy[0]-23)+'px;top:'+(xy[1]-23)+'px;transition:all .45s ease-out;opacity:1';document.body.appendChild(d);requestAnimationFrame(()=>{d.style.transform='scale(1.7)';d.style.opacity='0'});setTimeout(()=>d.remove(),600)}"""
 class H: pass
-def run_clip(name, lines, steps, url, setup=None, viewport=(540, 960), trim_lead=False, hires=True, hide_demo_banner=True):
+def run_clip(name, lines, steps, url, setup=None, viewport=(540, 960), trim_lead=False, hires=True, hide_demo_banner=True, init_scripts=()):
     assert len(lines) == len(steps)
     OUT = f'/home/claude/voice/clip/out_{name}'; os.makedirs(OUT, exist_ok=True)
     segs = []; engines = []
@@ -25,6 +25,7 @@ def run_clip(name, lines, steps, url, setup=None, viewport=(540, 960), trim_lead
         else:
             ctx = br.new_context(viewport={'width': viewport[0], 'height': viewport[1]}, service_workers='block', record_video_dir=f'{OUT}/vid', record_video_size={'width': viewport[0], 'height': viewport[1]})
         ctx.add_init_script("Object.defineProperty(navigator,'onLine',{get:()=>true})")
+        for _js in init_scripts: ctx.add_init_script(_js)
         if hide_demo_banner:   # 2 Dec 2026 (Pete): the yellow DEMO strip (and its Premium link) does not belong in a public video; sample data is still stated in the narration
             ctx.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='#demoBanner{display:none!important}';document.head.appendChild(s)})")
         t0 = time.time(); page = ctx.new_page(); frames = []
@@ -55,6 +56,7 @@ def run_clip(name, lines, steps, url, setup=None, viewport=(540, 960), trim_lead
             with wave.open(p) as w: d = w.getnframes() / w.getframerate()
             extras.append((p, time.time() - t0)); return d
         h.speak = speak
+        h.extras = extras; h.now = lambda: time.time() - t0   # 17 Dec 2026: clips that add their own audio (a read-aloud voice synced to the page)
         cur = {'t': 0.0, 'd': 0.0}
         h.wait_narr = lambda: page.wait_for_timeout(int(max(0.0, cur['d'] - (time.time() - cur['t'])) * 1000))   # hold until this step's narration line has finished
         page.goto(url); page.wait_for_timeout(3500)
