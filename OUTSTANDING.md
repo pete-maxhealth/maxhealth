@@ -431,3 +431,4 @@ Still raw carbs (to review, one by one, with a retro design answer first):
 Also: find where a library entry gets protein/fat of -0.1 (Double D Savvy Sweets).
 
 - [x] 17 Dec 22:50: Max cupboard count clip uploaded by Pete, filled in by Max and saved PRIVATE in Studio ("Ask Max how much is in your cupboards: free, no AI | MaxedHealth", playlist Your kitchen, not for kids, gCutUVzHPP8). Waiting for Pete's "publish"; then Public + pinned comment. Voices: Kore narrating, Achird asking, tune 7. Stray draft "c reports share" (1:01) in Studio: ask Pete whether to delete.
+- [x] 17 Dec 23:10: Max cupboard count clip PUBLISHED (Pete: publish): gCutUVzHPP8 Public, Your kitchen, comment pinned. Copyright check result not read yet (Studio showed nothing at publish time). Still to wire: add id to MH_SHEET_FOOT / Max help footers in a release.
