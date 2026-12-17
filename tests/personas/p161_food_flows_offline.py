@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 f = Findings()
 def clicktext(page, txt):
     return page.evaluate("""(txt)=>{const els=[...document.querySelectorAll('button,span,div,a')].filter(e=>e.offsetParent&&e.textContent.includes(txt)).sort((a,b)=>a.textContent.length-b.textContent.length); if(!els[0]) return false; els[0].scrollIntoView({block:'center'}); els[0].click(); return true}""", txt)
-def toasts(page): return page.evaluate("()=>[...document.querySelectorAll('.toast,#toast,[id*=oast]')].map(e=>e.innerText).filter(Boolean).join(' | ')")
+def toasts(page): return page.evaluate("()=>[...document.querySelectorAll('.toast,#toast,[id*=oast],#mhLongNotice')].map(e=>e.innerText).filter(Boolean).join(' | ')")
 with fresh_server() as root, sync_playwright() as pw:
     br = pw.chromium.launch()
     for pid in ['alex', 'raj']:

@@ -57,7 +57,7 @@ with fresh_server() as root, sync_playwright() as pw:
     op = ev("(()=>{const o={}; ['rptFullSummaryBtn','rptAskBtn'].forEach(i=>{const e=document.getElementById(i); o[i]=e?getComputedStyle(e).opacity:'none'}); return o})()")
     check('Full Summary and Ask AI both greyed offline', op.get('rptFullSummaryBtn') == '0.55' and op.get('rptAskBtn') == '0.55', str(op))
     ev("runFullSummary()"); page.wait_for_timeout(800)
-    tt = ev("[...document.querySelectorAll('.toast,#toast,[id*=oast]')].map(e=>e.innerText).join(' ')")
+    tt = ev("[...document.querySelectorAll('.toast,#toast,[id*=oast],#mhLongNotice')].map(e=>e.innerText).join(' ')")
     check('tapping Full Summary explains it needs internet', re.search(r'needs internet', tt) is not None, tt[:120])
     ctx.set_offline(False); ev("window.dispatchEvent(new Event('online'))")
     # strength pickers

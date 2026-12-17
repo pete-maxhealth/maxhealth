@@ -7179,7 +7179,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1850'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1851'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -43396,7 +43396,7 @@ function mhLongNotice(msg, duration) {
   if (!o) {
     o = document.createElement('div'); o.id = 'mhLongNotice'; o.setAttribute('role', 'status');
     o.style.cssText = 'position:fixed;left:0;right:0;bottom:0;top:0;z-index:9500;display:none;align-items:flex-end;justify-content:center;padding:12px 12px calc(150px + env(safe-area-inset-bottom,0px));box-sizing:border-box;pointer-events:none;';
-    o.innerHTML = '<div id="mhLongNoticeBox" style="pointer-events:auto;box-sizing:border-box;width:100%;max-width:520px;background:var(--surface3);border:1px solid var(--border);color:var(--text);border-radius:16px;padding:12px 40px 12px 14px;font-size:14px;line-height:1.45;position:relative;overflow-wrap:anywhere;max-height:60vh;overflow-y:auto;box-shadow:0 6px 24px rgba(0,0,0,.35);"><span id="mhLongNoticeText"></span><span class="mh-x" role="button" tabindex="0" aria-label="Close" onclick="mhLongNoticeClose()" style="position:absolute;top:8px;right:8px;cursor:pointer;">✕</span></div>';
+    o.innerHTML = '<div id="mhLongNoticeBox" style="pointer-events:auto;box-sizing:border-box;width:100%;max-width:520px;background:var(--surface3);border:1px solid var(--border);color:var(--text);border-radius:16px;padding:12px 40px 12px 14px;font-size:14px;line-height:1.45;position:relative;overflow-wrap:anywhere;max-height:60vh;max-height:60dvh;overflow-y:auto;box-shadow:0 6px 24px rgba(0,0,0,.35);"><span id="mhLongNoticeText"></span><span class="mh-x" role="button" tabindex="0" aria-label="Close" onclick="mhLongNoticeClose()" style="position:absolute;top:8px;right:8px;cursor:pointer;">✕</span></div>';
     document.body.appendChild(o);
     o.querySelector('#mhLongNoticeBox').addEventListener('click', e => { if (!e.target.closest('a,button')) mhLongNoticeClose(); });
   }
@@ -43409,6 +43409,8 @@ function mhLongNotice(msg, duration) {
   _longNoticeTimer = setTimeout(mhLongNoticeClose, Math.min(14000, Math.max(duration || 0, 4000 + len * 45)));
 }
 function mhLongNoticeClose() { const o = document.getElementById('mhLongNotice'); if (o) o.style.display = 'none'; if (_longNoticeTimer) { clearTimeout(_longNoticeTimer); _longNoticeTimer = null; } }
+// v3.10.1851 (Pete Spence): Large text zooms the whole app box, and the toast sits inside it, so its width and position have to be divided by that zoom or it lands off the right of the screen
+function toastZoom(t) { return t.closest('.app-wrapper') ? (parseFloat(document.documentElement.style.getPropertyValue('--mh-zoom')) || 1) : 1; }
 function showToast(msg, actionLabel, actionFn, duration = 2000) {
   const t = document.getElementById('toast');
   if (!t) { console.warn('Toast:', msg); return; }
@@ -43425,7 +43427,7 @@ function showToast(msg, actionLabel, actionFn, duration = 2000) {
   if (bad) duration = Math.min(10000, Math.max(duration, 4000 + String(msg).length * 45));   // long enough to read, and a tap dismisses it
   t.innerHTML = `<span>${msg}</span>`;
   // v3.10.1833 (Pete Spence, 16 Dec: a long hint was a little wider than his screen): size and centre the toast on what is actually VISIBLE (the visual viewport), not the layout width, which can be wider than the screen
-  try { const vv = window.visualViewport; if (vv && vv.width > 100) { t.style.maxWidth = Math.floor(vv.width - 24) + 'px'; t.style.left = Math.round(vv.offsetLeft + vv.width / 2) + 'px'; } } catch (_) {}
+  try { const vv = window.visualViewport; if (vv && vv.width > 100) { const z = toastZoom(t); t.style.maxWidth = Math.floor((vv.width - 24) / z) + 'px'; t.style.left = Math.round((vv.offsetLeft + vv.width / 2) / z) + 'px'; } } catch (_) {}
   if (actionLabel && actionFn) {
     const btn = document.createElement('span');
     btn.className = 'toast-undo';
@@ -43438,7 +43440,7 @@ function showToast(msg, actionLabel, actionFn, duration = 2000) {
   const fit = () => { try {
     const vv = window.visualViewport, ws = [vv && vv.width, document.documentElement.clientWidth, window.innerWidth, window.screen && window.screen.width].filter(x => x && x > 100), vw = ws.length ? Math.min.apply(null, ws) : 0; if (!vw) return;
     const r = t.getBoundingClientRect(), off = (vv && vv.offsetLeft) || 0;
-    if (r.right > off + vw - 8 || r.left < off + 8) { t.style.maxWidth = Math.floor(vw - 24) + 'px'; t.style.left = Math.round(off + vw / 2) + 'px'; }
+    if (r.right > off + vw - 8 || r.left < off + 8) { const z = toastZoom(t); t.style.maxWidth = Math.floor((vw - 24) / z) + 'px'; t.style.left = Math.round((off + vw / 2) / z) + 'px'; }
   } catch (_) {} };
   fit(); requestAnimationFrame(fit); setTimeout(fit, 120);
   _toastTimer = setTimeout(() => t.classList.remove('show'), duration);
@@ -61753,6 +61755,8 @@ function mhMaxExtra(lower, out, cap) {
     if ((k = /(\d+) (day|week|month)/.exec(w))) days = +k[1] * ({ day: 1, week: 7, month: 30 })[k[2]];
     else if (/week/.test(w)) days = 7; else if (/year/.test(w)) days = 365; else if (/today/.test(w)) days = 1;
     const opts = [7, 14, 30, 60, 90, 365], pick = opts.reduce((b2, x) => Math.abs(x - days) < Math.abs(b2 - days) ? x : b2, 30);
+    // v3.10.1851: a macro average over a week or a month is left to mhMaxAverageQuery, which also gives your target, the gap and the number of logged days
+    if (m[1] === 'average' && ['carbs', 'protein', 'fat', 'kcal'].includes(col) && (!w || days === 7 || days === 30)) return false;
     if (QUERY_COLS[col] && !(agg === 'total' && col === 'weight')) {
       const q = Object.assign(mhMaxQDefault(), { agg, col, days: pick }), r = mhMaxQRun(q), meta = QUERY_COLS[col] || {};
       if (r.err || !r.pts || !r.pts.length) return say(mhLangT('No days matched. Try a longer period or a looser condition.'));

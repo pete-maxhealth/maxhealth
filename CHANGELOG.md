@@ -2,6 +2,13 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1851 (17 Dec 2026)
+- With Large text on, pop-up messages could sit off the right of the screen. The message width and position now allow for the text zoom (test p688, p712).
+- The long-message box uses the phone's visible screen height (tests p585, p586).
+- Ask Max: "what is my average protein this month" (and carbs, fat, calories, over a week or a month) gives your target, the gap and the number of logged days again (p675).
+- "Verify across 3 AIs" help is translated again in the eight languages (p478).
+- Tests only: p47, p161, p164 updated for the new message box and AI names.
+
 ## v3.10.1850 (17 Dec 2026)
 - Ask Max (free, runs on the phone): "worst/best day for carbs, protein, fat, calories, steps or sleep this week/month", "show last week" and "find a recipe with chicken" (open History and Library), and "mute", "switch language to French" and "set carb limit to 30" (open Settings and change nothing, in case of a slip). Eight-language strings; p762 extended and shown to fail without the change.
 
