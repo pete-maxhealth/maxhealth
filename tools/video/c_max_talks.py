@@ -15,7 +15,7 @@ Q = "why is my weight going up so slowly"
 def setup(h): premax_lib.install(h, [A], wpm=450, speak=True, clip='max_talks'); h.page.evaluate(FAKE_SR)
 def s0(h):
     h.tap('#maintab-today', 1.0); h.wait(0.6); h.wait_narr(); h.page.evaluate(FAKE_SR); h.tap('#mhMaxFab', 0.8)
-    d = h.speak('alan', Q); h.wait(d + 0.3); h.page.evaluate("t=>window.__say(t)", Q)
+    d = h.speak('alan', 'why is my weight going up so slowly'); h.wait(d + 0.3); h.page.evaluate("t=>window.__say(t)", Q)
 def s1(h):
     h.page.wait_for_function("window._mhMaxThread && window._mhMaxThread.length>=2", timeout=90000); h.wait(1.0)
     for _ in range(120):

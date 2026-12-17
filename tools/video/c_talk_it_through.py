@@ -20,7 +20,9 @@ FAKE_SR = """(()=>{window.SpeechRecognition = window.webkitSpeechRecognition = c
   window.__say = (t)=>{ const r=[{transcript:t}]; r.isFinal=true; const s=window.__sr; s.onresult({resultIndex:0, results:[r]}); setTimeout(()=>s.onend&&s.onend(),30); }; return 0;})()"""
 def setup(h): premax_lib.install(h, [A1, A2], wpm=250, speak=False, clip='talk_it_through'); h.page.evaluate(FAKE_SR)
 def ask(h, q, btn='#mhMaxFab'):
-    h.page.evaluate(FAKE_SR); h.tap(btn, 0.8); d = h.speak('alan', q); h.wait(d + 0.3); h.page.evaluate("t=>window.__say(t)", q)
+    h.page.evaluate(FAKE_SR); h.tap(btn, 0.8)
+    d = h.speak('alan', 'why is my weight going up so slowly') if q == Q1 else h.speak('alan', 'and what is the one thing to change first')
+    h.wait(d + 0.3); h.page.evaluate("t=>window.__say(t)", q)
 def done(h, n): h.page.wait_for_function(f"window._mhMaxThread && window._mhMaxThread.length>={n}", timeout=60000); h.wait(1.0)
 def s0(h): h.tap('#maintab-today', 1.0); h.wait(0.6); h.wait_narr(); ask(h, Q1)
 def s1(h): done(h, 2); h.wait_narr()

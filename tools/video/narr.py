@@ -133,3 +133,7 @@ MALE_NARRATOR['weather'] = 'Iapetus'; SWAP.add('weather')
 
 MALE_NARRATOR['drinks'] = 'Charon'; SWAP.add('drinks')
 MALE_NARRATOR['hook_kitchen_loop'] = 'Charon'; SWAP.add('hook_kitchen_loop')   # 14 Dec 2026: the hook video, a male narrator (Pete's rule for new videos)
+
+# 17 Dec 2026: the Premium Max films, male narrators (Pete's rule for new videos), one each so Charon and Iapetus stay balanced.
+MALE_NARRATOR['talk_it_through'] = 'Iapetus'; SWAP.add('talk_it_through')
+MALE_NARRATOR['max_talks'] = 'Charon'; SWAP.add('max_talks')
