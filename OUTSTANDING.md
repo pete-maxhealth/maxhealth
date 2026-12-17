@@ -380,3 +380,5 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - [x] 17 Dec: DR kit refreshed (mh_backup_kit_2026-12-17.zip + video/voice parts sent). Pete confirmed launcher 1.7.2 (versionCode 20) is the latest, so the kit's launcher bundle is current. Still Pete's: Cloudflare KV export script, phone_backup.sh --encrypt, two offline copies, a restore drill. Refresh monthly (next ~17 Jan) and after any launcher release.
 
 - [ ] 17 Dec: Compare Metrics clip recorded (tools/video/c_compare_metrics.py, typing-free, Alba preview). Needs Pete: Gemini voice command for `compare_metrics`; then Max mixes music and publishes. Missed day video: waiting for Pete to upload the file to Studio (nothing in Studio at 13:40).
+
+- [x] 17 Dec v3.10.1855: estimated days no longer count in or break the carb streak; not a logged day for the logging streak (p765, mutation-checked). Still to do for estimates: reports, clinician share, AI context labels, Trends, Settings switch for averages.

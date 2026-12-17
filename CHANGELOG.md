@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1855: Estimated days stay out of your streaks
+A day that MaxedHealth worked out for you (Missed day > Work it out) is a guess, so it no longer counts towards, or breaks, the carb streak, and it does not count as a logged day in the logging streak. Real logged days are unchanged. Test p765.
+
 ## v3.10.1854 (17 Dec 2026)
 - Hey Max listening note: it was a black band that could wrap over two lines and cover cards (Pete's Weight card screenshot). It is now one short line, never wider than the screen, and what the phone heard shows for 6 seconds and then drops back to just "Listening for Hey Max". p764 (new, fails on the old behaviour); p703, p728, p131 pass.
 
