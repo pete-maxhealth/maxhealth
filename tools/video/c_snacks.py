@@ -8,7 +8,7 @@ LINES = [
  "Tap my snacks. Sweet and savoury foods in your library are already here. You can take any away and add it back later, search for another food, or tick in a recipe, like crackers and cheese.",
  "Every snack shows its calories, protein, carbs and fat, and has a portion stepper. It starts at the portion that comes closest to the protein you still need, inside your calories and your carb limit. Tap plus or minus and all four numbers move with it. Then log it, and it is in your day.",
  "Go over, and nothing is blocked. A snack turns amber when it overshoots but does not work against your goal, and red when it breaks your carb ceiling or pushes you into a surplus. You can still log it: the colour is the information.",
- "Log the same food as a snack three times and it asks, once, whether to add it to your snacks. Say no and it never asks again. Sample data shown. Not medical advice.",
+ "Pick a food from the snack ideas three times, and if it is not on your own snack list yet, it asks, once, whether to add it there. Say no and it never asks again. Sample data shown. Not medical advice.",
 ]
 def setup(h):
     h.page.evaluate("""saveLibrary([
