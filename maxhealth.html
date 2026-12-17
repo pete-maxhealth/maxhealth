@@ -7189,7 +7189,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1863'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1864'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -61949,8 +61949,16 @@ function mhMaxEgg(lower, out, cap) {
 // All from his own saved numbers; nothing guessed, nothing logged.
 function mhMaxFreeExtras(lower, cap, out) {
   let m;
+  // v3.10.1864 (Pete Spence, 17 Dec: "turn microphone on", heard as "turn macrophone on"): the same switch, on. Needs the word "on"; "turn microphone" alone stays "off" as before.
+  if (/^(?:(?:turn|switch) on (?:the )?(?:mic|mike|microphone|macrophone|listening)|(?:turn|switch) (?:the )?(?:mic|mike|microphone|macrophone|listening) on|(?:mic|mike|microphone|macrophone|listening) on|start listening)$/.test(lower)) {
+    out.handled = true;
+    if (!mhMaxIsPremium()) { cap.push({ text: mhLangT('Listening for "Hey Max" is part of Premium, which is coming soon. Switch on the preview below to try it.'), type: 'system' }); return true; }
+    if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) { cap.push({ text: mhLangT('Voice input not supported on this browser. Type what you want.'), type: 'system' }); return true; }
+    try { localStorage.setItem('mh_max_listen', '1'); const c = document.getElementById('settingMaxListen'); if (c) c.checked = true; mhMaxListenApply(); } catch (_) {}
+    cap.push({ text: mhLangT('Listening for "Hey Max" is on. Say "turn mic off" to stop it.'), type: 'system' }); return true;
+  }
   // turn the "Hey Max" listening off by voice
-  if (/^(?:(?:turn|switch) (?:the )?(?:mic|microphone|listening)(?: off)?|(?:mic|microphone|listening) off|stop listening|(?:turn|switch) (?:off )?(?:the )?(?:mic|microphone|listening)|stop (?:the )?(?:mic|microphone))$/.test(lower)) {
+  if (/^(?:(?:turn|switch) (?:the )?(?:mic|mike|microphone|macrophone|listening)(?: off)?|(?:mic|mike|microphone|macrophone|listening) off|stop listening|(?:turn|switch) (?:off )?(?:the )?(?:mic|mike|microphone|macrophone|listening)|stop (?:the )?(?:mic|mike|microphone|macrophone))$/.test(lower)) {
     try { localStorage.setItem('mh_max_listen', '0'); } catch (_) {}
     try { mhMaxListenStop(); const c = document.getElementById('settingMaxListen'); if (c) c.checked = false; } catch (_) {}
     cap.push({ text: mhLangT('Listening for "Hey Max" is off. Switch it on again in Settings, Manage, Max button.'), type: 'system' });
@@ -62073,7 +62081,8 @@ function mhMaxExtra(lower, out, cap) {
 }
 function mhMaxRoute(text) {
   let lower = String(text).toLowerCase().replace(/[?!.,]/g, ' ').replace(/\s+/g, ' ').trim();
-  lower = lower.replace(/^(?:(?:hey|hi|okay|ok) max|max) (?=\S)/, '');   // a spoken wake word in front is just ignored (the sheet is already listening)
+  lower = lower.replace(/^(?:(?:hey|hi|okay|ok) max|max) (?=\S)/, '');
+  { const fw = MH_WAKE_FUSED.exec(lower); if (fw && fw[1]) lower = fw[1].trim(); }   // a spoken wake word in front is just ignored (the sheet is already listening)
   // v3.10.1770 (Pete Spence: "open (whatever) only needs an e.g. library"): the way people actually say it. "opened my library", "library please", "can you show me statistics", "take me to the library screen" all mean open that screen. Only an exact screen name is taken this way, so nothing else is caught by it.
   { let t = lower.replace(/\b(?:please|thanks|thank you|for me|now)\b/g, ' ').replace(/^(?:(?:can|could|would|will) you|i (?:want|need|would like|'d like|wanna) (?:to )?(?:see|open|go to|view|look at)|let'?s|lets)\s+/, '').replace(/\s+/g, ' ').trim();
     t = t.replace(/^(?:opened|opens|opening|launch|launched|view|see|display|bring up|pull up|look at|check out|visit)\b/, 'open');
@@ -62273,8 +62282,8 @@ function mhMaxShopRoute(lower, cap, out) {
     cap.push({ text: mhMaxShopAdd(d.name, d.qty, d.shop), type: 'system' }); return true;
   }
   // v3.10.1862 (Pete Spence, 17 Dec: said "add tea bags to my shopping list", the phone heard "had tea bags..."): the usual mishearings of "add" at the front are taken as add; the rest of the phrase still has to end in "to my (shop) shopping list", so nothing else is caught
-  const ad = /^(?:add|had|ad|and|put)\s+(?:(\d{1,2})\s*(?:x\s*)?)?(.+?)\s+(?:to|on|onto)\s+(?:my |the )?(?:(?!shopping\b)(.+?)\s+)?(?:shopping\s*)?list$/.exec(lower);
-  const rm = !ad && /^(?:remove|take|delete)\s+(.+?)\s+(?:from|off|off of)\s+(?:my |the )?(?:(?!shopping\b)(.+?)\s+)?(?:shopping\s*)?list$/.exec(lower);
+  const ad = /^(?:add|had|ad|and|put)\s+(?:(\d{1,2})\s*(?:x\s*)?)?(.+?)\s+(?:to|on|onto)\s+(?:my |the )?(?:(?!shopping\b)(.+?)\s+)?(?:shopping(?:\s*list)?|list)$/.exec(lower);
+  const rm = !ad && /^(?:remove|take|delete)\s+(.+?)\s+(?:from|off|off of)\s+(?:my |the )?(?:(?!shopping\b)(.+?)\s+)?(?:shopping(?:\s*list)?|list)$/.exec(lower);
   if (!ad && !rm) return false;
   out.handled = true;
   const s = mhShopLoad(), open = mhMaxOpenShops(s), same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
@@ -62529,12 +62538,15 @@ function mhMaxHandsFree(text, alts) {
 }
 // "Hey Max" listening (Premium, 10 Dec 2026). Web-app limits, stated plainly: it listens only while the app is open and visible; the screen-off version needs the Android launcher. Off by default; a visible Listening note while on; no audio is stored (the browser's recogniser gives text); the words go through the same router as the Max button, so confirms and Undo are unchanged.
 let _mhListenRec = null, _mhListenArm = 0, _mhListenWant = false;
+// v3.10.1864 (Pete Spence, 17 Dec, his not-heard list: "IMAX add mayonnaise...", "haymax turn macrophone on"): phones often run "Hey Max" together into one word. These forms count as the wake word too.
+const MH_WAKE_FUSED = /^(?:imax|i max|haymax|heymax|himax|hemax|aymax|hai max|hay max|okmax|okaymax)\b[\s,.!?:]*(.*)$/i;
 function mhMaxWakeParse(text) {
   const s = String(text || '').trim().replace(/^[\s,.!?]+/, '');
   // After Hey/Hi/Okay, anything that sounds like "Max" counts (phone recognisers hear Mac, Marks, Mix, Makes...). Bare "Max" must be exactly Max.
   const near = w => { w = String(w || '').toLowerCase(); if (/^(max|maxx|max's|maxs|macs?|mac's|mack|macks|mags?|marks?|marx|makes|mix|mex|mx|maks|macts?|mats?|matt|matts|mass|mach)$/.test(w)) return true; return false; };
   let m = /^(?:hey|hay|hi|hello|hallo|high|hie|hiya|okay|ok|o\.k\.)[\s,]+([a-z']+)(?=[\s,.!?:]|$)[\s,.!?:]*(.*)$/i.exec(s);
   if (m && near(m[1])) return { cmd: (m[2] || '').trim() };
+  m = MH_WAKE_FUSED.exec(s); if (m) return { cmd: (m[1] || '').trim() };
   m = /^(max)\b[\s,.!?:]*(.*)$/i.exec(s);
   return m ? { cmd: (m[2] || '').trim() } : null;
 }

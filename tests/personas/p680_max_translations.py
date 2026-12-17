@@ -17,13 +17,14 @@ for l in ['es', 'de', 'fr', 'tr', 'pt', 'it', 'pl', 'nl']:
         if k in d:
             for ph in set(re.findall(r'\{\d\}', k)):
                 if ph not in d[k]: f.add('BUG', '2: %s lost %s in %s' % (l, ph, k[:40]))
-# every mhLangT/mhLangF literal in the Max code has a key
+# every mhLangT/mhLangF literal in the Max code has a key (in the lang_add tools above or already in lang/es.json)
+LANG_ES = json.load(open(os.path.join(ROOT, 'lang', 'es.json'), encoding='utf-8'))
 html = open(os.path.join(ROOT, 'maxhealth.html'), encoding='utf-8').read()
 a = html.index('function mhMaxAverageQuery'); b = html.index('function mhMaxRoute(text)')
 for lit in re.findall(r"mhLang[TF]\('((?:[^'\\]|\\.)*)'", html[a:b]):
     if '\\u' in lit: continue
     lit = lit.replace("\\'", "'")
-    if lit not in T and lit not in ('Protein', 'Carbs', 'Calories', 'Fat'): f.add('BUG', '3: no translation key for: ' + lit[:60])
+    if lit not in T and lit not in LANG_ES and lit not in ('Protein', 'Carbs', 'Calories', 'Fat'): f.add('BUG', '3: no translation key for: ' + lit[:60])
 with fresh_server() as root, sync_playwright() as pw:
     br = pw.chromium.launch(); errs = []
     for lang in ['es', 'de', 'fr', 'tr', 'pt', 'it', 'pl', 'nl']:
