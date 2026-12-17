@@ -398,3 +398,5 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - 17 Dec 2026 (15:34): Cloudflare KV exported on Pete's phone to /storage/emulated/0/maxhealth/kv_export/ (maxedhealth-licence: 6 keys incl. launcher:apk; maxhealth-rate-limit: no cfg:limits set; maxhealth-data: empty). Pete says launcher 1.7.4 is now in HIS copy of the DR pack; Claude's refreshed kit (v3.10.1857 bundles) still holds launcher 1.7.2 source. Still to do: Pete sends the 1.7.4 source (or the pack) so Claude's kit and notes match; check Worker launcher:version; delete token mh-kv-read in Cloudflare and `unset CF_API_TOKEN`; keep kv_export offline.
 
 - 17 Dec 2026: family pantry step 2 DONE (v3.10.1858, p768). Next: step 3 pantry pairing and merge with preview and Undo; the estimated-day labels in reports, clinician share, weekly summary and AI context.
+
+- 17 Dec 2026 17:03: Max allowance SWITCHED ON by Pete from Termux: licenceMonthlyEach = 30 (reply ok:true; other limits unchanged). Undo: same POST with 0. Review once people are using it. Pete to run `unset ADMIN` in Termux; Cloudflare token mh-kv-read still to be deleted.
