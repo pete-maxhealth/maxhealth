@@ -7179,7 +7179,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1852'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1853'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -36984,6 +36984,7 @@ function renderHistory() {
           <div style="display:flex;align-items:center;gap:6px;">
             <div class="hist-day-date">${day.date}</div>
             ${dayModeBadge}
+            ${day.estimated ? `<span style="font-size:10px;padding:1px 6px;border-radius:8px;border:1px solid var(--yellow);color:var(--yellow);font-family:Space Mono,monospace;">≈ ${mhLangT('Estimate')}</span>` : ''}
           </div>
           ${(() => {
             const legacy = ['standard','occasion','holiday','missed day entry','missed day'];
@@ -38424,7 +38425,7 @@ function saveHistDayTotals(dayIdx) {
   }
 }
 
-let _missedMode = 'ai';
+let _missedMode = 'est';
 let _missedAITotals = null;
 
 // ─── RECIPE BUILDER ──────────────────────────────────────────────────────────
@@ -41176,8 +41177,8 @@ function openMissedDayModal(presetDate = null) {
   const _mfb = document.getElementById('missedFibre'); if (_mfb) _mfb.value = '';
   const _mpo = document.getElementById('missedPolyols'); if (_mpo) _mpo.value = '';
   document.getElementById('missedNotes').value = '';
-  _missedAITotals = null;
-  setMissedMode('ai');
+  _missedAITotals = null; _missedEstChips = {}; ['out', 'treat', 'light'].forEach(c => { const e = document.getElementById('missedEstChip-' + c); if (e) { e.style.background = 'var(--surface2)'; e.style.color = 'var(--text2)'; e.setAttribute('aria-pressed', 'false'); } });
+  setMissedMode('est');
   const modal = document.getElementById('missedDayModal');
   modal.style.display = 'flex';
   } catch(e) { showToast('Modal err: ' + e.message); alert('Modal err: ' + e.message); }
@@ -41315,15 +41316,106 @@ function closeMissedDayModal() {
 
 function setMissedMode(mode) {
   _missedMode = mode;
-  document.getElementById('missedModeAI').style.background = mode === 'ai' ? 'var(--accent)' : 'var(--surface2)';
-  document.getElementById('missedModeAI').style.color = mode === 'ai' ? 'var(--bg)' : 'var(--text2)';
-  document.getElementById('missedModeAI').style.border = mode === 'ai' ? 'none' : '1px solid var(--border)';
-  document.getElementById('missedModeManual').style.background = mode === 'manual' ? 'var(--accent)' : 'var(--surface2)';
-  document.getElementById('missedModeManual').style.color = mode === 'manual' ? 'var(--bg)' : 'var(--text2)';
-  document.getElementById('missedModeManual').style.border = mode === 'manual' ? 'none' : '1px solid var(--border)';
+  const on = (id, m) => { const e = document.getElementById(id); if (!e) return; e.style.background = mode === m ? 'var(--accent)' : 'var(--surface2)'; e.style.color = mode === m ? 'var(--bg)' : 'var(--text2)'; e.style.border = mode === m ? 'none' : '1px solid var(--border)'; };
+  on('missedModeEst', 'est'); on('missedModeAI', 'ai'); on('missedModeManual', 'manual');
   document.getElementById('missedAISection').style.display = mode === 'ai' ? 'block' : 'none';
   document.getElementById('missedManualSection').style.display = mode === 'manual' ? 'block' : 'none';
+  const es = document.getElementById('missedEstSection'); if (es) es.style.display = mode === 'est' ? 'block' : 'none';
+  if (mode === 'est') mhMissedEstRun();
 }
+
+// ─── v3.10.1853 MISSED DAY, WORKED OUT FOR YOU ───────────────────────────────
+// No typing: a typical day for you (same weekday where there are enough), moved by that day's steps / active calories, then checked against
+// the weight and ketone readings either side. Always shown as an estimate with a range; every number can be changed before saving. Days that are
+// themselves estimates are never used to work out another one (no guess on a guess).
+const MH_MISSED_EST_CHIPS = {
+  out:   { label: 'Ate out',     kcal: 1.15, fat: 1.15, carbs: 1 },
+  treat: { label: 'Treat day',   kcal: 1.25, fat: 1,    carbs: 'high' },
+  light: { label: 'Ate lightly', kcal: 0.75, fat: 0.75, carbs: 1 }
+};
+let _missedEstChips = {};
+function _mhMedian(a) { const b = a.filter(x => typeof x === 'number' && isFinite(x)).sort((x, y) => x - y); if (!b.length) return null; const m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; }
+function _mhQuant(a, q) { const b = a.filter(x => typeof x === 'number' && isFinite(x)).sort((x, y) => x - y); if (!b.length) return null; const i = (b.length - 1) * q, lo = Math.floor(i), hi = Math.ceil(i); return b[lo] + (b[hi] - b[lo]) * (i - lo); }
+function _mhDateOf(str) { const p = String(str || '').split('/'); return p.length === 3 ? new Date(2000 + (+p[2]), (+p[1]) - 1, +p[0]) : null; }
+function _mhDayDiff(a, b) { return Math.round((a - b) / 86400000); }
+function mhMissedEstimate(dateStr, chips) {
+  const target = _mhDateOf(dateStr); if (!target || isNaN(target)) return { err: 'date' };
+  const real = h => h && h.date !== dateStr && !h.estimated && h.totals && h.totals.kcal >= 800 && !(h.log || []).some(e => e && (e.missedDay || e.estimated));
+  const pool = state.history.filter(real).map(h => ({ h, d: _mhDateOf(h.date) })).filter(x => x.d && Math.abs(_mhDayDiff(x.d, target)) <= 56);
+  if (pool.length < 3) return { err: 'few', n: pool.length };
+  const sameDow = pool.filter(x => x.d.getDay() === target.getDay());
+  const base = sameDow.length >= 3 ? sameDow : pool, basis = [];
+  basis.push({ k: base === sameDow ? 'same' : 'all', n: base.length });
+  const col = k => base.map(x => parseFloat(x.h.totals[k])).filter(v => isFinite(v));
+  let kcal = _mhMedian(col('kcal')), protein = _mhMedian(col('protein')), carbs = _mhMedian(col('carbs')), fat = _mhMedian(col('fat')), fibre = _mhMedian(col('fibre'));
+  let kLo = _mhQuant(col('kcal'), 0.25), kHi = _mhQuant(col('kcal'), 0.75), cLo = _mhQuant(col('carbs'), 0.25), cHi = _mhQuant(col('carbs'), 0.75);
+  // activity: that day against the usual activity of the days it is based on
+  const dayRec = state.history.find(h => h.date === dateStr) || {};
+  const act = h => parseFloat(h.calories_active) || (parseFloat(h.steps) ? parseFloat(h.steps) * 0.04 : NaN);
+  const myAct = act(dayRec), medAct = _mhMedian(base.map(x => act(x.h)));
+  if (isFinite(myAct) && medAct != null && isFinite(medAct)) {
+    const adj = Math.max(-300, Math.min(300, Math.round((myAct - medAct) * 0.5)));
+    if (Math.abs(adj) >= 50) { const r = (kcal + adj) / kcal; kcal += adj; kLo += adj; kHi += adj; protein *= r; fat *= r; basis.push({ k: 'act', v: adj }); }
+  }
+  // weight either side, against your own trend of the last weeks
+  const wAt = off => { for (let i = 1; i <= 3; i++) { const d = new Date(target); d.setDate(d.getDate() + off * i); const h = state.history.find(x => x.date === ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + String(d.getFullYear()).slice(2)); if (h && parseFloat(h.weight) > 0) return { w: parseFloat(h.weight), gap: i }; } return null; };
+  const wb = wAt(-1), wa = wAt(1);
+  if (wb && wa) {
+    const wpts = state.history.map(h => ({ d: _mhDateOf(h.date), w: parseFloat(h.weight) })).filter(x => x.d && x.w > 0 && Math.abs(_mhDayDiff(x.d, target)) <= 28);
+    let slope = 0;
+    if (wpts.length >= 5) { const t0 = wpts[0].d, xs = wpts.map(x => _mhDayDiff(x.d, t0)), mx = xs.reduce((a, b) => a + b, 0) / xs.length, my = wpts.reduce((a, b) => a + b.w, 0) / wpts.length; const den = xs.reduce((a, x) => a + (x - mx) * (x - mx), 0); if (den > 0) slope = xs.reduce((a, x, i) => a + (x - mx) * (wpts[i].w - my), 0) / den; }
+    const span = wb.gap + wa.gap, extra = (wa.w - wb.w) - slope * span, perDay = extra * 7700 / span;
+    const adj = Math.max(-400, Math.min(400, Math.round(perDay * 0.25)));
+    if (Math.abs(adj) >= 50) { const r = (kcal + adj) / kcal; kcal += adj; kLo += adj; kHi += adj; protein *= r; fat *= r; basis.push({ k: 'wt', v: adj, d: Math.round(extra * 10) / 10 }); }
+  }
+  // ketones either side: if they stayed up the day was probably low carb; a clear drop points to more carbs
+  const kAt = off => { for (let i = 1; i <= 2; i++) { const d = new Date(target); d.setDate(d.getDate() + off * i); const h = state.history.find(x => x.date === ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + String(d.getFullYear()).slice(2)); if (h && parseFloat(h.bloodKetones) >= 0) return parseFloat(h.bloodKetones); } return null; };
+  const kb = kAt(-1), ka = kAt(1);
+  if (kb != null && ka != null) {
+    if (kb >= 1 && ka >= 1) basis.push({ k: 'ketup' });
+    else if (kb >= 1 && ka < Math.min(0.5, kb * 0.6)) { carbs = Math.max(carbs, cHi); basis.push({ k: 'ketdown' }); }
+  }
+  // chips the user tapped
+  Object.keys(chips || {}).forEach(k => { if (!chips[k]) return; const c = MH_MISSED_EST_CHIPS[k], r = c.kcal; kcal *= r; kLo *= r; kHi *= r; protein *= r > 1 ? 1 : r; fat *= c.fat; if (c.carbs === 'high') carbs = Math.max(carbs, cHi); basis.push({ k: 'chip', c: k }); });
+  const rd = (v, n) => v == null ? 0 : Math.round(v * (n || 1)) / (n || 1);
+  return { kcal: rd(kcal), protein: rd(protein, 10), carbs: rd(carbs, 10), fat: rd(fat, 10), fibre: rd(fibre, 10), range: { kcal: [rd(kLo), rd(kHi)], carbs: [rd(cLo, 10), rd(cHi, 10)] }, basis, n: base.length };
+}
+function mhMissedEstText(b) {
+  if (b.k === 'same') return mhLangT('Based on your {0} most similar logged days (same day of the week).').replace('{0}', b.n);
+  if (b.k === 'all') return mhLangT('Based on your {0} nearest logged days.').replace('{0}', b.n);
+  if (b.k === 'act') return mhLangT(b.v > 0 ? 'More active than usual that day: calories moved up.' : 'Less active than usual that day: calories moved down.');
+  if (b.k === 'wt') return mhLangT(b.d > 0 ? 'Your weight rose more than your trend across that day, so calories moved up a little.' : 'Your weight rose less than your trend across that day, so calories moved down a little.');
+  if (b.k === 'ketup') return mhLangT('Your ketones stayed up either side, so a low-carb day is likely.');
+  if (b.k === 'ketdown') return mhLangT('Your ketones dropped after that day, so carbs are set to the higher end of your usual.');
+  if (b.k === 'rest') return mhLangT('Part of this day is already logged, so these numbers are only the rest of it.');
+  if (b.k === 'chip') return mhLangT(MH_MISSED_EST_CHIPS[b.c].label);
+  return '';
+}
+function mhMissedEstRun() {
+  const box = document.getElementById('missedEstResult'); if (!box) return;
+  const dateVal = (document.getElementById('missedDayDate').value || '').trim();
+  const r = mhMissedEstimate(dateVal, _missedEstChips);
+  const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
+  if (r.err) {
+    _missedEstNow = null;
+    ['missedEstKcal', 'missedEstProtein', 'missedEstCarbs', 'missedEstFat'].forEach(i => set(i, ''));
+    box.innerHTML = '<div style="color:var(--text2);">' + esc(mhLangT(r.err === 'few' ? 'Not enough logged days yet to work this out. Log at least three full days first, or describe the meals or enter the totals.' : 'Check the date.')) + '</div>';
+    return;
+  }
+  _missedEstNow = r;
+  // a day that is already partly logged: only the rest of it is estimated
+  const rec = state.history.find(h => h.date === dateVal), have = { kcal: 0, protein: 0, carbs: 0, fat: 0 }; let partial = false;
+  if (rec && Array.isArray(rec.log)) rec.log.filter(e => e && !e.missedDay).forEach(e => { partial = true; have.kcal += e.kcal || 0; have.protein += e.protein || 0; have.carbs += e.carbs || 0; have.fat += e.fat || 0; });
+  const rest = k => partial ? Math.max(0, Math.round((r[k] - have[k]) * 10) / 10) : r[k];
+  set('missedEstKcal', Math.round(rest('kcal'))); set('missedEstProtein', rest('protein')); set('missedEstCarbs', rest('carbs')); set('missedEstFat', rest('fat'));
+  if (partial) r.basis = r.basis.concat([{ k: 'rest' }]);
+  box.innerHTML = '<div style="color:var(--text);font-weight:600;">' + esc(mhLangT('Estimate, not measured')) + '</div>'
+    + '<div style="color:var(--text2);margin:4px 0;">' + esc(mhLangT('Calories usually between {0} and {1}; carbs between {2} and {3} g.').replace('{0}', r.range.kcal[0]).replace('{1}', r.range.kcal[1]).replace('{2}', r.range.carbs[0]).replace('{3}', r.range.carbs[1])) + '</div>'
+    + r.basis.map(b => '<div style="color:var(--text3);font-size:12px;">• ' + esc(mhMissedEstText(b)) + '</div>').join('');
+}
+let _missedEstNow = null;
+function mhMissedEstChip(k) { _missedEstChips[k] = !_missedEstChips[k]; ['out', 'treat', 'light'].forEach(c => { const e = document.getElementById('missedEstChip-' + c); if (e) { const on = !!_missedEstChips[c]; e.style.background = on ? 'var(--accent)' : 'var(--surface2)'; e.style.color = on ? 'var(--bg)' : 'var(--text2)'; e.setAttribute('aria-pressed', on ? 'true' : 'false'); } }); mhMissedEstRun(); }
 
 async function calculateMissedDay() {
   const meals = document.getElementById('missedDayMeals').value.trim();
@@ -41404,10 +41496,17 @@ function saveMissedDay() {
   const dateVal = document.getElementById('missedDayDate').value.trim();
   const _dateProb = _missedDateProblem(dateVal);
   if (_dateProb) { showToast(_dateProb); return; }
-  const notes = document.getElementById('missedNotes').value.trim() || 'missed day entry';
+  const notes = document.getElementById('missedNotes').value.trim() || (_missedMode === 'est' ? 'estimated day (worked out from your trends)' : 'missed day entry');
 
   let kcal, protein, carbs, fat, polyols, fibre, _fatTyped = 0;
-  if (_missedMode === 'ai') {
+  let _estSave = false;
+  if (_missedMode === 'est') {
+    if (!_missedEstNow) { showToast(mhLangT('Not enough logged days yet to work this out. Log at least three full days first, or describe the meals or enter the totals.')); return; }
+    const g = id => parseFloat(document.getElementById(id).value);
+    kcal = g('missedEstKcal'); protein = g('missedEstProtein'); carbs = g('missedEstCarbs'); fat = g('missedEstFat'); fibre = _missedEstNow.fibre || 0; polyols = 0;
+    if ([kcal, protein, carbs, fat].some(v => isNaN(v) || v < 0)) { showToast('Enter calories, protein and carbs'); return; }
+    kcal = Math.round(kcal); _estSave = true;
+  } else if (_missedMode === 'ai') {
     if (!_missedAITotals) { showToast('Calculate with AI first, or switch to manual entry'); return; }
     ({ kcal, protein, carbs, fat, polyols, fibre } = _missedAITotals);
   } else {
@@ -41441,11 +41540,12 @@ function saveMissedDay() {
     // what was typed is added as one more entry and the day's totals are worked out from the list again.
     const _log = Array.isArray(existing.log) ? existing.log : (existing.log = []);
     const _real = _log.filter(e => !(e && (e.missedDay || (e.time === '23:59' && _log.length === 1))));
-    const _entry = { id: Date.now(), time: '23:59', missedDay: true, description: notes, kcal, protein, carbs, fat: fat || 0, polyols: polyols || 0, fibre: fibre || 0 };
+    const _entry = { id: Date.now(), time: '23:59', missedDay: true, ...(_estSave ? { estimated: true } : {}), description: notes, kcal, protein, carbs, fat: fat || 0, polyols: polyols || 0, fibre: fibre || 0 };
     if (!_real.length) {
       const _oldNote = (_log[0] && _log[0].description) || '';
       existing.log = [_entry];
       existing.totals = { kcal, protein, carbs, fat: fat || 0, polyols: polyols || 0, fibre: fibre || 0 };
+      if (_estSave) existing.estimated = true; else delete existing.estimated;
       if (!existing.notes || existing.notes === _oldNote || existing.notes === 'missed day entry') existing.notes = notes;
       showToast(`${dateVal} updated ✓`);
     } else {
@@ -41466,8 +41566,9 @@ function saveMissedDay() {
     // Add new entry
     state.history.push({
       date: dateVal,
-      log: [{ id: Date.now(), time: '23:59', description: notes, kcal, protein, carbs, fat: fat || 0, polyols: polyols || 0, fibre: fibre || 0 }],
+      log: [{ id: Date.now(), time: '23:59', ...(_estSave ? { missedDay: true, estimated: true } : {}), description: notes, kcal, protein, carbs, fat: fat || 0, polyols: polyols || 0, fibre: fibre || 0 }],
       totals: { kcal, protein, carbs, fat: fat || 0, polyols: polyols || 0, fibre: fibre || 0 },
+      ...(_estSave ? { estimated: true } : {}),
       mode: 'standard',
       notes,
       weight: null,
@@ -64616,18 +64717,36 @@ function mhHold(fn) {
 <div class="modal-overlay" id="missedDayModal" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.7);align-items:flex-end;">
   <div class="mh-max-panel" style="width:100%;border-radius:18px 18px 0 0;padding:20px 16px 36px;max-height:90vh;max-height:90dvh;overflow-y:auto;animation:slideUp 0.25s ease;">
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;"><button class="mh-sheet-back" aria-label="Back" title="Back" onclick="closeMissedDayModal()">←</button><div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;">LOG MISSED DAY</div></div>
-    <div style="font-size:12px;color:var(--text3);margin-bottom:16px;line-height:1.6;">Enter a date you forgot to log. Describe what you ate and the AI will calculate the totals, or enter the numbers directly.</div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:16px;line-height:1.6;">Pick a day you forgot to log. MaxedHealth can work it out from your own days, or you can describe what you ate, or enter the numbers directly.</div>
 
     <!-- Date -->
     <div style="margin-bottom:12px;">
       <div style="font-size:11px;color:var(--text3);margin-bottom:4px;font-family:Space Mono,monospace;">DATE (DD/MM/YY)</div>
-      <input id="missedDayDate" class="modal-input" placeholder="e.g. 15/05/26" style="font-size:15px;padding:10px 12px;width:100%;">
+      <input id="missedDayDate" class="modal-input" onchange="if(_missedMode==='est')mhMissedEstRun()" oninput="if(_missedMode==='est'&&/^\d\d\/\d\d\/\d\d$/.test(this.value))mhMissedEstRun()" placeholder="e.g. 15/05/26" style="font-size:15px;padding:10px 12px;width:100%;">
     </div>
 
     <!-- Mode toggle -->
     <div style="display:flex;gap:8px;margin-bottom:14px;">
+      <div id="missedModeEst" onclick="setMissedMode('est')" style="flex:1;text-align:center;padding:8px;border-radius:var(--radius-sm);cursor:pointer;background:var(--accent);color:var(--bg);border:none;font-size:12px;font-family:Space Mono,monospace;">🪄 Work it out</div>
       <div id="missedModeAI" onclick="setMissedMode('ai')" style="flex:1;text-align:center;padding:8px;border-radius:var(--radius-sm);cursor:pointer;background:var(--accent-dim);color:var(--accent);border:1px solid var(--accent);font-size:12px;font-family:Space Mono,monospace;">✨ Describe meals</div>
       <div id="missedModeManual" onclick="setMissedMode('manual')" style="flex:1;text-align:center;padding:8px;border-radius:var(--radius-sm);cursor:pointer;background:var(--surface2);color:var(--text2);border:1px solid var(--border);font-size:12px;font-family:Space Mono,monospace;">✏ Enter totals</div>
+    </div>
+
+    <!-- Work it out (v3.10.1853) -->
+    <div id="missedEstSection">
+      <div style="font-size:11px;color:var(--text3);margin-bottom:6px;font-family:Space Mono,monospace;">ANYTHING UNUSUAL?<span class="help-slot" data-id="missedesthelp" data-text="MaxedHealth works out a likely day from your own logged days, that day's steps and active calories, and your weight and ketones either side. It is an estimate with a range, not a measurement, and one day is rough because weight moves with water. Change any number before you save. Days like this are marked as estimates and are never used to work out another one."></span></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+        <button type="button" id="missedEstChip-out" aria-pressed="false" onclick="mhMissedEstChip('out')" style="padding:8px 12px;border-radius:var(--radius-sm);cursor:pointer;background:var(--surface2);color:var(--text2);border:1px solid var(--border);font-size:12px;">Ate out</button>
+        <button type="button" id="missedEstChip-treat" aria-pressed="false" onclick="mhMissedEstChip('treat')" style="padding:8px 12px;border-radius:var(--radius-sm);cursor:pointer;background:var(--surface2);color:var(--text2);border:1px solid var(--border);font-size:12px;">Treat day</button>
+        <button type="button" id="missedEstChip-light" aria-pressed="false" onclick="mhMissedEstChip('light')" style="padding:8px 12px;border-radius:var(--radius-sm);cursor:pointer;background:var(--surface2);color:var(--text2);border:1px solid var(--border);font-size:12px;">Ate lightly</button>
+      </div>
+      <div id="missedEstResult" style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:10px;font-size:13px;line-height:1.6;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-bottom:12px;">
+        <div><div style="font-size:10px;color:var(--text3);margin-bottom:4px;">KCAL</div><input id="missedEstKcal" class="modal-input" type="number" style="font-size:15px;padding:8px;"></div>
+        <div><div style="font-size:10px;color:var(--green);margin-bottom:4px;">PROTEIN g</div><input id="missedEstProtein" class="modal-input" type="number" step="0.1" style="font-size:15px;padding:8px;"></div>
+        <div><div style="font-size:10px;color:var(--yellow);margin-bottom:4px;">CARBS g</div><input id="missedEstCarbs" class="modal-input" type="number" step="0.1" style="font-size:15px;padding:8px;"></div>
+        <div><div style="font-size:10px;color:var(--red,#e5484d);margin-bottom:4px;">FAT g</div><input id="missedEstFat" class="modal-input" type="number" step="0.1" style="font-size:15px;padding:8px;"></div>
+      </div>
     </div>
 
     <!-- AI mode -->
