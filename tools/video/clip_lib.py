@@ -87,6 +87,10 @@ def run_clip(name, lines, steps, url, setup=None, viewport=(540, 960), trim_lead
     lead = max(0.0, starts[0] - 0.4) if trim_lead else 0.0   # drop the page-load / setup seconds before the first line
     starts = [x - lead for x in starts]
     shift = (frames[0][0] - t0 if hires and frames else 0.0) + lead
+    import wave as _w
+    _dur = lambda f: (lambda w: w.getnframes() / w.getframerate())(_w.open(f))
+    _iv = sorted([(round(starts[i], 1), round(starts[i] + segs[i][1], 1), f'narr{i}') for i in range(len(segs))] + [(round(max(0.0, e[1] - shift), 1), round(max(0.0, e[1] - shift) + _dur(e[0]), 1), 'extra') for e in extras])
+    print('VOICE INTERVALS', _iv, 'OVERLAP' if any(_iv[i][1] > _iv[i + 1][0] + 0.05 for i in range(len(_iv) - 1)) else 'no overlap', flush=True)
     ex_st = [max(0.0, e[1] - shift) for e in extras]; allw = [s[0] for s in segs] + [e[0] for e in extras]; allst = starts + ex_st
     cmd = ['ffmpeg', '-y'] + (['-ss', f'{lead:.2f}'] if lead else []) + ['-i', vid] + sum([['-i', w] for w in allw], [])
     fc = ''.join(f'[{i+1}:a]adelay={int(allst[i]*1000)}|{int(allst[i]*1000)}[a{i}];' for i in range(len(allw)))
