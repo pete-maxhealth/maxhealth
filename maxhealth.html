@@ -7179,7 +7179,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1851'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1852'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -54999,6 +54999,9 @@ const QUERY_COLS = {
   muscle_pct:     { label: 'Muscle %',         unit: '%',    src: 'wearable'  },
   muscle_mass_kg: { label: 'Muscle mass',      unit: 'kg',   src: 'wearable'  },
   bone_mass_kg:   { label: 'Bone mass',        unit: 'kg',   src: 'wearable'  },
+  bloodKetones:   { label: 'Blood ketones',    unit: 'mmol/L', src: 'wearable' },   // v3.10.1852: the GKI card's readings (day.bloodKetones / bloodGlucose / gki)
+  bloodGlucose:   { label: 'Blood glucose',    unit: 'mmol/L', src: 'wearable' },
+  gki:            { label: 'GKI',              unit: '',     src: 'wearable'  },
 };
 
 function getColValue(row, col) {
@@ -61748,16 +61751,16 @@ function mhMaxExtra(lower, out, cap) {
   const say = (t, go) => { cap.push({ text: t, type: 'system' }); out.handled = true; if (go) { try { mhMaxGo(go); out.closeSheet = true; } catch (_) {} } return true; };
   const scr = n => MH_MAX_SCREENS.find(x => x.name === n);
   let m;
-  if ((m = /^(?:what(?:'s| is| was| were)? |how (?:high|low|much|many) (?:was|is|were) )?(?:my |the |is my |was my )?(highest|biggest|largest|most|max|maximum|lowest|smallest|least|fewest|min|minimum|average|mean|total) (carbs?|carbohydrates?|protein|fat|calories|kcal|steps|sleep|weight)(?: (?:was|is|did i (?:have|get|do)))?(?: (?:for|in|over|during))?(?: (this week|past week|this month|past month|last month|this year|last year|today|last \d+ (?:days?|weeks?|months?)|the last \d+ (?:days?|weeks?|months?)|the last (?:week|month|year)|last week|last 7 days|last 30 days))?$/.exec(lower))) {
+  if ((m = /^(?:what(?:'s| is| was| were)? |how (?:high|low|much|many) (?:was|is|were) )?(?:my |the |is my |was my )?(highest|biggest|largest|most|max|maximum|lowest|smallest|least|fewest|min|minimum|average|mean|total) (carbs?|carbohydrates?|protein|fat|calories|kcal|steps|sleep|weight|ketones?|glucose|blood sugar|gki)(?: (?:was|is|did i (?:have|get|do)))?(?: (?:for|in|over|during))?(?: (this week|past week|this month|past month|last month|this year|last year|today|last \d+ (?:days?|weeks?|months?)|the last \d+ (?:days?|weeks?|months?)|the last (?:week|month|year)|last week|last 7 days|last 30 days))?$/.exec(lower))) {
     const agg = { highest: 'highest', biggest: 'highest', largest: 'highest', most: 'highest', max: 'highest', maximum: 'highest', lowest: 'lowest', smallest: 'lowest', least: 'lowest', fewest: 'lowest', min: 'lowest', minimum: 'lowest', average: 'average', mean: 'average', total: 'total' }[m[1]];
-    const col = /carb/.test(m[2]) ? 'carbs' : /protein/.test(m[2]) ? 'protein' : /^fat$/.test(m[2]) ? 'fat' : /calor|kcal/.test(m[2]) ? 'kcal' : /steps/.test(m[2]) ? 'steps' : /sleep/.test(m[2]) ? 'sleep_duration' : 'weight';
+    const col = /carb/.test(m[2]) ? 'carbs' : /protein/.test(m[2]) ? 'protein' : /^fat$/.test(m[2]) ? 'fat' : /calor|kcal/.test(m[2]) ? 'kcal' : /steps/.test(m[2]) ? 'steps' : /sleep/.test(m[2]) ? 'sleep_duration' : /ketone/.test(m[2]) ? 'bloodKetones' : /glucose|sugar/.test(m[2]) ? 'bloodGlucose' : /gki/.test(m[2]) ? 'gki' : 'weight';
     const w = (m[3] || '').replace(/^the /, ''); let days = 30, k;
     if ((k = /(\d+) (day|week|month)/.exec(w))) days = +k[1] * ({ day: 1, week: 7, month: 30 })[k[2]];
     else if (/week/.test(w)) days = 7; else if (/year/.test(w)) days = 365; else if (/today/.test(w)) days = 1;
     const opts = [7, 14, 30, 60, 90, 365], pick = opts.reduce((b2, x) => Math.abs(x - days) < Math.abs(b2 - days) ? x : b2, 30);
     // v3.10.1851: a macro average over a week or a month is left to mhMaxAverageQuery, which also gives your target, the gap and the number of logged days
     if (m[1] === 'average' && ['carbs', 'protein', 'fat', 'kcal'].includes(col) && (!w || days === 7 || days === 30)) return false;
-    if (QUERY_COLS[col] && !(agg === 'total' && col === 'weight')) {
+    if (QUERY_COLS[col] && !(agg === 'total' && (col === 'weight' || col === 'bloodKetones' || col === 'bloodGlucose' || col === 'gki'))) {
       const q = Object.assign(mhMaxQDefault(), { agg, col, days: pick }), r = mhMaxQRun(q), meta = QUERY_COLS[col] || {};
       if (r.err || !r.pts || !r.pts.length) return say(mhLangT('No days matched. Try a longer period or a looser condition.'));
       const val = (Math.round(r.val * 10) / 10).toLocaleString() + (meta.unit ? ' ' + meta.unit : '');

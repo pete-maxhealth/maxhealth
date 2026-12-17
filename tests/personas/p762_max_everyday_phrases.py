@@ -62,5 +62,10 @@ with fresh_server() as root, sync_playwright() as pw:
     for t, word in [('mute', 'Sound'), ('turn off the sound', 'Sound'), ('switch language to french', 'language'), ('set carb limit to 30', 'limits'), ('show last week', 'History'), ('find a recipe with chicken', 'Library')]:
         o = say(t); chk('did not catch' not in o and word.lower() in o.lower(), f'14: "{t}" should answer about {word}: {o[:100]!r}'); ev("try{mhMaxClose()}catch(e){}")
     chk(ev("localStorage.getItem('mh_carb_limit')||JSON.stringify(state.carbLimit||null)") == cl0, '14b: "set carb limit" changed the limit by voice')
+    # v3.10.1852: the GKI card's readings are columns Max can answer about
+    ev("(function(){const iso=n=>{const d=new Date();d.setDate(d.getDate()-n);return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+String(d.getFullYear()).slice(2)};state.history.push({date:iso(4),bloodKetones:2.4,bloodGlucose:4.8,gki:2.0,log:[],totals:{kcal:0,protein:0,carbs:0}},{date:iso(5),bloodKetones:1.2,bloodGlucose:5.0,gki:4.17,log:[],totals:{kcal:0,protein:0,carbs:0}});saveState&&saveState();})()")
+    o = say('highest ketones this week'); chk('2.4' in o, f'15: highest ketones not 2.4: {o[:120]!r}')
+    o = say('lowest glucose this month'); chk('4.8' in o, f'15b: lowest glucose not 4.8: {o[:120]!r}')
+    o = say('average gki this week'); chk('3.1' in o, f'15c: average gki not 3.1: {o[:120]!r}')
     chk(not errs, f'10: page errors {errs}'); b.close()
 print('findings', len(f)); [print(x) for x in f] if f else None; sys.exit(1 if f else 0)

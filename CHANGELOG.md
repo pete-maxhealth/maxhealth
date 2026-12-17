@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1852 (17 Dec 2026)
+- Blood ketones, blood glucose and GKI (the GKI card's readings) are now columns in Build a question, so Ask Max answers "highest ketones this week", "lowest glucose this month" and "average GKI this week" (free Max). Blood pressure is not stored yet, so it stays unanswered. p762 extended and shown to fail without the columns.
+
 ## v3.10.1851 (17 Dec 2026)
 - With Large text on, pop-up messages could sit off the right of the screen. The message width and position now allow for the text zoom (test p688, p712).
 - The long-message box uses the phone's visible screen height (tests p585, p586).
