@@ -429,3 +429,5 @@ Still raw carbs (to review, one by one, with a retro design answer first):
 - Combo/meal suggestions "remaining" (20240) and weekly planner carb ceiling (25519, 25537).
 - Max replies about carbs left; reports/clinician share; shopping list rows if they show carbs.
 Also: find where a library entry gets protein/fat of -0.1 (Double D Savvy Sweets).
+
+- [x] 17 Dec 22:50: Max cupboard count clip uploaded by Pete, filled in by Max and saved PRIVATE in Studio ("Ask Max how much is in your cupboards: free, no AI | MaxedHealth", playlist Your kitchen, not for kids, gCutUVzHPP8). Waiting for Pete's "publish"; then Public + pinned comment. Voices: Kore narrating, Achird asking, tune 7. Stray draft "c reports share" (1:01) in Studio: ask Pete whether to delete.
