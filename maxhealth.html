@@ -7189,7 +7189,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1866'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1867'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -45509,7 +45509,7 @@ function mhTreatRoom() {
   let tdee = parseInt(localStorage.getItem('mh_tdee')) || 0; if (!tdee) { try { tdee = (getCurrentTDEE() || {}).tdee || 0; } catch (_) {} }
   const cond = localStorage.getItem('mh_condition') || 'general';
   return { goal: localStorage.getItem('mh_goal') || 'maintain', targetKcal: Math.round((t.kcal || 0) + act), eaten: Math.round(tot.kcal || 0), maintKcal: tdee ? tdee + act : 0, carbPrimary: keto || /diabetes/.test(cond),
-    kcal: Math.round((t.kcal || 0) + act - (tot.kcal || 0)), carbs: Math.round((t.carbs || 0) - (tot.carbs || 0)), carbsMatter: keto,
+    kcal: Math.round((t.kcal || 0) + act - (tot.kcal || 0)), carbs: Math.round((t.carbs || 0) - getEffectiveCarbs(tot)), carbsMatter: keto,
     protein: Math.max(0, Math.round((t.protein || 0) - (tot.protein || 0))), fat: keto && fatT ? Math.max(0, Math.round(fatT - (tot.fat || 0))) : 0 };
 }
 // Log chips show/hide (v3.10.1667): What next? and Saved prompts can each be hidden in Settings > Log chips. Default shown; nothing is deleted.
@@ -45748,10 +45748,11 @@ function mhSnackAmount(b, m) {
   const g = /^\s*(\d+(?:\.\d+)?)\s*(g|ml)\b/i.exec(b.portion || ''); if (g) return (Math.round(parseFloat(g[1]) * m * 10) / 10) + g[2].toLowerCase();
   return mhSnackMul(m) + ' × ' + (b.portion || '');
 }
-function mhSnackFoodBase(x) { return { kind: 'food', name: x.name, portion: x.portion || '', kcal: parseFloat(x.kcal) || 0, protein: parseFloat(x.protein) || 0, carbs: parseFloat(x.carbs) || 0, fat: parseFloat(x.fat) || 0 }; }
+// v3.10.1867 (Pete Spence, 17 Dec, Sula sweets: "polyols are missing from shopping too"): this list used the raw carbs and never saw polyols, so a sugar-free sweet showed 91 g carbs and "111 g over your carb ceiling" even with Net carbs on. Carbs here now follow the carb method (net takes polyols off, same as the day total), the polyols are shown, and a stray negative protein or fat (-0.1) shows as 0.
+function mhSnackFoodBase(x) { const c = parseFloat(x.carbs) || 0, po = parseFloat(x.polyols) || 0; return { kind: 'food', name: x.name, portion: x.portion || '', kcal: parseFloat(x.kcal) || 0, protein: Math.max(0, parseFloat(x.protein) || 0), carbs: getEffectiveCarbs({ carbs: c, polyols: po }), polyols: po, fat: Math.max(0, parseFloat(x.fat) || 0) }; }
 function mhSnackRecipeBase(r) {
   const sv = r.servings || 1, sum = k => (r.ingredients || []).reduce((a, g) => a + (parseFloat(g[k]) || 0), 0);
-  return { kind: 'recipe', id: r.id, name: r.name, portion: '', kcal: sum('kcal') / sv, protein: sum('protein') / sv, carbs: sum('carbs') / sv, fat: sum('fat') / sv };
+  return { kind: 'recipe', id: r.id, name: r.name, portion: '', kcal: sum('kcal') / sv, protein: sum('protein') / sv, carbs: getEffectiveCarbs({ carbs: sum('carbs') / sv, polyols: sum('polyols') / sv }), polyols: sum('polyols') / sv, fat: sum('fat') / sv };
 }
 function mhSnackRecipes() { try { return loadRecipes().filter(r => r && r.id && !r.isDrink && (r.ingredients || []).length).map(mhSnackRecipeBase).filter(b => b.kcal > 0); } catch (_) { return []; } }
 // Green fits; amber goes over but does not work against your goal; red does (Pete Spence, 7 Dec). Nothing is ever blocked, the colour is the information.
@@ -45778,7 +45779,7 @@ function mhSnackRowHtml(i) {
   const sub = b.kind === 'recipe' ? mhLangT('{0} portion').replace('{0}', mhSnackMul(m)) : mhSnackAmount(b, m);
   const rm = r.own ? `<span onclick="mhTreatRowToggle(${i}, this)" title="${mhLangT('Remove from my snacks')}" style="cursor:pointer;color:var(--text3);font-size:16px;padding:8px;min-width:24px;text-align:center;" data-on="1">✕</span>` : '';
   const stepBtn = (d, t, dis) => `<button onclick="mhSnackStep(${i},${d})" ${dis ? 'disabled' : ''} aria-label="${d > 0 ? 'More' : 'Less'}" style="min-width:36px;min-height:36px;border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:8px;font-size:18px;font-weight:700;cursor:pointer;${dis ? 'opacity:.4;' : ''}">${t}</button>`;
-  return `<div class="mh-treat-row" id="mhSnackRow${i}" data-level="${sev.level}" style="padding:6px 0;border-top:1px solid var(--border);"><div style="display:flex;align-items:center;gap:8px;"><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;word-break:break-word;">${esc(b.name)}</div><div style="font-size:11px;color:var(--text3);">${esc(sub)}${sub ? ' · ' : ''}${kc} kcal · ${pr} g protein · ${cb} g carbs · ${ft} g fat</div><div style="font-size:11px;color:${col};">${icon} ${why}</div></div>${rm}</div><div style="display:flex;align-items:center;gap:8px;margin-top:4px;">${stepBtn(-1, '−', m <= 0.25)}<span style="min-width:34px;text-align:center;font-size:13px;font-weight:600;">${mhSnackMul(m)}×</span>${stepBtn(1, '+', m >= 4)}<span style="flex:1"></span><button class="mh-snack-log" onclick="mhSnackLog(${i})" style="min-width:64px;min-height:40px;padding:6px 10px;background:var(--accent);color:var(--bg);border:none;border-radius:8px;font-weight:600;cursor:pointer;">${mhLangT('Log it')}</button></div></div>`;
+  return `<div class="mh-treat-row" id="mhSnackRow${i}" data-level="${sev.level}" style="padding:6px 0;border-top:1px solid var(--border);"><div style="display:flex;align-items:center;gap:8px;"><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;word-break:break-word;">${esc(b.name)}</div><div style="font-size:11px;color:var(--text3);">${esc(sub)}${sub ? ' · ' : ''}${kc} kcal · ${pr} g protein · ${cb} g carbs${(b.polyols || 0) > 0 ? ' · 🍬 ' + Math.round(b.polyols * m * 10) / 10 + ' g polyols' : ''} · ${ft} g fat</div><div style="font-size:11px;color:${col};">${icon} ${why}</div></div>${rm}</div><div style="display:flex;align-items:center;gap:8px;margin-top:4px;">${stepBtn(-1, '−', m <= 0.25)}<span style="min-width:34px;text-align:center;font-size:13px;font-weight:600;">${mhSnackMul(m)}×</span>${stepBtn(1, '+', m >= 4)}<span style="flex:1"></span><button class="mh-snack-log" onclick="mhSnackLog(${i})" style="min-width:64px;min-height:40px;padding:6px 10px;background:var(--accent);color:var(--bg);border:none;border-radius:8px;font-weight:600;cursor:pointer;">${mhLangT('Log it')}</button></div></div>`;
 }
 function mhSnackAddRow(base, room, own) { const rows = window._mhSnackRows || (window._mhSnackRows = []); rows.push({ base, room, own, m: mhSnackBestM(base, room, own) }); return rows.length - 1; }
 function mhSnackStep(i, d) { const r = window._mhSnackRows[i]; if (!r) return; r.m = Math.min(4, Math.max(0.25, r.m + d * 0.25)); const el = document.getElementById('mhSnackRow' + i); if (el) { const t = document.createElement('div'); t.innerHTML = mhSnackRowHtml(i); const n = t.firstElementChild; if (el.style.opacity) n.style.opacity = el.style.opacity; el.replaceWith(n); } }
