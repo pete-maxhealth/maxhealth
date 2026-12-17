@@ -1,12 +1,14 @@
 # Outstanding work (kept by Max; tick and delete as cleared). Last updated 4 Dec 2026.
 
 
-## 17 Dec 2026 (21:45): Studio checked by Max after Pete uploaded the new clips
-- [x] Verified in Studio's lists (98 Shorts, 6 long videos): all four 16 Dec Shorts (check-in reminder, saved reports, nutrients layer, Max's Guide me) and the three 17 Dec Shorts (Compare Metrics "See how your numbers move together", Missed day, Snacks) are Public and Published. The long list holds: flagship v2 (13:15, Public, 15 Dec), "What's new in MaxedHealth, December: 26 features" (26:50, Public, 16 Dec), full tour (59:41), keto tiramisu, PC clip.
-- [ ] Pete's call: a DUPLICATE flagship upload sits as a Draft (title, description, chapters, playlist "Start here", not made for kids all filled in by Max 17 Dec, Visibility untouched). Same file as the live v2 (flagship_duo_final.mp4, 15 Dec 15:58). Delete the draft unless it is a newer cut.
-- [ ] Pete's call: a second Snacks Short, Private, 0 views, notice "Blocked" (claim) from 12:32 on 17 Dec. The live Snacks is fine; this is the leftover copy. Delete it (or leave). If the live one ever shows Blocked, swap its tune.
-- [ ] Flagship v2 and the old tour carry the "Encourage" (DIMMYSAD) Content ID claim: no effect on reach, possible earnings limit only (known since 15 Dec).
-- [ ] Not seen in Studio (not uploaded yet or not mine to find): re-filmed Ask Max clip, touched-up coach summary, brain health, overview, reports share, transfer clips; the rebuilt full tour; the four new clips from the 15 Dec plan.
+## 17 Dec 2026 (22:10): Studio cleaned and the new clips filled in by Max (Pete: "remove all private and any duplicates")
+- [x] DELETED forever with Pete's yes: the duplicate flagship Draft, the Private blocked Snacks copy (Vfc1HdWUEQM), the old Private 7 Dec Snacks (aursHdoMh5A), and the snacks c3 draft. Live flagship v2 (UyuUSrG8DzM) and live Snacks (ScQgc0CZX_E) checked still there. srkQsVEoRMM is Public (a description containing the word "Private" fooled a scan); left alone.
+- [x] Five new Shorts (uploaded by Pete) filled in by Max and saved PRIVATE, all "not made for kids": Ask Max (playlist Your data), One tap for your whole picture: the Full Summary (Insights), Brain health: a diary kept together (Health and sharing), Everything this free app does, in under two minutes (Start here), Reports and sharing: take it to your appointment (Health and sharing). Playlists are Max's best guess from the clip topics: Pete to check, then say "publish" and Max does Public, pinned comments, and sets the older versions Private/deletes.
+- [ ] After publishing: old versions to remove (Pete OK'd removing replaced ones): Coach summary TKxgMIgr0s0, Brain health Fu2B3xW_Fzg and KBl2dR1TFmM, Ask Max iJhIlFj0cj8, Reports and sharing k0DtCIyZBUo, and the older overview. Max to check each against the new clip first.
+- [x] Verified in Studio: 4 Dec... all 16 and 17 Dec Shorts Public (Compare Metrics, Missed day, Snacks, check-in reminder, saved reports, nutrients layer, Max's Guide me).
+- [ ] Voices: the five new clips' narration not checked by Max (draft or Gemini unknown).
+- [ ] Flagship v2 and the old tour carry the "Encourage" (DIMMYSAD) Content ID claim: no effect on reach, possible earnings limit only.
+- [ ] Not made yet: rebuilt full tour, transfer clips, the four new clips from the 15 Dec plan (Talk it through with Max, Max talking as it writes, free Max cupboard count, free v Premium side-by-side question).
 
 ## 16 Dec 2026 (evening)
 - [x] v3.10.1835 released: My AIs for the food check (Settings > AI Provider; p605) and Max finds a food when a meal word is said with it ("log Heylo breakfast", p606). Backup branch backup/pre-v3.10.1835 (tags cannot be pushed from the cloud session).
