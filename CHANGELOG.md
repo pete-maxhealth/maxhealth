@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1866: "no polyols figure" warning also fires on a sugar-free or keto product name
+From Pete Spence's Sulá sweets (17 Dec): a barcode record with no polyols figure and no ingredients text raised no warning, so carbs were counted in full (37.8 g for 42 g of sweets that are almost all polyols). The warning (with the two-photo button) now also fires when the product name says sugar free, no added sugar, zero sugar, keto or low carb (English, French, German, Spanish). Test p776 (mutation-checked).
+
 ## v3.10.1865: the calorie check no longer overwrites a label's calories when polyols are present
 From Pete Spence's Sulá sugar-free sweets (17 Dec): label 268 kcal per 100 g, 91 g carbohydrate of which 88 g polyols. The "calories must match the macros" check counted every carb gram at 4 kcal, so the label's 268 became 400 (168 kcal for 42 g instead of 113). With a polyols figure the check now counts those at 2.4 kcal/g, the EU label figure. A wrong kcal is still corrected, and foods with no polyols figure are checked as before. Test p775 (mutation-checked).
 
