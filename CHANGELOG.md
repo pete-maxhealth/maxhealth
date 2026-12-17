@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1856: Groundwork for keeping devices in step (nothing changes for you)
+Recipes and your cupboards now quietly note when each item was last changed, and remember what you deleted, in two separate hidden entries, so a later "keep my devices in step" and the family pantry can merge without bringing deleted things back. The recipes and cupboards themselves are not changed, so exports, backups and the AI see exactly what they did before. Test p766.
+
 ## v3.10.1855: Estimated days stay out of your streaks
 A day that MaxedHealth worked out for you (Missed day > Work it out) is a guess, so it no longer counts towards, or breaks, the carb streak, and it does not count as a logged day in the logging streak. Real logged days are unchanged. Test p765.
 

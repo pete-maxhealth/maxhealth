@@ -7179,7 +7179,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1855'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1856'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -8119,6 +8119,37 @@ function loadLibrary() {
   return SEED_LIBRARY.slice();
 }
 
+// ─── Sync groundwork (v3.10.1856, invisible) ───────────────────────────────
+// Keep-in-step and the family pantry need two things nothing had: when an item was last edited, and a memory of what was deleted (otherwise a merge
+// brings deleted things back or overwrites edits). Both live in SIDE keys, so the items themselves are not changed (same exports, backups, AI context):
+//   mh_sync_meta  { store: { id: { ed: edited-at ms (0 = already there when tracking began), h: short hash of the item } } }
+//   mh_sync_tomb  { store: [ { id, at } ] }   deleted ids, kept 400 days, newest 2000 per store
+// mhSyncTrack(store, [[id, item], ...]) is called from the save function of each store with ALL its current items.
+const MH_SYNC_META_KEY = 'mh_sync_meta', MH_SYNC_TOMB_KEY = 'mh_sync_tomb';
+function mhSyncLoad(k) { try { const o = JSON.parse(localStorage.getItem(k) || 'null'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (_) { return {}; } }
+function mhSyncItemHash(o) { let s; try { s = JSON.stringify(o); } catch (_) { s = String(o); } let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + '.' + s.length.toString(36); }
+function mhSyncTrack(store, pairs) {
+  try {
+    const meta = mhSyncLoad(MH_SYNC_META_KEY), tomb = mhSyncLoad(MH_SYNC_TOMB_KEY), now = Date.now(), first = !meta[store], prev = meta[store] || {}, next = {};
+    let changed = first;
+    (pairs || []).forEach(([id, it]) => {
+      if (id == null || id === '') return; id = String(id); const h = mhSyncItemHash(it), p = prev[id];
+      if (!p) { next[id] = { ed: first ? 0 : now, h }; changed = true; }
+      else if (p.h !== h) { next[id] = { ed: now, h }; changed = true; }
+      else next[id] = p;
+    });
+    if (!first) {
+      let list = Array.isArray(tomb[store]) ? tomb[store] : [];
+      Object.keys(prev).forEach(id => { if (!next[id]) { list.push({ id, at: now }); changed = true; } });
+      const kept = list.filter(t => t && !next[t.id] && now - t.at < 400 * 86400000).slice(-2000);
+      if (kept.length !== list.length) changed = true;
+      tomb[store] = kept;
+    }
+    if (!changed) return;
+    meta[store] = next;
+    localStorage.setItem(MH_SYNC_META_KEY, JSON.stringify(meta)); localStorage.setItem(MH_SYNC_TOMB_KEY, JSON.stringify(tomb));
+  } catch (_) {}
+}
 function saveLibrary(lib) {
   if (typeof _demoMode !== 'undefined' && _demoMode) { try { window._demoLibSession = JSON.parse(JSON.stringify(lib)); } catch (_) {} return; } // never touch real storage during a demo; keep the edit in memory for this demo only
   // Single choke-point for every library save, regardless of entry route
@@ -30946,6 +30977,7 @@ function mhStockSave(o) {
   o.ledger = o.ledger.filter(l => l && o.items[l.k] && (now - l.t) < 60 * DAY && l.t >= (o.items[l.k].since || 0)).slice(-4000);
   o.rev = (parseInt(o.rev) || 0) + 1; o.at = Date.now();
   try { localStorage.setItem(MH_STOCK_KEY, JSON.stringify(o)); } catch (_) {}
+  try { mhSyncTrack('stock', Object.keys(o.items || {}).map(k => [k, o.items[k]])); } catch (_) {}   // v3.10.1856 edited-times and remembered deletions
 }
 function mhStockIsLow(it) { return !!it && it.level != null && it.reorder != null && it.level <= it.reorder; }
 // Start (or update) tracking an ingredient. Changing what it is counted in clears its amounts, since they would mean something else.
@@ -38542,6 +38574,7 @@ function saveRecipes(recipes) {
   });
   const json = JSON.stringify(recipes);
   localStorage.setItem('mh_recipes', json);
+  try { mhSyncTrack('recipes', recipes.filter(r => r && r.id != null).map(r => [r.id, r])); } catch (_) {}   // v3.10.1856 edited-times and remembered deletions
   localStorage.setItem('mh_recipes_backup', json);
   localStorage.setItem('mh_recipes_b2', json);
   _saveRecipesCSV(recipes);

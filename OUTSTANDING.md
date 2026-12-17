@@ -390,3 +390,5 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - [ ] 17 Dec (Pete): FAMILY SUCCESSION agreed in principle: control (not the key) passes down an ordered list if the licence holder goes; willing handover or offered-after-absence (~90 days, confirmed, never silent, holder can cancel); Worker needs an admin role per key. In roadmap family-pantry-share. Pete to mention the order of succession in the family handover doc.
 
 - [x] 17 Dec (Pete): succession absence period revised from 90 days to staged: 60-day heads-up, 6-month offer to the next in line, renewal trigger (due within 30 days and holder unseen 60+ days), holder-selectable period.
+
+- [x] 17 Dec v3.10.1856: SYNC GROUNDWORK step 1 shipped (invisible): recipes and stock note edited-times and remember deletions in side keys mh_sync_meta / mh_sync_tomb (items unchanged). p766, mutation-checked. Caught a name clash (existing mhSyncHash) via the test. Next: step 2 stable ids on shopping items, library, definitions; then pantry pairing. Not covered: shopping list, library, log, real phone.
