@@ -7189,7 +7189,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1858'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1859'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -8167,6 +8167,37 @@ function mhSyncTrack(store, pairs) {
     meta[store] = next;
     localStorage.setItem(MH_SYNC_META_KEY, JSON.stringify(meta)); localStorage.setItem(MH_SYNC_TOMB_KEY, JSON.stringify(tomb));
   } catch (_) {}
+}
+// Merge engine (v3.10.1859, pure: reads nothing, writes nothing; the pairing screen and the preview/Undo come later and call these).
+// A "side" is { items: {id: item}, meta: {id: {ed, h}}, tomb: [{id, at}] } for ONE store, as kept by mhSyncTrack. mhSyncPlan(mine, theirs) says what would change HERE:
+//   add      they have it, I do not, and I did not delete it after they last edited it
+//   update   both have it, it differs, and theirs was edited later (ed 0 = "was there before tracking": never beats a real edit)
+//   remove   I have it, they deleted it after my last edit
+//   same / differs  identical, or both unedited and different (kept as mine, listed so it can be shown); skipped = they have it but I deleted it later
+// Order of ids is stable (sorted). A deletion only beats an item when its time is LATER than the item's edited-time; ed 0 counts as oldest.
+function mhSyncSide(items, meta, tomb) { return { items: items || {}, meta: meta || {}, tomb: Array.isArray(tomb) ? tomb : [] }; }
+function mhSyncPlan(mine, theirs) {
+  const plan = { add: [], update: [], remove: [], same: [], differs: [], skipped: [] };
+  const tm = {}, tt = {}; (mine.tomb || []).forEach(t => { if (t && t.id != null) tm[String(t.id)] = Math.max(tm[String(t.id)] || 0, t.at || 0); }); (theirs.tomb || []).forEach(t => { if (t && t.id != null) tt[String(t.id)] = Math.max(tt[String(t.id)] || 0, t.at || 0); });
+  const ed = (side, id) => ((side.meta || {})[id] || {}).ed || 0;
+  const ids = [...new Set(Object.keys(mine.items || {}).concat(Object.keys(theirs.items || {})))].sort();
+  ids.forEach(id => {
+    const a = (mine.items || {})[id], b = (theirs.items || {})[id];
+    if (a !== undefined && b !== undefined) {
+      if (mhSyncItemHash(a) === mhSyncItemHash(b)) plan.same.push(id);
+      else { const ea = ed(mine, id), eb = ed(theirs, id); if (eb > ea) plan.update.push(id); else plan.differs.push(id); }
+    } else if (b !== undefined) { if (tm[id] !== undefined && tm[id] > ed(theirs, id)) plan.skipped.push(id); else plan.add.push(id); }
+    else if (a !== undefined) { if (tt[id] !== undefined && tt[id] > ed(mine, id)) plan.remove.push(id); }
+  });
+  return plan;
+}
+// Applies a plan to MY side and returns the new side (a copy; nothing is shared with the inputs). Added and updated items take their edited-time with them.
+function mhSyncApply(mine, theirs, plan) {
+  const out = { items: { ...(mine.items || {}) }, meta: { ...(mine.meta || {}) }, tomb: (mine.tomb || []).slice() }, tt = {};
+  (theirs.tomb || []).forEach(t => { if (t && t.id != null) tt[String(t.id)] = Math.max(tt[String(t.id)] || 0, t.at || 0); });
+  [...plan.add, ...plan.update].forEach(id => { out.items[id] = JSON.parse(JSON.stringify(theirs.items[id])); out.meta[id] = { ed: ((theirs.meta || {})[id] || {}).ed || 0, h: mhSyncItemHash(out.items[id]) }; out.tomb = out.tomb.filter(t => String(t.id) !== id); });
+  plan.remove.forEach(id => { delete out.items[id]; delete out.meta[id]; out.tomb.push({ id, at: tt[id] }); });
+  return out;
 }
 function saveLibrary(lib) {
   if (typeof _demoMode !== 'undefined' && _demoMode) { try { window._demoLibSession = JSON.parse(JSON.stringify(lib)); } catch (_) {} return; } // never touch real storage during a demo; keep the edit in memory for this demo only
