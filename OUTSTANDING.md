@@ -409,3 +409,5 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - 17 Dec 2026: family pantry step 3b-ii DONE (v3.10.1861, p771): shopping list + recipes edits/removals via a tick in the transfer review, Undo incl. notes. Next: cupboards and library in the same tick; pairing / linked devices list; estimated-day labels.
 
 - 17 Dec 2026: Max fixes from Pete's missed list + screenshot (v3.10.1862, p772): bare food name, "had/ad/and" heard for "add" on the shopping list. The comparison phrase already worked (older app on the phone?). Pete: update and retry.
+
+- 17 Dec 2026 18:40: Max mic reliability (v3.10.1863, p773): tries up to 5 recogniser guesses, errors now shown and listed (🎤 lines). Pete to test by voice on his phone after updating; if still poor, next suspects: Hey Max listening competing for the mic (Settings), Google app speech service/permission, the launcher WebView; the Max sheet also overflows the screen on the right at his large text size (screenshot 18:00: input box and mic button cut off) , to investigate.

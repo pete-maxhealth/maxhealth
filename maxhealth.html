@@ -7189,7 +7189,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1862'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1863'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -61513,7 +61513,9 @@ function mhMaxSavedRoute(text) {
 function mhMaxSubmit() {
   const i = document.getElementById('mhMaxInput'); const text = (i && i.value || '').trim(); if (!text) return;
   window._mhMaxLastVoice = !!window._mhMaxVoiceQ; window._mhMaxVoiceQ = false;   // was this question spoken? then Max answers aloud and listens again
+  const alts = window._mhMaxAlts; window._mhMaxAlts = null;
   if (mhMaxResultRoute(text) || mhMaxSavedRoute(text)) { if (i) i.value = ''; return; }
+  if (window._mhMaxLastVoice && alts && alts.length > 1 && alts[0] === text) { const pk = mhMaxPickAlt(alts); if (pk) { mhMaxRender(pk.text, pk.r); return; } }
   mhMaxRender(text, mhMaxRoute(text));
 }
 function mhMaxRender(text, r) {
@@ -62241,7 +62243,7 @@ function mhMaxRoute(text) {
       let hit = false; try { hit = loadLibrary().some(x => x && x.name && !isMealEntry(x) && String(x.name).toLowerCase().includes(lower)); } catch (_) {}
       if (hit) { window._mhMaxCap = null; return mhMaxRoute('log ' + text); }
     }
-    if (!out.handled) { cap.push({ text: mhLangT('I did not catch that. Try one of these:'), type: 'system' }); try { mhMaxMissNote(text); } catch (_) {} }
+    if (!out.handled) { cap.push({ text: mhLangT('I did not catch that. Try one of these:'), type: 'system' }); if (!window._mhMaxQuiet) { try { mhMaxMissNote(text); } catch (_) {} } }
   } finally { window._mhMaxCap = null; out.bubbles = cap; }
   return out;
 }
@@ -62487,17 +62489,38 @@ function mhMaxFabTap() {
   try { mhMaxListenStop(); } catch (_) {}   // the button's own mic takes over; Hey Max listening restarts after
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { mhMaxOpen(); showToast(mhLangT('Voice input not supported on this browser. Type what you want.')); return; }
-  const rec = new SR(); rec.lang = mhSpeechLang(); rec.continuous = false; rec.interimResults = false; _mhMaxRec = rec;
+  const rec = new SR(); rec.lang = mhSpeechLang(); rec.continuous = false; rec.interimResults = false; try { rec.maxAlternatives = 5; } catch (_) {} _mhMaxRec = rec; let got = false, err = '';
   rec.onstart = () => { mhMaxFabRing(true); showToast(mhLangT('Listening... say what you want'), null, null, 4000); };
-  rec.onresult = e => { const t = ((e.results[0] || [])[0] || {}).transcript; if (t && t.trim()) mhMaxHandsFree(t.trim()); };
-  rec.onerror = e => { if (e.error === 'not-allowed') showToast(mhLangT('Microphone permission denied')); else if (e.error === 'no-speech') showToast(mhLangT('I did not hear anything.')); };
-  rec.onend = () => { _mhMaxRec = null; mhMaxFabRing(false); setTimeout(() => { try { if (mhMaxListenOn()) mhMaxListenApply(); } catch (_) {} }, 800); };
+  rec.onresult = e => { const alts = mhMaxAlts(e.results[0]); if (alts.length) { got = true; mhMaxHandsFree(alts[0], alts); } };
+  rec.onerror = e => { err = e.error || 'error'; mhMaxVoiceProblem(err); };
+  rec.onend = () => { if (!got && !err) mhMaxVoiceProblem('no-result'); _mhMaxRec = null; mhMaxFabRing(false); setTimeout(() => { try { if (mhMaxListenOn()) mhMaxListenApply(); } catch (_) {} }, 800); };
   try { rec.start(); } catch (_) { _mhMaxRec = null; mhMaxFabRing(false); }
 }
 function mhMaxFabRing(on) { const el = document.getElementById('mhMaxFab'); if (el) el.style.boxShadow = on ? '0 0 0 3px rgba(45,235,143,0.45)' : ''; }
-function mhMaxHandsFree(text) {
+// v3.10.1863 (Pete Spence, 17 Dec: the mic "only hears about 1 command in 5" and misses were not on the list): the phone gives several guesses for what was said, and the top one is often wrong ("add" heard as "had").
+// The guesses are tried in order and the first that is a command Max knows is used; a question for Ask AI is used only if no guess is a command. If none is understood, the top guess is routed as before, so it is shown and put on the not-heard list once.
+function mhMaxAlts(res) { const a = []; for (let i = 0; res && i < Math.min(res.length || 0, 5); i++) { const t = String((res[i] || {}).transcript || '').trim(); if (t && !a.some(x => x.toLowerCase() === t.toLowerCase())) a.push(t); } return a; }
+function mhMaxPickAlt(alts) {
+  let fb = null;
+  for (const a of alts) {
+    let r = null; window._mhMaxQuiet = true; try { r = mhMaxRoute(a); } catch (_) { r = null; } finally { window._mhMaxQuiet = false; }
+    if (r && r.handled) { if (!r.askAi) return { r, text: a }; if (!fb) fb = { r, text: a }; }
+  }
+  return fb;
+}
+// Every way the microphone can fail gets a message and a line on the not-heard list (when that list is on), not silence.
+function mhMaxVoiceProblem(code) {
+  if (code === 'aborted') return;
+  const M = { 'no-speech': 'I did not hear anything.', 'no-result': 'No words came back from the microphone. Tap the button, wait for the ring, then speak.', network: 'The speech service could not be reached. Check your connection, then try again.', 'audio-capture': 'No microphone could be used. Another app may be using it.', 'not-allowed': 'Microphone permission denied', 'service-not-allowed': 'Speech recognition is blocked on this phone. Check the Google app microphone permission.', 'language-not-supported': 'This phone cannot recognise that language.' };
+  const m = M[code] || 'The microphone had a problem.';
+  try { showToast(mhLangT(m) + (M[code] ? '' : ' (' + code + ')'), null, null, 5000); } catch (_) {}
+  try { mhMaxMissNote('🎤 ' + m.replace(/\.$/, '') + ' (' + code + ')'); } catch (_) {}
+}
+function mhMaxHandsFree(text, alts) {
   window._mhMaxLastVoice = true;
-  const r = mhMaxRoute(text), first = (r.bubbles || [])[0];
+  let r = null; if (alts && alts.length > 1) { const pk = mhMaxPickAlt(alts); if (pk) { r = pk.r; text = pk.text; } }
+  if (!r) r = mhMaxRoute(text);
+  const first = (r.bubbles || [])[0];
   if (r.pick) { mhMaxLogPick(r.pick); return; }
   if (r.askAi && mhMaxIsPremium()) { mhMaxOpen(); mhMaxConverse(r.askAi); return; }
   if (r.askAi) { mhMaxAskAi(r.askAi); return; }
@@ -62552,8 +62575,8 @@ function mhMaxListenApply() {
   if (!ok) { if (_mhListenRec || document.getElementById('mhListenNote')) mhMaxListenStop(); return; }
   if (_mhListenRec || _mhMaxRec) return;            // already listening, or the Max button's own mic is in use
   _mhListenWant = true;
-  const rec = new SR(); rec.lang = mhSpeechLang(); rec.continuous = true; rec.interimResults = false; _mhListenRec = rec;
-  rec.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) { if (!e.results[i].isFinal) continue; const tx = ((e.results[i] || [])[0] || {}).transcript; if (tx && tx.trim()) { try { mhMaxListenHeard(tx.trim()); } catch (_) {} } } };
+  const rec = new SR(); rec.lang = mhSpeechLang(); rec.continuous = true; rec.interimResults = false; try { rec.maxAlternatives = 3; } catch (_) {} _mhListenRec = rec;
+  rec.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) { if (!e.results[i].isFinal) continue; const al = mhMaxAlts(e.results[i]), tx = al.find(a => mhMaxWakeParse(a)) || al[0]; if (tx && tx.trim()) { try { mhMaxListenHeard(tx.trim()); } catch (_) {} } } };
   rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { try { localStorage.setItem('mh_max_listen', '0'); } catch (_) {} const c = document.getElementById('settingMaxListen'); if (c) c.checked = false; mhMaxListenStop(); showToast(mhLangT('Microphone permission denied')); } else if (e.error !== 'no-speech' && e.error !== 'aborted') { window._mhListenErr = e.error; mhMaxListenNote(true); showToast(mhLangF('Hey Max listening problem: {0}', e.error), null, null, 5000); } };
   rec.onend = () => { _mhListenRec = null; if (_mhListenWant) setTimeout(mhMaxListenApply, 300); };   // the browser ends a listen after a pause: start again
   rec.onstart = () => { window._mhListenErr = ''; mhMaxListenNote(true); };
@@ -62574,13 +62597,13 @@ function mhMaxMic() {
   if (_mhMaxRec) { mhMaxStopMic(); return; }
   if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) { showToast(mhLangT('Voice input not supported on this browser')); return; }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition; const rec = new SR();
-  rec.lang = mhSpeechLang(); rec.continuous = false; rec.interimResults = false; _mhMaxRec = rec;
+  rec.lang = mhSpeechLang(); rec.continuous = false; rec.interimResults = false; try { rec.maxAlternatives = 5; } catch (_) {} _mhMaxRec = rec; let got = false, err = '';
   const b = document.getElementById('mhMaxMic');
   rec.onstart = () => { if (b) b.style.background = 'rgba(45,235,143,0.2)'; };
-  rec.onresult = e => { const t = e.results[0][0].transcript.trim(); const i = document.getElementById('mhMaxInput'); if (i) i.value = t; window._mhMaxVoiceQ = true; mhMaxSubmit(); };
-  rec.onerror = e => { if (e.error === 'not-allowed') showToast('Microphone permission denied'); };
-  rec.onend = () => { _mhMaxRec = null; if (b) b.style.background = ''; };
-  rec.start();
+  rec.onresult = e => { const alts = mhMaxAlts(e.results[0]); if (!alts.length) return; got = true; const i = document.getElementById('mhMaxInput'); if (i) i.value = alts[0]; window._mhMaxAlts = alts; window._mhMaxVoiceQ = true; mhMaxSubmit(); };
+  rec.onerror = e => { err = e.error || 'error'; mhMaxVoiceProblem(err); };
+  rec.onend = () => { if (!got && !err) mhMaxVoiceProblem('no-result'); _mhMaxRec = null; if (b) b.style.background = ''; };
+  try { rec.start(); } catch (_) { _mhMaxRec = null; if (b) b.style.background = ''; }
 }
 
 
