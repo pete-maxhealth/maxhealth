@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1850 (17 Dec 2026)
+- Ask Max (free, runs on the phone): "worst/best day for carbs, protein, fat, calories, steps or sleep this week/month", "show last week" and "find a recipe with chicken" (open History and Library), and "mute", "switch language to French" and "set carb limit to 30" (open Settings and change nothing, in case of a slip). Eight-language strings; p762 extended and shown to fail without the change.
+
 ## v3.10.1849 (17 Dec 2026)
 - Ask Max understands everyday phrasing much better: "I weigh 82.4", "my ketones are 1.2" (open the box with the number, you tap Save), "I've just had...", "I walked 20 minutes", "I have a headache", "am I fasting", "highest/lowest/average/total carbs, protein, fat, calories, steps, sleep, weight", dark/light mode, text bigger/smaller, "plan my week", backup, reminders, reports, "who are you", "what is GKI". Nothing is saved or cleared by voice.
 - Speech slips: the phone's recogniser hears "heylo" as "halo"/"hello" and "keto" as "key to" (checked with real speech-to-text on two clean voices, so it is the recogniser, not accents). Max now joins "key to" into "keto" and offers "Did you mean Keto Breakfast", instead of listing every food with "to" in it.

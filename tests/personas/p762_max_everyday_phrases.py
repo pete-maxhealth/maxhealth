@@ -55,5 +55,12 @@ with fresh_server() as root, sync_playwright() as pw:
         o = route(t); chk(o['pick'] == want, f'11: typed "{t}" should go straight to {want}: {o}')
     for t, want in [('log a key to breakfast', 'Keto Breakfast'), ('log a halo breakfast', 'Heylo Breakfast'), ('log a hello breakfast', 'Heylo Breakfast'), ('log a ketto breakfast', 'Keto Breakfast')]:
         o = route(t); chk(o['rows'] == [want], f'12: heard "{t}" should offer only {want}: {o}')
+    # v3.10.1850: best/worst day, and settings/screens Max opens but never changes by voice
+    o = say('worst day for protein this month'); chk('200' in o, f'13: worst day for protein not 200: {o[:120]!r}')
+    o = say('best day for protein this month'); chk('100' in o, f'13b: best day for protein not 100: {o[:120]!r}')
+    cl0 = ev("localStorage.getItem('mh_carb_limit')||JSON.stringify(state.carbLimit||null)")
+    for t, word in [('mute', 'Sound'), ('turn off the sound', 'Sound'), ('switch language to french', 'language'), ('set carb limit to 30', 'limits'), ('show last week', 'History'), ('find a recipe with chicken', 'Library')]:
+        o = say(t); chk('did not catch' not in o and word.lower() in o.lower(), f'14: "{t}" should answer about {word}: {o[:100]!r}'); ev("try{mhMaxClose()}catch(e){}")
+    chk(ev("localStorage.getItem('mh_carb_limit')||JSON.stringify(state.carbLimit||null)") == cl0, '14b: "set carb limit" changed the limit by voice')
     chk(not errs, f'10: page errors {errs}'); b.close()
 print('findings', len(f)); [print(x) for x in f] if f else None; sys.exit(1 if f else 0)
