@@ -411,3 +411,12 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - 17 Dec 2026: Max fixes from Pete's missed list + screenshot (v3.10.1862, p772): bare food name, "had/ad/and" heard for "add" on the shopping list. The comparison phrase already worked (older app on the phone?). Pete: update and retry.
 
 - 17 Dec 2026 18:40: Max mic reliability (v3.10.1863, p773): tries up to 5 recogniser guesses, errors now shown and listed (🎤 lines). Pete to test by voice on his phone after updating; if still poor, next suspects: Hey Max listening competing for the mic (Settings), Google app speech service/permission, the launcher WebView; the Max sheet also overflows the screen on the right at his large text size (screenshot 18:00: input box and mic button cut off) , to investigate.
+
+## Polyols everywhere (Pete, 17 Dec 2026: "are polyols now treated the same throughout the app?") — audit, NOT yet uniform
+Done and tested: day dashboard/ceiling checks (getEffectiveCarbs, 34 uses), log lines, My snacks (v3.10.1867), calorie check (v3.10.1865), "no polyols figure" warning (v3.10.1866).
+Still raw carbs (to review, one by one, with a retro design answer first):
+- History rows / history totals (h.totals.carbs, lines ~7712, 7861, 15039, 15068): older days may lack polyols, decide how to show.
+- AI context and exports (15241, 15436/15441, 21684, 23157): AI is told raw carbs; should say method and polyols.
+- Combo/meal suggestions "remaining" (20240) and weekly planner carb ceiling (25519, 25537).
+- Max replies about carbs left; reports/clinician share; shopping list rows if they show carbs.
+Also: find where a library entry gets protein/fat of -0.1 (Double D Savvy Sweets).
