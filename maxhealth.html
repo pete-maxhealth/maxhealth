@@ -7189,7 +7189,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1859'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1860'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -32161,8 +32161,26 @@ function mhxCollect(sel) {
   if (sel.treatments) out.scopes.treatments = { defs: mhxArr('mh_treatment_defs'), log: mhxArr('mh_treatment_log') };
   if (sel.labs) out.scopes.labs = mhxArr('mh_lab_results');
   if (sel.settings) out.scopes.settings = mhxSettingsOut();
+  try { const sy = mhxSyncOut(sel); if (Object.keys(sy).length) out.sync = sy; } catch (_) {}   // v3.10.1860: the edited-time and deleted notes ride along (older copies of the app ignore this field)
   return out;
 }
+// The sync notes for the pantry stores that are being sent, in the shape the merge engine reads: { store: { meta: {id: {ed, h}}, tomb: [{id, at}] } }.
+const MHX_SYNC_STORES = { stock: 'stock', list: 'shopping', recipes: 'recipes', library: 'library' };
+function mhxSyncOut(sel) { const meta = mhSyncLoad(MH_SYNC_META_KEY), tomb = mhSyncLoad(MH_SYNC_TOMB_KEY), o = {}; Object.keys(MHX_SYNC_STORES).forEach(k => { if (!sel[k]) return; const st = MHX_SYNC_STORES[k]; o[st] = { meta: meta[st] || {}, tomb: Array.isArray(tomb[st]) ? tomb[st] : [] }; }); return o; }
+// What arrives is untrusted: only the four known stores, ids as short strings, plain numbers, capped lists. Anything else is dropped.
+function mhxSyncIn(raw) {
+  const o = {}; if (!raw || typeof raw !== 'object') return o;
+  const num = v => (typeof v === 'number' && isFinite(v) && v >= 0 && v < 4e12) ? Math.floor(v) : 0, id = v => (typeof v === 'string' || typeof v === 'number') ? String(v).slice(0, 80) : '';
+  Object.values(MHX_SYNC_STORES).forEach(st => {
+    const r = Object.prototype.hasOwnProperty.call(raw, st) ? raw[st] : null; if (!r || typeof r !== 'object') return;
+    const meta = Object.create(null), tomb = []; let n = 0;
+    if (r.meta && typeof r.meta === 'object') for (const k of Object.keys(r.meta)) { if (n >= 5000) break; const i = id(k), m = r.meta[k]; if (!i || i === '__proto__' || !m || typeof m !== 'object') continue; meta[i] = { ed: num(m.ed), h: String(m.h == null ? '' : m.h).slice(0, 24) }; n++; }
+    if (Array.isArray(r.tomb)) r.tomb.slice(0, 2000).forEach(t => { if (!t || typeof t !== 'object') return; const i = id(t.id); if (i && i !== '__proto__' && num(t.at)) tomb.push({ id: i, at: num(t.at) }); });
+    o[st] = { meta: Object.assign({}, meta), tomb };
+  });
+  return o;
+}
+
 const mhxArr = k => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return Array.isArray(v) ? v : []; } catch (_) { return []; } };
 function mhxSettingsOut() { const all = _collectBackupSettings(), o = {}; Object.keys(all).forEach(k => { if (!MHX_SET_OK.test(k) || all[k].length > 20000) return; o[k] = all[k]; }); return o; }
 const mhxLow = s => String(s || '').toLowerCase().trim();
@@ -32171,7 +32189,7 @@ const mhxMacroSame = (a, b) => ['kcal', 'protein', 'carbs', 'fat'].every(k => Ma
 // Works out what would change. Saves nothing.
 function mhxPlan(data) {
   if (!data || data.v !== 1 || typeof data.scopes !== 'object' || !data.scopes) return null;
-  const from = String(data.from || 'the other phone').slice(0, 40), sc = data.scopes, plan = { from, at: +data.at || 0, stock: null, list: null, recipes: null, library: null, history: null, routines: null, supplements: null, symptoms: null, treatments: null, labs: null, settings: null };
+  const from = String(data.from || 'the other phone').slice(0, 40), sc = data.scopes, plan = { from, at: +data.at || 0, stock: null, list: null, recipes: null, library: null, history: null, routines: null, supplements: null, symptoms: null, treatments: null, labs: null, settings: null, sync: mhxSyncIn(data.sync) };
   if (sc.stock && sc.stock.items && typeof sc.stock.items === 'object') {
     const o = mhStockLoad(), last = sc.stock.last || {}, r = { add: [], take: [], keep: [], same: 0, off: !mhStockOn() };
     Object.values(sc.stock.items).slice(0, 3000).forEach(raw => {

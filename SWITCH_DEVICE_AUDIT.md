@@ -39,3 +39,8 @@ Family pantry share (roadmap id `family-pantry-share`) is the first user-visible
 
 ## Update 17 Dec 2026 (later): step 2 done (v3.10.1858)
 Correction to the table above: shopping items already had ids (`s<time><random>`); only imported ones could lack one. Now tracked for edits and deletions: shopping items, food library, supplement/symptom/treatment definitions, routines. Retro-fit ids are worked out from the data (shopping: shop + name; library: name), so two devices agree on items already there. Merge rules to remember for step 3: a food with a time-based `migrated_` id from before 1858 may differ between devices, so match foods by normalised name when ids differ; a tombstone only beats an item when its `at` is later than the item's edited-time.
+
+## Update 17 Dec 2026 (later still): steps 3a and 3b-i done; an older helper set exists
+- v3.10.1859 (3a): pure merge rules `mhSyncPlan` / `mhSyncApply` (p769). v3.10.1860 (3b-i): the transfer pack carries `sync` {store: {meta, tomb}} for the stores sent, and `mhxPlan` keeps a cleaned `plan.sync` (p770). Nothing merges with it yet.
+- DUPLICATE, do not wire both: v3.10.1607 added unused helpers (`mhSyncStamp`, `mhTombAdd/List/Has/Clear` in `mh_tombs_<store>` keys, `mhSyncLegacyId`, test p623). The live design is the side keys `mh_sync_meta` / `mh_sync_tomb` (mhSyncTrack). Keep `mhSyncLegacyId` for step 5 (log entry ids from date + time + description); the tomb helpers can be retired once nothing needs p623.
+- Still to build in 3b: use `plan.sync` in the review (add / update / remove lists with the existing preview and Undo), then pairing and a "linked devices" list.

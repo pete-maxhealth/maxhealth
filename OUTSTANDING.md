@@ -403,3 +403,5 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - 17 Dec 2026 17:04: Pete confirms done: `unset ADMIN` in Termux and the Cloudflare token mh-kv-read deleted (his word, not checked by Max).
 
 - 17 Dec 2026: family pantry step 3a DONE (v3.10.1859, p769): pure merge engine mhSyncPlan/mhSyncApply, not wired to any screen. Next: 3b pairing by short-lived code + preview and Undo for shopping list, cupboards, recipes, library; then the estimated-day labels.
+
+- 17 Dec 2026: family pantry step 3b-i DONE (v3.10.1860, p770): the pack carries edited-times and deletions; plan.sync cleaned copy. Next 3b-ii: use plan.sync in the review with preview and Undo (shopping list, cupboards, recipes, library), then pairing / linked devices list; then estimated-day labels.
