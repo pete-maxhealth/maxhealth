@@ -1,6 +1,13 @@
 # Outstanding work (kept by Max; tick and delete as cleared). Last updated 4 Dec 2026.
 
 
+## 17 Dec 2026 (21:45): Studio checked by Max after Pete uploaded the new clips
+- [x] Verified in Studio's lists (98 Shorts, 6 long videos): all four 16 Dec Shorts (check-in reminder, saved reports, nutrients layer, Max's Guide me) and the three 17 Dec Shorts (Compare Metrics "See how your numbers move together", Missed day, Snacks) are Public and Published. The long list holds: flagship v2 (13:15, Public, 15 Dec), "What's new in MaxedHealth, December: 26 features" (26:50, Public, 16 Dec), full tour (59:41), keto tiramisu, PC clip.
+- [ ] Pete's call: a DUPLICATE flagship upload sits as a Draft (title, description, chapters, playlist "Start here", not made for kids all filled in by Max 17 Dec, Visibility untouched). Same file as the live v2 (flagship_duo_final.mp4, 15 Dec 15:58). Delete the draft unless it is a newer cut.
+- [ ] Pete's call: a second Snacks Short, Private, 0 views, notice "Blocked" (claim) from 12:32 on 17 Dec. The live Snacks is fine; this is the leftover copy. Delete it (or leave). If the live one ever shows Blocked, swap its tune.
+- [ ] Flagship v2 and the old tour carry the "Encourage" (DIMMYSAD) Content ID claim: no effect on reach, possible earnings limit only (known since 15 Dec).
+- [ ] Not seen in Studio (not uploaded yet or not mine to find): re-filmed Ask Max clip, touched-up coach summary, brain health, overview, reports share, transfer clips; the rebuilt full tour; the four new clips from the 15 Dec plan.
+
 ## 16 Dec 2026 (evening)
 - [x] v3.10.1835 released: My AIs for the food check (Settings > AI Provider; p605) and Max finds a food when a meal word is said with it ("log Heylo breakfast", p606). Backup branch backup/pre-v3.10.1835 (tags cannot be pushed from the cloud session).
 - [ ] Pete: update the app, then try "log Heylo breakfast" and add one AI under My AIs and press Test. Live Claude/ChatGPT/Gemini calls with real keys are untested.
