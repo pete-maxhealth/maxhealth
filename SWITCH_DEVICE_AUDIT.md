@@ -31,3 +31,7 @@ Purpose: before any sync is built, record for every kind of data what identifies
 4. Per-key settings stamps and the per-device exclusion list.
 5. Merge engine over change logs, preview first, Undo kept.
 6. Pairing (short-lived code), the "Keep in step" switch, the mailbox. Premium gate last.
+
+
+## Update 17 Dec 2026 (Pete): agreed order and scope
+Family pantry share (roadmap id `family-pantry-share`) is the first user-visible use of this groundwork: shopping list, cupboards, ingredients and recipes only; no health data in a household link; personal log merge comes last because log entries need ids first. Pairing: short-lived code, ask sync (standing) or replicate (one-off copy), a visible list of linked devices with Stop sharing. Build order: 1 helper, 2 ids on stock/recipes/shopping/definitions, 3 pantry pairing and merge, 4 routines, 5 personal log.

@@ -699,6 +699,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - Start a carer link from a saved report (playlist: Insights and reports; tour floor: ?)
 - Pick your own AIs for the food check (playlist: Settings and AI; tour floor: ?)
 - Missed day, worked out for you (playlist: ?; tour floor: ?)
+- Family pantry: share the shopping list, cupboards, ingredients and recipes with your household (playlist: Your kitchen; tour floor: ?)
 
 ## User guide still to update
 - Phone setup backup: no guide keyword set
@@ -728,6 +729,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - Max: ask, build a question, guided steps: no guide keyword set
 - Pick your own AIs for the food check: user guide has no "My AIs"
 - Missed day, worked out for you: no guide keyword set
+- Family pantry: share the shopping list, cupboards, ingredients and recipes with your household: user guide has no "Switch device"
 
 ## Translations still to add (lang packs)
 Nothing open.
