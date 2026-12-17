@@ -400,3 +400,4 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - 17 Dec 2026: family pantry step 2 DONE (v3.10.1858, p768). Next: step 3 pantry pairing and merge with preview and Undo; the estimated-day labels in reports, clinician share, weekly summary and AI context.
 
 - 17 Dec 2026 17:03: Max allowance SWITCHED ON by Pete from Termux: licenceMonthlyEach = 30 (reply ok:true; other limits unchanged). Undo: same POST with 0. Review once people are using it. Pete to run `unset ADMIN` in Termux; Cloudflare token mh-kv-read still to be deleted.
+- 17 Dec 2026 17:04: Pete confirms done: `unset ADMIN` in Termux and the Cloudflare token mh-kv-read deleted (his word, not checked by Max).
