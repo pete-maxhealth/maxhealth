@@ -7189,7 +7189,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1857'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1858'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -8107,7 +8107,7 @@ function loadLibrary() {
           // (likely an early import before ids were consistently assigned).
           let migrated = false;
           lib.forEach((f, i) => {
-            if (!f.id) { f.id = `migrated_${Date.now()}_${i}`; migrated = true; }
+            if (!f.id) { let b = 'migrated_' + mhSyncItemHash(normalizeFoodName(f.name || '').toLowerCase()).split('.')[0], id = b, n = 2; while (lib.some(g => g !== f && g.id === id)) id = b + '-' + (n++); f.id = id; migrated = true; }   // v3.10.1858: worked out from the name (was time-based), so two devices give the same food the same id
           });
           // v3.10.1642: the alcohol-free drinks group is "0% alcohol" (was "0%"); old entries follow it
           lib.forEach(f => { if (Array.isArray(f.categories) && f.categories.includes('drinks: 0%')) { f.categories = f.categories.map(c => c === 'drinks: 0%' ? 'drinks: 0% alcohol' : c); migrated = true; } });
@@ -8144,7 +8144,9 @@ function mhEstRows(rows) { if (mhEstInAvgs()) return rows; return rows.map(d => 
 const MH_SYNC_META_KEY = 'mh_sync_meta', MH_SYNC_TOMB_KEY = 'mh_sync_tomb';
 function mhSyncLoad(k) { try { const o = JSON.parse(localStorage.getItem(k) || 'null'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (_) { return {}; } }
 function mhSyncItemHash(o) { let s; try { s = JSON.stringify(o); } catch (_) { s = String(o); } let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + '.' + s.length.toString(36); }
+function mhSyncPairs(arr) { return (Array.isArray(arr) ? arr : []).filter(x => x && typeof x === 'object').map(x => [(x.id != null && x.id !== '') ? x.id : 'k:' + _pkKey(x), x]); }   // id when the item has one, else its name-key (so a definition without an id still has a stable identity)
 function mhSyncTrack(store, pairs) {
+  if (typeof _demoMode !== 'undefined' && _demoMode) return;   // a demo never leaves marks in the real sync notes
   try {
     const meta = mhSyncLoad(MH_SYNC_META_KEY), tomb = mhSyncLoad(MH_SYNC_TOMB_KEY), now = Date.now(), first = !meta[store], prev = meta[store] || {}, next = {};
     let changed = first;
@@ -8176,6 +8178,7 @@ function saveLibrary(lib) {
   let _prevLib = null; try { _prevLib = localStorage.getItem(LIBRARY_KEY); } catch (_) {}
   localStorage.setItem(LIBRARY_KEY, json);
   try { mhNewFoodsWatch(_prevLib, lib); } catch (_) {}
+  try { mhSyncTrack('library', mhSyncPairs(lib)); } catch (_) {}
   localStorage.setItem('mh_library_backup', json);
   localStorage.setItem('mh_library_b2', json);
   // Always try to persist to server CSV — silent fail if unavailable
@@ -15941,6 +15944,7 @@ function saveRoutines(routines) {
   localStorage.setItem('mh_routines', json);
   localStorage.setItem('mh_routines_backup', json);
   localStorage.setItem('mh_routines_b2', json);
+  try { mhSyncTrack('routines', mhSyncPairs(routines)); } catch (_) {}
   _saveRoutinesCSV(routines);
 }
 
@@ -30295,11 +30299,12 @@ function mhShopLoad() {
   if (!Array.isArray(s.recent)) s.recent = [];
   if (s.qsrc !== 'recent') s.qsrc = 'top';
   s.items.forEach(i => { if (!i.shop || !s.shops.includes(i.shop)) i.shop = s.def; });
+  { const used = new Set(s.items.filter(i => i && i.id).map(i => String(i.id))); s.items.forEach(i => { if (i && !i.id) { let b = 's_' + mhSyncItemHash((i.shop || '') + '|' + (i.key || i.name || '')).split('.')[0], id = b, n = 2; while (used.has(id)) id = b + '-' + (n++); i.id = id; used.add(id); } }); }   // v3.10.1858: an item with no id gets one worked out from its shop and name, so two devices agree on it
   // Each time the app is opened it starts on your default shop, so a shop you tapped last week does not quietly take every new item (v3.10.1262).
   if (!window._mhShopLaunched) { window._mhShopLaunched = true; if (s.shop !== s.def) { s.usualsBy[s.shop] = s.usuals; s.shop = s.def; s.usuals = s.usualsBy[s.def]; try { localStorage.setItem(MH_SHOP_KEY, JSON.stringify(s)); } catch (_) {} } }
   return s;
 }
-function mhShopSave(s) { try { if (s.usualsBy && s.shop && Array.isArray(s.usuals)) s.usualsBy[s.shop] = s.usuals; } catch (_) {} try { localStorage.setItem(MH_SHOP_KEY, JSON.stringify(s)); } catch (_) {} try { mhShopCardRender(); } catch (_) {} }
+function mhShopSave(s) { try { if (s.usualsBy && s.shop && Array.isArray(s.usuals)) s.usualsBy[s.shop] = s.usuals; } catch (_) {} try { localStorage.setItem(MH_SHOP_KEY, JSON.stringify(s)); } catch (_) {} try { mhSyncTrack('shopping', mhSyncPairs(s.items)); } catch (_) {} try { mhShopCardRender(); } catch (_) {} }
 function mhShopKey(n) { try { return normalizeFoodName(String(n || '')).toLowerCase().trim(); } catch (_) { return String(n || '').toLowerCase().trim(); } }
 function mhShopCat(f) {
   let cats = []; try { cats = getItemCategories(typeof f === 'string' ? { name: f } : f) || []; } catch (_) {}
@@ -35156,6 +35161,7 @@ async function _loadSupplementsFromServer() {
 function saveSupplementDefs(defs) {
   if (typeof _demoMode !== 'undefined' && _demoMode) return; // never touch real storage during a demo
   localStorage.setItem('mh_supplement_defs', JSON.stringify(defs));
+  try { mhSyncTrack('supplements', mhSyncPairs(defs)); } catch (_) {}
   // Always try to persist to server CSV — silent fail if unavailable
   _saveSupplementsCSV(defs);
 }
@@ -35228,6 +35234,7 @@ function saveSymptomDefs(defs) {
   // an empty DEFAULT_SYMPTOMS list in demo mode — Priya/Tom/Maria/Raj/
   // Grace's whole symptom-tracking narrative was invisible in the demo.
   localStorage.setItem('mh_symptom_defs', JSON.stringify(defs));
+  try { mhSyncTrack('symptoms', mhSyncPairs(defs)); } catch (_) {}
 }
 
 function loadSymptomLog() {
@@ -35520,6 +35527,7 @@ function loadTreatmentDefs() {
 }
 function saveTreatmentDefs(defs) {
   localStorage.setItem('mh_treatment_defs', JSON.stringify(defs));
+  try { mhSyncTrack('treatments', mhSyncPairs(defs)); } catch (_) {}
 }
 
 function loadTreatmentLog() {

@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1858: Groundwork step 2 for keeping devices in step (nothing changes for you)
+Invisible. The shopping list, the food library, supplement, symptom and treatment definitions and routines now note when an item was last changed and remember what was deleted, in side keys only (the items, exports, backups and AI context are unchanged). A shopping item or food that has no id gets one worked out from its shop and name (foods: from the name, no longer from the clock), so two devices agree on the same item. A definition with no id is tracked by its name. A demo never writes to the sync notes (now true for recipes and cupboards too). Test p768 fails on each of four breakages.
+Not built yet: any merge or pairing, ids for log entries (step 3).
+
 ## v3.10.1857: Estimated days: you choose whether they count in charts and averages
 New Settings > Estimated days switch, "Count estimated days in charts and averages", on by default. On: a day MaxedHealth worked out for you (Missed day) appears in Trends and Compare Metrics, so a forgotten day does not leave a gap, and is marked Estimate in History. Off: its food totals are left out of charts and averages (steps, weight and the rest of that day stay) and History still lists it. Streaks never count estimated days either way. Findable in Settings search, in 8 languages. Tests p767 (mutation-checked) and neighbours p763, p765. Not yet: the Estimate label in reports, the clinician share and the AI context.
 

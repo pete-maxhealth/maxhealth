@@ -35,3 +35,7 @@ Purpose: before any sync is built, record for every kind of data what identifies
 
 ## Update 17 Dec 2026 (Pete): agreed order and scope
 Family pantry share (roadmap id `family-pantry-share`) is the first user-visible use of this groundwork: shopping list, cupboards, ingredients and recipes only; no health data in a household link; personal log merge comes last because log entries need ids first. Pairing: short-lived code, ask sync (standing) or replicate (one-off copy), a visible list of linked devices with Stop sharing. Build order: 1 helper, 2 ids on stock/recipes/shopping/definitions, 3 pantry pairing and merge, 4 routines, 5 personal log.
+
+
+## Update 17 Dec 2026 (later): step 2 done (v3.10.1858)
+Correction to the table above: shopping items already had ids (`s<time><random>`); only imported ones could lack one. Now tracked for edits and deletions: shopping items, food library, supplement/symptom/treatment definitions, routines. Retro-fit ids are worked out from the data (shopping: shop + name; library: name), so two devices agree on items already there. Merge rules to remember for step 3: a food with a time-based `migrated_` id from before 1858 may differ between devices, so match foods by normalised name when ids differ; a tombstone only beats an item when its `at` is later than the item's edited-time.
