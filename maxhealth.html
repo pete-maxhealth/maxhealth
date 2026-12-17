@@ -7189,7 +7189,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1861'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1862'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -62236,6 +62236,11 @@ function mhMaxRoute(text) {
     // An open question the fixed phrases cannot answer goes to Ask AI (Reports), pre-filled; nothing is sent until the person taps Ask AI.
     if (!out.handled && mhMaxIsPremium() && (window._mhMaxThread || []).length) { out.handled = true; out.askAi = text; }   // Premium: a follow-up in an open conversation
     if (!out.handled && lower.split(/\s+/).length >= 4 && (/\?\s*$/.test(text) || /^(how|what|why|when|which|where|should|can|could|is|are|am|do|does|did|will|would|with|given|compare|tell me|explain)\b/.test(lower))) { out.handled = true; out.askAi = text; out.closeSheet = true; cap.push({ text: mhLangT('That one is for Ask AI. I have put your question there. Tap Ask AI to send it. The full Max (Premium) will answer it for you here and carry on the conversation.'), type: 'system' }); }
+    // v3.10.1862 (Pete Spence, 17 Dec: said just "Peperami" and Max did not catch it): a bare food name, with no "log" in front, that is a food in the library is treated as "log <food>" (it opens the amount screen or lists the matches; nothing is logged until you confirm). Only when the library really has it, after every other command has had its turn.
+    if (!out.handled && lower.length >= 3 && lower.split(' ').length <= 4) {
+      let hit = false; try { hit = loadLibrary().some(x => x && x.name && !isMealEntry(x) && String(x.name).toLowerCase().includes(lower)); } catch (_) {}
+      if (hit) { window._mhMaxCap = null; return mhMaxRoute('log ' + text); }
+    }
     if (!out.handled) { cap.push({ text: mhLangT('I did not catch that. Try one of these:'), type: 'system' }); try { mhMaxMissNote(text); } catch (_) {} }
   } finally { window._mhMaxCap = null; out.bubbles = cap; }
   return out;
@@ -62265,7 +62270,8 @@ function mhMaxShopRoute(lower, cap, out) {
     const d = window._mhMaxDupePending; window._mhMaxDupePending = null; out.handled = true; window._mhMaxLastItem = { name: d.name, t: Date.now() };
     cap.push({ text: mhMaxShopAdd(d.name, d.qty, d.shop), type: 'system' }); return true;
   }
-  const ad = /^(?:add|put)\s+(?:(\d{1,2})\s*(?:x\s*)?)?(.+?)\s+(?:to|on|onto)\s+(?:my |the )?(?:(?!shopping\b)(.+?)\s+)?(?:shopping\s*)?list$/.exec(lower);
+  // v3.10.1862 (Pete Spence, 17 Dec: said "add tea bags to my shopping list", the phone heard "had tea bags..."): the usual mishearings of "add" at the front are taken as add; the rest of the phrase still has to end in "to my (shop) shopping list", so nothing else is caught
+  const ad = /^(?:add|had|ad|and|put)\s+(?:(\d{1,2})\s*(?:x\s*)?)?(.+?)\s+(?:to|on|onto)\s+(?:my |the )?(?:(?!shopping\b)(.+?)\s+)?(?:shopping\s*)?list$/.exec(lower);
   const rm = !ad && /^(?:remove|take|delete)\s+(.+?)\s+(?:from|off|off of)\s+(?:my |the )?(?:(?!shopping\b)(.+?)\s+)?(?:shopping\s*)?list$/.exec(lower);
   if (!ad && !rm) return false;
   out.handled = true;

@@ -407,3 +407,5 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 - 17 Dec 2026: family pantry step 3b-i DONE (v3.10.1860, p770): the pack carries edited-times and deletions; plan.sync cleaned copy. Next 3b-ii: use plan.sync in the review with preview and Undo (shopping list, cupboards, recipes, library), then pairing / linked devices list; then estimated-day labels.
 
 - 17 Dec 2026: family pantry step 3b-ii DONE (v3.10.1861, p771): shopping list + recipes edits/removals via a tick in the transfer review, Undo incl. notes. Next: cupboards and library in the same tick; pairing / linked devices list; estimated-day labels.
+
+- 17 Dec 2026: Max fixes from Pete's missed list + screenshot (v3.10.1862, p772): bare food name, "had/ad/and" heard for "add" on the shopping list. The comparison phrase already worked (older app on the phone?). Pete: update and retry.
