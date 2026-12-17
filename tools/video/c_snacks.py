@@ -21,6 +21,7 @@ def setup(h):
       var t=getTargets()[state.dayMode||'standard']||getTargets().standard; state.todayLog=[];
       logFoods([{name:'Lunch',amount:'1',kcal:Math.round(t.kcal*0.55),protein:Math.max(0,Math.round(t.protein-45)),carbs:6,fat:30,fibre:0}],'Lunch');
       try{ if(!parseInt(localStorage.getItem('mh_target_fat'))) localStorage.setItem('mh_target_fat','140') }catch(e){}
+      try{ var bo=mhBadgesLoad(); bo.on=false; mhBadgesSave(bo); var ov=document.getElementById('mhBadgeOverlay'); if(ov) ov.remove(); }catch(e){}
       switchTabById('chat');""")
     h.wait(1.2)
 def s0(h):
