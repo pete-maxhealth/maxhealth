@@ -8,7 +8,7 @@
 - [x] Verified in Studio: 4 Dec... all 16 and 17 Dec Shorts Public (Compare Metrics, Missed day, Snacks, check-in reminder, saved reports, nutrients layer, Max's Guide me).
 - [ ] Voices: the five new clips' narration not checked by Max (draft or Gemini unknown).
 - [ ] Flagship v2 and the old tour carry the "Encourage" (DIMMYSAD) Content ID claim: no effect on reach, possible earnings limit only.
-- [ ] Not made yet: rebuilt full tour, transfer clips, the four new clips from the 15 Dec plan (Talk it through with Max, Max talking as it writes, free Max cupboard count, free v Premium side-by-side question).
+- [ ] Not made yet: rebuilt full tour, transfer clips, three of the four new clips from the 15 Dec plan (Talk it through with Max, Max talking as it writes, free v Premium side-by-side question). DONE 17 Dec 23:00: free Max cupboard count clip `c_max_cupboard.py` (typing-free, Alba draft; needs Pete's Gemini voice command for `max_cupboard`, then Max mixes music and uploads Private).
 
 ## 16 Dec 2026 (evening)
 - [x] v3.10.1835 released: My AIs for the food check (Settings > AI Provider; p605) and Max finds a food when a meal word is said with it ("log Heylo breakfast", p606). Backup branch backup/pre-v3.10.1835 (tags cannot be pushed from the cloud session).
