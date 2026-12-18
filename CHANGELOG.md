@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1876
+- **History entry rows show carbs like Today's log lines.** Inside an expanded History day, each food row printed the raw carbs ("40g C") even on Net, while Today showed the counted figure with the total and polyols beside it. Rows with polyols now use the same wording as Today; rows without polyols look exactly as before. Test p784 (fails on the old code).
+
 ## v3.10.1875
 - **Average carbs follow your carb method in the reports.** The Weekly summary, the clinician (oncology) view and its treatment-day and recovery-day comparison, and the treatment-versus-standard stats showed the raw total as "Avg carbs" while the days-on-target count beside them already used your Net setting. On Net, a day of 40g carbs with 30g polyols now averages 10g in all of them, so the average and the ceiling check agree. Exports and backups still store the raw figure, as they should. Test p783 (fails on the old code in all three places).
 

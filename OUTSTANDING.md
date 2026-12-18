@@ -443,7 +443,7 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 ## Polyols everywhere (Pete, 17 Dec 2026) — audit
 Done and tested: day dashboard/ceiling checks, log lines, My snacks, calorie check, "no polyols figure" warning, insights/goals/Max readout/AI text (v3.10.1870), combo suggestions and weekly planner (already used getEffectiveCarbs), Compare, drill-down, and the report averages (v3.10.1875, p783).
 Raw on purpose (stored record, must stay raw): saveState, backups, server sync, exportAll, mhExportSelected rows, macro-split pie (kcal share).
-- [ ] Still to check: History rows for older days without polyols (decide wording), shopping list rows if they show carbs, any other 'Avg carbs' on a PDF/print path.
+- [x] History entry rows done (v3.10.1876, p784); shopping list shows no carbs. [ ] Still to check: any other 'Avg carbs' on a PDF/print path.
 - [ ] Also: find where a library entry gets protein/fat of -0.1 (Double D Savvy Sweets).
 
 - [x] 17 Dec 22:50: Max cupboard count clip uploaded by Pete, filled in by Max and saved PRIVATE in Studio ("Ask Max how much is in your cupboards: free, no AI | MaxedHealth", playlist Your kitchen, not for kids, gCutUVzHPP8). Waiting for Pete's "publish"; then Public + pinned comment. Voices: Kore narrating, Achird asking, tune 7. Stray draft "c reports share" (1:01) in Studio: ask Pete whether to delete.
