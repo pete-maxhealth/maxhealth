@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1873
+- **Max lists every match for a bare food name.** Saying "double cream" jumped straight to the one entry named exactly "Double cream" and ignored your branded ones, which could log the wrong macros and take the wrong item off stock. Now, whenever other foods also contain the words, Max shows "Which one?" with all of them (up to eight) and you tap the right one. A name that matches only one food still opens its amount screen. Test p781 fails with the change removed; p606, p674, p684, p685, p701, p704, p711 and p680 pass.
+
 ## v3.10.1872
 - **Max now finds a food when the shop is said after it.** Typing "double cream Tesco" in the Max chat answered "I did not catch that" although Double cream is in the library. Max now ignores shop names the same way whether they come first or last (any order, up to two trailing words dropped, at least two words kept), for both the bare name and `log double cream tesco`. Test p781 fails on the old code and passes now; p704, p711 and p680 still pass.
 
