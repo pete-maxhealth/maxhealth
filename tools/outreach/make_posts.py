@@ -15,7 +15,7 @@ for t in csv.DictReader(open(os.path.join(here, 'targets.csv'))):
     tag = re.sub(r'[^a-z0-9]+', '-', (t['group'] + '-' + t['site'] + '-' + t['where']).lower()).strip('-')[:40]
     v = vids.get(t['group'], []) + vids.get('general', [])
     vl = 'Short clips: ' + ' | '.join(f"{x['title']} {x['url']}" for x in v[:2]) if v else ''
-    body = tpl.format(video_line=vl, app_link=f'{GO}/app?v={tag}', reg_link=f'{GO}/reg?v={tag}')
+    body = tpl.format(video_line=vl, app_link=f'{GO}/app?v={tag}')
     out.append(f"=== {t['site']} / {t['where']}  [{t['group']}]  rules checked: {t['rules_checked']}\n{t['url']}\n{t['notes']}\n\n{body}\n")
 open(os.path.join(here, 'posts_out.txt'), 'w').write('\n'.join(out))
 print(len(out), 'posts written to tools/outreach/posts_out.txt')
