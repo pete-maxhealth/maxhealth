@@ -2,7 +2,8 @@
 
 
 ## 18 Dec 2026 (01:20): four more clips filmed (Gemini voices already existed for all four; no voice overlap; stills checked; not watched end to end)
-- [ ] Pete to upload to Studio (Max fills in title, playlist, description, pinned comment, then publishes on his word): `final_drinks.mp4` (71 s, Drinks card), `final_code_transfer.mp4` (65 s, send/receive by code; last line now shows the locked-file passphrase box and QR instead of a frozen screen), `final_stock_move.mp4` (43 s, cupboards to a new phone; re-filmed on the Sam persona because Bill carries PEMFit branding, which must not go on a public video), `final_shop_other_phone.mp4` (54 s). Files in /home/claude/voice/final_dec17/.
+- [ ] Pete to upload to Studio (Max fills in title, playlist, description, pinned comment, then publishes on his word): `final_drinks.mp4` (71 s, Drinks card) and `final_code_transfer.mp4` (65 s, send/receive by code; last line shows the locked-file passphrase box and QR instead of a frozen screen). Files in /home/claude/voice/final_dec17/.
+- [x] DROPPED 18 Dec on Pete's call (29 Oct rule, repeats another clip): shop_other_phone (froze after 30 s and is the same Phone to phone screen as the transfer video) and the stock_move re-film (the live "Move your cupboards and shopping list to a new phone" u2S30TSylWs already covers it). Scripts kept; files moved to /home/claude/voice/dropped/. Lesson: check the live Studio list for an existing clip BEFORE filming.
 - [ ] Still to make: rebuilt full tour, Paste meal clip, older Shorts queue (VIDEO_QUEUE.md A-F).
 
 ## 17 Dec 2026 (22:10): Studio cleaned and the new clips filled in by Max (Pete: "remove all private and any duplicates")
