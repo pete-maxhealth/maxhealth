@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1880
+- **More Settings help paragraphs in all eight languages, and link text inside help panels now translates.** Nine paragraphs (check-in reminder time, Android launcher notes, spoken Max answers, the mic button, the Premium Max switch and voice, badges, incomplete days) were still English. Separately, the "Try it first", "Watch it on video" and similar lines at the bottom of a help panel stayed English when the panel was built before the language pack arrived, because a leading symbol (🧭 ▶) or a trailing › stopped the whole line matching; the language walker now translates the phrase between them. Test p788 walks all eight languages on the real Settings screen and fails with the walker change removed.
+
 ## v3.10.1879
 - **Settings > My AIs now links to its video.** A "Watch it on video" link under the My AIs row opens the new clip in a new tab (translated in all eight languages). Test p787 checks the link, its target and the German text, and fails with the link removed. [roadmap:my-own-ais]
 
