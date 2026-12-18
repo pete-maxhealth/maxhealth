@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1871: Plan my week breakfast stacks follow the carb method
+- The breakfast stacks in Plan my week judged their carbs raw against the half-ceiling, so a sweet-but-polyol food was refused under Net carbs. They now use the counted figure (meals already did). Test p780.
+
 ## v3.10.1870: Polyols counted the same way everywhere (part 2)
 - Insight and correlation "in ceiling" tests, the scatter points, the goals carbs badge and the combo "remaining carbs" now follow the carb method (Net takes polyols off), as the day total already did.
 - Max's "how am I doing today" readout, the AI context line and the shared week text state the counted carbs, with the total and polyols when Net is on.
