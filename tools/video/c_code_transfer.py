@@ -34,6 +34,12 @@ def s2(h):
     h.tap('button:has-text("Get it")', 4.0)
 def s3(h): h.page.evaluate("document.getElementById('mhXferOverlay').scrollTo({top:0})"); h.wait(1); h.page.evaluate("document.getElementById('mhXferOverlay').scrollTo({top:400,behavior:'smooth'})"); h.wait(3.5)
 def s4(h):
-    h.page.evaluate("mhxBackHome()"); h.wait(0.6); h.page.evaluate("document.getElementById('mhXferOverlay').scrollTo({top:9999,behavior:'smooth'})"); h.wait(3)
+    h.page.evaluate("mhxBackHome()"); h.wait(1.2)
+    h.tap('button:has-text("Save as locked file")', 5.0)      # last line: the locked file asks for your own passphrase
+    h.tap('.app-modal-overlay button:has-text("Cancel")', 1.5)
+    h.page.evaluate("mhxBackHome()"); h.wait(1.0)
+    h.tap('button:has-text("Show codes")', 4.5)               # QR, free to send
+    h.page.evaluate("mhxBackHome()"); h.wait(1.5)
+    h.page.evaluate("document.getElementById('mhXferOverlay').scrollTo({top:9999,behavior:'smooth'})"); h.wait(2.5)
 run_clip('code_transfer', LINES, [s0, s1, s2, s3, s4], 'http://localhost:5757/?demo=sam', setup=setup)
 sheet('code_transfer', [6, 14, 24, 36, 44])

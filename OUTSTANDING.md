@@ -1,6 +1,10 @@
 # Outstanding work (kept by Max; tick and delete as cleared). Last updated 4 Dec 2026.
 
 
+## 18 Dec 2026 (01:20): four more clips filmed (Gemini voices already existed for all four; no voice overlap; stills checked; not watched end to end)
+- [ ] Pete to upload to Studio (Max fills in title, playlist, description, pinned comment, then publishes on his word): `final_drinks.mp4` (71 s, Drinks card), `final_code_transfer.mp4` (65 s, send/receive by code; last line now shows the locked-file passphrase box and QR instead of a frozen screen), `final_stock_move.mp4` (43 s, cupboards to a new phone; re-filmed on the Sam persona because Bill carries PEMFit branding, which must not go on a public video), `final_shop_other_phone.mp4` (54 s). Files in /home/claude/voice/final_dec17/.
+- [ ] Still to make: rebuilt full tour, Paste meal clip, older Shorts queue (VIDEO_QUEUE.md A-F).
+
 ## 17 Dec 2026 (22:10): Studio cleaned and the new clips filled in by Max (Pete: "remove all private and any duplicates")
 - [x] DELETED forever with Pete's yes: the duplicate flagship Draft, the Private blocked Snacks copy (Vfc1HdWUEQM), the old Private 7 Dec Snacks (aursHdoMh5A), and the snacks c3 draft. Live flagship v2 (UyuUSrG8DzM) and live Snacks (ScQgc0CZX_E) checked still there. srkQsVEoRMM is Public (a description containing the word "Private" fooled a scan); left alone.
 - [x] Five new Shorts (uploaded by Pete) filled in by Max and saved PRIVATE, all "not made for kids": Ask Max (playlist Your data), One tap for your whole picture: the Full Summary (Insights), Brain health: a diary kept together (Health and sharing), Everything this free app does, in under two minutes (Start here), Reports and sharing: take it to your appointment (Health and sharing). Playlists are Max's best guess from the clip topics: Pete to check, then say "publish" and Max does Public, pinned comments, and sets the older versions Private/deletes.
