@@ -32,7 +32,7 @@
 ## 16 Dec 2026 (evening)
 - [x] v3.10.1835 released: My AIs for the food check (Settings > AI Provider; p605) and Max finds a food when a meal word is said with it ("log Heylo breakfast", p606). Backup branch backup/pre-v3.10.1835 (tags cannot be pushed from the cloud session).
 - [ ] Pete: update the app, then try "log Heylo breakfast" and add one AI under My AIs and press Test. Live Claude/ChatGPT/Gemini calls with real keys are untested.
-- [ ] Next for Max: My AIs still lacks language strings, demo sample data, user guide entry and a clip (see ROADMAP_WORK.md).
+- [ ] My AIs: language strings and user guide DONE v3.10.1877 (p785). Still lacks demo sample data and a clip (see ROADMAP_WORK.md).
 ## 16 Dec 2026
 - [x] v3.10.1819: Build a question has 'different values' and 'notes containing' (p751). Pete: try on the phone; native read of the new words.
 - [x] 1820 Back button and narrow-phone layout; 1821 Show in Statistics for grouped questions; 1822 Max cards read as examples.
@@ -443,7 +443,7 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 ## Polyols everywhere (Pete, 17 Dec 2026) — audit
 Done and tested: day dashboard/ceiling checks, log lines, My snacks, calorie check, "no polyols figure" warning, insights/goals/Max readout/AI text (v3.10.1870), combo suggestions and weekly planner (already used getEffectiveCarbs), Compare, drill-down, and the report averages (v3.10.1875, p783).
 Raw on purpose (stored record, must stay raw): saveState, backups, server sync, exportAll, mhExportSelected rows, macro-split pie (kcal share).
-- [x] History entry rows done (v3.10.1876, p784); shopping list shows no carbs. [ ] Still to check: any other 'Avg carbs' on a PDF/print path.
+- [x] History entry rows done (v3.10.1876, p784); shopping list shows no carbs. [x] PDF/print paths checked 18 Dec: profile summary and session stats already follow the carb method. Polyols audit CLOSED.
 - [ ] Also: find where a library entry gets protein/fat of -0.1 (Double D Savvy Sweets).
 
 - [x] 17 Dec 22:50: Max cupboard count clip uploaded by Pete, filled in by Max and saved PRIVATE in Studio ("Ask Max how much is in your cupboards: free, no AI | MaxedHealth", playlist Your kitchen, not for kids, gCutUVzHPP8). Waiting for Pete's "publish"; then Public + pinned comment. Voices: Kore narrating, Achird asking, tune 7. Stray draft "c reports share" (1:01) in Studio: ask Pete whether to delete.

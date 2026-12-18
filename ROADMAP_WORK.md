@@ -633,7 +633,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
   - [ ] Carer/clinician share (opt-in only)
   - [ ] Language strings in all packs
   - [ ] Demo personas carry sample data
-  - [ ] User guide
+  - [x] User guide
   - [ ] Video: clip, tour floor, playlist
   - [ ] Persona test walks it end to end
   - [x] CHANGELOG entry marked [roadmap:id]
@@ -727,7 +727,6 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - See what AI and voice credit you have left: no guide keyword set
 - A nudge when a report is due to send: no guide keyword set
 - Max: ask, build a question, guided steps: no guide keyword set
-- Pick your own AIs for the food check: user guide has no "My AIs"
 - Missed day, worked out for you: no guide keyword set
 - Family pantry: share the shopping list, cupboards, ingredients and recipes with your household: user guide has no "Switch device"
 
