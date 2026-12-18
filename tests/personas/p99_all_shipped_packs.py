@@ -46,7 +46,7 @@ with fresh_server() as root, sync_playwright() as pw:
           return { out: String(out), added: after, hidden: localStorage.getItem('mh_dashboard_hidden'), base: Object.keys(mhLayoutBase()).length }; }""", d)
         if r['base'] != len(lay): f.add('BUG', f'{tag}: pack layout base {r["base"]} != {len(lay)}')
         for k in r['added']:
-            if not re.match(r'^(mh_collapse_dc_|mh_dashboard_hidden$|mh_trend_cards_hidden$|mh_reorder_hidden_reports$|mh_layout_base|mh_symptom|mh_treatment_defs|maxhealth|mh_nudge|mh_pack)', k) and 'symp' not in k.lower(): f.add('BUG', f'{tag}: pack wrote unexpected key {k}')
+            if not re.match(r'^(mh_collapse_dc_|mh_dashboard_hidden$|mh_trend_cards_hidden$|mh_reorder_hidden_reports$|mh_layout_base|mh_symptom|mh_treatment_defs|maxhealth|mh_nudge|mh_pack|mh_sync_meta$|mh_sync_tomb$)', k) and 'symp' not in k.lower(): f.add('BUG', f'{tag}: pack wrote unexpected key {k}')
         if lay.get('mh_dashboard_hidden') and r['hidden'] != lay['mh_dashboard_hidden']: f.add('BUG', f'{tag}: hidden list not applied ({r["hidden"]})')
     # embedded first-run packs equal the JSON files
     emb = page.evaluate("MH_FIRST_RUN_PACKS")
