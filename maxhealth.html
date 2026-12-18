@@ -7189,7 +7189,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1873'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1874'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -59684,6 +59684,21 @@ function generateDemoHistoryForPersona(persona, days) {
       entry.sleep_efficiency = Math.round(100 * total / (total + wake));
       entry.sleep_hr_avg = 54 + ((j + 4) % 5);
       { const bed = (1350 - j * 10 + 1440) % 1440; entry.bedtime = String(Math.floor(bed / 60)).padStart(2, '0') + ':' + String(bed % 60).padStart(2, '0'); }
+    } catch (_) {}
+
+    // v3.10.1873: past-day symptom scores for personas that track symptoms, so Compare Metrics, Trends and the symptom reports have a real trend to show
+    // instead of "No data this period" (Colin's clip showed an empty chart). Deterministic per date: each score drifts around today's score,
+    // with a slow swing and a gentle easing towards today (1 = worst, 5 = best). Today itself is left to the tracker's own log.
+    try {
+      if (i > 0 && persona.symptomDefs && persona.todaySymptomScores) {
+        const sy = {};
+        persona.symptomDefs.forEach((nm, k) => {
+          const t = persona.todaySymptomScores[nm]; if (t == null) return;
+          const v = t + Math.sin((i + k * 2) / 3.1) * 1.1 - (i / days) * 0.9 + (((d.getDate() * 5 + k * 3) % 3) - 1) * 0.35;
+          sy['symp_demo_' + persona.id + '_' + k] = Math.max(1, Math.min(5, Math.round(v)));
+        });
+        if (Object.keys(sy).length) entry.symptoms = sy;
+      }
     } catch (_) {}
 
     out.push(entry);
