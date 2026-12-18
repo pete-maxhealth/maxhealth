@@ -20,11 +20,11 @@ def s1(h):
     for i in range(4): h.tap('#symptomTrackerContent [onclick]:text-is("%d") >> nth=%d' % (3 if i < 2 else 4, i), 0.9)
     h.wait(2.0)
 def s2(h):
-    h.tap('#maintab-insights', 0.9); h.tap('#insightstab-trends', 1.2)
-    h.page.evaluate("document.getElementById('trends-compare-metrics').scrollIntoView({behavior:'smooth',block:'center'})"); h.wait(1.0)
-    h.tap('#trends-compare-metrics', 2.5)
-    h.tap("button[onclick=\"toggleMMGroup('Symptoms')\"]", 1.2)
-    h.page.evaluate("var b=[...document.querySelectorAll('[onclick^=\"toggleMMMetric\"]')].filter(x=>/nausea|fatigue|appetite/i.test(x.innerText)); window._sy=b; b.slice(0,2).forEach(x=>x.click())"); h.wait(2.0)
+    h.tap('#maintab-insights', 0.5); h.tap('#insightstab-trends', 0.6)
+    h.page.evaluate("document.getElementById('trends-compare-metrics').scrollIntoView({behavior:'smooth',block:'center'})"); h.wait(0.5)
+    h.tap('#trends-compare-metrics', 1.2)
+    h.tap("button[onclick=\"toggleMMGroup('Symptoms')\"]", 0.7)
+    h.page.evaluate("var b=[...document.querySelectorAll('[onclick^=\"toggleMMMetric\"]')].filter(x=>/nausea|fatigue|appetite/i.test(x.innerText)); window._sy=b; b.slice(0,2).forEach(x=>x.click())"); h.wait(0.9)
     h.page.evaluate("var c=document.getElementById('mmChart')||document.querySelector('#multiMetricOverlay canvas'); c&&c.scrollIntoView({behavior:'smooth',block:'center'})"); h.wait(3.5)
 def s3(h):
     h.page.evaluate("closeMultiMetricOverlay()"); h.wait(1.0)

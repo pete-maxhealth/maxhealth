@@ -29,11 +29,11 @@ def s3(h):
     h.page.evaluate("var e=document.getElementById('treatment-cycles-info'); e&&e.scrollIntoView({behavior:'smooth',block:'center'})"); h.wait(3.0)
     h.page.evaluate("var e=document.getElementById('treatment-days-list'); e&&e.scrollIntoView({behavior:'smooth',block:'center'})"); h.wait(3.0)
 def s4(h):
-    h.tap('#insightstab-trends', 1.2)
-    h.page.evaluate("document.getElementById('trends-compare-metrics').scrollIntoView({behavior:'smooth',block:'center'})"); h.wait(1.0)
-    h.tap('#trends-compare-metrics', 2.5)
-    h.tap("button[onclick=\"toggleMMGroup('Body Composition')\"]", 1.0); h.tap("button[onclick=\"toggleMMMetric('weight')\"]", 1.6)
-    h.tap("button[onclick=\"toggleMMGroup('Nutrition')\"]", 1.0); h.tap("button[onclick=\"toggleMMMetric('carbs')\"]", 2.0)
+    h.tap('#insightstab-trends', 0.6)
+    h.page.evaluate("document.getElementById('trends-compare-metrics').scrollIntoView({behavior:'smooth',block:'center'})"); h.wait(0.5)
+    h.tap('#trends-compare-metrics', 1.2)
+    h.tap("button[onclick=\"toggleMMGroup('Body Composition')\"]", 0.6); h.tap("button[onclick=\"toggleMMMetric('weight')\"]", 0.8)
+    h.tap("button[onclick=\"toggleMMGroup('Nutrition')\"]", 0.6); h.tap("button[onclick=\"toggleMMMetric('carbs')\"]", 0.9)
     h.page.evaluate("var c=document.getElementById('mmChart')||document.querySelector('#multiMetricOverlay canvas'); c&&c.scrollIntoView({behavior:'smooth',block:'center'})"); h.wait(3.0)
 def s5(h):
     h.page.evaluate("closeMultiMetricOverlay()"); h.wait(1.0)
