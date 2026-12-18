@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1879
+- **Settings > My AIs now links to its video.** A "Watch it on video" link under the My AIs row opens the new clip in a new tab (translated in all eight languages). Test p787 checks the link, its target and the German text, and fails with the link removed. [roadmap:my-own-ais]
+
 ## v3.10.1878
 - **My AIs now works properly in the demo, and no longer leaks your real list into it.** In a demo, Settings > My AIs showed the real person's saved AI names, and an AI added in the demo was written to their real storage. A demo now has its own sample list (Sample Claude and Sample ChatGPT ticked, Sample Gemini not), held in memory only. You can add, tick and remove in it, Verify across AIs answers with a labelled sample from the ticked ones, and everything is gone when you leave the demo; your real list comes back untouched. No real keys are ever shown or used in a demo. Test p786 (fails on the old code on all of these). [roadmap:my-own-ais]
 
