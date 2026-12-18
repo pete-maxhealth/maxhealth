@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1883
+- **Four more Settings help paragraphs in all eight languages:** the step multiplier list, the MET table and the net-carbs note (plus the activity-level log lines that were missing). Paragraphs with line breaks are translated line by line, so p788 now checks every line of sixteen help panels in every language and fails when the German lines are missing.
+
 ## v3.10.1882
 - **Three more long Settings help paragraphs in all eight languages:** Social mode, Hey Max listening and the nutrient cover note on Reports. Test p788 now covers twelve help panels (the nutrient cover one on the Reports screen in a demo) and fails when the German strings are missing.
 
