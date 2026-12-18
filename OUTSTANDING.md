@@ -2,7 +2,8 @@
 
 
 ## 18 Dec 2026 (01:20): four more clips filmed (Gemini voices already existed for all four; no voice overlap; stills checked; not watched end to end)
-- [ ] Pete to upload to Studio (Max fills in title, playlist, description, pinned comment, then publishes on his word): `final_drinks.mp4` (71 s, Drinks card) and `final_code_transfer.mp4` (65 s, send/receive by code; last line shows the locked-file passphrase box and QR instead of a frozen screen). Files in /home/claude/voice/final_dec17/.
+- [x] 18 Dec 01:50: both uploaded by Pete. Code transfer (WFo92fRoVzo) filled in and saved PRIVATE ("Send your data by code: no scanning, no cable", playlist Your data, not made for kids): waits for Pete's "publish", then Public + pinned comment. DRINKS DRAFT (LfUggBb0Z_g) IS A DUPLICATE: the live "Drinks on Today: log a drink in one tap and see your weekly units" (Q9S0G6jBNdY, Public) was made from the same script, so Drinks was never outstanding. Draft left untouched, awaiting Pete's yes to delete it.
+- [x] (old note) `final_drinks.mp4` (71 s, Drinks card) and `final_code_transfer.mp4` (65 s, send/receive by code; last line shows the locked-file passphrase box and QR instead of a frozen screen). Files in /home/claude/voice/final_dec17/.
 - [x] DROPPED 18 Dec on Pete's call (29 Oct rule, repeats another clip): shop_other_phone (froze after 30 s and is the same Phone to phone screen as the transfer video) and the stock_move re-film (the live "Move your cupboards and shopping list to a new phone" u2S30TSylWs already covers it). Scripts kept; files moved to /home/claude/voice/dropped/. Lesson: check the live Studio list for an existing clip BEFORE filming.
 - [ ] Still to make: rebuilt full tour, Paste meal clip, older Shorts queue (VIDEO_QUEUE.md A-F).
 
