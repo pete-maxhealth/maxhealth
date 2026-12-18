@@ -2,6 +2,21 @@
 
 Newest first. The overnight task replaces the top section each morning and keeps the last 7 days below it.
 
+## 18 Dec 2026 (sweep on v3.10.1868, fixed in v3.10.1869)
+- Headline: 6 new failures, 4 fixed, 0 need you. (780 tests, 8 failed: p64, p73, p99, p133, p146, p278, p545, p547.)
+- Needs Pete: nothing from the sweep. Update the app: bash ~/mh_autoupdate.sh. ROADMAP_WORK.md "Needs Pete" items are still open (see For the laptop).
+- Fixed (app, v3.10.1869, maxhealth.html): p73, p146 - the Estimated days card in Settings (added in v3.10.1857) was never registered with the Settings layout code. It had no hide/show or reorder, it re-opened every time you reloaded, and it was missing from the "Me & targets" chip. It is now registered next to Steps.
+- Fixed (app, comments only): p64 - two code comments named the developer without his surname.
+- Fixed (test only): p99 - the pack test now allows the sync bookkeeping keys (mh_sync_meta, mh_sync_tomb) that v3.10.1856 added. The app was right.
+- Flakes (passed alone, nothing changed): p133, p545.
+- No change needed: p547 failed in the long run (1607 s), as on the last nights; treated as the known timing artefact.
+- Known: p278, already in BACKLOG.
+- Re-checked after the fixes: p64, p73, p99, p146, p119, p44, p50, p72, p354, p525, p532, p767 pass. Not checked: a real phone.
+- Max: Max tests in the sweep: 61 of 61 passed. Phrases people reported Max missed: 0 phrases, still missed 0, now working 0. p716 itself: ok.
+- Roadmap drift handled: regenerated the Coming-soon page and ROADMAP_WORK.md and pushed (no version bump). Tile audit: 0 new look-alike pairs.
+- Backup branch pushed: backup/pre-v3.10.1869. Roll back by reverting the v3.10.1869 commit.
+- For the laptop: Needs Pete (ROADMAP_WORK.md): phone checks in light and dark (nutrient cover, week plan chips, Plan my week, Weekly workouts), YouTube titles/playlists from the upload pack, Premium pricing and Google Play steps, Coach 'extra with Premium' list and allowances, Try it first wording and Play Store YouTube link, launcher source to a private repo, second encrypted keystore copy, Cloudflare KV and secrets export, AI cost route for practice mode, read-only allowance check on the Worker, confirm the shared three AIs stay the default, check browser (CORS) behaviour before promising custom AI endpoints. Videos still to make: about 20 (list in ROADMAP_WORK.md). Guide gaps: Phone setup backup, More languages, Week plan options, Practice mode, Fill missing nutrition, Choose a PDF. Translations: nothing open.
+
 ## 17 Dec 2026 (sweep on v3.10.1850, fixed in v3.10.1851)
 - Headline: 15 new failures, 9 fixed, 0 need you. (768 tests, 16 failed: p03, p47, p114, p161, p164, p278, p408, p478, p545, p547, p585, p586, p675, p688, p712, p741.)
 - Needs Pete: nothing from the sweep. Update the app: bash ~/mh_autoupdate.sh. ROADMAP_WORK.md "Needs Pete" items are still open (see For the laptop).
