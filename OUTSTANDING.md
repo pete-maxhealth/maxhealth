@@ -1,6 +1,8 @@
 # Outstanding work (kept by Max; tick and delete as cleared). Last updated 4 Dec 2026.
 
 
+- [ ] 18 Dec 08:10 (Pete OK): LINK COUNTER built (go-worker.js, GO_WORKER_SETUP.md, test passes and fails on a mutation). Not deployed: Pete does Cloudflare steps 1-5 one at a time. Then use /app?v=<tag> and /reg?v=<tag> in NEW pinned comments/descriptions first; old ones only if it proves useful. Tally sign-ups were 0 on 18 Dec (expected at ~2.3k views; not a verdict).
+
 ## 18 Dec 2026 (01:20): four more clips filmed (Gemini voices already existed for all four; no voice overlap; stills checked; not watched end to end)
 - [x] 18 Dec 01:50: both uploaded by Pete. Code transfer (WFo92fRoVzo) PUBLISHED 18 Dec 01:50 with pinned comment (verified); Drinks draft DELETED with Pete's yes; was: filled in and saved PRIVATE ("Send your data by code: no scanning, no cable", playlist Your data, not made for kids): waits for Pete's "publish", then Public + pinned comment. DRINKS DRAFT (LfUggBb0Z_g) IS A DUPLICATE: the live "Drinks on Today: log a drink in one tap and see your weekly units" (Q9S0G6jBNdY, Public) was made from the same script, so Drinks was never outstanding. Draft left untouched, awaiting Pete's yes to delete it.
 - [x] (old note) `final_drinks.mp4` (71 s, Drinks card) and `final_code_transfer.mp4` (65 s, send/receive by code; last line shows the locked-file passphrase box and QR instead of a frozen screen). Files in /home/claude/voice/final_dec17/.

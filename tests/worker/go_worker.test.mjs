@@ -1,0 +1,14 @@
+import w from '../../go-worker.js';
+const store = new Map();
+const KV = { get: async k => store.get(k) ?? null, put: async (k, v) => { store.set(k, v); }, list: async ({ prefix }) => ({ keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }) };
+const env = { GO_KV: KV, STATS_KEY: 's3cret' };
+const call = (path, ua = 'Mozilla/5.0') => w.fetch(new Request('https://x.test' + path, { headers: { 'user-agent': ua } }), env);
+let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('FAIL', m); } };
+let r = await call('/app?v=Overview'); ok(r.status === 302 && r.headers.get('location') === 'https://pete-maxhealth.github.io/maxhealth/', 'app redirect');
+await call('/app?v=overview'); r = await call('/reg?v=overview'); ok(r.headers.get('location') === 'https://tally.so/r/Dq2AQ5', 'reg redirect');
+await call('/app?v=overview', 'Googlebot'); ok(store.size === 2, 'bot not counted, keys=' + store.size);
+r = await call('/app?v=' + 'x'.repeat(80) + '<script>'); ok(r.status === 302 && [...store.keys()].every(k => /^c:(app|reg):[a-z0-9_-]{1,40}:\d{4}-\d\d-\d\d$/.test(k)), 'tag sanitised');
+r = await call('/stats?key=nope'); ok(r.status === 403, 'stats locked');
+r = await call('/stats?key=s3cret'); const j = await r.json(); ok(j.total['app:overview'] === 2 && j.total['reg:overview'] === 1, 'stats totals ' + JSON.stringify(j.total));
+r = await call('/other'); ok(r.status === 404, '404');
+console.log(bad ? 'FAILED ' + bad : 'go-worker ok'); process.exit(bad ? 1 : 0);
