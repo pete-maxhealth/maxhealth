@@ -7189,7 +7189,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1871'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1872'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -62235,6 +62235,8 @@ function mhMaxRoute(text) {
       if (!hits.length) { const jw = q.split(' '); for (let i = 0; i < jw.length - 1; i++) { const j = jw[i] + jw[i + 1]; if (j.length >= 4) lib.forEach(x => { if (nm(x).split(/[^a-z0-9]+/).some(v => v.length >= 4 && v[0] === j[0] && _levenshtein(j, v) <= 1) && !joinNear.includes(x)) joinNear.push(x); }); } }
       // a brand said in front ("Asda double cream"): drop leading words until the library has a match, at most two
       for (let w = q.split(' '), k = 0; !hits.length && !joinNear.length && k < 2 && w.length > 1; k++) { w.shift(); hits = find(w.join(' ')); }
+      // v3.10.1872: and a shop said after the food ("double cream tesco"), at most two trailing words, at least two words kept
+      for (let w = q.split(' '), k = 0; !hits.length && !joinNear.length && k < 2 && w.length > 2; k++) { w.pop(); hits = find(w.join(' ')); }
       window._mhMaxAmt = amt || 0;
       if (hits.length && slotWord) window._mhMaxSlot = { k: slotWord, t: Date.now() };   // v3.10.1836: "log Heylo breakfast" logs it as breakfast
       out.handled = true;
@@ -62264,7 +62266,10 @@ function mhMaxRoute(text) {
     if (!out.handled && lower.split(/\s+/).length >= 4 && (/\?\s*$/.test(text) || /^(how|what|why|when|which|where|should|can|could|is|are|am|do|does|did|will|would|with|given|compare|tell me|explain)\b/.test(lower))) { out.handled = true; out.askAi = text; out.closeSheet = true; cap.push({ text: mhLangT('That one is for Ask AI. I have put your question there. Tap Ask AI to send it. The full Max (Premium) will answer it for you here and carry on the conversation.'), type: 'system' }); }
     // v3.10.1862 (Pete Spence, 17 Dec: said just "Peperami" and Max did not catch it): a bare food name, with no "log" in front, that is a food in the library is treated as "log <food>" (it opens the amount screen or lists the matches; nothing is logged until you confirm). Only when the library really has it, after every other command has had its turn.
     if (!out.handled && lower.length >= 3 && lower.split(' ').length <= 4) {
-      let hit = false; try { hit = loadLibrary().some(x => x && x.name && !isMealEntry(x) && String(x.name).toLowerCase().includes(lower)); } catch (_) {}
+      // v3.10.1872 (Pete Spence, 18 Dec: typed "double cream Tesco", Max did not catch it although "Double cream" is in his library): the same any-order, shop-names-ignored match that "log double cream tesco" uses, and a shop name said AFTER the food (up to two trailing words, at least two words left) is dropped like one said in front.
+      let hit = false; try { const L = loadLibrary().filter(x => x && x.name && !isMealEntry(x)), sh = (() => { try { return mhShopLoad().shops || []; } catch (_) { return []; } })();
+        const tryQ = t => L.some(x => String(x.name).toLowerCase().includes(t)) || (() => { const A = mhStockDupeWords({ name: t }, sh); return !!A.length && L.some(x => { const B = mhStockDupeWords({ name: x.name }, sh); return A.every(w => B.includes(w)); }); })();
+        const ws = lower.split(' '); hit = tryQ(lower); for (let k = 0; !hit && k < 2 && ws.length > 2; k++) { ws.pop(); hit = tryQ(ws.join(' ')); } } catch (_) {}
       if (hit) { window._mhMaxCap = null; return mhMaxRoute('log ' + text); }
     }
     if (!out.handled) { cap.push({ text: mhLangT('I did not catch that. Try one of these:'), type: 'system' }); if (!window._mhMaxQuiet) { try { mhMaxMissNote(text); } catch (_) {} } }
