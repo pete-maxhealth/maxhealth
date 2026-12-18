@@ -140,3 +140,6 @@ MALE_NARRATOR['talk_it_through'] = 'Iapetus'; SWAP.add('talk_it_through')
 MALE_NARRATOR['max_talks'] = 'Charon'; SWAP.add('max_talks')
 MALE_NARRATOR['treatment_days'] = 'Charon'; SWAP.add('treatment_days')   # 18 Dec 2026: GBM/treatment clip, male narrator
 MALE_NARRATOR['chemo_symptoms'] = 'Iapetus'; SWAP.add('chemo_symptoms')
+
+# 18 Dec 2026: My AIs clip, male narrator (Charon, 24 clips each with Iapetus before this one).
+MALE_NARRATOR['my_ais'] = 'Charon'; SWAP.add('my_ais')

@@ -634,7 +634,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
   - [ ] Language strings in all packs
   - [ ] Demo personas carry sample data
   - [x] User guide
-  - [ ] Video: clip, tour floor, playlist
+  - [x] Video: clip, tour floor, playlist
   - [ ] Persona test walks it end to end
   - [x] CHANGELOG entry marked [roadmap:id]
 - **Missed day, worked out for you** (shipped)
@@ -697,7 +697,6 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - A nudge when a report is due to send (playlist: Reports; tour floor: ?)
 - Max: ask, build a question, guided steps (playlist: Ask Max; tour floor: ?)
 - Start a carer link from a saved report (playlist: Insights and reports; tour floor: ?)
-- Pick your own AIs for the food check (playlist: Settings and AI; tour floor: ?)
 - Missed day, worked out for you (playlist: ?; tour floor: ?)
 - Family pantry: share the shopping list, cupboards, ingredients and recipes with your household (playlist: Your kitchen; tour floor: ?)
 
