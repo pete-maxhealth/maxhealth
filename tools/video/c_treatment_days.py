@@ -36,9 +36,10 @@ def s4(h):
     h.tap("button[onclick=\"toggleMMGroup('Nutrition')\"]", 1.0); h.tap("button[onclick=\"toggleMMMetric('carbs')\"]", 2.0)
     h.page.evaluate("var c=document.getElementById('mmChart')||document.querySelector('#multiMetricOverlay canvas'); c&&c.scrollIntoView({behavior:'smooth',block:'center'})"); h.wait(3.0)
 def s5(h):
+    h.page.evaluate("closeMultiMetricOverlay()"); h.wait(1.0)
     h.tap('#maintab-settings', 0.8); h.tap('#settingstab-manage', 0.8)
     h.page.evaluate("var w=document.getElementById('set-carer-wrap'); if(w.style.display==='none') toggleSection('set-carer','set-carer-wrap','set-carer-icon')")
     h.page.evaluate("document.getElementById('title-set-carer').scrollIntoView({behavior:'smooth',block:'start'})"); h.wait(1.5)
-    h.tap('#shareRoles >> text=Clinician', 1.5)
-    h.tap('button:has-text("GENERATE")', 2.0); h.tap('#carerPreviewBtn', 4.5)
+    h.tap('#shareRoles >> text=Oncology team', 1.5)
+    h.tap('button:has-text("GENERATE CARER VIEW LINK")', 2.0); h.tap('#carerPreviewBtn', 4.5)
 run_clip('treatment_days', LINES, [s0, s1, s2, s3, s4, s5], 'http://localhost:5757/?demo=maria', setup=setup, trim_lead=True)

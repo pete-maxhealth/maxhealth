@@ -27,11 +27,12 @@ def s2(h):
     h.page.evaluate("var b=[...document.querySelectorAll('[onclick^=\"toggleMMMetric\"]')].filter(x=>/nausea|fatigue|appetite/i.test(x.innerText)); window._sy=b; b.slice(0,2).forEach(x=>x.click())"); h.wait(2.0)
     h.page.evaluate("var c=document.getElementById('mmChart')||document.querySelector('#multiMetricOverlay canvas'); c&&c.scrollIntoView({behavior:'smooth',block:'center'})"); h.wait(3.5)
 def s3(h):
+    h.page.evaluate("closeMultiMetricOverlay()"); h.wait(1.0)
     h.tap('#insightstab-reports', 1.5)
     h.page.evaluate("var e=[...document.querySelectorAll('#view-insights *')].find(x=>/lab/i.test(x.textContent)&&x.children.length<2&&x.textContent.length<60); e&&e.scrollIntoView({behavior:'smooth',block:'center'})"); h.wait(4.0)
 def s4(h):
     h.tap('#maintab-settings', 0.8); h.tap('#settingstab-manage', 0.8)
     h.page.evaluate("var w=document.getElementById('set-carer-wrap'); if(w.style.display==='none') toggleSection('set-carer','set-carer-wrap','set-carer-icon')")
     h.page.evaluate("document.getElementById('title-set-carer').scrollIntoView({behavior:'smooth',block:'start'})"); h.wait(1.5)
-    h.tap('#shareRoles >> text=Clinician', 1.5); h.tap('button:has-text("GENERATE")', 2.0); h.tap('#carerPreviewBtn', 4.0)
+    h.tap('#shareRoles >> text=Clinician', 1.5); h.tap('button:has-text("GENERATE CARER VIEW LINK")', 2.0); h.tap('#carerPreviewBtn', 4.0)
 run_clip('chemo_symptoms', LINES, [s0, s1, s2, s3, s4], 'http://localhost:5757/?demo=colin', setup=setup, trim_lead=True)
