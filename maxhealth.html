@@ -7189,7 +7189,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1877'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1878'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -12601,8 +12601,16 @@ const MYAI_TYPES = {
   gemini: { label: 'Gemini (Google)', short: 'Gemini', model: 'gemini-2.5-flash', hint: 'Get your key at aistudio.google.com' },
   custom: { label: 'Other (OpenAI-style address)', short: 'Other AI', model: '', hint: 'Any service that accepts an OpenAI-style chat request. Give its address (ending in /v1) and a model name; the key can be blank for a local one.' }
 };
-function mhMyAIs() { try { const a = JSON.parse(localStorage.getItem(MYAI_KEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && MYAI_TYPES[x.type]) : []; } catch (e) { return []; } }
-function mhMyAIsSave(a) { try { localStorage.setItem(MYAI_KEY, JSON.stringify(a)); return true; } catch (e) { return false; } }
+// v3.10.1878: a demo has its own sample list, held in memory only: it never shows the real person's AIs (or their names) and anything added, ticked or removed in a demo is gone on exit. The sample keys are not real; demo calls answer with a labelled sample.
+function mhMyAIsDemoSample() { return [
+  { id: 'aidemo1', type: 'claude', label: 'Sample Claude', key: 'demo-sample-key', model: '', base: '', on: true },
+  { id: 'aidemo2', type: 'openai', label: 'Sample ChatGPT', key: 'demo-sample-key', model: '', base: '', on: true },
+  { id: 'aidemo3', type: 'gemini', label: 'Sample Gemini', key: 'demo-sample-key', model: '', base: '', on: false }]; }
+function mhMyAIsIsDemo() { try { return typeof _demoMode !== 'undefined' && !!_demoMode; } catch (e) { return false; } }
+function mhMyAIs() {
+  if (mhMyAIsIsDemo()) { if (!window._demoMyAIs) window._demoMyAIs = mhMyAIsDemoSample(); return JSON.parse(JSON.stringify(window._demoMyAIs)).filter(x => x && MYAI_TYPES[x.type]); }
+  try { const a = JSON.parse(localStorage.getItem(MYAI_KEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && MYAI_TYPES[x.type]) : []; } catch (e) { return []; } }
+function mhMyAIsSave(a) { if (mhMyAIsIsDemo()) { try { window._demoMyAIs = JSON.parse(JSON.stringify(a)); } catch (e) {} return true; } try { localStorage.setItem(MYAI_KEY, JSON.stringify(a)); return true; } catch (e) { return false; } }
 function mhMyAIsOn() { return mhMyAIs().filter(a => a.on !== false); }
 function mhMyAIName(a) { return (a.label || '').trim() || MYAI_TYPES[a.type].short; }
 function mhMultiAIAsking() {
@@ -58111,7 +58119,7 @@ function generateDemoSupplements() {
 let _demoFullSnap = null;
 let _demoPersonaId = null;
 function startDemoMode(personaId) {
-  window._demoLibSession = null; window._demoRecipeSession = null; window._demoRoutineSession = null;   // every demo starts from its own fresh library
+  window._demoLibSession = null; window._demoRecipeSession = null; window._demoRoutineSession = null; window._demoMyAIs = null;   // every demo starts from its own fresh library
   window._mhWxDemo = null; setTimeout(() => { try { window.mhWxRefresh && window.mhWxRefresh(true); } catch (_) {} }, 600);   // every demo starts with its own sample weather
   const persona = DEMO_PERSONAS.find(p => p.id === personaId) || DEMO_PERSONAS[0];
   _demoPersonaId = persona.id;
@@ -58634,7 +58642,7 @@ window.addEventListener('load', function () {
 
 function exitDemoMode() {
   try { document.documentElement.classList.remove('mh-demo'); } catch (_) {}
-  window._demoLibSession = null; window._demoRecipeSession = null; window._demoRoutineSession = null;
+  window._demoLibSession = null; window._demoRecipeSession = null; window._demoRoutineSession = null; window._demoMyAIs = null;
   _demoMode=false;
   _demoPersonaId = null;
   window._mhWxDemo = null; setTimeout(() => { try { window.mhWxRender && window.mhWxRender(); } catch (_) {} }, 300);

@@ -7,7 +7,7 @@ root_dir = __file__.rsplit('/tests/', 1)[0]
 with fresh_server() as root, sync_playwright() as pw:
     b = pw.chromium.launch(); errs = []
     page = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block').new_page(); page.on('pageerror', lambda e: errs.append(str(e)[:200]))
-    page.goto('http://localhost:5757/?demo=alex'); page.wait_for_timeout(2500); ev = page.evaluate
+    page.goto('http://localhost:5757/'); page.wait_for_timeout(2500); ev = page.evaluate
     for code in ['es', 'de', 'fr', 'tr', 'pt', 'it', 'pl', 'nl']:
         d = json.load(open(f'{root_dir}/lang/{code}.json', encoding='utf-8'))
         ev(f"localStorage.setItem('mh_lang','{code}');localStorage.setItem('mh_myais_keys', JSON.stringify([{{id:'aiqq1',type:'claude',label:'Zzqx',key:'sk-test',model:'',base:'',on:true}}]));0")
