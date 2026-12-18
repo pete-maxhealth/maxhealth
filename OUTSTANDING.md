@@ -440,14 +440,11 @@ Every clip passes this before Pete sees it; tick per clip, not in bulk.
 
 - 17 Dec 2026 18:40: Max mic reliability (v3.10.1863, p773): tries up to 5 recogniser guesses, errors now shown and listed (🎤 lines). Pete to test by voice on his phone after updating; if still poor, next suspects: Hey Max listening competing for the mic (Settings), Google app speech service/permission, the launcher WebView; the Max sheet also overflows the screen on the right at his large text size (screenshot 18:00: input box and mic button cut off) , to investigate.
 
-## Polyols everywhere (Pete, 17 Dec 2026: "are polyols now treated the same throughout the app?") — audit, NOT yet uniform
-Done and tested: day dashboard/ceiling checks (getEffectiveCarbs, 34 uses), log lines, My snacks (v3.10.1867), calorie check (v3.10.1865), "no polyols figure" warning (v3.10.1866).
-Still raw carbs (to review, one by one, with a retro design answer first):
-- History rows / history totals (h.totals.carbs, lines ~7712, 7861, 15039, 15068): older days may lack polyols, decide how to show.
-- AI context and exports (15241, 15436/15441, 21684, 23157): AI is told raw carbs; should say method and polyols.
-- Combo/meal suggestions "remaining" (20240) and weekly planner carb ceiling (25519, 25537).
-- Max replies about carbs left; reports/clinician share; shopping list rows if they show carbs.
-Also: find where a library entry gets protein/fat of -0.1 (Double D Savvy Sweets).
+## Polyols everywhere (Pete, 17 Dec 2026) — audit
+Done and tested: day dashboard/ceiling checks, log lines, My snacks, calorie check, "no polyols figure" warning, insights/goals/Max readout/AI text (v3.10.1870), combo suggestions and weekly planner (already used getEffectiveCarbs), Compare, drill-down, and the report averages (v3.10.1875, p783).
+Raw on purpose (stored record, must stay raw): saveState, backups, server sync, exportAll, mhExportSelected rows, macro-split pie (kcal share).
+- [ ] Still to check: History rows for older days without polyols (decide wording), shopping list rows if they show carbs, any other 'Avg carbs' on a PDF/print path.
+- [ ] Also: find where a library entry gets protein/fat of -0.1 (Double D Savvy Sweets).
 
 - [x] 17 Dec 22:50: Max cupboard count clip uploaded by Pete, filled in by Max and saved PRIVATE in Studio ("Ask Max how much is in your cupboards: free, no AI | MaxedHealth", playlist Your kitchen, not for kids, gCutUVzHPP8). Waiting for Pete's "publish"; then Public + pinned comment. Voices: Kore narrating, Achird asking, tune 7. Stray draft "c reports share" (1:01) in Studio: ask Pete whether to delete.
 - [x] 17 Dec 23:10: Max cupboard count clip PUBLISHED (Pete: publish): gCutUVzHPP8 Public, Your kitchen, comment pinned. Copyright check result not read yet (Studio showed nothing at publish time). Still to wire: add id to MH_SHEET_FOOT / Max help footers in a release.

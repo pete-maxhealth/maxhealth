@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1875
+- **Average carbs follow your carb method in the reports.** The Weekly summary, the clinician (oncology) view and its treatment-day and recovery-day comparison, and the treatment-versus-standard stats showed the raw total as "Avg carbs" while the days-on-target count beside them already used your Net setting. On Net, a day of 40g carbs with 30g polyols now averages 10g in all of them, so the average and the ceiling check agree. Exports and backups still store the raw figure, as they should. Test p783 (fails on the old code in all three places).
+
 ## v3.10.1874
 - **Demo personas now carry symptom history.** The demo people who track symptoms (Colin, Maria, Ellie and the rest) only had today's scores, so the symptom trend in Compare Metrics, Trends and the symptom reports showed "No data this period". Each one now has about six weeks of past scores that drift around today's score (1 = worst, 5 = best). Deterministic per date, today's own log untouched. Test p782 fails without it; p23, p117, p570, p110, p124, p736, p13, p524, p25 and p51 pass.
 
