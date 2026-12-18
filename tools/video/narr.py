@@ -138,3 +138,5 @@ MALE_NARRATOR['hook_kitchen_loop'] = 'Charon'; SWAP.add('hook_kitchen_loop')   #
 # 17 Dec 2026: the Premium Max films, male narrators (Pete's rule for new videos), one each so Charon and Iapetus stay balanced.
 MALE_NARRATOR['talk_it_through'] = 'Iapetus'; SWAP.add('talk_it_through')
 MALE_NARRATOR['max_talks'] = 'Charon'; SWAP.add('max_talks')
+MALE_NARRATOR['treatment_days'] = 'Charon'; SWAP.add('treatment_days')   # 18 Dec 2026: GBM/treatment clip, male narrator
+MALE_NARRATOR['chemo_symptoms'] = 'Iapetus'; SWAP.add('chemo_symptoms')
