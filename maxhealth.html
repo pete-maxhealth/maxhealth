@@ -7189,7 +7189,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1869'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1870'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -14335,6 +14335,13 @@ function mhCarbsWithPolyols(carbs, polyols, plain) {
 // rolled-over days (several older code paths never captured it), so applying this
 // retroactively to history/streak data would silently be wrong some of the time.
 // Reads directly from a calcTotals() result, which always has fibre for today.
+// v3.10.1870: one wording for "how many carbs" wherever a sentence (AI context, chat reply, shared text) states it. Net mode: the counted figure, with the total and the polyols it came from; total mode: the total only.
+function carbsPhrase(totals) {
+  const method = localStorage.getItem('mh_carb_method') || 'gross';
+  const raw = Math.round((totals.carbs || 0) * 10) / 10, pol = Math.round((totals.polyols || 0) * 10) / 10;
+  if (method === 'net') return pol > 0 ? `${getEffectiveCarbs(totals)}g net carbs (${raw}g total minus ${pol}g polyols)` : `${raw}g net carbs (no polyols logged, so same as total)`;
+  return `${raw}g carbs`;
+}
 function getEffectiveCarbs(totals) {
   const method = localStorage.getItem('mh_carb_method') || 'gross';
   if (method === 'net') {
@@ -15435,12 +15442,12 @@ async function _parseWithAI_impl(userText, imageBase64, imageMime) {
   const name    = localStorage.getItem('mh_name') || 'the user';
   const hasImage = !!(imageBase64 && imageMime);
 
-  const csvRow = `${todayStr()}|${totals.kcal}|${Math.round(totals.protein)}|${totals.carbs}|${(state.notes || state.dayMode || "").replace(/["|'\\]/g, "")}`;
+  const csvRow = `${todayStr()}|${totals.kcal}|${Math.round(totals.protein)}|${getEffectiveCarbs(totals)}|${(state.notes || state.dayMode || "").replace(/["|'\\]/g, "")}`;
 
   const systemPrompt = `You are a precise nutrition assistant for a health tracking app.
 The user is ${name}, ${isKetogenicCondition() ? 'on a strict low-carb, high-protein protocol' : 'following their own calorie, protein and carb targets (below) - do not assume a low-carb diet'}.
 Today's targets: ${targets.kcal} kcal | ${targets.protein}g protein | ${targets.carbs}g carbs (${state.dayMode} day).${(() => { try { const so = mhSocialActive(); return so ? ' Social mode: ' + so.name + ' until ' + mhSocialNice(so.end) + ' (a relaxed stretch on purpose; read these days fairly).' : ''; } catch (_) { return ''; } })()}
-So far today: ${totals.kcal} kcal | ${totals.protein}g protein | ${totals.carbs}g carbs.
+So far today: ${totals.kcal} kcal | ${totals.protein}g protein | ${carbsPhrase(totals)}. The carb target and ceiling are judged on that counted figure.
 Today's date: ${todayStr()}${(typeof mhTablewareLine === 'function') ? mhTablewareLine() : ''}
 
 If the user describes food or a meal (or you can see food in an image), respond ONLY with a JSON object (no markdown, no preamble):
@@ -20239,7 +20246,7 @@ async function suggestMealFromLibrary(kind = 'both', explicitComposition = null,
   const remaining = {
     kcal:    Math.round((t.kcal + activityKcal) - (totals.kcal || 0)),
     protein: Math.round((t.protein - (totals.protein || 0)) * 10) / 10,
-    carbs:   Math.round((t.carbs - (totals.carbs || 0)) * 10) / 10,
+    carbs:   Math.round((t.carbs - getEffectiveCarbs(totals)) * 10) / 10,
     fat:     Math.round((fatTarget - (totals.fat || 0)) * 10) / 10,
   };
 
@@ -21683,7 +21690,7 @@ function handleTodaySummaryQuery(lower, totals, targets) {
   const reply = `Today's summary (${state.dayMode} day):\n\n` +
     `Calories: ${totals.kcal} / ${targets.kcal} kcal (${pct}%)\n` +
     `Protein: ${totals.protein}g / ${targets.protein}g\n` +
-    `Carbs: ${totals.carbs}g / ${targets.carbs}g\n` +
+    `Carbs: ${getEffectiveCarbs(totals)}g${(localStorage.getItem('mh_carb_method') || 'gross') === 'net' ? ' net' : ''} / ${targets.carbs}g\n` +
     `Fat: ${totals.fat || 0}g / ${fatTarget}g\n` +
     `Meals logged: ${state.todayLog.length}`;
   addBubble(reply, 'system');
@@ -45617,7 +45624,7 @@ const MH_BADGE_MEASURES = {
   sleep:   { label: 'Sleep', unit: 'hours', def: 7, soft: [4, 12], day: d => (parseFloat(d.sleep_duration) || 0) / 60 },
   water:   { label: 'Water', unit: 'ml', def: 2000, soft: [500, 6000], day: d => parseFloat(d.water_ml) || 0, today: () => state.waterToday || 0 },
   protein: { label: 'Protein', unit: 'g', def: 100, soft: [20, 300], day: d => parseFloat(d.totals && d.totals.protein) || 0, today: () => calcTotals(state.todayLog || []).protein || 0 },
-  carbs:   { label: 'Carbs', unit: 'g', def: 30, soft: [5, 400], day: d => d.totals && d.totals.kcal > 0 ? (parseFloat(d.totals.carbs) || 0) : null, today: () => calcTotals(state.todayLog || []).carbs || 0 },
+  carbs:   { label: 'Carbs', unit: 'g', def: 30, soft: [5, 400], day: d => d.totals && d.totals.kcal > 0 ? getEffectiveCarbsForDay(d) : null, today: () => getEffectiveCarbs(calcTotals(state.todayLog || [])) },
   weight:  { label: 'Weight', unit: 'kg', def: 80, soft: [35, 250], day: d => parseFloat(d.weight) || null }
 };
 function mhBadgeEsc(t) { return String(t == null ? '' : t).replace(/[<>&"']/g, ''); }
@@ -46013,7 +46020,7 @@ function renderPatternsCard() {
       const nextDateStr = `${String(nd.getDate()).padStart(2,'0')}/${String(nd.getMonth()+1).padStart(2,'0')}/${String(nd.getFullYear()).slice(2)}`;
       const nextDay = byDate[nextDateStr];
       if (!nextDay) return;
-      pairs.push({ sleptWell: d.sleep_duration >= medianDur, nextInCeiling: (nextDay.totals.carbs || 0) <= carbCeilFor(nextDay), sleepHrs: Math.round(d.sleep_duration/60*10)/10, nextCarbs: nextDay.totals.carbs || 0 });
+      pairs.push({ sleptWell: d.sleep_duration >= medianDur, nextInCeiling: getEffectiveCarbsForDay(nextDay) <= carbCeilFor(nextDay), sleepHrs: Math.round(d.sleep_duration/60*10)/10, nextCarbs: getEffectiveCarbsForDay(nextDay) });
     });
     const wellGroup = pairs.filter(p => p.sleptWell);
     const poorGroup = pairs.filter(p => !p.sleptWell);
@@ -46122,7 +46129,7 @@ function renderPatternsCard() {
     const weekend = days.filter(d => [0, 6].includes(dayOfWeek(d)));
     const weekday = days.filter(d => ![0, 6].includes(dayOfWeek(d)));
     if (weekend.length < MIN_GROUP || weekday.length < MIN_GROUP) return;
-    const inCeilRate = arr => Math.round(arr.filter(d => (d.totals.carbs || 0) <= carbCeilFor(d)).length / arr.length * 100);
+    const inCeilRate = arr => Math.round(arr.filter(d => getEffectiveCarbsForDay(d) <= carbCeilFor(d)).length / arr.length * 100);
     const wePct = inCeilRate(weekend), wdPct = inCeilRate(weekday);
     if (Math.abs(wePct - wdPct) < 15) return;
     findings.push({ text: `Weekends: within your carb ceiling <strong>${wePct}%</strong> of days (${weekend.length} logged) — weekdays: <strong>${wdPct}%</strong> (${weekday.length} logged).` });
@@ -46144,12 +46151,12 @@ function renderPatternsCard() {
       const highGroup = scored.filter(d => d.symptoms[symp.id] >= 4);
       const lowGroup = scored.filter(d => d.symptoms[symp.id] <= 2);
       if (highGroup.length < MIN_GROUP || lowGroup.length < MIN_GROUP) return;
-      const inCeilRate = arr => Math.round(arr.filter(d => (d.totals.carbs || 0) <= carbCeilFor(d)).length / arr.length * 100);
+      const inCeilRate = arr => Math.round(arr.filter(d => getEffectiveCarbsForDay(d) <= carbCeilFor(d)).length / arr.length * 100);
       const highPct = inCeilRate(highGroup), lowPct = inCeilRate(lowGroup);
       if (Math.abs(highPct - lowPct) < 15) return;
       findings.push({
         text: `On days you rated <strong>${symp.name}</strong> 4-5, you stayed within your carb ceiling <strong>${highPct}%</strong> of the time (${highGroup.length} days) — on days rated 1-2, <strong>${lowPct}%</strong> (${lowGroup.length} days).`,
-        scatter: { points: scored.map(d => ({ x: d.symptoms[symp.id], y: d.totals.carbs || 0, inCeiling: (d.totals.carbs||0) <= carbCeilFor(d) })), xLabel: `${symp.name} score (1-5)`, yLabel: 'Carbs (g)' }
+        scatter: { points: scored.map(d => ({ x: d.symptoms[symp.id], y: getEffectiveCarbsForDay(d), inCeiling: getEffectiveCarbsForDay(d) <= carbCeilFor(d) })), xLabel: `${symp.name} score (1-5)`, yLabel: 'Carbs (g)' }
       });
     });
   })();
@@ -46168,12 +46175,12 @@ function renderPatternsCard() {
     const highGroup = fatDays.filter(d => getEntryFat(d) >= medianFat);
     const lowGroup = fatDays.filter(d => getEntryFat(d) < medianFat);
     if (highGroup.length < MIN_GROUP || lowGroup.length < MIN_GROUP) return;
-    const inCeilRate = arr => Math.round(arr.filter(d => (d.totals.carbs || 0) <= carbCeilFor(d)).length / arr.length * 100);
+    const inCeilRate = arr => Math.round(arr.filter(d => getEffectiveCarbsForDay(d) <= carbCeilFor(d)).length / arr.length * 100);
     const highPct = inCeilRate(highGroup), lowPct = inCeilRate(lowGroup);
     if (Math.abs(highPct - lowPct) < 15) return;
     findings.push({
       text: `On days with higher fat intake (${Math.round(medianFat)}g+), you stayed within your carb ceiling <strong>${highPct}%</strong> of the time (${highGroup.length} days) — on lower-fat days, <strong>${lowPct}%</strong> (${lowGroup.length} days).`,
-      scatter: { points: fatDays.map(d => ({ x: getEntryFat(d), y: d.totals.carbs || 0, inCeiling: (d.totals.carbs||0) <= carbCeilFor(d) })), xLabel: 'Fat (g)', yLabel: 'Carbs (g)' }
+      scatter: { points: fatDays.map(d => ({ x: getEntryFat(d), y: getEffectiveCarbsForDay(d), inCeiling: getEffectiveCarbsForDay(d) <= carbCeilFor(d) })), xLabel: 'Fat (g)', yLabel: 'Carbs (g)' }
     });
   })();
 
@@ -46189,27 +46196,27 @@ function renderPatternsCard() {
     const highGroup = hrvDays.filter(d => d.hrv >= medianHrv);
     const lowGroup = hrvDays.filter(d => d.hrv < medianHrv);
     if (highGroup.length < MIN_GROUP || lowGroup.length < MIN_GROUP) return;
-    const inCeilRate = arr => Math.round(arr.filter(d => (d.totals.carbs || 0) <= carbCeilFor(d)).length / arr.length * 100);
+    const inCeilRate = arr => Math.round(arr.filter(d => getEffectiveCarbsForDay(d) <= carbCeilFor(d)).length / arr.length * 100);
     const highPct = inCeilRate(highGroup), lowPct = inCeilRate(lowGroup);
     if (Math.abs(highPct - lowPct) < 15) return;
     findings.push({
       text: `On days your HRV was higher (${Math.round(medianHrv)}ms+), you stayed within your carb ceiling <strong>${highPct}%</strong> of the time (${highGroup.length} days) — on lower-HRV days, <strong>${lowPct}%</strong> (${lowGroup.length} days).`,
-      scatter: { points: hrvDays.map(d => ({ x: d.hrv, y: d.totals.carbs || 0, inCeiling: (d.totals.carbs||0) <= carbCeilFor(d) })), xLabel: 'HRV (ms)', yLabel: 'Carbs (g)' }
+      scatter: { points: hrvDays.map(d => ({ x: d.hrv, y: getEffectiveCarbsForDay(d), inCeiling: getEffectiveCarbsForDay(d) <= carbCeilFor(d) })), xLabel: 'HRV (ms)', yLabel: 'Carbs (g)' }
     });
   })();
 
   (function ketosisVsHrv() {
     const hrvDays = days.filter(d => d.hrv > 0);
     if (hrvDays.length < MIN_GROUP * 2) return;
-    const inGroup = hrvDays.filter(d => (d.totals.carbs || 0) <= carbCeilFor(d));
-    const outGroup = hrvDays.filter(d => (d.totals.carbs || 0) > carbCeilFor(d));
+    const inGroup = hrvDays.filter(d => getEffectiveCarbsForDay(d) <= carbCeilFor(d));
+    const outGroup = hrvDays.filter(d => getEffectiveCarbsForDay(d) > carbCeilFor(d));
     if (inGroup.length < MIN_GROUP || outGroup.length < MIN_GROUP) return;
     const avgHrv = arr => Math.round(arr.reduce((a,d) => a + d.hrv, 0) / arr.length);
     const inHrv = avgHrv(inGroup), outHrv = avgHrv(outGroup);
     if (Math.abs(inHrv - outHrv) < inHrv * 0.15) return; // same 15%-relative-difference bar as the percentage-based checks, applied to a continuous outcome instead
     findings.push({
       text: `On days you stayed within your carb ceiling, your HRV averaged <strong>${inHrv}ms</strong> (${inGroup.length} days) — on days you went over, <strong>${outHrv}ms</strong> (${outGroup.length} days).`,
-      scatter: { points: hrvDays.map(d => ({ x: (d.totals.carbs||0) <= carbCeilFor(d) ? 1 : 0, y: d.hrv, inCeiling: (d.totals.carbs||0) <= carbCeilFor(d) })), xLabel: 'In ceiling (1) / Over (0)', yLabel: 'HRV (ms)' }
+      scatter: { points: hrvDays.map(d => ({ x: getEffectiveCarbsForDay(d) <= carbCeilFor(d) ? 1 : 0, y: d.hrv, inCeiling: getEffectiveCarbsForDay(d) <= carbCeilFor(d) })), xLabel: 'In ceiling (1) / Over (0)', yLabel: 'HRV (ms)' }
     });
   })();
 
@@ -52768,7 +52775,7 @@ function generateWeeklySummary() {
     (mhTimingWeekLine(allDays) ? mhTimingWeekLine(allDays) + '\n\n' : '') +
     allDays.map(d => {
       const tags = (d.notes||'').split(',').map(t=>t.trim()).filter(t=>t && !['standard','occasion','holiday','missed day entry','missed day'].includes(t.toLowerCase()));
-      return `${d.date}: ${Math.round(d.totals?.kcal||0)}kcal | ${Math.round(d.totals?.protein||0)}g P | ${Math.round(d.totals?.fat||0)}g F | ${Math.round(d.totals?.carbs||0)}g C${tags.length > 0 ? ' | '+tags.join(', ') : ''}${(() => { const x = mhExerciseDay(d); return (x.sessions || x.res.sets) ? ' | Exercise: ' + x.items.map(i => i.minutes + 'min ' + i.name + ' (' + i.effort + ')').concat(x.res.sets ? [x.res.sets + ' resistance sets, ' + x.res.volumeKg + 'kg'] : []).join(', ') : ''; })()}`;
+      return `${d.date}: ${Math.round(d.totals?.kcal||0)}kcal | ${Math.round(d.totals?.protein||0)}g P | ${Math.round(d.totals?.fat||0)}g F | ${Math.round(d.totals?.carbs!=null?getEffectiveCarbsForDay(d):0)}g C${(localStorage.getItem('mh_carb_method') || 'gross') === 'net' ? ' (net)' : ''}${tags.length > 0 ? ' | '+tags.join(', ') : ''}${(() => { const x = mhExerciseDay(d); return (x.sessions || x.res.sets) ? ' | Exercise: ' + x.items.map(i => i.minutes + 'min ' + i.name + ' (' + i.effort + ')').concat(x.res.sets ? [x.res.sets + ' resistance sets, ' + x.res.volumeKg + 'kg'] : []).join(', ') : ''; })()}`;
     }).join('\n') +
     mhStatShareText() + '\n\nGenerated by MaxedHealth';
   } catch(e) { showToast('Error: ' + e.message); console.error(e); }
@@ -55068,7 +55075,7 @@ function renderTreatmentAnalysis() {
   const carbCeilFor = d => targetsForCeil[d.mode || 'standard']?.carbs ?? stdCeil;
   const adherencePct = days => {
     if (!days.length) return null;
-    const on = days.filter(d => (d.totals?.carbs||0) <= carbCeilFor(d)).length;
+    const on = days.filter(d => getEffectiveCarbsForDay(d) <= carbCeilFor(d)).length;
     return Math.round(on / days.length * 100);
   };
   const tAdherence = adherencePct(treatmentDays);
