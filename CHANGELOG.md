@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1886
+- **"Margin of error" line and its help on the photo-estimate comparison card now translate in all eight languages.** The line and the help panel had become separate text nodes, so the old whole-sentence translations never matched. Five pattern entries cover all four help variants. Machine-assisted wording. Test p792 fails with the old packs.
+
 ## v3.10.1885
 - **Phone-to-phone code transfer screen now translated in all eight languages:** the intro line, the long help and the "Sharing" / "Holding" list of what is being sent (each item such as Cupboards & stock, Recipes, Lab results was English and shown joined into one string, so it could not translate; now translated item by item). Machine-assisted wording. Test p791 opens the screen in every pack and fails with the old packs; transfer tests p508, p509, p511, p513, p771 still pass.
 
