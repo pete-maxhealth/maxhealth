@@ -1050,6 +1050,8 @@
   .hist-day-body.open { display: block; }
   .hist-sel-cb { display: none; }
   .hist-sel-only { display: none; }
+  .hist-day-cb { display: none; }
+  #histEntries.hist-daysel .hist-day-cb { display: inline-block; width: 20px; height: 20px; flex-shrink: 0; margin-right: 4px; }
   #histEntries.hist-selecting .hist-sel-cb { display: inline-block; width: 18px; height: 18px; flex-shrink: 0; margin-right: 8px; }
   #histEntries.hist-selecting .hist-act { display: none; }
   #histEntries.hist-selecting .hist-sel-only { display: block; }
@@ -7190,7 +7192,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1887'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1888'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -37160,9 +37162,10 @@ function renderHistory() {
     const _realDay = (() => { const k = state.history.indexOf(day); return k >= 0 ? k : state.history.findIndex(d => d.date === day.date); })();
     return `
     <div class="hist-day" id="hist-day-${day.date.replace(/\//g,'-')}">
-      <div class="hist-day-header" onclick="toggleHistDay(${i})">
+      <div class="hist-day-header" onclick="histHeaderTap(${i},'${day.date}')">
         <div style="display:flex;flex-direction:column;gap:2px;">
           <div style="display:flex;align-items:center;gap:6px;">
+            <input type="checkbox" class="hist-day-cb" aria-label="Select ${day.date}" data-date="${day.date}" ${_histDaySel.has(day.date) ? 'checked' : ''} onclick="event.stopPropagation();histDayToggle('${day.date}',this.checked)">
             <div class="hist-day-date">${day.date}</div>
             ${dayModeBadge}
             ${day.estimated ? `<span style="font-size:10px;padding:1px 6px;border-radius:8px;border:1px solid var(--yellow);color:var(--yellow);font-family:Space Mono,monospace;">≈ ${mhLangT('Estimate')}</span>` : ''}
@@ -37241,23 +37244,91 @@ function renderHistory() {
       </div>
     </div>
   `}).join('');
-  _histSelMode = false; try { renderHistSelectBar(); } catch (_) {}   // a fresh list starts with nothing selected
+  _histSelMode = false; try { renderHistSelectBar(); } catch (_) {}   // a fresh list starts with nothing selected (the day selection below is kept across filter/search changes)
 }
 
 // v3.10.1254: pick several History lines and add them all to Today in one go (leftovers the next day). Same Select / Cancel link as the strength and routine lists.
 let _histSelMode = false;
+// 19/12/26 (Pete): tick any past days (they need not be next to each other) and give them all the same day type and tags in one go. Existing tags stay; only the chosen ones are added.
+let _histDayMode = false; const _histDaySel = new Set(); let _histBulk = { type: '', tags: new Set(), msg: '' };
+function histTagChoices() {
+  const base = ['Treatment','Hospital day','Illness','Rest day','Social event','Travel','Fasting','Exercise','Resistance bands','Walking'];
+  const have = new Set(base.map(x => x.toLowerCase())); have.add('chemotherapy'); let extra = [];
+  try { const td = mhTagDays(); extra = Object.keys(td).filter(k => !have.has(k) && !/^exercise:/i.test(td[k].name) && td[k].name.length <= 40).sort((x, y) => td[y].dates.size - td[x].dates.size || x.localeCompare(y)).slice(0, 14).map(k => td[k].name); } catch (_) {}
+  return base.concat(extra);
+}
+function histDayPanel() {
+  const n = _histDaySel.size, esc = mhPlanEsc, chip = (on, col, bg, f, t) => `<span onclick="${f}" style="padding:6px 10px;border-radius:8px;font-size:12px;cursor:pointer;border:1px solid ${on ? col : 'var(--border)'};background:${on ? bg : 'var(--surface)'};color:${on ? col : 'var(--text2)'};">${t}</span>`;
+  const types = [['', 'No change', 'var(--accent)', 'var(--surface2)'], ['standard', '🟢 Standard', 'var(--green)', 'rgba(45,235,143,0.12)'], ['occasion', '🟡 Occasion', 'var(--yellow)', 'rgba(245,197,66,0.12)'], ['holiday', '🔴 Holiday', 'var(--red)', 'rgba(255,94,94,0.12)']];
+  return `<div style="border:1px solid var(--border);border-radius:10px;padding:10px;background:var(--surface);margin-top:6px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;"><div style="font-size:13px;font-weight:600;color:var(--text);">${n ? mhLangF('{0} days selected', n) : 'No days selected yet. Tick the days in the list.'}</div><span onclick="histDaySelectAll()" style="cursor:pointer;color:var(--accent);font-size:11px;text-decoration:underline;white-space:nowrap;">Select all shown</span></div>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:4px;">Day type</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">${types.map(t => chip(_histBulk.type === t[0], t[2], t[3], `histBulkType('${t[0]}')`, t[1])).join('')}</div>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:4px;">Add tags (the days keep the tags they already have)</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">${histTagChoices().map(t => chip(_histBulk.tags.has(t), 'var(--accent)', 'var(--surface2)', `histBulkTag(this.dataset.t)" data-t="${esc(t).replace(/"/g, '&quot;')}`, esc(t))).join('')}</div>
+    ${_histBulk.msg ? `<div role="alert" style="font-size:14px;font-weight:600;line-height:1.5;padding:10px 12px;border:1px solid var(--red);border-radius:10px;background:var(--red-dim);color:var(--red);margin-bottom:8px;">${esc(mhLangT(_histBulk.msg))}</div>` : ''}
+    <button class="copy-btn" onclick="histBulkApply()" style="width:100%;font-size:14px;padding:11px 14px;${n ? 'background:var(--accent);color:#fff;' : ''}">${n === 1 ? 'Apply to 1 day' : mhLangF('Apply to {0} days', n)}</button>
+  </div>`;
+}
 function renderHistSelectBar() {
   const row = document.getElementById('histSelectRow'), list = document.getElementById('histEntries');
   if (!row || !list) return;
   list.classList.toggle('hist-selecting', _histSelMode);
+  list.classList.toggle('hist-daysel', _histDayMode);
   const n = list.querySelectorAll('.hist-sel-cb:checked').length;
-  row.innerHTML = `<div style="display:flex;justify-content:flex-end;gap:12px;margin-bottom:4px;"><span onclick="toggleHistSelectMode()" style="cursor:pointer;color:var(--text3);font-size:11px;text-decoration:underline;">${_histSelMode ? 'Cancel' : 'Select'}</span></div>` +
-    (_histSelMode ? `<button onclick="histAddSelectedToToday()" ${n ? '' : 'disabled'} style="width:100%;font-size:12px;padding:8px 10px;border-radius:6px;border:1px solid var(--accent);background:${n ? 'var(--accent)' : 'var(--surface2)'};color:${n ? '#fff' : 'var(--text3)'};cursor:${n ? 'pointer' : 'default'};">📋 Add selected to Today${n ? ` (${n})` : ''}</button><div style="font-size:11px;color:var(--text3);margin-top:4px;">Open a day, tick the lines you want, then add them to Today.</div>` : '');
+  const link = (t, f) => `<span onclick="${f}" style="cursor:pointer;color:var(--text3);font-size:11px;text-decoration:underline;">${t}</span>`;
+  row.innerHTML = `<div style="display:flex;justify-content:flex-end;gap:12px;margin-bottom:4px;">${_histDayMode ? link('Cancel', 'toggleHistDayMode()') : _histSelMode ? link('Cancel', 'toggleHistSelectMode()') : link('Select', 'toggleHistSelectMode()') + link('Select days', 'toggleHistDayMode()')}</div>` +
+    (_histSelMode ? `<button onclick="histAddSelectedToToday()" ${n ? '' : 'disabled'} style="width:100%;font-size:12px;padding:8px 10px;border-radius:6px;border:1px solid var(--accent);background:${n ? 'var(--accent)' : 'var(--surface2)'};color:${n ? '#fff' : 'var(--text3)'};cursor:${n ? 'pointer' : 'default'};">📋 Add selected to Today${n ? ` (${n})` : ''}</button><div style="font-size:11px;color:var(--text3);margin-top:4px;">Open a day, tick the lines you want, then add them to Today.</div>` : '') +
+    (_histDayMode ? histDayPanel() : '');
 }
 function toggleHistSelectMode() {
-  _histSelMode = !_histSelMode;
+  _histSelMode = !_histSelMode; _histDayMode = false;
   document.querySelectorAll('#histEntries .hist-sel-cb').forEach(c => { c.checked = false; });
   renderHistSelectBar();
+}
+function toggleHistDayMode() {
+  _histDayMode = !_histDayMode; _histSelMode = false; _histDaySel.clear(); _histBulk = { type: '', tags: new Set(), msg: '' };
+  document.querySelectorAll('#histEntries .hist-day-cb').forEach(c => { c.checked = false; });
+  renderHistSelectBar();
+}
+function histHeaderTap(i, date) {
+  if (!_histDayMode) return toggleHistDay(i);
+  const c = document.querySelector(`#histEntries .hist-day-cb[data-date="${date}"]`); if (c) { c.checked = !c.checked; histDayToggle(date, c.checked); }
+}
+function histDayToggle(date, on) { if (on) _histDaySel.add(date); else _histDaySel.delete(date); _histBulk.msg = ''; renderHistSelectBar(); }
+function histDaySelectAll() { document.querySelectorAll('#histEntries .hist-day-cb').forEach(c => { c.checked = true; _histDaySel.add(c.dataset.date); }); _histBulk.msg = ''; renderHistSelectBar(); }
+function histBulkType(t) { _histBulk.type = t; _histBulk.msg = ''; renderHistSelectBar(); }
+function histBulkTag(t) { if (_histBulk.tags.has(t)) _histBulk.tags.delete(t); else _histBulk.tags.add(t); _histBulk.msg = ''; renderHistSelectBar(); }
+// Same rules as the one-day editor: setHistDayType for a chosen day type, toggleHistTag for added tags (with the parent tag that goes with a child tag).
+function histBulkApplyOne(day, type, addTags) {
+  const _legacy = ['standard','occasion','holiday','missed day entry','missed day'];
+  const tags = (day.notes || '').split(',').map(t => t.trim()).filter(t => t && !_legacy.includes(t.toLowerCase()));
+  const learned = _getCustomTagParents();
+  addTags.forEach(tag => {
+    if (!tags.some(t => t.toLowerCase() === tag.toLowerCase())) tags.push(tag);
+    const parent = HIST_TAG_PARENTS[tag.toLowerCase()] || learned[tag.toLowerCase()];
+    if (parent && !tags.some(t => t.toLowerCase() === parent.toLowerCase())) tags.push(parent);
+  });
+  if (type === 'holiday') { day.mode = 'holiday'; day.notes = ['holiday', ...tags].join(', '); }
+  else if (type === 'occasion') { day.mode = 'occasion'; day.notes = tags.join(', '); }
+  else if (type === 'standard') { day.mode = 'standard'; day.notes = tags.join(', '); }
+  else { day.notes = tags.join(', '); day.mode = (day.mode === 'holiday') ? 'holiday' : (_hasGenuineOccasionTag(tags) ? 'occasion' : 'standard'); }
+}
+function histBulkApply() {
+  const type = _histBulk.type, addTags = [..._histBulk.tags], dates = [..._histDaySel];
+  if (!dates.length) { _histBulk.msg = 'Tick at least one day first.'; return renderHistSelectBar(); }
+  if (!type && !addTags.length) { _histBulk.msg = 'Choose a day type or at least one tag first.'; return renderHistSelectBar(); }
+  const days = state.history.filter(d => _histDaySel.has(d.date)), esc = mhPlanEsc;
+  const tl = { standard: '🟢 Standard', occasion: '🟡 Occasion', holiday: '🔴 Holiday' };
+  const sum = [type ? mhLangT(tl[type]) : '', addTags.join(', ')].filter(Boolean).map(esc).join(' · ');
+  appConfirm(mhLangF('Apply this to {0} days? The tags they already have stay.', dates.length) + `<br><span style="font-size:12px;color:var(--text3);">${sum}</span>`, () => {
+    const snap = days.map(d => ({ d, mode: d.mode, notes: d.notes }));
+    days.forEach(d => histBulkApplyOne(d, type, addTags));
+    saveState();
+    _histDayMode = false; _histDaySel.clear(); _histBulk = { type: '', tags: new Set(), msg: '' };
+    try { renderHistory(); } catch (_) {} try { renderHistSelectBar(); } catch (_) {}
+    showToast(mhLangF('Updated {0} days ✓', dates.length), mhLangT('Undo'), () => { snap.forEach(x => { x.d.mode = x.mode; x.d.notes = x.notes; if (x.mode === undefined) delete x.d.mode; if (x.notes === undefined) delete x.d.notes; }); saveState(); try { renderHistory(); } catch (_) {} });
+  }, null, false, { confirm: 'Apply' });
 }
 function histToggleRow(span) { const c = span.closest('.hist-entry')?.querySelector('.hist-sel-cb'); if (c) { c.checked = !c.checked; renderHistSelectBar(); } }
 function histSelectDay(i) {
