@@ -21,6 +21,7 @@ with fresh_server() as root, sync_playwright() as pw:
     p.goto('http://localhost:5757/'); p.wait_for_timeout(1500); ev("startDemoMode('doris')"); p.wait_for_timeout(2500)
     ev("switchTab('log',document.getElementById('maintab-log'))"); p.wait_for_timeout(500)
     ev("window.mhCheckOnline = async () => true; 0")   # the test blocks all outside hosts, so the connectivity probe says offline; this test is about the rounding, not the offline guard (same stub as p315/p352)
+    ev("window._demoMyAIs = []; 0")   # demo mode now carries sample 'My AIs' that answer with a canned reply; this test is about the shared three (stubbed fetch)
     for name, rows in CASES.items():
         body = json.dumps(reply(rows))
         ev("(b)=>{window.fetch=async()=>({json:async()=>JSON.parse(b)})}", body)
