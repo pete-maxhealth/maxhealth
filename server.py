@@ -1661,7 +1661,12 @@ class MaxHealthHandler(http.server.BaseHTTPRequestHandler):
 
         elif path == '/sync-status':
             newest = None
-            for d in (INBOX_DIR, os.path.join(INBOX_DIR, 'old')):
+            _old = os.path.join(INBOX_DIR, 'old')
+            try:   # 19/12/26: processed exports are filed in YYYY-MM folders; the newest few months are enough to find the latest sync
+                _months = sorted(n for n in os.listdir(_old) if len(n) == 7 and n[4] == '-' and os.path.isdir(os.path.join(_old, n)))[-3:]
+            except OSError:
+                _months = []
+            for d in [INBOX_DIR, _old] + [os.path.join(_old, m) for m in _months]:
                 try:
                     for n in os.listdir(d):
                         if n.lower().startswith('health_connect_export') and n.lower().endswith('.json'):

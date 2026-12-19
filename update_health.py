@@ -1004,32 +1004,80 @@ def archive_inbox():
     if moved:
         print(f"  [archive] {moved} item(s) moved to inbox/old/")
 
+    group_old_by_month()
     trim_inbox_old()
+
+
+MONTH_DIR_RE = re.compile(r'^\d{4}-\d{2}$')
+
+
+def group_old_by_month():
+    """
+    19/12/26 (Pete: inbox/old was hard to use, 3,000+ loose items): file every loose item in
+    inbox/old/ into a YYYY-MM folder chosen by its own modified date. Nothing is deleted and
+    nothing is renamed (a name clash gets a timestamp suffix, same as archive_inbox). Runs after
+    every archive, so the existing pile is tidied on the next full update with no extra command.
+    """
+    old_dir = os.path.join(INBOX, 'old')
+    if not os.path.isdir(old_dir):
+        return 0
+    grouped = 0
+    for item in os.listdir(old_dir):
+        path = os.path.join(old_dir, item)
+        if os.path.isdir(path) and MONTH_DIR_RE.match(item):
+            continue
+        try:
+            month = datetime.fromtimestamp(os.path.getmtime(path)).strftime('%Y-%m')
+            mdir = os.path.join(old_dir, month)
+            os.makedirs(mdir, exist_ok=True)
+            dst = os.path.join(mdir, item)
+            if os.path.exists(dst):
+                name, ext = os.path.splitext(item)
+                dst = os.path.join(mdir, f"{name}_{datetime.now().strftime('%Y%m%d_%H%M%S')}{ext}")
+            shutil.move(path, dst)
+            grouped += 1
+        except Exception as e:
+            log('pipeline', 'group', 'warn', f"Could not file {item} by month: {e}")
+    if grouped:
+        log('pipeline', 'group', 'ok', f"Filed {grouped} item(s) in inbox/old/ into month folders")
+        print(f"  [archive] {grouped} item(s) in inbox/old/ filed into month folders")
+    return grouped
 
 
 def trim_inbox_old():
     """
-    Delete files and folders in inbox/old/ older than INBOX_OLD_RETENTION_DAYS.
-    Mirrors the cutoff-based trim already used for the backup/ rotation in
-    backup_files() — same pattern, deliberately longer window (see the
-    constant's own comment for why). Walks top-level items only; a dated
-    subfolder (e.g. HEALTH_DATA_20260803_140813/) is removed as a whole
-    once its own mtime crosses the cutoff, not pruned file-by-file inside.
+    Delete items in inbox/old/ older than INBOX_OLD_RETENTION_DAYS (by each item's own modified date).
+    Items live in YYYY-MM folders (see group_old_by_month); a month folder is removed once it is empty.
+    Loose items from before the month folders are still handled. A dated export folder
+    (e.g. HEALTH_DATA_20260803_140813/) is removed as a whole once its own mtime crosses the cutoff.
     """
     old_dir = os.path.join(INBOX, 'old')
     if not os.path.exists(old_dir):
         return
     cutoff = datetime.now().timestamp() - (INBOX_OLD_RETENTION_DAYS * 24 * 3600)
     removed = 0
+
+    def drop(path):
+        if os.path.isdir(path):
+            shutil.rmtree(path)
+        else:
+            os.remove(path)
+
     for item in os.listdir(old_dir):
         path = os.path.join(old_dir, item)
         try:
-            if os.path.getmtime(path) < cutoff:
-                if os.path.isdir(path):
-                    shutil.rmtree(path)
-                else:
-                    os.remove(path)
-                removed += 1
+            if os.path.isdir(path) and MONTH_DIR_RE.match(item):
+                for child in os.listdir(path):
+                    cp = os.path.join(path, child)
+                    try:
+                        if os.path.getmtime(cp) < cutoff:
+                            drop(cp); removed += 1
+                    except Exception as e:
+                        log('pipeline', 'trim', 'warn', f"Could not remove {item}/{child}: {e}")
+                if not os.listdir(path):
+                    os.rmdir(path)
+            elif os.path.getmtime(path) < cutoff:
+                drop(path); removed += 1
         except Exception as e:
             log('pipeline', 'trim', 'warn', f"Could not remove {item}: {e}")
     if removed:

@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1887
+- **inbox/old is now tidy: one folder per month.** It held 3,000+ loose items (219 MB), hard to browse. After every full update the processed exports are filed into `YYYY-MM` folders by their own date; the existing pile is tidied by the next update with no extra command. Nothing is deleted by this, nothing is renamed. The 180-day retention is unchanged but now works inside the month folders and removes a month folder once it is empty. The sync-age indicator ("last data 3h ago") looks in the newest month folders too. Test p793 fails without the change; p56 and p06 pass.
+
 ## v3.10.1886
 - **"Margin of error" line and its help on the photo-estimate comparison card now translate in all eight languages.** The line and the help panel had become separate text nodes, so the old whole-sentence translations never matched. Five pattern entries cover all four help variants. Machine-assisted wording. Test p792 fails with the old packs.
 
