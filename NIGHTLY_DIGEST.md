@@ -2,6 +2,19 @@
 
 Newest first. The overnight task replaces the top section each morning and keeps the last 7 days below it.
 
+## 20 Dec 2026 (sweep on v3.10.1888, fixed in v3.10.1889)
+- Headline: 8 new failures, 1 fixed, 0 need you. (796 tests, 10 failed: p03, p64, p104, p133, p278, p406, p545, p547, p731, p757.)
+- Needs Pete: nothing from the sweep. Update the app: bash ~/mh_autoupdate.sh. ROADMAP_WORK.md "Needs Pete" items are still open (see For the laptop).
+- Fixed (app, v3.10.1889, maxhealth.html, comment only): p64 - the v3.10.1888 code comment named the developer without the surname. No behaviour change.
+- Flakes (passed alone, nothing changed): p03 (timed out in the sweep), p104, p133, p406, p545, p731, p757.
+- No change needed: p547 failed in the long run (1715 s); treated as the known timing artefact.
+- Known: p278, already in BACKLOG.
+- Re-checked after the fix: p64, p794, p367, p316 pass. Not checked: a real phone.
+- Max: Max tests in the sweep: 61 of 61 passed. Phrases people reported Max missed: 0 phrases, still missed 0, now working 0. p716 itself: ok.
+- Roadmap drift handled: regenerated the Coming-soon page and ROADMAP_WORK.md and pushed (no version bump).
+- Backup branch pushed: backup/pre-v3.10.1889. Roll back by reverting the v3.10.1889 commit.
+- For the laptop: Needs Pete (ROADMAP_WORK.md): phone checks in light and dark (nutrient cover, week plan chips, Plan my week, Weekly workouts), YouTube titles/playlists from the upload pack, Premium pricing and Google Play steps, Coach 'extra with Premium' list and allowances, Try it first wording and Play Store YouTube link, launcher source to a private repo, second encrypted keystore copy, Cloudflare KV and secrets export, AI cost route for practice mode, read-only allowance check on the Worker, confirm the shared three AIs stay the default, check browser (CORS) behaviour before promising custom AI endpoints. Videos still to make: about 38 (list in ROADMAP_WORK.md). Guide gaps: Phone setup backup, More languages, Week plan options, Practice mode, Fill missing nutrition, One automatic fill. Translations: nothing open.
+
 ## 19 Dec 2026 (sweep on v3.10.1886, no app change)
 - Headline: 10 new failures, 1 fixed, 0 need you. (794 tests, 12 failed: p03, p104, p133, p248, p278, p369b, p408, p545, p547, p730, p757, p759.)
 - Needs Pete: nothing from the sweep. No app change tonight, so no update needed. ROADMAP_WORK.md "Needs Pete" items are still open (see For the laptop).
