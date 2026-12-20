@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1889
+- **Code comment only: the v3.10.1888 comment now gives the developer's full name** (test p64 flagged one bare first name). No behaviour change. Test p64 fails before this and passes after; p794, p367 pass.
+
 ## v3.10.1888
 - **History: "Select days" gives several past days the same day type and tags in one go.** Next to the existing Select link above the History list, tap Select days, tick any days (they need not be next to each other; tapping a day's header ticks it), choose a day type (Standard, Occasion, Holiday or no change) and tick the tags to add, then Apply. You are asked to confirm, and Undo restores every day. The tags a day already has are kept; only the chosen ones are added (same rules as the one-day editor, including the parent tag for Walking and Resistance bands). Previously this could only be done one day at a time, and Social mode only handled Occasion and Holiday. New text is translated in all eight languages. Test p794 fails when the tag step is broken; p367, p316, p696, p586, p111, p148 pass.
 
