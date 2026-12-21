@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1890
+- **Lab results: potassium, urea, total bilirubin and free T4 added** (with a new Thyroid group), using the same "Lab flag" choice as the iron, B12 and folate markers (no made-up ranges). Translated in all eight languages. Test p795 now covers 14 new markers and fails when free T4 is removed.
+
 ## v3.10.1889
 - **Code comment only: the v3.10.1888 comment now gives the developer's full name** (test p64 flagged one bare first name). No behaviour change. Test p64 fails before this and passes after; p794, p367 pass.
 

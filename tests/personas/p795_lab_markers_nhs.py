@@ -5,8 +5,8 @@ from playwright.sync_api import sync_playwright
 f = Findings()
 def chk(c, m):
     if not c: f.add('BUG', m)
-V = {'ferritin': 100, 'folate': 8, 'hb': 141, 'iron_sat': 30, 'mch': 33.5, 'mchc': 333, 'mcv': 101.5, 'rbc': 4.2, 'b12': 280, 'wbc': 4.5}
-FL = {'ferritin': 'in', 'folate': 'in', 'iron_sat': 'in', 'mch': 'out', 'mchc': 'in', 'mcv': 'out', 'rbc': 'out', 'b12': 'in'}
+V = {'ferritin': 100, 'folate': 8, 'hb': 141, 'iron_sat': 30, 'mch': 33.5, 'mchc': 333, 'mcv': 101.5, 'rbc': 4.2, 'b12': 280, 'wbc': 4.5, 'potassium': 4.6, 'urea': 6.0, 'bilirubin': 11, 'ft4': 24.0}
+FL = {'ferritin': 'in', 'folate': 'in', 'iron_sat': 'in', 'mch': 'out', 'mchc': 'in', 'mcv': 'out', 'rbc': 'out', 'b12': 'in', 'potassium': 'in', 'urea': 'in', 'bilirubin': 'in', 'ft4': 'out'}
 with fresh_server() as root, sync_playwright() as pw:
     page = pw.chromium.launch().new_context(viewport={'width': 390, 'height': 900}, service_workers='block').new_page(); ev = page.evaluate
     page.on('pageerror', lambda e: f.add('JS-exception', str(e)[:200]))
@@ -25,7 +25,7 @@ with fresh_server() as root, sync_playwright() as pw:
     chk(p and all(abs(p['values'].get(k, -1) - v) < 1e-9 for k, v in V.items()), f'values not saved: {p and p["values"]}')
     chk(p and p.get('flags') == FL, f'flags not saved: {p and p.get("flags")}')
     ev("switchTabById('settings'); renderLabResultsSettings()"); page.wait_for_timeout(300)
-    chk('(10 markers)' in ev("document.getElementById('labResultsListInner').textContent"), 'list does not say 10 markers')
+    chk('(14 markers)' in ev("document.getElementById('labResultsListInner').textContent"), 'list does not say 14 markers')
     ev("openLabPanelModal(loadLabResults().find(e => e.labName === 'Test lab').id)"); page.wait_for_timeout(400)
     chk(ev("document.getElementById('labFlag_mcv').value") == 'out' and ev("document.getElementById('labMarker_b12').value") == '280', 'edit form did not show saved value and flag')
     ev("document.getElementById('labFlag_mcv').value='in'"); ev("confirmLabPanel()"); page.wait_for_timeout(300)
@@ -42,7 +42,7 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("localStorage.setItem('mh_lang','de')"); page.reload(); page.wait_for_timeout(2500)
     ev("openLabPanelModal()"); page.wait_for_timeout(800)
     t = ev("document.getElementById('labPanelModalBody').textContent")
-    for k in ('Iron, B12 & Folate', 'Ferritin', 'Vitamin B12', 'Iron Saturation'):
+    for k in ('Iron, B12 & Folate', 'Ferritin', 'Vitamin B12', 'Iron Saturation', 'Thyroid', 'Potassium', 'Urea', 'Total Bilirubin', 'Free T4'):
         chk(de[k] in t, f'not translated in German: {k}')
     chk('Laborhinweis' in t and 'Lab flag' not in t, 'lab flag choice not translated in German')
 print('findings', len(f)); [print(v) for v in f] if f else None; sys.exit(1 if f else 0)
