@@ -2,6 +2,18 @@
 
 Newest first. The overnight task replaces the top section each morning and keeps the last 7 days below it.
 
+## 21 Dec 2026 (sweep on v3.10.1889, no app change)
+- Headline: 6 new failures, 0 fixed, 0 need you. (796 tests, 8 failed: p104, p278, p408, p545, p547, p729, p757, p759.)
+- Needs Pete: nothing from the sweep. No app change tonight, so no update needed. ROADMAP_WORK.md "Needs Pete" items are still open (see For the laptop).
+- Flakes (passed alone, nothing changed): p104, p408, p545, p729, p757, p759.
+- No change needed: p547 failed in the long run (1654 s), as on the last nights; treated as the known timing artefact.
+- Known: p278, already in BACKLOG.
+- Changed: nothing in the app or tests.
+- Max: Max tests in the sweep: 61 of 61 passed. Phrases people reported Max missed: 0 phrases, still missed 0, now working 0. p716 itself: ok.
+- Roadmap drift handled: regenerated the Coming-soon page and ROADMAP_WORK.md and pushed (no version bump).
+- Backup branch: none needed (no app change).
+- For the laptop: Needs Pete (ROADMAP_WORK.md): phone checks in light and dark (nutrient cover, week plan chips, Plan my week, Weekly workouts), YouTube titles/playlists from the upload pack, Premium pricing and Google Play steps, Coach 'extra with Premium' list and allowances, Try it first wording and Play Store YouTube link, launcher source to a private repo, second encrypted keystore copy, Cloudflare KV and secrets export, AI cost route for practice mode. Videos still to make and guide gaps: see ROADMAP_WORK.md (Phone setup backup, More languages, Week plan options, Practice mode). Translations: nothing open.
+
 ## 20 Dec 2026 (sweep on v3.10.1888, fixed in v3.10.1889)
 - Headline: 8 new failures, 1 fixed, 0 need you. (796 tests, 10 failed: p03, p64, p104, p133, p278, p406, p545, p547, p731, p757.)
 - Needs Pete: nothing from the sweep. Update the app: bash ~/mh_autoupdate.sh. ROADMAP_WORK.md "Needs Pete" items are still open (see For the laptop).
@@ -105,18 +117,3 @@ Newest first. The overnight task replaces the top section each morning and keeps
 - Roadmap drift handled: regenerated Coming-soon page and ROADMAP_WORK.md and pushed (date stamp only, no version bump). Tile audit: one new look-alike pair, set-maxfab (Max button settings) and trends-coach (Coach Premium preview on Trends), judged as different jobs and accepted.
 - Backup branch pushed: backup/pre-v3.10.1756. Roll back by reverting the v3.10.1756 commit.
 - For the laptop: Needs Pete items in ROADMAP_WORK.md. Social mode questions are now answered (10 Dec). Still open: phone checks in light and dark (nutrient cover, week plan chips, Plan my week, Weekly workouts), YouTube titles/playlists from the upload pack, Premium pricing and Google Play steps, Coach 'extra with Premium' list and allowances, Try it first wording and Play Store YouTube link, launcher source to a private repo, second encrypted keystore copy, Cloudflare KV and secrets export, AI cost route for practice mode. Nothing new under Videos, User guide or Translations since yesterday.
-
-## 10 Dec 2026 (sweep on v3.10.1731, fixed in v3.10.1732)
-- Headline: 15 new failures, 5 fixed, 0 need you. (696 tests, 17 failed: p03, p09, p12, p13, p64, p73, p104, p114, p131, p133, p146, p278, p406, p408, p545, p547, p680.) Ten of the new ones were flakes under load.
-- Needs Pete: nothing from the sweep. ROADMAP_WORK.md "Needs Pete" items are still open (see For the laptop).
-- Fixed (app, v3.10.1732, maxhealth.html): p73, p146 - the Max button card in Settings (new in v3.10.1717) was never added to the Settings card lists, so it had no show/hide or reorder, its open/closed state was forgotten on reload, and it showed under every filter chip (including Advanced). It is now registered like its neighbours and sits under "AI & alerts" next to the other Max card.
-- Fixed (language files, v3.10.1732): p680 - three Max lines added in v3.10.1713 ("Sorry, {name}. I can't do that.", "Sorry. I can't do that." and the "open it" hint) had no translations; added in all 8 languages through tools/lang_add_max.py. The spoken command "open it" stays in English because Max only understands English.
-- Fixed (app comments + test, v3.10.1732): p64 - 16 code comments added 9 Dec named the developer without the surname; now Pete Spence. The recorded Max voice lines (MH_MAX_VOICE) say "Pete" because they are word-for-word transcripts of the audio files, so p64 now skips that one block (like the Activity-Pete-*.csv exception).
-- Fixed (tools only, tools/split_premium.py, p131): the 15 Max audio files (audio/max) had no publish rule; they now ship with the free app, which plays them. The new internal note PREMIUM_MAX_DESIGN.md is private (not published).
-- Flakes (passed alone, nothing changed): p03, p09, p12, p13, p104, p114, p133, p406, p408, p545.
-- No change needed: p547 failed in the long run (1738 s), the known timing artefact; not re-run.
-- Known: p278 (151px against a 150px limit), already in BACKLOG; failed again here.
-- Re-checked after the fixes: p64, p73, p146, p131, p680, p694, p677, p678, p608, p690, p693, p586, p133, p119, p50, p71, p72 all pass. Not checked: a rendered screenshot of the Max button card (the screenshot step was refused in the overnight workspace) and a real phone.
-- Roadmap drift: none; tile audit 0 new look-alike pairs.
-- Backup branch pushed: backup/pre-v3.10.1732. Roll back by reverting the v3.10.1732 commit.
-- For the laptop: Needs Pete items in ROADMAP_WORK.md, unchanged from yesterday: Social mode (which day type it reuses; targets shown or hidden; ask or switch back quietly next morning), phone checks in light and dark (nutrient cover, week plan chips, Plan my week, Weekly workouts), YouTube titles/playlists from the upload pack, Premium pricing and Google Play steps, Coach 'extra with Premium' list and allowances, Try it first wording and Play Store YouTube link, launcher source to a private repo, second encrypted keystore copy, Cloudflare KV and secrets export, AI cost route for practice mode. New since yesterday: video and guide entries for "Search your History". Translations: nothing open (yesterday's four are done).
