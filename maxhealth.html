@@ -35445,6 +35445,17 @@ const LAB_MARKER_GROUPS = [
     { id: 'wbc', name: 'White Cell Count', unit: '×10⁹/L', ref: [4.0, 11.0] },
     { id: 'hb', name: 'Haemoglobin', unit: 'g/L', ref: [130, 180] },
     { id: 'platelets', name: 'Platelets', unit: '×10⁹/L', ref: [150, 400] },
+    // 21/12/26 (Pete, NHS App results): reference ranges differ between labs, so these have none of their own; the person picks the lab's own In range / Out of range flag when logging (never a range we made up).
+    { id: 'rbc', name: 'Red Blood Cell Count', unit: '×10¹²/L', ref: null, labFlag: true },
+    { id: 'mcv', name: 'MCV', unit: 'fL', ref: null, labFlag: true },
+    { id: 'mch', name: 'MCH', unit: 'pg', ref: null, labFlag: true },
+    { id: 'mchc', name: 'MCHC', unit: 'g/L', ref: null, labFlag: true },
+  ]},
+  { label: 'Iron, B12 & Folate', markers: [
+    { id: 'ferritin', name: 'Ferritin', unit: 'µg/L', ref: null, labFlag: true },
+    { id: 'iron_sat', name: 'Iron Saturation', unit: '%', ref: null, labFlag: true },
+    { id: 'b12', name: 'Vitamin B12', unit: 'ng/L', ref: null, labFlag: true },
+    { id: 'folate', name: 'Folate', unit: 'µg/L', ref: null, labFlag: true },
   ]},
   { label: 'Kidney Function', markers: [
     { id: 'creatinine', name: 'Creatinine', unit: 'µmol/L', ref: [60, 110] },
@@ -35470,7 +35481,9 @@ function saveLabResults(entries) {
 // values: { markerId: number, ... } plus any custom markers under a
 // separate `custom: [{name, value, unit}]` array, since those have no
 // entry in LAB_MARKERS_FLAT to key off.
-function logLabPanel(date, values, custom, labName) {
+// Out of range if the lab said so (flags) or, for markers with a built-in range, if the value is outside it.
+function labIsOut(def, val, flag) { return flag === 'out' || (flag !== 'in' && !!def.ref && (val < def.ref[0] || val > def.ref[1])); }
+function logLabPanel(date, values, custom, labName, flags) {
   const entries = loadLabResults();
   entries.push({
     id: 'lab_' + Date.now(),
@@ -35478,6 +35491,7 @@ function logLabPanel(date, values, custom, labName) {
     labName: labName || '',
     values: values || {},
     custom: custom || [],
+    flags: flags || {},
   });
   entries.sort((a,b) => ddmmyySortKey(a.date) < ddmmyySortKey(b.date) ? 1 : -1);
   saveLabResults(entries);
@@ -35502,7 +35516,7 @@ function labPanelValue(values, markerId) {
 function getLabMarkerTrend(markerId) {
   return loadLabResults()
     .filter(e => labPanelValue(e.values, markerId) != null)
-    .map(e => ({ date: e.date, value: labPanelValue(e.values, markerId) }))
+    .map(e => ({ date: e.date, value: labPanelValue(e.values, markerId), flag: (e.flags || {})[markerId] || null }))
     .sort((a,b) => ddmmyySortKey(a.date) < ddmmyySortKey(b.date) ? -1 : 1);
 }
 
@@ -35525,7 +35539,7 @@ function renderLabTrendChips() {
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
       ${withTrend.map(({m, trend}) => {
         const latest = trend[trend.length - 1].value;
-        const outOfRange = m.ref && (latest < m.ref[0] || latest > m.ref[1]);
+        const outOfRange = labIsOut(m, latest, trend[trend.length - 1].flag);
         return `<button onclick="openChartLightbox('lab_${m.id}')" style="background:var(--surface2);border:1px solid ${outOfRange ? 'var(--red)' : 'var(--border)'};border-radius:14px;padding:5px 11px;font-size:11px;color:${outOfRange ? 'var(--red)' : 'var(--text2)'};cursor:pointer;">${m.name} (${trend.length}) ${outOfRange ? '⚠' : ''}</button>`;
       }).join('')}
     </div>`;
@@ -35581,6 +35595,7 @@ function openLabPanelModal(editId) {
           ${m.derived ? '' : `<div>
             <label style="font-size:11px;color:var(--text3);display:block;margin-bottom:2px;">${m.name} <span style="color:var(--text3);">(${m.unit})</span></label>
             <input class="modal-input" type="number" step="0.01" id="labMarker_${m.id}" style="margin-bottom:0;" value="${existing?.values?.[m.id] ?? ''}">
+            ${m.labFlag ? `<select class="modal-input" id="labFlag_${m.id}" aria-label="Lab flag for ${m.name}" style="margin:4px 0 0;font-size:12px;padding:6px;"><option value="">Lab flag: not given</option><option value="in" ${existing?.flags?.[m.id] === 'in' ? 'selected' : ''}>In range</option><option value="out" ${existing?.flags?.[m.id] === 'out' ? 'selected' : ''}>Out of range</option></select>` : ''}
           </div>`}`).join('')}
       </div>`).join('')}
     <div style="font-size:11px;color:var(--text3);margin-top:12px;">Leave any marker blank if it wasn't part of this panel — nothing is assumed or defaulted.</div>
@@ -35613,16 +35628,18 @@ function confirmLabPanel() {
     const v = el ? parseFloat(el.value) : NaN;
     if (!isNaN(v)) values[m.id] = v;
   });
+  const flags = {};
+  LAB_MARKERS_FLAT.forEach(m => { const fe = document.getElementById('labFlag_' + m.id); if (fe && fe.value && values[m.id] != null) flags[m.id] = fe.value; });
   if (Object.keys(values).length === 0) { showToast('Enter at least one marker value'); return; }
 
   const entries = loadLabResults();
   if (_labPanelEditId) {
     const idx = entries.findIndex(e => e.id === _labPanelEditId);
-    if (idx > -1) entries[idx] = { ...entries[idx], date, labName, values };
+    if (idx > -1) entries[idx] = { ...entries[idx], date, labName, values, flags };
     entries.sort((a,b) => ddmmyySortKey(a.date) < ddmmyySortKey(b.date) ? 1 : -1);
     saveLabResults(entries);
   } else {
-    logLabPanel(date, values, [], labName);
+    logLabPanel(date, values, [], labName, flags);
   }
   closeLabPanelModal();
   renderLabResultsSettings();
@@ -56193,8 +56210,8 @@ function buildPatientContext(history, conditionFilter = null) {
   const latestLabSummary = latestLabPanel ? Object.entries(Object.assign({}, latestLabPanel.values || {}, labPanelValue(latestLabPanel.values, 'non_hdl') != null ? { non_hdl: labPanelValue(latestLabPanel.values, 'non_hdl') } : {})).map(([mid, val]) => {
     const def = LAB_MARKERS_FLAT.find(m => m.id === mid);
     if (!def) return null;
-    const outOfRange = def.ref && (val < def.ref[0] || val > def.ref[1]);
-    return `${def.name}: ${val}${def.unit}${outOfRange ? ` (outside ${def.ref[0]}-${def.ref[1]} reference range)` : ''}`;
+    const lf = (latestLabPanel.flags || {})[mid], outOfRange = labIsOut(def, val, lf);
+    return `${def.name}: ${val}${def.unit}${outOfRange ? (def.ref && lf !== 'out' ? ` (outside ${def.ref[0]}-${def.ref[1]} reference range)` : ' (flagged out of range by the lab)') : ''}`;
   }).filter(Boolean).join(', ') : null;
   // Real trend across multiple draws, not just the latest panel's snapshot
   // (29/09/2026) — a single reading can't say whether LDL is climbing or
@@ -56208,8 +56225,8 @@ function buildPatientContext(history, conditionFilter = null) {
     const first = trend[0].value, last = trend[trend.length - 1].value;
     const delta = Math.round((last - first) * 100) / 100;
     const dir = delta > 0 ? 'up' : delta < 0 ? 'down' : 'unchanged';
-    const outOfRange = def.ref && (last < def.ref[0] || last > def.ref[1]);
-    return `${def.name}: ${trend.length} readings from ${trend[0].date} to ${trend[trend.length-1].date}, ${first}${def.unit} → ${last}${def.unit} (${dir}${delta !== 0 ? ` ${Math.abs(delta)}${def.unit}` : ''})${outOfRange ? ` — currently outside ${def.ref[0]}-${def.ref[1]} reference range` : ''}`;
+    const lastFlag = trend[trend.length - 1].flag, outOfRange = labIsOut(def, last, lastFlag);
+    return `${def.name}: ${trend.length} readings from ${trend[0].date} to ${trend[trend.length-1].date}, ${first}${def.unit} → ${last}${def.unit} (${dir}${delta !== 0 ? ` ${Math.abs(delta)}${def.unit}` : ''})${outOfRange ? (def.ref && lastFlag !== 'out' ? ` — currently outside ${def.ref[0]}-${def.ref[1]} reference range` : ' — flagged out of range by the lab') : ''}`;
   }).filter(Boolean).join('\n  ') : null;
 
   return {

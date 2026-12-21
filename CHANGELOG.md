@@ -5,6 +5,9 @@
 ## v3.10.1889
 - **Code comment only: the v3.10.1888 comment now gives the developer's full name** (test p64 flagged one bare first name). No behaviour change. Test p64 fails before this and passes after; p794, p367 pass.
 
+## v3.10.1889
+- **Lab results: iron, B12, folate and red-cell markers added.** Ferritin, iron saturation, vitamin B12 and folate (new "Iron, B12 & Folate" group), plus red blood cell count, MCV, MCH and MCHC under blood count, so NHS App blood results can be logged. Reference ranges differ between labs, so these markers have no built-in range: each has a small "Lab flag" choice (not given / In range / Out of range) that you copy from your lab result. The flag drives the ⚠ on the trend chip and the AI report wording ("flagged out of range by the lab"); markers with built-in ranges (haemoglobin, white cells and the rest) behave as before. Translated in all eight languages. Test p795 (made-up values) fails when the flag logic is removed; p506, p25, p743, p26, p111, p148, p586 pass. Older readings can be added later with the same form.
+
 ## v3.10.1888
 - **History: "Select days" gives several past days the same day type and tags in one go.** Next to the existing Select link above the History list, tap Select days, tick any days (they need not be next to each other; tapping a day's header ticks it), choose a day type (Standard, Occasion, Holiday or no change) and tick the tags to add, then Apply. You are asked to confirm, and Undo restores every day. The tags a day already has are kept; only the chosen ones are added (same rules as the one-day editor, including the parent tag for Walking and Resistance bands). Previously this could only be done one day at a time, and Social mode only handled Occasion and Holiday. New text is translated in all eight languages. Test p794 fails when the tag step is broken; p367, p316, p696, p586, p111, p148 pass.
 
