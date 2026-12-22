@@ -5,6 +5,9 @@
 ## v3.10.1891
 - **Code comment only: the v3.10.1890 lab-marker comment now gives the developer's full name** (test p64 flagged one bare first name). No behaviour change. Test p64 fails before this and passes after.
 
+## v3.10.1891
+- **Fixed: "Nutrient figures in your library" sheet (Fill everything / Fill the gaps) ran off the right edge.** A food with a long unbroken name (a barcode-style or pasted product name) made the whole sheet wider than the screen, cutting off text, ticks and buttons. Names now wrap inside the sheet and the sheet can no longer scroll sideways. Test p796 (three phone widths, long names) fails without the fix.
+
 ## v3.10.1890
 - **Lab results: potassium, urea, total bilirubin and free T4 added** (with a new Thyroid group), using the same "Lab flag" choice as the iron, B12 and folate markers (no made-up ranges). Translated in all eight languages. Test p795 now covers 14 new markers and fails when free T4 is removed.
 
