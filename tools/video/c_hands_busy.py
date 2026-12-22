@@ -31,7 +31,7 @@ def s1(h):
     h.speak('alan', 'Next'); hear(h, 'next', 0.2)
     reply(h, h.speak('device', 'Step 2. Slice the peppers and onion and put them in a tray with the chicken thighs.'))
 def s2(h):
-    h.wait(8.2); h.speak('alan', 'Timer for ten minutes'); hear(h, 'timer for 10 minutes', 4.0)   # the timer starts on screen, with no spoken reply
+    h.wait(8.2); h.speak('alan', 'Timer for ten minutes'); hear(h, 'timer for 10 minutes', 1.0); reply(h, h.speak('device', 'Timer set for 10 minutes.')); h.wait(2.0)   # v3.10.1892: the app now says it aloud too
 def s3(h):
     h.wait(9.4); h.speak('alan', 'Ingredients'); hear(h, 'ingredients', 0.2)
     reply(h, h.speak('device', 'Ingredients: Chicken thigh, roasted, 300 grams. Peppers, 250 grams. Onion, 120 grams. Olive oil, 15 grams'))
