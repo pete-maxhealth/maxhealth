@@ -1,14 +1,14 @@
-"""Clip (22 Dec 2026, Pete): hands busy, voice on. Cook Mode listens: start, next, timer for ten minutes, ingredients, read step three, make it for four, end.
+"""Clip (22 Dec 2026, Pete): hands busy, voice on. Cook Mode listens: start, next, two named timers, cancel one, ingredients, read step three, make it for four, end.
 Alex demo persona, Chicken thigh and pepper traybake (demo_r10), steps seeded for the clip. A man's voice says the commands (h.speak 'alan'); a stand-in speech recogniser hands the app the same
-words (no microphone in the sandbox). The app's spoken replies (each step read aloud, the ingredients, 'Scaled to 4 servings.') are the phone's own voice, made with h.speak('device', ...) (Piper Alba, needs en_GB-alba-medium.onnx.json). The timer start is on screen only, as in the app. No eggs or toast (Pete, 22 Dec).
+words (no microphone in the sandbox). The app's spoken replies (each step read aloud, the ingredients, 'Scaled to 4 servings.') are the phone's own voice, made with h.speak('device', ...) (Piper Alba, needs en_GB-alba-medium.onnx.json). No eggs or toast (Pete, 22 Dec).
 Output /home/claude/voice/clip/out_hands_busy/c_hands_busy.mp4"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from clip_lib import run_clip, sheet
 LINES = [
  "Hands covered in flour, or standing at the hob? Cook mode listens. Open a recipe that has steps, tap Cook, and just talk to it.",
  "Say start, and it begins at step one. Say next, and it moves on, reading each step aloud.",
- "Need a timer? Say timer for ten minutes. The app says it back, and the countdown starts, with the screen still free.",
- "Lost your place? Say ingredients, and it reads the whole list. Say read step three, to jump straight there.",
+ "Two things on the go? Say fifteen minutes for chicken and ten minutes for pasta. Each gets its own named timer, and you can cancel either one by name.",
+ "Lost your place? Say ingredients, and it shows the list and reads it out. Say read step three, to jump straight there.",
  "Cooking for more people? Say make it for four, and the amounts rescale, for this session only. Your saved recipe never changes. Say finished cooking when you are done. Sample data shown.",
 ]
 FAKE = """(()=>{window.SpeechRecognition = window.webkitSpeechRecognition = class { constructor(){ window.__sr = this; this.lang='en-GB'; }
@@ -34,7 +34,9 @@ def s1(h):
     h.wait_narr(); cmd(h, 'Start', 'start', 'Step 1. Heat the oven to 200 degrees.')
     cmd(h, 'Next', 'next', 'Step 2. Slice the peppers and onion and put them in a tray with the chicken thighs.')
 def s2(h):
-    h.wait_narr(); cmd(h, 'Timer for ten minutes', 'timer for 10 minutes', 'Timer set for 10 minutes.'); h.wait(2.0)   # v3.10.1892: the app says it aloud too
+    h.wait_narr(); cmd(h, 'Fifteen minutes for chicken and ten minutes for pasta', '15 minutes for chicken and 10 minutes for pasta', 'Chicken timer set for 15 minutes.')
+    h.wait(h.speak('device', 'Pasta timer set for 10 minutes.') + 1.5)
+    cmd(h, 'Cancel the pasta timer', 'cancel the pasta timer', 'Pasta timer cancelled.'); h.wait(1.0)
 def s3(h):
     h.wait_narr(); cmd(h, 'Ingredients', 'ingredients', 'Ingredients: Chicken thigh, roasted, 300 grams. Peppers, 250 grams. Onion, 120 grams. Olive oil, 15 grams')
     cmd(h, 'Read step three', 'read step 3', 'Step 3. Drizzle with olive oil, season, and roast for 35 minutes.')

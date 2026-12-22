@@ -483,3 +483,4 @@ Raw on purpose (stored record, must stay raw): saveState, backups, server sync, 
 
 - 22 Dec late: hands_busy, everyday_voice, voice_nutrient_cover, cupboard_surprise re-recorded with real voices and sent to Pete (not published, not listened to by Claude). Supersedes the faults listed above (toast, symptom cards, stale banner, iron chart: v3.10.1893/1894). Waiting: Pete's listen and "publish"; chain4 and ask_max voice gaps still to fix.
 - v3.10.1895: named multiple timers + ingredients shown when asked. To do: Pete to try on the phone; hands_busy clip shows the old single timer (re-record with chicken + pasta timers: new voice lines needed); user guide mention.
+- 22 Dec (Pete): cupboard parts one and two must always play back to back: publish as ONE video (voice/final4/cupboard_parts_1_and_2.mp4), never separately. hands_busy script now shows two named timers; waiting for Pete's new voice lines.
