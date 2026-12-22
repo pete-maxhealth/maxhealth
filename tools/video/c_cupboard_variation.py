@@ -15,7 +15,11 @@ LINES = [
 ]
 HIDE_EGG = """()=>{document.querySelectorAll('#recipeList button[onclick*="reviewRecipeBeforeLogging"]').forEach(b=>{const c=b.parentElement&&b.parentElement.parentElement;if(c&&/egg|toast/i.test(c.innerText))c.style.display='none';});}"""
 BTN = "button[onclick*=\"reviewRecipeBeforeLogging('demo_r19'\"]"
+
+# runs for the whole clip: any recipe card or picker row that mentions egg, omelette, toast or muffin is kept out of shot (Pete, 22 Dec: no eggs or toast)
+HIDE_LOOP = """()=>{if(window.__hideEgg)return;window.__hideEgg=setInterval(()=>{document.querySelectorAll('#recipeList button[onclick*="reviewRecipeBeforeLogging"]').forEach(b=>{const c=b.parentElement&&b.parentElement.parentElement;if(c&&/egg|omelette|toast|muffin/i.test(c.innerText))c.style.display='none';});document.querySelectorAll('div[data-k]').forEach(d=>{if(/egg|omelette|toast|muffin/i.test(d.innerText))d.style.display='none';});},60);}"""
 def setup(h):
+    h.page.evaluate(HIDE_LOOP)
     h.tap('#maintab-log', 0.6); h.tap('#logtab-library', 0.8); h.page.evaluate(HIDE_EGG); h.tap('#maintab-today', 1.0)
 def s0(h):
     h.tap('#maintab-log', 0.8); h.page.evaluate(HIDE_EGG); h.wait(0.4)

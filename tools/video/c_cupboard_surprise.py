@@ -20,7 +20,11 @@ SEED = """()=>{const r=loadRecipes().find(x=>x.id==='demo_r19');
 SEED_SPIN = """()=>{['Spinach','Garlic'].forEach(n=>{mhStockTrack(n,{base:'g',pack:200,serving:60,shop:'Asda'});mhStockSetLevel(mhShopKey(n),0);});}"""   # tracked but at zero, so Update stock has something to fill
 # the A to Z recipe list opens on egg dishes: hide any recipe card that mentions egg or toast, so none is in shot (Pete, 22 Dec: no eggs or toast)
 HIDE_EGG = """()=>{document.querySelectorAll('#recipeList button[onclick*="reviewRecipeBeforeLogging"]').forEach(b=>{const c=b.parentElement&&b.parentElement.parentElement;if(c&&/egg|toast/i.test(c.innerText))c.style.display='none';});}"""
+
+# runs for the whole clip: any recipe card or picker row that mentions egg, omelette, toast or muffin is kept out of shot (Pete, 22 Dec: no eggs or toast)
+HIDE_LOOP = """()=>{if(window.__hideEgg)return;window.__hideEgg=setInterval(()=>{document.querySelectorAll('#recipeList button[onclick*="reviewRecipeBeforeLogging"]').forEach(b=>{const c=b.parentElement&&b.parentElement.parentElement;if(c&&/egg|omelette|toast|muffin/i.test(c.innerText))c.style.display='none';});document.querySelectorAll('div[data-k]').forEach(d=>{if(/egg|omelette|toast|muffin/i.test(d.innerText))d.style.display='none';});},60);}"""
 def setup(h):
+    h.page.evaluate(HIDE_LOOP)
     h.tap('#maintab-log', 0.6); h.tap('#logtab-shop', 0.6); h.tap("button:has-text('My cupboards')", 0.6)
     try: h.tap("button:has-text('Turn cupboards')", 0.8)
     except Exception: pass
