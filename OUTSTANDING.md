@@ -491,3 +491,4 @@ Raw on purpose (stored record, must stay raw): saveState, backups, server sync, 
 - 22 Dec 21:52: hands_busy (two named timers, real voices) built and sent: voice/final4/hands_busy.mp4. Waiting for Pete to upload, then fill in (Recipes and cooking, ?v=yt-hands-busy), publish on his word. Then FB batch of all four.
 - 22 Dec 22:03: hands_busy uploaded (kREoA5_kHbA), filled in, Recipes and cooking, ?v=yt-hands-busy, PRIVATE. Waiting for Pete's 'publish', then pin comment, then FB batch of four.
 - 22 Dec: hands_busy PUBLISHED (youtube.com/shorts/kREoA5_kHbA), yt-hands-busy link comment pinned (seen on screen). Next: Facebook Reels batch of four (cupboard parts 1+2 joined, everyday_voice, voice_nutrient_cover, hands_busy) with ?v=fb- links; Pete uploads.
+- 22 Dec 22:52: hands_busy posted as a Reel on the MaxedHealth Facebook page (Pete says it's up). Still to post: everyday_voice, voice_nutrient_cover, cupboard parts 1+2 (check first whether already up).
