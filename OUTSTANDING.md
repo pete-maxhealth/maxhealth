@@ -489,3 +489,4 @@ Raw on purpose (stored record, must stay raw): saveState, backups, server sync, 
 - 22 Dec 21:30: everyday_voice (4-Td8DMQM5Q, Logging your food, ?v=yt-everyday-voice) and voice_nutrient_cover (iTEX1V_bcm8, Insights, ?v=yt-voice-nutrients) uploaded by Pete, filled in by Max, PRIVATE. Waiting for his 'publish' (then Public + pinned link comment).
 - 22 Dec 21:40: everyday_voice and voice_nutrient_cover PUBLISHED (Public), link comments pinned. Left: hands_busy (needs 7 voice lines from Pete's phone). FB: Pete adding videos himself.
 - 22 Dec 21:52: hands_busy (two named timers, real voices) built and sent: voice/final4/hands_busy.mp4. Waiting for Pete to upload, then fill in (Recipes and cooking, ?v=yt-hands-busy), publish on his word. Then FB batch of all four.
+- 22 Dec 22:03: hands_busy uploaded (kREoA5_kHbA), filled in, Recipes and cooking, ?v=yt-hands-busy, PRIVATE. Waiting for Pete's 'publish', then pin comment, then FB batch of four.
