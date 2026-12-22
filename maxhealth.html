@@ -7192,7 +7192,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1891'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1892'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -40105,7 +40105,8 @@ let _cookListening = false;
 // PAUSE, even though it contains the word "stop"; checking END first means
 // the more specific phrase wins over the shorter one it happens to contain.
 const COOK_CMD_END      = /\b(end cooking|finished cooking|stop cooking|done cooking|save( the)?( recipe)?|i'?m (done|finished) cooking|that'?s (it|everything|dinner)|exit cook)\b/i;
-const COOK_CMD_START    = /\b(start|begin)\b/i;
+const COOK_CMD_END_BARE = /^\s*end\s*[.!]?\s*$/i;   // v3.10.1892: the help panel says "end" closes Cook Mode, so the bare word has to work (only the whole phrase, never inside another word)
+const COOK_CMD_START    = /\b(start|begin)\b(?!\s+(?:the\s+|a\s+)?timer)/i;   // v3.10.1892: "start timer" is the timer command, not "start reading"
 const COOK_CMD_PAUSE    = /\b(pause|stop|hold on|wait)\b/i;
 const COOK_CMD_RESUME   = /\b(resume|continue|carry on|keep going|unpause)\b/i;
 const COOK_CMD_REPEAT   = /\b(repeat|say (that|it) again|read (that|it) again|what was that)\b/i;
@@ -40386,6 +40387,14 @@ function _cookFormatTimer(totalSeconds) {
 // seconds=null means "auto-detect from the current step's own text" - the
 // normal voice path ("start timer" with no number said). An explicit number
 // is used when the command itself specified one ("timer for 5 minutes").
+// "90" -> "1 minute 30 seconds", "600" -> "10 minutes": the words Cook Mode says when a timer starts (v3.10.1892)
+function _cookSpokenDuration(totalSeconds) {
+  const h = Math.floor(totalSeconds / 3600), m = Math.floor((totalSeconds % 3600) / 60), s = totalSeconds % 60, p = [];
+  if (h) p.push(h + (h === 1 ? ' hour' : ' hours'));
+  if (m) p.push(m + (m === 1 ? ' minute' : ' minutes'));
+  if (s || !p.length) p.push(s + (s === 1 ? ' second' : ' seconds'));
+  return p.join(' ');
+}
 function cookModeStartTimer(seconds = null) {
   if (!_cookRecipe) return;
   if (seconds == null) {
@@ -40404,6 +40413,11 @@ function cookModeStartTimer(seconds = null) {
   _renderCookTimer();
   _cookTimerInterval = setInterval(_cookTimerTick, 1000);
   _setCookMicStatus(`⏱ Timer started for ${_cookFormatTimer(seconds)}`);
+  // v3.10.1892 (Pete, 22 Dec): hands busy means eyes busy too, so the start of a timer is confirmed aloud, the same as the end of it ("Timer's up!")
+  if (_cookReadAloud && 'speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance(`Timer set for ${_cookSpokenDuration(seconds)}.`));
+  }
 }
 
 function _renderCookTimer() {
@@ -40558,7 +40572,7 @@ function _routineReleaseWakeLock() {
 // applied independently, in order, same as the old single-phrase version did.
 function _handleCookVoiceCommand(text) {
   let m;
-  if (COOK_CMD_END.test(text))            { cookModeEnd(); return; }
+  if (COOK_CMD_END.test(text) || COOK_CMD_END_BARE.test(text)) { cookModeEnd(); return; }
   else if (COOK_CMD_START.test(text))      { if (!_cookPlaying) cookModeStart(); else _setCookMicStatus('Already reading — say "pause" to stop.'); }
   else if (COOK_CMD_PAUSE.test(text))      { if (_cookPlaying) cookModePause(); else _setCookMicStatus('Already paused — say "resume" or tap ▶.'); }
   else if (COOK_CMD_RESUME.test(text))     { if (!_cookPlaying) cookModeResume(); else _setCookMicStatus('Already playing.'); }
