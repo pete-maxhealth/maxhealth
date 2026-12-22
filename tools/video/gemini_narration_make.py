@@ -74,12 +74,12 @@ def lines_of(path):
             try: texts = ast.literal_eval(n.value)
             except Exception: print('  !! could not read LINES in', fn); continue
             out += [(clip, *t) if isinstance(t, tuple) else (clip, 'alba', t) for t in texts]   # (role, text) pairs for the two-voice flagship_duo
-    # h.speak('alan', 'words') calls inside a clip's steps (2 Dec 2026): the persona's own spoken lines and extra narrator lines; 'device' (the phone's read-aloud voice) is made locally, not here
+    # h.speak('alan', 'words') calls inside a clip's steps (2 Dec 2026): the persona's own spoken lines and extra narrator lines; 'device' (the app's own spoken replies) now gets a plain Gemini voice too (narr.DEVICE_VOICE)
     for n in ast.walk(tree):
         if isinstance(n, ast.Call) and getattr(n.func, 'attr', '') == 'speak' and len(n.args) >= 2:
             try:
                 role, text = ast.literal_eval(n.args[0]), ast.literal_eval(n.args[1])
-                if role in ('alan', 'alba') and clip: out.append((clip, role, text))
+                if role in ('alan', 'alba', 'device') and clip: out.append((clip, role, text))
             except Exception: pass
     if out and not clip: print('  !! no clip name found for', fn)
     return out
@@ -94,7 +94,7 @@ def all_lines(only):
 
 
 def make(voice, role, text, path, key, clip=None):
-    body = {'contents': [{'parts': [{'text': (narr.style_for(clip, role) if clip else narr.STYLE['persona' if role == 'alan' else 'narrator']) + text}]}],
+    body = {'contents': [{'parts': [{'text': (narr.style_for(clip, role) if clip else narr.STYLE['persona' if role == 'alan' else ('device' if role == 'device' else 'narrator')]) + text}]}],
             'generationConfig': {'responseModalities': ['AUDIO'], 'speechConfig': {'languageCode': 'en-GB',
                                  'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': voice}}}}}
     for attempt in range(10):

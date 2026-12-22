@@ -13,11 +13,13 @@ LINES = [
 FAKE = """(()=>{window.SpeechRecognition = window.webkitSpeechRecognition = class { constructor(){ window.__sr = this; this.lang='en-GB'; }
   start(){ setTimeout(()=>this.onstart && this.onstart(), 50); } stop(){ setTimeout(()=>this.onend && this.onend(), 20); } abort(){} };
   window.__say = (t)=>{ const r=[{transcript:t}]; r.isFinal=true; window.__sr.onresult({resultIndex:0, results:[r]}); };})()"""
-def say(h, t): h.page.evaluate("t=>window.__say(t)", t); h.wait(1.6)
+def say(h, t, d=1.5):
+    h.wait(0.8); h.page.evaluate("t=>window.__say(t)", t); h.wait(max(0.4, d - 0.8) + 0.4)
 def s0(h):
-    h.tap('#maintab-log', 0.8); h.tap('#voiceBtn', 1.0); h.wait(0.6)
-    for w in ['grilled salmon', 'steamed broccoli', 'done']: say(h, w)
-    h.wait(1.0)
+    h.tap('#maintab-log', 0.8); h.tap('#voiceBtn', 1.0); h.wait(4.2)   # the narrator finishes the line first, then Doris speaks
+    say(h, 'grilled salmon', h.speak('alan', 'Grilled salmon'))
+    say(h, 'steamed broccoli', h.speak('alan', 'Steamed broccoli'))
+    say(h, 'done', h.speak('alan', 'Done')); h.wait(1.0)
 def s1(h):
     h.page.evaluate("document.getElementById('mealPreviewBubble')?.scrollIntoView({block:'start'})"); h.wait(3.0)
     h.tap('button:has-text("LOG IT")', 2.0)

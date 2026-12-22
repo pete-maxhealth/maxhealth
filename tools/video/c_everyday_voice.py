@@ -15,18 +15,29 @@ LINES = [
 FAKE = """(()=>{window.SpeechRecognition = window.webkitSpeechRecognition = class { constructor(){ window.__sr = this; this.lang='en-GB'; }
   start(){ setTimeout(()=>this.onstart && this.onstart(), 50); } stop(){ setTimeout(()=>this.onend && this.onend(), 20); } abort(){} };
   window.__say = (t)=>{ const r=[{transcript:t}]; r.isFinal=true; window.__sr.onresult({resultIndex:0, results:[r]}); };})()"""
-def say(h, t): h.page.evaluate("t=>window.__say(t)", t); h.wait(1.6)
-def meal(h, words, pause=1.0):
-    h.tap('#maintab-log', 0.8); h.tap('#voiceBtn', 1.0); h.wait(0.6)
-    for w in words: say(h, w)
-    say(h, 'done'); h.wait(pause)
+def say(h, t, d=1.5):   # what a real speech engine hands the app, a moment after the voice speaks; d = how long the spoken line lasts
+    h.wait(0.8); h.page.evaluate("t=>window.__say(t)", t); h.wait(max(0.4, d - 0.8) + 0.4)
+def mic(h, lead):   # open Log and tap the microphone while the narrator talks; the person starts speaking once the narrator has finished the line (lead = seconds of that line)
+    h.tap('#maintab-log', 0.8); h.tap('#voiceBtn', 1.0); h.wait(max(0.2, lead - 2.4))
 def logit(h):
     h.page.evaluate("document.getElementById('mealPreviewBubble')?.scrollIntoView({block:'start'})"); h.wait(3.0)
     h.tap('button:has-text("LOG IT")', 1.8)
-def s0(h): meal(h, ['a bowl of Greek yoghurt', 'a handful of blueberries'])
+def s0(h):
+    mic(h, 12.2)
+    say(h, 'a bowl of Greek yoghurt', h.speak('alan', 'A bowl of Greek yoghurt'))
+    say(h, 'a handful of blueberries', h.speak('alan', 'A handful of blueberries'))
+    say(h, 'done', h.speak('alan', 'Done')); h.wait(1.0)
 def s1(h): logit(h)
-def s2(h): meal(h, ['grilled salmon', 'steamed broccoli']); logit(h)
-def s3(h): meal(h, ['chicken breast', 'mixed salad leaves']); logit(h)
+def s2(h):
+    mic(h, 4.8)
+    say(h, 'grilled salmon', h.speak('alan', 'Grilled salmon'))
+    say(h, 'steamed broccoli', h.speak('alan', 'Steamed broccoli'))
+    say(h, 'done', h.speak('alan', 'Done')); h.wait(1.0); logit(h)
+def s3(h):
+    mic(h, 4.0)
+    say(h, 'chicken breast', h.speak('alan', 'Chicken breast'))
+    say(h, 'mixed salad leaves', h.speak('alan', 'Mixed salad leaves'))
+    say(h, 'done', h.speak('alan', 'Done')); h.wait(1.0); logit(h)
 def s4(h):
     h.tap('#maintab-today', 1.0)
     for _ in range(3): h.page.mouse.move(180, 400); h.page.mouse.wheel(0, 360); h.wait(1.8)

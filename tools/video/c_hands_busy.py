@@ -1,6 +1,6 @@
 """Clip (22 Dec 2026, Pete): hands busy, voice on. Cook Mode listens: start, next, timer for ten minutes, ingredients, read step three, make it for four, end.
 Alex demo persona, Chicken thigh and pepper traybake (demo_r10), steps seeded for the clip. A man's voice says the commands (h.speak 'alan'); a stand-in speech recogniser hands the app the same
-words (no microphone in the sandbox). The recipe's read-aloud is the phone's own voice and is not filmed. No eggs or toast (Pete, 22 Dec).
+words (no microphone in the sandbox). The app's spoken replies (each step read aloud, the ingredients, 'Scaled to 4 servings.') are the phone's own voice, made with h.speak('device', ...) (Piper Alba, needs en_GB-alba-medium.onnx.json). The timer start is on screen only, as in the app. No eggs or toast (Pete, 22 Dec).
 Output /home/claude/voice/clip/out_hands_busy/c_hands_busy.mp4"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from clip_lib import run_clip, sheet
@@ -24,10 +24,23 @@ def s0(h):
     h.tap('#maintab-log', 0.8); h.tap('#logtab-library', 1.0)
     h.page.evaluate("var b=document.querySelector(\"button[onclick*=\\\"openCookMode('demo_r10'\\\"]\");b&&b.scrollIntoView({behavior:'smooth',block:'center'})"); h.wait(2.0)
     h.tap("button[onclick*=\"openCookMode('demo_r10'\"]", 2.5)
-def s1(h): h.wait(8.8); h.speak('alan', 'Start'); hear(h, 'start', 3.5); h.speak('alan', 'Next'); hear(h, 'next', 3.0)
-def s2(h): h.wait(8.2); h.speak('alan', 'Timer for ten minutes'); hear(h, 'timer for 10 minutes', 4.0)
-def s3(h): h.wait(9.4); h.speak('alan', 'Ingredients'); hear(h, 'ingredients', 4.0); h.speak('alan', 'Read step three'); hear(h, 'read step 3', 3.0)
-def s4(h): h.wait(15.2); h.speak('alan', 'Make it for four'); hear(h, 'make it for 4', 4.0); h.speak('alan', 'Finished cooking'); hear(h, 'finished cooking', 2.0)
+def reply(h, d): h.wait(0.3); h.wait(d + 0.4)   # let the app finish speaking before the next thing happens
+def s1(h):
+    h.wait(8.8); h.speak('alan', 'Start'); hear(h, 'start', 0.2)
+    reply(h, h.speak('device', 'Step 1. Heat the oven to 200 degrees.'))
+    h.speak('alan', 'Next'); hear(h, 'next', 0.2)
+    reply(h, h.speak('device', 'Step 2. Slice the peppers and onion and put them in a tray with the chicken thighs.'))
+def s2(h):
+    h.wait(8.2); h.speak('alan', 'Timer for ten minutes'); hear(h, 'timer for 10 minutes', 4.0)   # the timer starts on screen, with no spoken reply
+def s3(h):
+    h.wait(9.4); h.speak('alan', 'Ingredients'); hear(h, 'ingredients', 0.2)
+    reply(h, h.speak('device', 'Ingredients: Chicken thigh, roasted, 300 grams. Peppers, 250 grams. Onion, 120 grams. Olive oil, 15 grams'))
+    h.speak('alan', 'Read step three'); hear(h, 'read step 3', 0.2)
+    reply(h, h.speak('device', 'Step 3. Drizzle with olive oil, season, and roast for 35 minutes.'))
+def s4(h):
+    h.wait(15.2); h.speak('alan', 'Make it for four'); hear(h, 'make it for 4', 0.2)
+    reply(h, h.speak('device', 'Scaled to 4 servings.')); h.wait(1.5)
+    h.speak('alan', 'Finished cooking'); hear(h, 'finished cooking', 2.0)
 if __name__ == '__main__':
     run_clip('hands_busy', LINES, [s0, s1, s2, s3, s4], 'http://localhost:5757/?demo=alex', setup=setup, trim_lead=True, init_scripts=(FAKE,))
     sheet('hands_busy', [4, 12, 22, 32, 44])

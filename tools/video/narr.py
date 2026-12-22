@@ -14,7 +14,9 @@ CACHE = os.environ.get('MH_NARR_CACHE', '/home/claude/voice/gemini')
 NARRATORS = ['Kore', 'Sulafat', 'Vindemiatrix']
 PERSONA = 'Achird'
 PERSONA_GAIN = 0.68          # NOT applied here: the clip mixers already mix the persona at this level (Pete, 5 Nov: 65-70%)
+DEVICE_VOICE = 'Schedar'     # 22 Dec 2026 (Pete): the app's own spoken replies (Cook Mode reading a step, 'Scaled to 4 servings.') get a plain Gemini voice, not heard anywhere else, when the Piper Alba config is missing
 STYLE = {
+    'device': 'Say the following in a plain, flat, neutral British English voice, like a phone\'s built-in text-to-speech reading out text, at a steady pace and with no emotion: ',
     'narrator': 'Say the following in a warm, friendly, natural British English accent, as a woman from southern England would speak it, at an unhurried pace: ',
     'persona': 'Say the following in a natural British English accent, as a man from southern England would speak it, clearly and conversationally: ',
 }
@@ -51,6 +53,7 @@ def swapped(clip):
 
 
 def style_for(clip, role):
+    if role == 'device': return STYLE['device']
     if clip == DUO_CLIP and role in DUO_VOICE: return STYLE['persona' if role == 'free' else 'narrator']
     """Which STYLE line a role uses in this clip: 'persona' = the man's, 'narrator' = the woman's."""
     return STYLE['persona' if ((role == 'alan') != swapped(clip)) else 'narrator']
@@ -74,6 +77,7 @@ DUO_VOICE = {'free': 'Charon', 'prem': 'Kore'}
 
 
 def voice_for(clip, role):
+    if role == 'device': return DEVICE_VOICE
     if clip == DUO_CLIP and role in DUO_VOICE: return DUO_VOICE[role]
     if swapped(clip): return narrator_for(clip) if role == 'alan' else MALE_NARRATOR.get(clip, PERSONA)
     return PERSONA if role == 'alan' else narrator_for(clip)
@@ -112,6 +116,17 @@ def _scale(src, dst, gain):
 
 def synth(clip, role, text, path):
     """Write the WAV for this line to `path`; return which engine made it ('gemini' or 'piper')."""
+    if role == 'device':     # Gemini 'device' voice if it has been made; the same small-speaker filter as the Piper route, so it sounds like the phone reading text out
+        c = cached(clip, 'device', text)
+        if c:
+            shutil.copyfile(c, path); tmp = path + '.dev.wav'
+            subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', path, '-af', 'highpass=f=250,lowpass=f=3400,aecho=0.8:0.85:9:0.35,acompressor=threshold=0.05:ratio=8', tmp], check=True)
+            os.replace(tmp, path); return 'gemini-device'
+    if role == 'device' and os.environ.get('MH_DRAFT_SILENT'):   # 22 Dec 2026: draft runs without the Piper config file: silent line of the right length
+        k = max(1.5, len(text.split()) / 2.6)
+        with wave.open(path, 'wb') as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(22050); w.writeframes(b'\x00\x00' * int(22050 * k))
+        return 'silent-draft'
     if role == 'device':     # the app's own spoken reply: the plain, flat device voice, made here (no Gemini), as users hear it on their phone
         with wave.open(path, 'wb') as w:
             _piper_voice('alba').synthesize_wav(text, w)   # 2 Dec 2026 (Pete): the computerised read-aloud is Alba, not Alan
