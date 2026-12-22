@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1893
+- **Fixed: tapping a nutrient's chart showed it mixed in with other metrics.** "chart" on iron (and potassium, magnesium, vitamin D, omega-3, in Nutrient cover and on the Today nutrient tiles) now shows that nutrient on its own. Your saved Compare Metrics choice is left as it was and comes back next time.
+- **Fixed: the "nothing yet today" reminder stayed up after you had logged.** It now goes as soon as something is logged. New test p798 (fails on v3.10.1892, passes now).
+
 ## v3.10.1892
 - **Cook Mode now says out loud when a timer starts, and a bare "end" closes it.** Saying "timer for 10 minutes" (or "start timer") gave an on-screen line only; with Read steps aloud on, it now also says "Timer set for 10 minutes." (1 minute 30 seconds, 2 hours, and so on), the same way it already says "Timer's up!" at the end. With Read steps aloud off it stays silent and shows the line, as before. The help panel said "end" closes Cook Mode but only phrases like "finished cooking" worked; the single word "end" now does too (only the whole phrase, never inside another word). Also fixed: "start timer" was taken as "start reading" (the word "start" matched first), so it read the steps and never set a timer; it now sets the timer from the time in the current step. Found while filming the hands-busy video. New test p797 (fails on v3.10.1891, passes now).
 

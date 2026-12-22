@@ -7192,7 +7192,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1892'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1893'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -28654,8 +28654,8 @@ function dismissRecipeNudge() {
 // two or three data points isn't a "usual" time, it's a coincidence.
 function checkFirstLogNudge() {
   const today = todayStr();
+  if (state.todayLog && state.todayLog.length > 0) { dismissFirstLogNudge(); return; } // logged something today: nothing to nudge about, and take down a banner already showing (v3.10.1893)
   if (localStorage.getItem('mh_firstlog_nudge_' + today)) return; // already shown/dismissed today
-  if (state.todayLog && state.todayLog.length > 0) return; // already logged something today - nothing to nudge about
 
   // Most recent 30 days (state.history is sorted newest-first) with a real
   // first entry - only genuine logged days count, not gaps.
@@ -48302,6 +48302,7 @@ function _mmDateInRange(dateStr) {
   return d >= cutoff;
 }
 let _mmSelectedMetrics = null; // lazy-loaded from localStorage on first open
+let _mmTempSelection = false;  // true while a single nutrient chart is showing (see mhNcChart)
 
 // ---- Foods in Compare Metrics (v3.10.1337) ----
 // Individual foods and food categories as lines, taken only from what has been logged: grams a day when the logs carry grams, otherwise times had.
@@ -48447,6 +48448,7 @@ function loadMMSelectedMetrics() {
 }
 
 function saveMMSelectedMetrics() {
+  if (_mmTempSelection) return;
   localStorage.setItem('mh_mm_selected_metrics', JSON.stringify(_mmSelectedMetrics));
 }
 
@@ -48454,7 +48456,8 @@ let _mmResizeHandler = null;
 
 function openMultiMetricOverlay() {
   _mmFoodIdx = null;
-  if (_mmSelectedMetrics === null) _mmSelectedMetrics = loadMMSelectedMetrics();
+  if (_mmSelectedMetrics === null || _mmTempSelection) _mmSelectedMetrics = loadMMSelectedMetrics();
+  _mmTempSelection = false;
   document.getElementById('multiMetricOverlay').style.display = 'block';
   document.getElementById('mmDayPanel').style.display = 'none';
   renderMMMetricPicker();
@@ -54322,8 +54325,11 @@ function mhNcSummary(history) {
 // Tap a line to see that nutrient charted day by day in Compare Metrics (salt is not charted there yet, so its line has no link).
 const MH_NC_CHARTED = ['fibre', 'iron', 'potassium', 'magnesium', 'vitd', 'omega3'];
 function mhNcChart(k) {
+  // v3.10.1893: "chart iron" shows iron on its own, not iron on top of whatever was last compared. The saved Compare Metrics choice is left alone and comes back the next time it is opened normally.
   openMultiMetricOverlay();
-  if (!_mmSelectedMetrics.includes(k)) toggleMMMetric(k);
+  _mmSelectedMetrics = [k]; _mmTempSelection = true;
+  renderMMMetricPicker();
+  requestAnimationFrame(() => renderMMChart());
 }
 function renderNutrientCover() {
   const card = document.getElementById('rpt-nutrientscard'), el = document.getElementById('nutrients-report-content');
