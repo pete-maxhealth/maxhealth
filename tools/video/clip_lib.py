@@ -74,6 +74,9 @@ def run_clip(name, lines, steps, url, setup=None, viewport=(540, 960), trim_lead
         ctx.close(); br.close()
     if hires:
         import shutil; fd = f'{OUT}/frames'; shutil.rmtree(fd, ignore_errors=True); os.makedirs(fd); lst = []
+        import io, collections; from PIL import Image   # 22 Dec 2026: the first screencast frame can be a stray smaller one (540x405) that the encoder rejects: keep only frames of the usual size
+        _sz = collections.Counter(Image.open(io.BytesIO(d)).size for _, d in frames).most_common(1)[0][0]
+        frames = [f for f in frames if Image.open(io.BytesIO(f[1])).size == _sz]
         for i, (ts, data) in enumerate(frames):
             open(f'{fd}/{i:06d}.jpg', 'wb').write(data)
             dur = (frames[i + 1][0] - ts) if i + 1 < len(frames) else max(0.6, t_end - ts)
@@ -81,7 +84,7 @@ def run_clip(name, lines, steps, url, setup=None, viewport=(540, 960), trim_lead
         lst.append(f"file '{fd}/{len(frames) - 1:06d}.jpg'")
         open(f'{OUT}/frames.txt', 'w').write('\n'.join(lst))
         os.makedirs(f'{OUT}/vid', exist_ok=True); vid = f'{OUT}/vid/hires.mp4'
-        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', f'{OUT}/frames.txt', '-vf', 'fps=30,format=yuv420p', '-c:v', 'libx264', '-crf', '17', vid], check=True)
+        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', f'{OUT}/frames.txt', '-vf', f'fps=30,scale={viewport[0] * 2}:{viewport[1] * 2}:flags=lanczos,format=yuv420p', '-c:v', 'libx264', '-crf', '17', vid], check=True)
         t_first = frames[0][0]; print('frames:', len(frames), 'span', round(frames[-1][0] - t_first, 1), 's', flush=True)
     else:
         vid = sorted(glob.glob(f'{OUT}/vid/*.webm'), key=os.path.getmtime)[-1]

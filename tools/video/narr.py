@@ -124,6 +124,11 @@ def synth(clip, role, text, path):
     if c:
         shutil.copyfile(c, path)      # the persona's 68% level is applied by the clip's own mixer, not here
         return 'gemini'
+    if os.environ.get('MH_DRAFT_SILENT'):   # 22 Dec 2026: draft runs with no Piper voice file: a silent line the length the words would take (about 2.6 words a second). Never for a final clip.
+        n = max(1.5, len(text.split()) / 2.6)
+        with wave.open(path, 'wb') as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(b'\x00\x00' * int(24000 * n))
+        return 'silent-draft'
     with wave.open(path, 'wb') as w:
         _piper_voice({'free': 'alan', 'prem': 'alba'}.get(role) or (('alba' if role == 'alan' else 'alan') if swapped(clip) else role)).synthesize_wav(text, w)
     return 'piper'
