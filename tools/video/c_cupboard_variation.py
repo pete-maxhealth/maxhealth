@@ -1,7 +1,7 @@
 """Clip (22 Dec 2026, Pete): from a surprise to the plate, part 2. The same salmon with garlic butter spinach: one-off variation (swap spinach for something similar,
 add one ingredient from the library, change the portion), watch the calories and macros follow and the "remaining today" line, log it, see it on Today,
 then Insights: Trends and the Nutrient cover report against UK reference intakes.
-Sam demo persona (a regular person, no condition), sample data only. Low typing: one amount typed, the rest taps. No eggs or toast (Pete, 22 Dec).
+Sam demo persona (strict-keto setting, so the keto badge shows on Today), sample data only. Low typing: one amount typed, the rest taps. No eggs or toast (Pete, 22 Dec).
 Output /home/claude/voice/clip/out_cupboard_variation/c_cupboard_variation.mp4"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from clip_lib import run_clip, sheet

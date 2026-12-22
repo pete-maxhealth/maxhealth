@@ -148,3 +148,8 @@ MALE_NARRATOR['chemo_symptoms'] = 'Iapetus'; SWAP.add('chemo_symptoms')
 
 # 18 Dec 2026: My AIs clip, male narrator (Charon, 24 clips each with Iapetus before this one).
 MALE_NARRATOR['my_ais'] = 'Charon'; SWAP.add('my_ais')
+
+# 22 Dec 2026 (Pete: new videos get the male narrator, Charon and Iapetus alternating): the cupboard pair and the two voice-and-reports clips.
+# hands_busy has a man speaking the commands (Achird), so its narrator stays one of the three women (picked from the clip name).
+for _c, _v in (('cupboard_surprise', 'Charon'), ('cupboard_variation', 'Iapetus'), ('everyday_voice', 'Charon'), ('voice_nutrient_cover', 'Iapetus')):
+    MALE_NARRATOR[_c] = _v; SWAP.add(_c)

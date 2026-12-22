@@ -1,6 +1,6 @@
 """Clip (22 Dec 2026, Pete): from a surprise to the plate, part 1. Surprise idea -> a saved recipe -> its missing ingredients land on the shopping list
 (what the cupboards already hold is left off) -> shop, Update stock -> cupboards before and after -> Cook mode follows the method.
-Sam demo persona (a regular person, no condition), sample data only, taps only, nothing typed. Recipe: Salmon with garlic butter spinach (demo_r19), steps seeded.
+Sam demo persona (strict-keto setting, so the keto badge shows on Today), sample data only, taps only, nothing typed. Recipe: Salmon with garlic butter spinach (demo_r19), steps seeded.
 No eggs or toast (Pete, 22 Dec). Salmon and butter are counted in My cupboards (full); spinach and garlic are not held, so they are the missing ones.
 Output /home/claude/voice/clip/out_cupboard_surprise/c_cupboard_surprise.mp4"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
