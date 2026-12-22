@@ -7,7 +7,7 @@ from clip_lib import run_clip, sheet
 LINES = [
  "Hands covered in flour, or standing at the hob? Cook mode listens. Open a recipe that has steps, tap Cook, and just talk to it.",
  "Say start, and it begins at step one. Say next, and it moves on, reading each step aloud.",
- "Need a timer? Say timer for ten minutes, and the countdown starts, with the screen still free.",
+ "Need a timer? Say timer for ten minutes. The app says it back, and the countdown starts, with the screen still free.",
  "Lost your place? Say ingredients, and it reads the whole list. Say read step three, to jump straight there.",
  "Cooking for more people? Say make it for four, and the amounts rescale, for this session only. Your saved recipe never changes. Say finished cooking when you are done. Sample data shown.",
 ]
@@ -24,23 +24,23 @@ def s0(h):
     h.tap('#maintab-log', 0.8); h.tap('#logtab-library', 1.0)
     h.page.evaluate("var b=document.querySelector(\"button[onclick*=\\\"openCookMode('demo_r10'\\\"]\");b&&b.scrollIntoView({behavior:'smooth',block:'center'})"); h.wait(2.0)
     h.tap("button[onclick*=\"openCookMode('demo_r10'\"]", 2.5)
-def reply(h, d): h.wait(0.3); h.wait(d + 0.4)   # let the app finish speaking before the next thing happens
+def cmd(h, said, heard, answer=None, tail=0.4):
+    """The person says it (their voice plays in full), THEN the app hears it and acts, THEN the app's own voice replies. Nothing overlaps: the reply starts only after the person has finished, and the next thing waits for the reply to end."""
+    d = h.speak('alan', said); h.wait(d + 0.3)
+    h.page.evaluate("t=>window.__say(t)", heard); h.wait(0.5)
+    if answer: h.wait(h.speak('device', answer) + tail)
+    else: h.wait(tail)
 def s1(h):
-    h.wait(8.8); h.speak('alan', 'Start'); hear(h, 'start', 0.2)
-    reply(h, h.speak('device', 'Step 1. Heat the oven to 200 degrees.'))
-    h.speak('alan', 'Next'); hear(h, 'next', 0.2)
-    reply(h, h.speak('device', 'Step 2. Slice the peppers and onion and put them in a tray with the chicken thighs.'))
+    h.wait(8.8); cmd(h, 'Start', 'start', 'Step 1. Heat the oven to 200 degrees.')
+    cmd(h, 'Next', 'next', 'Step 2. Slice the peppers and onion and put them in a tray with the chicken thighs.')
 def s2(h):
-    h.wait(8.2); h.speak('alan', 'Timer for ten minutes'); hear(h, 'timer for 10 minutes', 1.0); reply(h, h.speak('device', 'Timer set for 10 minutes.')); h.wait(2.0)   # v3.10.1892: the app now says it aloud too
+    h.wait(8.2); cmd(h, 'Timer for ten minutes', 'timer for 10 minutes', 'Timer set for 10 minutes.'); h.wait(2.0)   # v3.10.1892: the app says it aloud too
 def s3(h):
-    h.wait(9.4); h.speak('alan', 'Ingredients'); hear(h, 'ingredients', 0.2)
-    reply(h, h.speak('device', 'Ingredients: Chicken thigh, roasted, 300 grams. Peppers, 250 grams. Onion, 120 grams. Olive oil, 15 grams'))
-    h.speak('alan', 'Read step three'); hear(h, 'read step 3', 0.2)
-    reply(h, h.speak('device', 'Step 3. Drizzle with olive oil, season, and roast for 35 minutes.'))
+    h.wait(9.4); cmd(h, 'Ingredients', 'ingredients', 'Ingredients: Chicken thigh, roasted, 300 grams. Peppers, 250 grams. Onion, 120 grams. Olive oil, 15 grams')
+    cmd(h, 'Read step three', 'read step 3', 'Step 3. Drizzle with olive oil, season, and roast for 35 minutes.')
 def s4(h):
-    h.wait(15.2); h.speak('alan', 'Make it for four'); hear(h, 'make it for 4', 0.2)
-    reply(h, h.speak('device', 'Scaled to 4 servings.')); h.wait(1.5)
-    h.speak('alan', 'Finished cooking'); hear(h, 'finished cooking', 2.0)
+    h.wait(15.2); cmd(h, 'Make it for four', 'make it for 4', 'Scaled to 4 servings.'); h.wait(1.0)
+    cmd(h, 'Finished cooking', 'finished cooking', None, tail=2.0)
 if __name__ == '__main__':
     run_clip('hands_busy', LINES, [s0, s1, s2, s3, s4], 'http://localhost:5757/?demo=alex', setup=setup, trim_lead=True, init_scripts=(FAKE,))
     sheet('hands_busy', [4, 12, 22, 32, 44])

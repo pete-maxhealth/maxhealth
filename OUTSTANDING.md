@@ -471,3 +471,13 @@ Raw on purpose (stored record, must stay raw): saveState, backups, server sync, 
 - [x] 18 Dec: GBM (Maria, https://youtube.com/shorts/kzm30gLIblo) and chemo (Colin, https://youtube.com/shorts/5f1HJ-9KnO0) videos PUBLISHED on Pete's "publish" (13:40), playlist Health and sharing, pinned comment with counted links yt-treatment-days / yt-chemo-symptoms (both seen pinned). To do: add the two video links to the post generator videos.csv (GBM / chemo group); check /stats for yt-* tags in a few days.
 - [ ] 18 Dec: Facebook groups. Joined as Pete: Keto Diet & Low Carb (Easy Recipes) (dead group, no posts in a month; leave or remove). Pending, Pete must answer screening questions himself: Keto Beginners UK (ketogentility), GRIN (private GBM), Keto Clean Eating UK (bans sweeteners, Pete uses them: let lapse). NOT joined: public GBM groups (membership would show on his profile). Still to find: active low-carb, weight loss, sleep, fitness, diabetes, PCOS groups. Nothing posted anywhere; posts only on his yes.
 - [ ] History Select days (19 Dec, v3.10.1888) still needs: user guide entry, a short video clip/tour floor, search-list entry check, and a real-phone try (Pete).
+
+## Five new clips: check of 22 Dec (evening)
+- hands_busy: draft timeline clean (person, then app reply, no overlap); script fixed for this; timer line of narration changed, so 19 voice lines now, not 18.
+- cupboard_surprise: "Stock changed / Undo" toast visible in the opening seconds. Re-record.
+- everyday_voice: Today screen shows symptom scores and treatment sessions while narration says "no condition needed"; keep those off screen.
+- everyday_voice / APP BUG: "usually logging by ... nothing yet today" banner stays up after meals are logged (checkFirstLogNudge never hides it).
+- voice_nutrient_cover / APP: tapping iron "chart" adds iron to carbs, steps and sleep instead of showing iron alone (mhNcChart). Probe confirmed.
+- cupboard_variation: no new fault found on 12 sampled frames.
+- Voice-logging screen has no spoken read-back in the app (would be a new feature).
+
