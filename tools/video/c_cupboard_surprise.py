@@ -31,6 +31,7 @@ def setup(h):
     h.page.evaluate(SEED); h.page.evaluate(SEED_SPIN); h.wait(0.6)
     h.tap('#logtab-library', 0.6)
     h.page.evaluate(HIDE_EGG); h.tap('#maintab-today', 3.0)
+    h.page.evaluate("document.getElementById('toast').classList.remove('show')")   # no 'Stock changed / Undo' left over from the setup in the opening seconds
 def s0(h):
     h.tap('#maintab-log', 0.8); h.page.evaluate(HIDE_EGG); h.wait(0.5)
     h.tap('button:has-text("Try something new")', 0.6)

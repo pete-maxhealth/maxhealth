@@ -39,6 +39,7 @@ def s3(h):
     say(h, 'mixed salad leaves', h.speak('alan', 'Mixed salad leaves'))
     say(h, 'done', h.speak('alan', 'Done')); h.wait(1.0); logit(h)
 def s4(h):
+    h.page.add_style_tag(content='.settings-card:has(#treatmentCardBody),.settings-card:has(#symptomsCardBody){display:none!important}')   # the line says no condition needed: keep symptom and treatment cards off screen
     h.tap('#maintab-today', 1.0)
     for _ in range(3): h.page.mouse.move(180, 400); h.page.mouse.wheel(0, 360); h.wait(1.8)
 def s5(h):

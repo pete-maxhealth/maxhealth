@@ -81,6 +81,13 @@ def lines_of(path):
                 role, text = ast.literal_eval(n.args[0]), ast.literal_eval(n.args[1])
                 if role in ('alan', 'alba', 'device') and clip: out.append((clip, role, text))
             except Exception: pass
+    # 22 Dec 2026: c_hands_busy speaks through cmd(h, said, heard, reply), so read those literals too (they were invisible to the maker, so never voiced)
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Call) and getattr(n.func, 'id', '') == 'cmd' and len(n.args) >= 3 and clip:
+            for role, arg in (('alan', n.args[1]),) + ((('device', n.args[3]),) if len(n.args) > 3 else ()):
+                try: text = ast.literal_eval(arg)
+                except Exception: continue
+                if text: out.append((clip, role, text))
     if out and not clip: print('  !! no clip name found for', fn)
     return out
 
