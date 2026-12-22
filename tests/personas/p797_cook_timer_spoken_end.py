@@ -32,23 +32,23 @@ with fresh_server() as root, sync_playwright() as pw:
     say('timer for 10 minutes')
     s = spoken()[n0:]
     if 'Timer set for 10 minutes.' not in s: f.add('BUG', f'"timer for 10 minutes" is confirmed aloud, got {s!r}')
-    if '10:00' not in ev("document.getElementById('cookModeTimerDisplay').textContent"): f.add('BUG', 'the countdown shows 10:00')
-    n1 = len(spoken()); say('timer for 90 seconds')
+    if '10:00' not in ev("[...document.querySelectorAll('.cook-timer-time')].map(e=>e.textContent).join(' ')"): f.add('BUG', 'the countdown shows 10:00')
+    ev('cookModeTimerCancel()'); n1 = len(spoken()); say('timer for 90 seconds')
     s = spoken()[n1:]
     if 'Timer set for 1 minute 30 seconds.' not in s: f.add('BUG', f'90 seconds is said as 1 minute 30 seconds, got {s!r}')
-    n2 = len(spoken()); say('timer for 2 hours')
+    ev('cookModeTimerCancel()'); n2 = len(spoken()); say('timer for 2 hours')
     if 'Timer set for 2 hours.' not in spoken()[n2:]: f.add('BUG', f'2 hours is said as 2 hours, got {spoken()[n2:]!r}')
     # step 1 has no time in its text: nothing new is said about a timer
     ev("_cookStepIndex=0; _renderCookStep()"); n3 = len(spoken()); say('start timer')
     if any(x.startswith('Step') for x in spoken()[n3:]): f.add('BUG', '"start timer" must not start reading the steps')
     if any('Timer set' in x for x in spoken()[n3:]): f.add('BUG', 'a step with no time in it must not claim a timer was set')
     # step 3 says 35 minutes
-    ev("_cookStepIndex=2; _renderCookStep()"); n4 = len(spoken()); say('start timer')
+    ev("_cookStepIndex=2; _renderCookStep()"); ev('cookModeTimerCancel()'); n4 = len(spoken()); say('start timer')
     if 'Timer set for 35 minutes.' not in spoken()[n4:]: f.add('BUG', f'"start timer" reads the 35 minutes from the step and says so, got {spoken()[n4:]!r}')
     # read aloud off: silent, status line only
-    ev("document.getElementById('cookModeReadAloud').checked=false; _cookReadAloud=false"); n5 = len(spoken()); say('timer for 5 minutes')
+    ev("document.getElementById('cookModeReadAloud').checked=false; _cookReadAloud=false"); ev('cookModeTimerCancel()'); n5 = len(spoken()); say('timer for 5 minutes')
     if any('Timer set' in x for x in spoken()[n5:]): f.add('BUG', 'with Read steps aloud off the timer start stays silent')
-    if '05:00' not in ev("document.getElementById('cookModeTimerDisplay').textContent"): f.add('BUG', 'the timer still starts with read-aloud off')
+    if '05:00' not in ev("[...document.querySelectorAll('.cook-timer-time')].map(e=>e.textContent).join(' ')"): f.add('BUG', 'the timer still starts with read-aloud off')
     ev("document.getElementById('cookModeReadAloud').checked=true; _cookReadAloud=true")
     # end: the bare word, and the neighbours
     say('send it')

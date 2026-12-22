@@ -7192,7 +7192,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1894'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1895'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -40359,10 +40359,10 @@ function cookModeRescale(newServings) {
 // Directly answers the pasta-boiling-too-late scenario that started this
 // whole feature: a step that needs watching in the background, visibly and
 // audibly, not just read out once and left to memory.
-let _cookTimerSeconds = 0;
-let _cookTimerRemaining = 0;
+// v3.10.1895 (Pete Spence, 22 Dec): several timers at once, each with a name ("15 minutes for chicken", "10 minutes for pasta").
+let _cookTimers = [];        // {id, name, remaining, paused}
+let _cookTimerSeq = 0;
 let _cookTimerInterval = null;
-let _cookTimerPaused = false;
 
 // Finds a spoken duration in text - "for 10 minutes", "5 min", "30 seconds",
 // "1 hour" - used both to auto-detect a duration from the step's own wording
@@ -40395,7 +40395,14 @@ function _cookSpokenDuration(totalSeconds) {
   if (s || !p.length) p.push(s + (s === 1 ? ' second' : ' seconds'));
   return p.join(' ');
 }
-function cookModeStartTimer(seconds = null) {
+function _cookTimerNextNum() { let n = 1; while (_cookTimers.some(x => !x.name && x.num === n)) n++; return n; }   // only unnamed timers are numbered
+function _cookTimerLabel(t) { return t.name ? t.name.charAt(0).toUpperCase() + t.name.slice(1) : 'Timer ' + t.num; }
+// Speech for timers is queued, never cut off: two timers can finish together and both must be heard.
+function _cookTimerSay(text) {
+  _setCookMicStatus('⏱ ' + text);
+  if (_cookReadAloud && 'speechSynthesis' in window) window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+}
+function cookModeStartTimer(seconds = null, name = '') {
   if (!_cookRecipe) return;
   if (seconds == null) {
     seconds = _parseDurationFromText(_cookStepText(_cookStepIndex));
@@ -40404,60 +40411,147 @@ function cookModeStartTimer(seconds = null) {
       return;
     }
   }
-  cookModeTimerCancel(); // clear any timer already running before starting a new one
-  _cookTimerSeconds = seconds;
-  _cookTimerRemaining = seconds;
-  _cookTimerPaused = false;
-  document.getElementById('cookModeTimerBar').style.display = 'flex';
-  document.getElementById('cookModeTimerPauseBtn').textContent = 'Pause';
-  _renderCookTimer();
-  _cookTimerInterval = setInterval(_cookTimerTick, 1000);
-  _setCookMicStatus(`⏱ Timer started for ${_cookFormatTimer(seconds)}`);
-  // v3.10.1892 (Pete, 22 Dec): hands busy means eyes busy too, so the start of a timer is confirmed aloud, the same as the end of it ("Timer's up!")
-  if (_cookReadAloud && 'speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(new SpeechSynthesisUtterance(`Timer set for ${_cookSpokenDuration(seconds)}.`));
+  if (!(seconds > 0)) return;
+  name = String(name || '').trim().slice(0, 30);
+  let t = name && _cookTimers.find(x => x.name.toLowerCase() === name.toLowerCase());   // the same name again restarts that timer
+  if (!t) {
+    t = { id: ++_cookTimerSeq, num: name ? 0 : _cookTimerNextNum(), name }; _cookTimers.push(t);
   }
+  t.remaining = seconds; t.paused = false;
+  if (!_cookTimerInterval) _cookTimerInterval = setInterval(_cookTimerTick, 1000);
+  _renderCookTimers();
+  const who = t.name ? _cookTimerLabel(t) + ' timer' : (t.num === 1 ? 'Timer' : 'Timer ' + t.num);
+  _cookTimerSay(`${who} set for ${_cookSpokenDuration(seconds)}.`);
 }
 
-function _renderCookTimer() {
-  const el = document.getElementById('cookModeTimerDisplay');
-  if (el) el.textContent = _cookFormatTimer(_cookTimerRemaining);
+function _renderCookTimers() {
+  const bar = document.getElementById('cookModeTimerBar');
+  if (!bar) return;
+  bar.style.display = _cookTimers.length ? 'block' : 'none';
+  bar.innerHTML = _cookTimers.map(t => `<div class="cook-timer" data-id="${t.id}" style="display:flex;align-items:center;gap:8px;padding:5px 0;">
+      <button class="copy-btn cook-timer-name" style="width:auto;flex:1 1 0;min-width:0;text-align:left;font-size:13px;padding:6px 8px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" onclick="cookModeTimerRename(${t.id})" title="Rename this timer">${_pkEsc(_cookTimerLabel(t))} ✎</button>
+      <div class="cook-timer-time" style="font-family:Space Mono,monospace;font-size:20px;color:var(--text);font-weight:700;">${_cookFormatTimer(t.remaining)}</div>
+      <button class="copy-btn" style="width:auto;flex:0 0 auto;font-size:11px;padding:6px 8px;color:var(--text);" onclick="cookModeTimerPauseResume(${t.id})">${t.paused ? 'Resume' : 'Pause'}</button>
+      <button class="copy-btn" style="width:auto;flex:0 0 auto;font-size:11px;padding:6px 8px;color:var(--text);" onclick="cookModeTimerCancel(${t.id})">Cancel</button>
+    </div>`).join('');
 }
 
 function _cookTimerTick() {
-  if (_cookTimerPaused) return;
-  _cookTimerRemaining--;
-  _renderCookTimer();
-  if (_cookTimerRemaining <= 0) _cookTimerComplete();
+  const done = [];
+  _cookTimers.forEach(t => {
+    if (t.paused) return;
+    t.remaining--;
+    const el = document.querySelector(`.cook-timer[data-id="${t.id}"] .cook-timer-time`);
+    if (el) el.textContent = _cookFormatTimer(t.remaining);
+    if (t.remaining <= 0) done.push(t);
+  });
+  done.forEach(_cookTimerComplete);
 }
 
-function _cookTimerComplete() {
-  clearInterval(_cookTimerInterval);
-  _cookTimerInterval = null;
-  document.getElementById('cookModeTimerBar').style.display = 'none';
-  // Vibration + speech together - the point of a kitchen timer is being
-  // noticeable from across the room, not just a silent screen change.
+function _cookTimerComplete(t) {
+  const only = _cookTimers.length === 1;
+  cookModeTimerCancel(t.id);
+  // Vibration + speech together - a kitchen timer has to be noticeable from across the room.
   if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300]);
-  const text = "Timer's up!";
-  if (_cookReadAloud && 'speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+  const text = t.name ? `${_cookTimerLabel(t)} timer is up!` : (only && t.num === 1 ? "Timer's up!" : `Timer ${t.num} is up!`);
+  _cookTimerSay(text);
+  showToast('⏱ ' + text);
+}
+
+function cookModeTimerPauseResume(id) {
+  const t = _cookTimers.find(x => x.id === id);
+  if (!t) return;
+  t.paused = !t.paused;
+  _renderCookTimers();
+}
+
+// no id = cancel every timer (closing Cook Mode, "cancel all timers")
+function cookModeTimerCancel(id) {
+  _cookTimers = id == null ? [] : _cookTimers.filter(t => t.id !== id);
+  if (!_cookTimers.length) { clearInterval(_cookTimerInterval); _cookTimerInterval = null; }
+  _renderCookTimers();
+}
+
+function cookModeTimerRename(id) {
+  const t = _cookTimers.find(x => x.id === id);
+  const btn = document.querySelector(`.cook-timer[data-id="${id}"] .cook-timer-name`);
+  if (!t || !btn) return;
+  const inp = document.createElement('input');
+  inp.className = 'cook-timer-rename'; inp.value = t.name; inp.maxLength = 30; inp.placeholder = 'e.g. Chicken';
+  inp.style.cssText = 'flex:1;min-width:0;padding:6px 8px;border-radius:8px;border:1px solid var(--accent);background:var(--surface);color:var(--text);font-size:13px;';
+  let saved = false;   // Enter re-renders, which blurs the box: save once only
+  const save = () => { if (saved || !inp.isConnected) return; saved = true; const v = inp.value.trim(); if (!v && t.name) t.num = _cookTimerNextNum(); t.name = v; _renderCookTimers(); };
+  inp.onkeydown = e => { if (e.key === 'Enter') save(); };
+  inp.onblur = save;
+  btn.replaceWith(inp); inp.focus();
+}
+
+// The on-screen way in, for anyone not using voice.
+function cookModeAddTimerToggle() {
+  const f = document.getElementById('cookModeAddTimerForm');
+  f.style.display = f.style.display === 'none' ? 'flex' : 'none';
+}
+function cookModeAddTimerGo() {
+  const mins = parseFloat(document.getElementById('cookModeAddTimerMins').value);
+  const nm = document.getElementById('cookModeAddTimerName');
+  if (!(mins > 0)) { _setCookMicStatus('Enter the minutes for the timer.'); return; }
+  cookModeStartTimer(Math.round(mins * 60), nm.value);
+  nm.value = ''; document.getElementById('cookModeAddTimerMins').value = '';
+  document.getElementById('cookModeAddTimerForm').style.display = 'none';
+}
+
+// ── Spoken timer commands ──
+const _COOK_DUR = '(\\d+)\\s*(hours?|hrs?|minutes?|mins?|seconds?|secs?)';
+function _cookSpokenSeconds(text) {   // "1 hour and 30 minutes" = 5400
+  let total = 0, m; const re = new RegExp(_COOK_DUR + '\\b', 'gi');
+  while ((m = re.exec(text))) total += parseInt(m[1], 10) * (/^h/i.test(m[2]) ? 3600 : /^m/i.test(m[2]) ? 60 : 1);
+  return total || null;
+}
+function _cookTimerName(text) {   // what is left once the time and the command words are taken out
+  const n = text.toLowerCase().replace(new RegExp(_COOK_DUR, 'g'), ' ').replace(/[^a-z' ]/g, ' ')
+    .replace(/\b(start|set|add|new|another|a|an|the|my|timer|timers|for|on|of|and|please|called|named|it)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  return n.split(' ').length <= 3 ? n : '';
+}
+function _cookTimerPick(text) {   // which timer is meant: by name, by number, or the only one
+  const low = text.toLowerCase();
+  const byName = _cookTimers.find(t => t.name && low.includes(t.name.toLowerCase()));
+  if (byName) return byName;
+  const num = low.match(/timer (?:number )?(\d+)/);
+  if (num) return _cookTimers.find(t => t.num === parseInt(num[1], 10)) || null;
+  return _cookTimers.length === 1 ? _cookTimers[0] : null;
+}
+// returns true when the words were about a timer (and have been dealt with)
+function _cookTimerCommand(text) {
+  const low = text.toLowerCase().trim().replace(/[.!?]+$/, '');
+  const named = _cookTimers.some(t => t.name && low.includes(t.name.toLowerCase()));
+  const about = /\btimers?\b/.test(low);
+  if (/\bhow (long|much time)\b.*\b(left|to go)\b|\bhow long on\b|\b(check|read) (the |my )?timers?\b/.test(low)) {
+    if (!_cookTimers.length) { _cookTimerSay('No timers are running.'); return true; }
+    const one = named && _cookTimerPick(low);
+    (one ? [one] : _cookTimers).forEach(t => _cookTimerSay(`${t.name ? _cookTimerLabel(t) : 'Timer ' + t.num}: ${_cookSpokenDuration(t.remaining)} left${t.paused ? ', paused' : ''}.`));
+    return true;
   }
-  _setCookMicStatus("⏱ Timer's up!");
-  showToast("⏱ Timer's up!");
-}
-
-function cookModeTimerPauseResume() {
-  if (!_cookTimerInterval && _cookTimerRemaining <= 0) return;
-  _cookTimerPaused = !_cookTimerPaused;
-  document.getElementById('cookModeTimerPauseBtn').textContent = _cookTimerPaused ? 'Resume' : 'Pause';
-}
-
-function cookModeTimerCancel() {
-  clearInterval(_cookTimerInterval);
-  _cookTimerInterval = null;
-  document.getElementById('cookModeTimerBar').style.display = 'none';
+  const act = low.match(/^(cancel|stop|delete|clear|remove|pause|resume)\b/);
+  if (act && (about || named)) {
+    if (!_cookTimers.length) { _cookTimerSay('No timers are running.'); return true; }
+    const all = /\b(all|timers)\b/.test(low);
+    const one = all ? null : _cookTimerPick(low);
+    if (!all && !one) { _cookTimerSay(`Which timer? ${_cookTimers.map(_cookTimerLabel).join(', or ')}.`); return true; }
+    const list = all ? _cookTimers.slice() : [one];
+    const verb = act[1] === 'pause' ? 'paused' : act[1] === 'resume' ? 'resumed' : 'cancelled';
+    list.forEach(t => { if (verb === 'cancelled') cookModeTimerCancel(t.id); else t.paused = verb === 'paused'; });
+    _renderCookTimers();
+    _cookTimerSay(all ? `All timers ${verb}.` : `${one.name ? _cookTimerLabel(one) + ' timer' : 'Timer'} ${verb}.`);
+    return true;
+  }
+  // "15 minutes for chicken and 10 minutes for pasta", "timer for 10 minutes", "set a rice timer for 12 minutes"
+  const lead = new RegExp('^(?:and\\s+)?' + _COOK_DUR + '\\s+(?:for|on)\\s+[a-z]');
+  if (!about && !lead.test(low)) return false;
+  const parts = low.split(new RegExp('\\s+and\\s+(?=(?:(?:a\\s+)?timer\\s+for\\s+)?' + _COOK_DUR + '\\s+(?:for|on)\\s+)'))
+    .filter(p => p && new RegExp(_COOK_DUR).test(p) && !/^\d+\s*[a-z]+$/.test(p));
+  if (parts.length) { parts.forEach(p => cookModeStartTimer(_cookSpokenSeconds(p), _cookTimerName(p))); return true; }
+  if (about && /\b(start|set|add)\b/.test(low)) { cookModeStartTimer(null, _cookTimerName(low)); return true; }
+  return false;
 }
 
 function cookModeToggleReadAloud() {
@@ -40515,6 +40609,7 @@ function _cookSpeakCurrentStep() {
 
 function _cookSpeakIngredients() {
   if (!_cookRecipe) return;
+  if (document.getElementById('cookModeIngredientsPanel').style.display === 'none') toggleCookModeIngredients();   // v3.10.1895: shown as well as read
   const parts = (_cookRecipe.ingredients || []).map(ing => `${ing.name}${ing.amount ? `, ${ing.amount} grams` : ''}${ing.note ? `. ${ing.note}` : ''}`);
   const text = parts.length ? `Ingredients: ${parts.join('. ')}` : 'No ingredients listed for this recipe.';
   if (!_cookReadAloud || !('speechSynthesis' in window)) { _setCookMicStatus(text); return; }
@@ -40573,6 +40668,7 @@ function _routineReleaseWakeLock() {
 function _handleCookVoiceCommand(text) {
   let m;
   if (COOK_CMD_END.test(text) || COOK_CMD_END_BARE.test(text)) { cookModeEnd(); return; }
+  else if (_cookTimerCommand(text))        { return; }
   else if (COOK_CMD_START.test(text))      { if (!_cookPlaying) cookModeStart(); else _setCookMicStatus('Already reading — say "pause" to stop.'); }
   else if (COOK_CMD_PAUSE.test(text))      { if (_cookPlaying) cookModePause(); else _setCookMicStatus('Already paused — say "resume" or tap ▶.'); }
   else if (COOK_CMD_RESUME.test(text))     { if (!_cookPlaying) cookModeResume(); else _setCookMicStatus('Already playing.'); }
@@ -40583,11 +40679,6 @@ function _handleCookVoiceCommand(text) {
   else if ((m = text.match(COOK_CMD_GOTO_STEP)))  { cookModeGotoStep(_parseSpokenNumber(m[1])); }
   else if (COOK_CMD_SERVINGS_QUERY.test(text)) { _cookSpeakServings(); }
   else if ((m = text.match(COOK_CMD_RESCALE)))  { cookModeRescale(_parseSpokenNumber(m[1])); }
-  // Explicit-duration form checked before the bare form ("timer" alone) -
-  // "timer for 5 minutes" has to win over just treating it as "start timer
-  // using whatever's in the current step's own text".
-  else if ((m = text.match(COOK_CMD_TIMER_EXPLICIT)) && _parseDurationFromText(m[1]) != null) { cookModeStartTimer(_parseDurationFromText(m[1])); }
-  else if (COOK_CMD_TIMER_BARE.test(text)) { cookModeStartTimer(null); }
   else if (COOK_CMD_HELP.test(text))       { openVoiceCommandHelp('cook'); }
   else if (COOK_CMD_REPEAT.test(text))     { _cookSpeakCurrentStep(); }
   else if (COOK_CMD_INGREDIENTS.test(text)) { _cookSpeakIngredients(); }
@@ -40785,7 +40876,8 @@ function openVoiceCommandHelp(context) {
       <li><strong>"ingredients"</strong> — reads the full ingredient list, with any notes</li>
       <li><strong>"how many servings"</strong> — reads the current serving count</li>
       <li><strong>"make it for 6"</strong> / "scale to 6" — rescales the ingredient amounts shown (this session only — never changes the saved recipe)</li>
-      <li><strong>"start timer"</strong> / "timer for 10 minutes" — starts a countdown; with no number said, it looks for one in the current step's own text</li>
+      <li><strong>"15 minutes for chicken"</strong> / "timer for 10 minutes" — starts a countdown; run several at once, each with its own name. "start timer" uses the time in the current step</li>
+      <li><strong>"how long left"</strong>, "cancel the chicken timer", "pause the pasta timer", "cancel all timers"</li>
       <li><strong>"end"</strong> / "finished cooking" / "save" — closes Cook Mode</li>
     </ul>
     <div>On-screen ◀ ▶ Start/Pause buttons work identically for anything voice doesn't catch cleanly.</div>
@@ -64989,9 +65081,10 @@ function mhHold(fn) {
     <div style="font-size:11px;color:var(--text3);font-family:Space Mono,monospace;" id="cookModeServingsLabel"></div>
   </div>
 
+  <div id="cookModeMiddle" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;">
   <div style="padding:0 20px;">
     <div onclick="toggleCookModeIngredients()" style="font-size:11px;color:var(--text3);font-family:Space Mono,monospace;padding:6px 0;cursor:pointer;">▾ INGREDIENTS <span id="cookModeIngToggleLabel">(tap to show)</span></div>
-    <div id="cookModeIngredientsPanel" style="display:none;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:10px;max-height:30vh;max-height:30dvh;overflow-y:auto;"></div>
+    <div id="cookModeIngredientsPanel" style="display:none;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:10px;max-height:19vh;max-height:19dvh;overflow-y:auto;"></div>
   </div>
 
   <!-- Timer - tied to whatever duration is mentioned in the current step's own
@@ -65000,16 +65093,20 @@ function mhHold(fn) {
        fix for the original pain point that kicked all of this off: a step
        that needs watching in the background while genuinely showing on
        screen and audible when it's done, not just read out once and forgotten. -->
-  <div id="cookModeTimerBar" style="display:none;margin:0 20px 10px;background:rgba(250,204,21,0.1);border:1px solid var(--yellow);border-radius:var(--radius-sm);padding:10px 14px;display:none;align-items:center;justify-content:space-between;">
-    <div style="font-family:Space Mono,monospace;font-size:20px;color:var(--yellow);font-weight:700;" id="cookModeTimerDisplay">00:00</div>
-    <div style="display:flex;gap:8px;">
-      <button class="copy-btn" style="font-size:11px;padding:5px 10px;" onclick="cookModeTimerPauseResume()" id="cookModeTimerPauseBtn">Pause</button>
-      <button class="copy-btn" style="font-size:11px;padding:5px 10px;color:var(--red);" onclick="cookModeTimerCancel()">Cancel</button>
+  <div id="cookModeTimerBar" style="flex:0 0 auto;display:none;margin:0 20px 8px;border:1px solid var(--accent);border-radius:var(--radius-sm);padding:4px 10px;"></div>
+  <div style="padding:0 20px;">
+    <button class="copy-btn" id="cookModeAddTimerBtn" style="width:auto;color:var(--text);font-size:12px;padding:7px 12px;" onclick="cookModeAddTimerToggle()">＋ Timer</button>
+    <div id="cookModeAddTimerForm" style="display:none;gap:8px;margin-top:8px;">
+      <input id="cookModeAddTimerName" maxlength="30" placeholder="Name, e.g. Chicken" aria-label="Timer name" style="flex:2;min-width:0;padding:8px 10px;border-radius:8px;border:1px solid var(--text3);background:var(--surface);color:var(--text);font-size:13px;">
+      <input id="cookModeAddTimerMins" type="number" inputmode="decimal" min="0" placeholder="Minutes" aria-label="Timer minutes" style="flex:1;min-width:0;padding:8px 10px;border-radius:8px;border:1px solid var(--text3);background:var(--surface);color:var(--text);font-size:13px;">
+      <button class="run-btn" style="width:auto;flex:0 0 auto;margin:0;padding:8px 12px;color:var(--text);" onclick="cookModeAddTimerGo()">Start</button>
     </div>
   </div>
 
-  <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:20px 28px;overflow-y:auto;">
+  <div style="flex:1 0 auto;display:flex;align-items:center;justify-content:center;padding:20px 28px;">
     <div id="cookModeStepText" style="font-size:22px;line-height:1.5;color:var(--text);text-align:center;font-family:'Syne',sans-serif;font-weight:600;"></div>
+  </div>
+
   </div>
 
   <div style="padding:12px 20px;text-align:center;">

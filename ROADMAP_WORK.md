@@ -657,6 +657,26 @@ Every item being built or shipped carries the same steps. Items not started yet 
   - [ ] Video: clip, tour floor, playlist
   - [ ] Persona test walks it end to end
   - [ ] CHANGELOG entry marked [roadmap:id]
+- **Several named kitchen timers in Cook Mode** (shipped)
+  - [ ] Show/hide control
+  - [ ] Reorder controls
+  - [ ] Filter pill entry
+  - [ ] "?" for text longer than a couple of lines
+  - [ ] Standard date range (if it has a period)
+  - [ ] Settings tile or entry
+  - [ ] Uniform look checked side by side, light and dark
+  - [ ] Findable in the search list
+  - [ ] AI context
+  - [ ] Reports / clinician report
+  - [ ] History
+  - [ ] Backup / export
+  - [ ] Carer/clinician share (opt-in only)
+  - [ ] Language strings in all packs
+  - [ ] Demo personas carry sample data
+  - [x] User guide
+  - [ ] Video: clip, tour floor, playlist
+  - [ ] Persona test walks it end to end
+  - [x] CHANGELOG entry marked [roadmap:id]
 
 ## Videos still to make (shipped or released features without a clip)
 - What you really burn (playlist: Insights and reports; tour floor: ?)
@@ -699,6 +719,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - Start a carer link from a saved report (playlist: Insights and reports; tour floor: ?)
 - Missed day, worked out for you (playlist: ?; tour floor: ?)
 - Family pantry: share the shopping list, cupboards, ingredients and recipes with your household (playlist: Your kitchen; tour floor: ?)
+- Several named kitchen timers in Cook Mode (playlist: Your kitchen; tour floor: ?)
 
 ## User guide still to update
 - Phone setup backup: no guide keyword set

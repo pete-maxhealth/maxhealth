@@ -482,3 +482,4 @@ Raw on purpose (stored record, must stay raw): saveState, backups, server sync, 
 - Voice-logging screen has no spoken read-back in the app (would be a new feature).
 
 - 22 Dec late: hands_busy, everyday_voice, voice_nutrient_cover, cupboard_surprise re-recorded with real voices and sent to Pete (not published, not listened to by Claude). Supersedes the faults listed above (toast, symptom cards, stale banner, iron chart: v3.10.1893/1894). Waiting: Pete's listen and "publish"; chain4 and ask_max voice gaps still to fix.
+- v3.10.1895: named multiple timers + ingredients shown when asked. To do: Pete to try on the phone; hands_busy clip shows the old single timer (re-record with chicken + pasta timers: new voice lines needed); user guide mention.
