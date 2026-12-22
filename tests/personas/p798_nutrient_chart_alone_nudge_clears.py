@@ -13,6 +13,11 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("mhNcChart('iron')"); page.wait_for_timeout(900)
     got = ev("_mmSelectedMetrics.slice()")
     if got != ['iron']: f.add('BUG', f'iron chart shows iron alone, got {got!r}')
+    for k in ['fibre','iron','potassium','magnesium','vitd','omega3']:
+        ev(f"closeMultiMetricOverlay(); mhNcChart('{k}')"); page.wait_for_timeout(700)
+        drawn = ev("_mmChart ? _mmChart.data.datasets.map(d=>d.data.filter(v=>v!=null).length) : []")
+        if len(drawn) != 1 or drawn[0] < 2: f.add('BUG', f'{k} chart draws one line with points, got {drawn!r}')
+    ev("closeMultiMetricOverlay(); mhNcChart('iron')"); page.wait_for_timeout(500)
     ev("toggleMMMetric('potassium')"); page.wait_for_timeout(500)
     ev("closeMultiMetricOverlay(); openMultiMetricOverlay()"); page.wait_for_timeout(700)
     got = ev("_mmSelectedMetrics.slice()")

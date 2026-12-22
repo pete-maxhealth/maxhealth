@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1894
+- **Fixed: the nutrient chart was empty.** Those six nutrients had never been set up as chartable, so the chart was empty or showed only the other metrics; they now draw, and can be picked in Compare Metrics under Nutrition. They also appear in the Treatment Analysis metric list under Nutrients. Test p798 now checks that a line with points is drawn for each.
+
 ## v3.10.1893
 - **Fixed: tapping a nutrient's chart showed it mixed in with other metrics.** "chart" on iron (and potassium, magnesium, vitamin D, omega-3, in Nutrient cover and on the Today nutrient tiles) now shows that nutrient on its own. Your saved Compare Metrics choice is left as it was and comes back next time.
 - **Fixed: the "nothing yet today" reminder stayed up after you had logged.** It now goes as soon as something is logged. New test p798 (fails on v3.10.1892, passes now).

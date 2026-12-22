@@ -31,15 +31,15 @@ def cmd(h, said, heard, answer=None, tail=0.4):
     if answer: h.wait(h.speak('device', answer) + tail)
     else: h.wait(tail)
 def s1(h):
-    h.wait(8.8); cmd(h, 'Start', 'start', 'Step 1. Heat the oven to 200 degrees.')
+    h.wait_narr(); cmd(h, 'Start', 'start', 'Step 1. Heat the oven to 200 degrees.')
     cmd(h, 'Next', 'next', 'Step 2. Slice the peppers and onion and put them in a tray with the chicken thighs.')
 def s2(h):
-    h.wait(8.2); cmd(h, 'Timer for ten minutes', 'timer for 10 minutes', 'Timer set for 10 minutes.'); h.wait(2.0)   # v3.10.1892: the app says it aloud too
+    h.wait_narr(); cmd(h, 'Timer for ten minutes', 'timer for 10 minutes', 'Timer set for 10 minutes.'); h.wait(2.0)   # v3.10.1892: the app says it aloud too
 def s3(h):
-    h.wait(9.4); cmd(h, 'Ingredients', 'ingredients', 'Ingredients: Chicken thigh, roasted, 300 grams. Peppers, 250 grams. Onion, 120 grams. Olive oil, 15 grams')
+    h.wait_narr(); cmd(h, 'Ingredients', 'ingredients', 'Ingredients: Chicken thigh, roasted, 300 grams. Peppers, 250 grams. Onion, 120 grams. Olive oil, 15 grams')
     cmd(h, 'Read step three', 'read step 3', 'Step 3. Drizzle with olive oil, season, and roast for 35 minutes.')
 def s4(h):
-    h.wait(15.2); cmd(h, 'Make it for four', 'make it for 4', 'Scaled to 4 servings.'); h.wait(1.0)
+    h.wait_narr(); cmd(h, 'Make it for four', 'make it for 4', 'Scaled to 4 servings.'); h.wait(1.0)
     cmd(h, 'Finished cooking', 'finished cooking', None, tail=2.0)
 if __name__ == '__main__':
     run_clip('hands_busy', LINES, [s0, s1, s2, s3, s4], 'http://localhost:5757/?demo=alex', setup=setup, trim_lead=True, init_scripts=(FAKE,))
