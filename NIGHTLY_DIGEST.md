@@ -2,6 +2,18 @@
 
 Newest first. The overnight task replaces the top section each morning and keeps the last 7 days below it.
 
+## 23 Dec 2026 (sweep on v3.10.1895, no app change)
+- Headline: 1 new failure, 0 fixed, 0 need you. (801 tests, 3 failed: p278, p545, p547.)
+- Needs Pete: nothing from the sweep. No app change tonight, so no update needed. ROADMAP_WORK.md "Needs Pete" items are still open (see For the laptop).
+- Flakes (passed alone, nothing changed): p545 (failed in 0 s in the sweep, passes alone).
+- No change needed: p547 failed in the long run (1443 s), the known timing artefact.
+- Known: p278, already in BACKLOG.
+- Changed: nothing in the app or tests.
+- Max: Max tests in the sweep: 61 of 61 passed. Phrases people reported Max missed: 0 phrases, still missed 0, now working 0. p716 itself: ok.
+- Roadmap drift handled: regenerated the Coming-soon page and ROADMAP_WORK.md and pushed (no version bump).
+- Backup branch: none needed (no app change).
+- For the laptop: Needs Pete (ROADMAP_WORK.md): phone checks in light and dark (nutrient cover, week plan chips, Plan my week, Weekly workouts), YouTube titles/playlists from the upload pack, Premium pricing and Google Play steps, Coach 'extra with Premium' list and allowances, Try it first wording and Play Store YouTube link, launcher source to a private repo, second encrypted keystore copy, Cloudflare KV and secrets export, AI cost route for practice mode. Videos and guide gaps: see ROADMAP_WORK.md. Translations: nothing open.
+
 ## 22 Dec 2026 (sweep on v3.10.1890, fixed in v3.10.1891)
 - Headline: 16 new failures, 1 fixed, 0 need you. (798 tests, 18 failed: p03, p09, p64, p104, p114, p133, p148, p278, p364, p406, p408, p409, p545, p547, p625, p729, p731, p741.)
 - Needs Pete: nothing from the sweep. Update the app: bash ~/mh_autoupdate.sh. ROADMAP_WORK.md "Needs Pete" items are still open (see For the laptop).
@@ -85,36 +97,3 @@ Newest first. The overnight task replaces the top section each morning and keeps
 - Roadmap drift handled: regenerated the Coming-soon page and ROADMAP_WORK.md and pushed (no version bump). Tile audit: 0 new look-alike pairs.
 - Backup branch pushed: backup/pre-v3.10.1851. Roll back by reverting the v3.10.1851 commit.
 - For the laptop: Needs Pete (ROADMAP_WORK.md): phone checks in light and dark (nutrient cover, week plan chips, Plan my week, Weekly workouts), YouTube titles/playlists from the upload pack, Premium pricing and Google Play steps, Coach 'extra with Premium' list and allowances, Try it first wording and Play Store YouTube link, launcher source to a private repo, second encrypted keystore copy, Cloudflare KV and secrets export, AI cost route for practice mode, read-only allowance check on the Worker; new: confirm the shared three AIs stay the default for people with no keys, and check browser (CORS) behaviour before promising custom AI endpoints. New videos needed: carer link from a saved report, Pick your own AIs. New guide gap: "My AIs". Translations: nothing open.
-
-## 16 Dec 2026 (sweep on v3.10.1817, fixed in v3.10.1818)
-- Headline: 13 new failures, 6 fixed, 0 need you. (749 tests, 15 failed: p03, p64, p72, p104, p114, p133, p278, p364, p408, p409, p545, p547, p569, p688, p712.)
-- Needs Pete: nothing from the sweep. Update the app: bash ~/mh_autoupdate.sh. ROADMAP_WORK.md "Needs Pete" items are still open (see For the laptop).
-- Fixed (app, v3.10.1818, maxhealth.html, comments only): p64 - seven recent code comments named the developer without the surname. No behaviour change.
-- Fixed (test only): p72 - the screen footer now sits after Troubleshooting (v3.10.1815-1817), so "last card" skips the footer.
-- Fixed (test only): p569 - the macros title now carries the Nutrients button, so the check for the "?" ignores that button.
-- Fixed (test only): p364 - it pressed a "?" and counted the remembered open/closed help state as changed data.
-- Fixed (test only): p688, p712 - they measured scroll boxes that were off the top of the screen. Each box is now brought on screen before it is measured.
-- Flakes (passed alone, nothing changed): p03 (timed out in the sweep), p104, p114, p133, p408, p409, p545.
-- No change needed: p547 failed in the long run (1772 s), with the same Import "Default" layout finding as yesterday; treated as the known timing artefact. p364, which presses the same button, found no change on Cancel.
-- Known: p278 (151px against a 150px limit), already in BACKLOG.
-- Re-checked after the fixes: p64, p72, p364, p569, p688, p712, p131, p526, p586, p715 pass. Not checked: a real phone.
-- Max: Max tests in the sweep: 59 of 61 passed; failed: p688, p712 (both fixed above and pass alone). Phrases people reported Max missed: 0 phrases, still missed 0, now working 0. p716 itself: ok.
-- Roadmap drift handled: regenerated the Coming-soon page and ROADMAP_WORK.md and pushed (no version bump). Tile audit: one new look-alike pair, Today's Nutrients card and Reports' Nutrient cover, judged as different jobs (today against a period) and accepted.
-- Backup branch pushed: backup/pre-v3.10.1818. Roll back by reverting the v3.10.1818 commit.
-- For the laptop: Needs Pete (ROADMAP_WORK.md): phone checks in light and dark (nutrient cover, week plan chips, Plan my week, Weekly workouts), YouTube titles/playlists from the upload pack, Premium pricing and Google Play steps, Coach 'extra with Premium' list and allowances, Try it first wording and Play Store YouTube link, launcher source to a private repo, second encrypted keystore copy, Cloudflare KV and secrets export, AI cost route for practice mode, read-only allowance check on the Worker (goes out with the voice caps). Videos and guide still open include the newer "report due" nudge and Max guided steps. Translations: nothing open.
-
-## 15 Dec 2026 (sweep on v3.10.1783, fixed in v3.10.1785)
-- Headline: 4 new failures, 2 fixed, 0 need you. (726 tests, 6 failed: p64, p104, p278, p545, p547, p685.) There are no entries for 12-14 Dec; OUTSTANDING.md says the 14 Dec run hit the usage limit.
-- Needs Pete: nothing from the sweep. ROADMAP_WORK.md "Needs Pete" items are still open (see For the laptop). Update the app: bash ~/mh_autoupdate.sh
-- Since the sweep: another session released the live-voice work as v3.10.1786 (about 05:30), on top of tonight's fix. The sweep did not cover 1786. OUTSTANDING.md notes that this run wrote no digest; it was still running at that point (the p547 re-check takes over half an hour), so nothing was lost.
-- Fixed (app, v3.10.1785, maxhealth.html, comments only): p64 - seven code comments named the developer without the surname; now Pete Spence. No behaviour change.
-- Fixed (test only, tests/personas/p685_max_shop_stock.py): since v3.10.1771 Max questions a similar food you already hold before adding it (as the typed shopping box does). The test seeds "beans" and then adds "baked beans", so it now checks that warning and runs the shop questions from a clean cupboard. The app was right.
-- Noticed while reading the code, not tested or changed: if that warning appears for a food sold at two shops and you say "add it anyway", it goes to the open shop without asking which shop.
-- Flakes (passed alone, nothing changed): p104, p545.
-- No change needed: p547 failed in the long run (1557 s). Run alone in full it reported one finding (Cancel on the Import screen's "Default" layout button changing device settings); its Import checks then passed twice on their own, and pressing the button and cancelling in a clean profile changed nothing. Treated as the known timing artefact.
-- Known: p278 (already in BACKLOG) failed again.
-- Re-checked after the fixes: p64, p685, p715, p131, p526, p586 (reachability) pass. Not checked: a real phone (comment-only app change).
-- Max: Max tests in the sweep: 59 of 59 passed. Phrases people reported Max missed: 0 phrases, still missed 0, now working 0. p716 itself: ok. (p685 is a Max test that is not in that list of 59; it failed in the sweep and is the test fixed above.)
-- Roadmap drift handled: regenerated the Coming-soon page and ROADMAP_WORK.md and pushed (date stamp only, no version bump). Tile audit: 0 new look-alike pairs.
-- Backup branch pushed: backup/pre-v3.10.1785. Roll back by reverting the v3.10.1785 commit.
-- For the laptop: Needs Pete (ROADMAP_WORK.md): phone checks in light and dark (nutrient cover, week plan chips, Plan my week, Weekly workouts), YouTube titles/playlists from the upload pack, Premium pricing and Google Play steps, Coach 'extra with Premium' list and allowances, Try it first wording and Play Store YouTube link, launcher source to a private repo, second encrypted keystore copy, Cloudflare KV and secrets export, AI cost route for practice mode. New since 11 Dec: video and guide entries for "One door: tiles hand their question to Ask Max". Translations: nothing open.
