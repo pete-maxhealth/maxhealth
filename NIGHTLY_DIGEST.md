@@ -2,6 +2,18 @@
 
 Newest first. The overnight task replaces the top section each morning and keeps the last 7 days below it.
 
+## 24 Dec 2026 (sweep on v3.10.1895, no app change)
+- Headline: 8 new failures, 0 fixed, 0 need you. (801 tests, 10 failed: p03, p104, p114, p133, p278, p408, p545, p547, p732, p757.)
+- Needs Pete: nothing from the sweep. No app change tonight, so no update needed. ROADMAP_WORK.md "Needs Pete" items are still open (see For the laptop).
+- Flakes (passed alone, nothing changed): p03 (timed out at 240 s in the sweep, passes alone), p104, p114, p133, p408, p545 (failed in 1 s in the sweep, passes alone), p732 (contrast, passes alone), p757 (search back-button scroll position was 16 px off in the sweep and once alone; passed twice on repeat).
+- No change needed: p547 failed in the long run (1793 s), the known timing artefact.
+- Known: p278, already in BACKLOG.
+- Changed: nothing in the app or tests.
+- Max: Max tests in the sweep: 61 of 61 passed. Phrases people reported Max missed: 0 phrases, still missed 0, now working 0. p716 itself: ok.
+- Roadmap drift handled: regenerated the Coming-soon page and ROADMAP_WORK.md and pushed (no version bump).
+- Backup branch: none needed (no app change).
+- For the laptop: Needs Pete (ROADMAP_WORK.md): phone checks in light and dark (nutrient cover, week plan chips, Plan my week, Weekly workouts), YouTube titles/playlists from the upload pack, Premium pricing and Google Play steps, Coach 'extra with Premium' list and allowances, Try it first wording and Play Store YouTube link, launcher source to a private repo, second encrypted keystore copy, Cloudflare KV and secrets export, AI cost route for practice mode. Videos and guide gaps: see ROADMAP_WORK.md. Translations: nothing open.
+
 ## 23 Dec 2026 (sweep on v3.10.1895, no app change)
 - Headline: 1 new failure, 0 fixed, 0 need you. (801 tests, 3 failed: p278, p545, p547.)
 - Needs Pete: nothing from the sweep. No app change tonight, so no update needed. ROADMAP_WORK.md "Needs Pete" items are still open (see For the laptop).
