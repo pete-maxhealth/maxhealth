@@ -493,3 +493,4 @@ Raw on purpose (stored record, must stay raw): saveState, backups, server sync, 
 - 22 Dec: hands_busy PUBLISHED (youtube.com/shorts/kREoA5_kHbA), yt-hands-busy link comment pinned (seen on screen). Next: Facebook Reels batch of four (cupboard parts 1+2 joined, everyday_voice, voice_nutrient_cover, hands_busy) with ?v=fb- links; Pete uploads.
 - 22 Dec 22:52: hands_busy posted as a Reel on the MaxedHealth Facebook page (Pete says it's up). Still to post: everyday_voice, voice_nutrient_cover, cupboard parts 1+2 (check first whether already up).
 - 22 Dec 23:07: everyday_voice posted on Facebook (Pete confirmed). Still to post: voice_nutrient_cover, cupboard parts 1+2 (check first whether already up).
+- [ ] 26 Dec: weather clip moved under 'Move and sleep' in build_full_tour.py (was 'Plan and habits'). Shows in the long tour only at its next rebuild; the clip is already in the 'Move and body' playlist.

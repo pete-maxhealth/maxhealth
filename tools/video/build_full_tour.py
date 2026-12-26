@@ -48,7 +48,6 @@ SECTIONS = [
   ('Breakfast and light lunch tags', 'final_dec4f/breakfast_tags.mp4'),
   ('Daily habits: water, fasting and supplements', 'final6/36_daily_habits.mp4'),
   ('When you eat', 'final3/03_when_you_eat.mp4'),
-  ('Weather for your exercise', 'final_dec8b/weather_v2.mp4'),
  ]),
  ('Checks and coach', [
   ('Ketosis and carbs', 'final_dec8/37_ketosis_carbs.mp4'),
@@ -61,6 +60,7 @@ SECTIONS = [
  ]),
  ('Move and sleep', [
   ('Move: exercise and sessions in one place', 'final8/07_move.mp4'),
+  ('Weather for your exercise', 'final_dec8b/weather_v2.mp4'),
   ('Workouts: every session in one list', 'final3/21_workouts.mp4'),
   ('Training routines', 'final3/08_routines.mp4'),
   ('Steps plan', 'final8/11_steps_plan.mp4'),
