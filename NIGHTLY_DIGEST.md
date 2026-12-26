@@ -2,6 +2,18 @@
 
 Newest first. The overnight task replaces the top section each morning and keeps the last 7 days below it.
 
+## 26 Dec 2026 (sweep on v3.10.1896, no app change)
+- Headline: 2 new failures, 0 fixed, 0 need you. (801 tests, 4 failed: p95, p278, p545, p547.)
+- Needs Pete: nothing from the sweep. No app change tonight, so no update needed. ROADMAP_WORK.md "Needs Pete" items are still open (see For the laptop).
+- Flakes (passed alone, nothing changed): p95 (AI compare, failed in 7 s in the sweep, passes alone), p545 (failed in 0 s in the sweep, passes alone).
+- No change needed: p547 failed in the long run (1245 s), the known timing artefact.
+- Known: p278, already in BACKLOG.
+- Changed: nothing in the app or tests.
+- Max: Max tests in the sweep: 61 of 61 passed. Phrases people reported Max missed: 0 phrases, still missed 0, now working 0. p716 itself: ok.
+- Roadmap drift handled: none (check printed "drift: none"), nothing regenerated.
+- Backup branch: none needed (no app change).
+- For the laptop: Needs Pete (ROADMAP_WORK.md): phone checks in light and dark (nutrient cover, week plan chips, Plan my week, Weekly workouts), YouTube titles/playlists from the upload pack, Premium pricing and Google Play steps, Coach 'extra with Premium' list and allowances, Try it first wording and Play Store YouTube link, launcher source to a private repo, second encrypted keystore copy, Cloudflare KV and secrets export, AI cost route for practice mode, Worker read-only allowance check, confirm the shared three AIs stay the default, check browser (CORS) behaviour before promising custom AI endpoints. Videos and guide gaps: see ROADMAP_WORK.md. Translations: nothing open.
+
 ## 25 Dec 2026 (sweep on v3.10.1895, no app change)
 - Headline: 17 new failures, 0 fixed, 0 need you. (801 tests, 18 failed: p03, p09, p104, p133, p150, p278, p364, p406, p408, p409, p545, p729, p730, p732, p740, p741, p757, p759.)
 - Needs Pete: nothing from the sweep. No app change tonight, so no update needed. ROADMAP_WORK.md "Needs Pete" items are still open (see For the laptop).
