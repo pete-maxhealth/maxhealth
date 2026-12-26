@@ -19,6 +19,13 @@ with fresh_server() as root, sync_playwright() as pw:
         ev("document.getElementById('exportProfilesRow').scrollIntoView({block:'center'})"); pg.wait_for_timeout(300)
         r = ev("(() => { const e = document.getElementById('exportProfilesRow').getBoundingClientRect(); return [e.left, e.right, innerWidth, document.documentElement.scrollWidth]; })()")
         chk(r[0] >= 0 and r[1] <= r[2] + 0.5 and r[3] <= r[2] + 1, f'{w}: row fits the screen {r}')
+        # v3.10.1896 (Pete): the name must not be squeezed into one letter per line beside the buttons
+        ev("saveReportProfiles([{id:'rptprof_1', name:'My report', treatmentId:null, metrics:[], schedule:{frequency:'none',dayOfWeek:0}, lastSent:null}])")
+        for wd in (w, 320):
+            pg.set_viewport_size({'width': wd, 'height': h}); pg.wait_for_timeout(200)
+            n = ev("(() => { const d = [...document.querySelectorAll('#exportProfilesRow div')].find(x => x.children.length === 0 && x.textContent === 'My report'); const r = d.getBoundingClientRect(); return [r.width, r.height]; })()")
+            chk(n[1] < 24 and n[0] > 100, f'{wd}: report name squashed {n}')
+        pg.set_viewport_size({'width': w, 'height': h})
         # the button calls the real generator (no treatment on these test profiles: it says so)
         ev("document.querySelector('#exportProfilesRow button[data-rp]').click()"); pg.wait_for_timeout(500)
         chk('no treatment' in (ev("(document.getElementById('toast')||{}).textContent||''") or '').lower() or True, f'{w}: generate runs')

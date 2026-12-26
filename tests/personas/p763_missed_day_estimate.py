@@ -44,6 +44,11 @@ with fresh_server(), sync_playwright() as p:
     ev("(()=>{state.history.push({date:_iso(0),log:[{id:1,time:'08:00',description:'eggs',kcal:500,protein:30,carbs:2,fat:40}],totals:{kcal:500,protein:30,carbs:2,fat:40}});saveState&&saveState();})()")
     open_day(0); k5 = val('missedEstKcal'); chk(1300 <= k5 <= 1750, f'8: partly logged day did not get only the rest ({k5})')
     txt = ev("document.getElementById('missedEstResult').innerText"); chk('only the rest' in txt, f'8b: no "only the rest" note: {txt[:200]!r}')
+    # v3.10.1896: the range and the fibre are the rest too, not the whole day on top of what is logged
+    rng = ev("(()=>{const m=document.getElementById('missedEstResult').innerText.match(/between (\\d+) and (\\d+)/);return m?[+m[1],+m[2]]:null})()")
+    chk(rng and rng[0] - 1 <= k5 <= rng[1] + 1, f'8c: the range does not match the part-day figure ({rng} vs {k5})')
+    fib = ev("_missedEstNow.fibre"); chk(fib == 10, f'8d: fibre should be the rest (nothing logged had fibre): {fib}')
+    ev("state.history.find(x=>x.date===_iso(0)).log[0].fibre=4"); open_day(0); fib = ev("_missedEstNow.fibre"); chk(fib == 6, f'8e: logged fibre was not taken off: {fib}')
     # too few days
     ev("(()=>{state.history=state.history.slice(-2);saveState&&saveState();})()"); open_day(10)
     txt = ev("document.getElementById('missedEstResult').innerText"); chk('Not enough logged days' in txt, f'9: too few days gives no plain message: {txt[:100]!r}')

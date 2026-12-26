@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1896 (26 Dec 2026)
+- Insights > Reports: a saved report's name is no longer squeezed into one letter per line. The name sits on its own line with Generate now and Carer link underneath.
+- Missed day > Work it out, on a partly logged day: the calorie and carb range and the fibre are now just the rest of the day, matching the figures in the boxes. Before, fibre counted what was already logged twice.
+
 ## v3.10.1895
 - **Cook Mode: several timers at once, each with its own name.** Say "15 minutes for chicken and 10 minutes for pasta", or tap "＋ Timer". Each has its own countdown, Pause and Cancel; tap a name to change it. Ask "how long left", or "cancel the chicken timer". Each one is announced by name when it starts and when it ends. [roadmap:cook-timers]
 - **Saying "ingredients" now shows the list on screen as well as reading it.** New test p799.
