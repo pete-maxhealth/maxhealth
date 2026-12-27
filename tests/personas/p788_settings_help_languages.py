@@ -13,7 +13,7 @@ for m in re.finditer(r'data-id="([^"]+)" data-text="([^"]*)"', src):
     t = html.unescape(m.group(2))
     for p in PRE:
         if t.startswith(p): ITEMS.append((m.group(1), t))
-if len(ITEMS) != 16: f.add('BUG', f'expected 16 help slots, found {len(ITEMS)}')
+if len(ITEMS) != 15: f.add('BUG', f'expected 15 help slots, found {len(ITEMS)}')
 with fresh_server() as root, sync_playwright() as pw:
     b = pw.chromium.launch(); errs = []
     page = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block').new_page(); page.on('pageerror', lambda e: errs.append(str(e)[:200]))

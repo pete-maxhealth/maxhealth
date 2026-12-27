@@ -11,6 +11,7 @@ The short, live list. Everything older is kept word for word in OUTSTANDING_ARCH
 - [ ] Voice run (tests/voice/VOICE_TEST_SCRIPT.md), when he wants to.
 
 ## Max can do
+- [ ] Re-record the Social mode clip and tour mentions: it shows the old form (now Day mode dates and targets).
 - [ ] Finish the three voiced clips once the lines arrive (recipe Short: title, playlist, pinned comment).
 - [ ] Re-record the eight clips whose lines are already voiced.
 - [ ] Swap the links in the four pinned YouTube comments (needs the laptop browser connected).
