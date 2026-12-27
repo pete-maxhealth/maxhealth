@@ -13,7 +13,9 @@ The short, live list. Everything older is kept word for word in OUTSTANDING_ARCH
 ## Max can do
 - [ ] Re-record the Social mode clip and tour mentions: it shows the old form (now Day mode dates and targets).
 - [ ] Recipe Short after upload: playlist and pinned comment with counted link.
-- [ ] Re-record the eight clips whose lines are already voiced.
+- [ ] Six re-recorded clips (chemo symptoms, treatment days, compare metrics, max cupboard, my AIs, order paste): Pete to review and upload.
+- [ ] Max talks and Talk it through: finish once Pete sends the six app voice lines.
+- [ ] Ask Pete: Max screen examples say "log toast" and "add eggs"; change to porridge and milk?
 - [ ] Swap the links in the four pinned YouTube comments (needs the laptop browser connected).
 - [ ] User guide entry and search-list check for History Select days.
 - [ ] Missed day estimate: mark in reports, clinician share, Trends and AI context; setting for averages; guide entry; demo sample.

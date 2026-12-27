@@ -25,7 +25,8 @@ if False:   # the app's own spoken pieces, listed for gemini_narration_make.py (
     h.speak('device', 'You are about 53 grams a day short of your target, and it is the easiest gap to close, for example with one extra portion of chicken or a shake at lunch. Your carbs are also under target, so more food, rather than a supplement, is a good first step. Try it for a week, then ask me again.')
 def setup(h): premax_lib.install(h, [A1, A2], wpm=250, speak=True, clip='talk_it_through'); h.page.evaluate(FAKE_SR)
 def ask(h, q, btn='#mhMaxFab'):
-    h.page.evaluate(FAKE_SR); h.tap(btn, 0.8)
+    h.page.evaluate(FAKE_SR)
+    if not h.page.evaluate('typeof _mhMaxRec !== "undefined" && !!_mhMaxRec'): h.tap(btn, 0.8)   # after reading an answer Max is already listening: tapping then would switch it off
     d = h.speak('alan', 'why is my weight going up so slowly') if q == Q1 else h.speak('alan', 'and what is the one thing to change first')
     h.wait(d + 0.3); h.page.evaluate("t=>window.__say(t)", q)
 def done(h, n):   # wait for the answer, then for the app to finish reading it aloud, and mix those pieces into the sound
