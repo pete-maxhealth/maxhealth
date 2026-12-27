@@ -18,12 +18,12 @@ def run_clip(name, lines, steps, url, setup=None, viewport=(540, 960), trim_lead
         with wave.open(p) as w: segs.append((p, w.getnframes() / w.getframerate()))
     print('narration:', engines.count('gemini'), 'gemini,', engines.count('piper'), 'piper (Alba) lines', flush=True)
     with fresh_server() as root, sync_playwright() as pw:
-        br = pw.chromium.launch()
+        br = pw.chromium.launch(args=['--lang=en-GB'], env={**os.environ, 'LANG': 'en_GB.UTF-8', 'LANGUAGE': 'en_GB'})
         k = 2 if hires else 1   # 2 Dec 2026: record at double pixel density so text is sharp on a large screen, not a 540-wide recording stretched
         if hires:   # Playwright's own recorder ignores device_scale_factor (page drawn 1x in a corner), so record the screencast ourselves at 2x
-            ctx = br.new_context(viewport={'width': viewport[0], 'height': viewport[1]}, device_scale_factor=2, service_workers='block')
+            ctx = br.new_context(viewport={'width': viewport[0], 'height': viewport[1]}, device_scale_factor=2, service_workers='block', locale='en-GB')
         else:
-            ctx = br.new_context(viewport={'width': viewport[0], 'height': viewport[1]}, service_workers='block', record_video_dir=f'{OUT}/vid', record_video_size={'width': viewport[0], 'height': viewport[1]})
+            ctx = br.new_context(viewport={'width': viewport[0], 'height': viewport[1]}, service_workers='block', locale='en-GB', record_video_dir=f'{OUT}/vid', record_video_size={'width': viewport[0], 'height': viewport[1]})
         ctx.add_init_script("Object.defineProperty(navigator,'onLine',{get:()=>true})")
         for _js in init_scripts: ctx.add_init_script(_js)
         if hide_demo_banner:   # 2 Dec 2026 (Pete): the yellow DEMO strip (and its Premium link) does not belong in a public video; sample data is still stated in the narration
