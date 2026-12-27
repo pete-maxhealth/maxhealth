@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1900 (27 Dec 2026)
+- Demo sample meals no longer include eggs or toast. Sample data only; your own data is not touched.
+
 ## v3.10.1899 (27 Dec 2026)
 - Occasion and Holiday now have From and To dates, a choice of Targets (Usual, Relaxed, Ignore), Pause badges and streaks, and Leave out of the weight check, right under Day mode. This replaces the Social mode form; existing entries carry over. [roadmap:day-plan]
 - Tags are a record only: adding one no longer switches the day to Occasion or changes targets. Older days switched by a tag can be reviewed and put back under Settings, Occasions and holidays.
