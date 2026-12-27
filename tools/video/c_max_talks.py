@@ -12,6 +12,9 @@ LINES = [
 ]
 A = "Your weight is moving up, from 75.6 to 76.0 kilos over the last fortnight, but slowly. Your aim is to gain, and the data shows why. You are averaging 2,269 calories against a target of 2,800, and 127 grams of protein against 180. That is about 530 calories a day short. Try adding one extra portion of protein at lunch for a week, then ask me again."
 Q = "why is my weight going up so slowly"
+if False:   # the app's own spoken pieces, listed for gemini_narration_make.py (it reads the script, it does not run it)
+    h.speak('device', 'Your weight is moving up, from 75.6 to 76.0 kilos over the last fortnight, but slowly. Your aim is to gain, and the data shows why.')
+    h.speak('device', 'You are averaging 2,269 calories against a target of 2,800, and 127 grams of protein against 180. That is about 530 calories a day short. Try adding one extra portion of protein at lunch for a week, then ask me again.')
 def setup(h): premax_lib.install(h, [A], wpm=450, speak=True, clip='max_talks'); h.page.evaluate(FAKE_SR)
 def s0(h):
     h.tap('#maintab-today', 1.0); h.wait(0.6); h.wait_narr(); h.page.evaluate(FAKE_SR); h.tap('#mhMaxFab', 0.8)

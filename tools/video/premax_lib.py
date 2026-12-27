@@ -35,9 +35,9 @@ JS = r"""([answers, wpm])=>{
 
 def install(h, answers, wpm=170, speak=False, clip='premax'):
     """Call from setup(h). speak=True lets the app read aloud (its pieces are made here as Alba device voice and recorded in h.pieces)."""
-    h.pieces = []; h.pdir = f'/home/claude/voice/clip/out_{clip}'; os.makedirs(h.pdir, exist_ok=True)
+    h.pieces = []; h.piece_n = 0; h.pdir = f'/home/claude/voice/clip/out_{clip}'; os.makedirs(h.pdir, exist_ok=True)
     def tts(text):
-        i = len(h.pieces); p = f'{h.pdir}/piece{i}.wav'; narr.synth(clip, 'device', text, p)
+        h.piece_n += 1; p = f'{h.pdir}/piece{h.piece_n}.wav'; narr.synth(clip, 'device', text, p)   # never reuse a name: a later answer would overwrite an earlier one
         with wave.open(p) as w: d = w.getnframes() / w.getframerate()
         h.pieces.append({'file': p, 'asked': h.now(), 'dur': d, 'text': text})
         # the app plays what we return: hand it the same audio, so its own "speaking" state lasts as long as the voice
