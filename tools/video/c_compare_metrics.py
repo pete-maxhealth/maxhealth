@@ -32,4 +32,4 @@ def s3(h):
     h.tap('.mh-chart-style-btn[data-metric-key="steps"][data-style="point"]', 4.5)
 def s4(h):
     h.page.evaluate("var s=document.getElementById('multiMetricScroll'); s&&s.scrollTo({top:s.scrollHeight,behavior:'smooth'})"); h.wait(5.0)
-run_clip('compare_metrics', LINES, [s0, s1, s2, s3, s4], 'http://localhost:5757/?demo=alex', setup=setup)
+run_clip('compare_metrics', LINES, [s0, s1, s2, s3, s4], 'http://localhost:5757/?demo=alex', setup=setup, trim_lead=True)

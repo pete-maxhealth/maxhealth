@@ -29,5 +29,5 @@ def s4(h):
     h.page.evaluate("document.getElementById('myAIsList').scrollIntoView({block:'start',behavior:'smooth'})"); h.wait(1.5)
     h.page.evaluate("var q=document.querySelector('[onclick*=\"help-myais\"]'); q && q.click()"); h.wait(1.0)
     h.page.evaluate("var e=document.getElementById('help-myais'); e && e.scrollIntoView({block:'center',behavior:'smooth'})"); h.wait_narr()
-run_clip('my_ais', LINES, [s0, s1, s2, s3, s4], 'http://localhost:5757/?demo=alex')
+run_clip('my_ais', LINES, [s0, s1, s2, s3, s4], 'http://localhost:5757/?demo=alex', trim_lead=True)
 sheet('my_ais', [8, 16, 30, 42, 56, 62])
