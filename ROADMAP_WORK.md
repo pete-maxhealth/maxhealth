@@ -677,6 +677,26 @@ Every item being built or shipped carries the same steps. Items not started yet 
   - [ ] Video: clip, tour floor, playlist
   - [ ] Persona test walks it end to end
   - [x] CHANGELOG entry marked [roadmap:id]
+- **Tell Max your recipe** (shipped)
+  - [ ] Show/hide control
+  - [ ] Reorder controls
+  - [ ] Filter pill entry
+  - [ ] "?" for text longer than a couple of lines
+  - [ ] Standard date range (if it has a period)
+  - [ ] Settings tile or entry
+  - [ ] Uniform look checked side by side, light and dark
+  - [ ] Findable in the search list
+  - [ ] AI context
+  - [ ] Reports / clinician report
+  - [ ] History
+  - [ ] Backup / export
+  - [ ] Carer/clinician share (opt-in only)
+  - [ ] Language strings in all packs
+  - [ ] Demo personas carry sample data
+  - [ ] User guide
+  - [ ] Video: clip, tour floor, playlist
+  - [ ] Persona test walks it end to end
+  - [x] CHANGELOG entry marked [roadmap:id]
 
 ## Videos still to make (shipped or released features without a clip)
 - What you really burn (playlist: Insights and reports; tour floor: ?)
@@ -720,6 +740,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - Missed day, worked out for you (playlist: ?; tour floor: ?)
 - Family pantry: share the shopping list, cupboards, ingredients and recipes with your household (playlist: Your kitchen; tour floor: ?)
 - Several named kitchen timers in Cook Mode (playlist: Your kitchen; tour floor: ?)
+- Tell Max your recipe (playlist: Ask Max; tour floor: ?)
 
 ## User guide still to update
 - Phone setup backup: no guide keyword set
@@ -749,6 +770,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - Max: ask, build a question, guided steps: no guide keyword set
 - Missed day, worked out for you: no guide keyword set
 - Family pantry: share the shopping list, cupboards, ingredients and recipes with your household: user guide has no "Switch device"
+- Tell Max your recipe: no guide keyword set
 
 ## Translations still to add (lang packs)
 Nothing open.

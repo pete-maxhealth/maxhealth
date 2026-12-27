@@ -7192,7 +7192,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1896'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1897'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -8961,7 +8961,7 @@ function findLibrarySubstitutes(name, excludeName, limit = 3) {
 // values, same math as addLibItemToRecipe.
 function _substituteRecipeIngredient(ing, onSwapped, searchOnlineFallback, ctx) {
   if (!ing) return;
-  const amount = ing.amount || 100;
+  const amount = ing.amount || 100, noAmt = !!ing.needsAmount;
   _openSubstitutePicker(ing.name, (f) => {
     const oldName = ing.name;
     const before = JSON.parse(JSON.stringify(ing));
@@ -8976,7 +8976,7 @@ function _substituteRecipeIngredient(ing, onSwapped, searchOnlineFallback, ctx) 
         if (r.n) { changed++; if (typeof st === 'string') ctx.steps[k] = r.text; else { st.text = r.text; st._upd = true; } }
       });
     }
-    Object.assign(ing, scaled);
+    Object.assign(ing, scaled); if (noAmt) { ing.needsAmount = true; ing.amount = ''; }
     // Tags the swap so it's visibly traceable rather than looking identical
     // to having always been this ingredient - shows as a small note in the
     // ingredient row (both builder and Cook Mode) until removed/re-edited.
@@ -39730,6 +39730,7 @@ async function handleRecipeBarcode(input) {
 // totals, and save are always correct regardless of whether a prior mutation
 // succeeded.
 function getScaledIngredient(ing) {
+  if (ing.needsAmount) return { kcal: 0, protein: 0, fat: 0, carbs: 0, fibre: 0, polyols: 0 };   // no weight given yet: nothing is assumed
   if (!ing._base) return { kcal: ing.kcal||0, protein: ing.protein||0, fat: ing.fat||0, carbs: ing.carbs||0, fibre: ing.fibre||0, polyols: ing.polyols||0 };
   const factor = (ing.amount || ing._base.baseG) / ing._base.baseG;
   return scaleMacros(ing._base, factor);
@@ -39740,6 +39741,7 @@ function scaleRecipeIngredient(idx, gramsStr) {
   if (!ing) return;
   const grams = parseFloat(gramsStr) || 0;
   if (grams <= 0) return;
+  if (ing.needsAmount) { delete ing.needsAmount; delete ing._said; const w = document.getElementById('recipe-ing-need-' + idx); if (w) w.remove(); }
   if (!(ing._stepAmt > 0)) ing._stepAmt = parseFloat(ing.amount) || grams;   // what the steps reflect right now
   ing.amount = grams;
   mhStepsLiveSoon();
@@ -39867,6 +39869,7 @@ function renderRecipeIngredients() {
         <div style="flex:1;">
           <div style="font-size:13px;color:${isFlagged ? 'var(--yellow)' : 'var(--text)'};">${ing.name}${sourceBadge}${substitutedNote}${polyolsNote}</div>
           <div style="font-size:11px;color:var(--text3);font-family:Space Mono,monospace;" id="recipe-ing-macros-${i}">${Math.round(scaled.kcal)}kcal · ${Math.round(scaled.protein*10)/10}g P · ${Math.round((scaled.fat||0)*10)/10}g F · ${Math.round(scaled.carbs*10)/10}g C${ing._base ? ` <span style="color:var(--text3);font-size:10px;">(per ${ing._base.baseG}g)</span>` : ''}</div>
+          ${ing.needsAmount ? `<div id="recipe-ing-need-${i}" style="font-size:11px;color:var(--yellow);margin-top:3px;">${mhLangT('Enter the grams')}${ing._said ? ' · ' + mhLangF('you said {0}', String(ing._said).replace(/</g, '&lt;')) : ''}</div>` : ''}
           ${isFlagged ? `<div style="display:flex;gap:10px;margin-top:4px;">
             <span onclick="openRecipeIngredientSearch(${i})" style="font-size:11px;color:var(--blue);text-decoration:underline;cursor:pointer;">🔍 Search online</span>
             <span onclick="openAddFoodModalForRecipeIngredient(${i})" style="font-size:11px;color:var(--yellow);text-decoration:underline;cursor:pointer;">✏️ Enter manually</span>
@@ -39874,7 +39877,7 @@ function renderRecipeIngredients() {
           ${ing.note ? `<div style="font-size:11px;color:var(--accent);margin-top:3px;line-height:1.4;font-style:italic;cursor:pointer;" onclick="event.stopPropagation();editRecipeIngredientNote(${i})">📝 ${ing.note}</div>` : `<div style="font-size:11px;color:var(--text3);margin-top:3px;cursor:pointer;" onclick="event.stopPropagation();editRecipeIngredientNote(${i})">+ add note</div>`}
         </div>
         <div style="display:flex;align-items:center;gap:4px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:4px 8px;">
-          <input type="number" value="${ing.amount || 100}" min="1" max="5000"
+          <input type="number" value="${ing.needsAmount ? '' : (ing.amount || 100)}" placeholder="?" aria-label="grams" min="1" max="5000"
             style="width:55px;background:transparent;border:none;outline:none;color:var(--text);font-size:14px;font-weight:700;text-align:center;"
             oninput="scaleRecipeIngredient(${i}, this.value)">
           <span style="font-size:10px;color:var(--text3);">g</span>
@@ -41009,6 +41012,7 @@ function saveRecipe() {
   const name = document.getElementById('recipeName').value.trim();
   if (!name) { showToast('Enter a recipe name'); return; }
   if (!_recipeIngredients.length) { showToast('Add at least one ingredient'); return; }
+  const noAmt = _recipeIngredients.find(i => i.needsAmount); if (noAmt) { showToast(mhLangF('Enter the grams for {0} first', String(noAmt.name).replace(/^⚠️ /, '').replace(/ — add nutrition$/, ''))); return; }
   const servings = parseInt(document.getElementById('recipeServings').value) || 1;
 
   const total = _recipeIngredients.reduce((acc, ing) => {
@@ -61771,10 +61775,131 @@ function mhMaxSavedRoute(text) {
   if (spoken) setTimeout(() => { try { const r = document.getElementById('mhMaxQRes'); if (r && r.children[1]) mhMaxSpeakAnswer(r.children[1].innerText); } catch (_) {} }, 300);
   return true;
 }
+// ── Premium Max: tell Max your recipe (v3.10.1897). The AI only sorts the person's own words into a name, servings, ingredients and steps; it never supplies
+// nutrition, amounts or steps of its own. Anything it returns that the person did not say is thrown away, a missing amount stays missing, and nothing is
+// saved until the person taps Save recipe in the builder.
+const MH_RCP_START = /^(?:(?:hey |hi |okay |ok )?max[ ,]+)?(?:(?:can|could|will) you |i want to |i'd like to |let'?s |please )?(?:help me )?(?:build|make|create|start|save|write|add)(?: me)?(?: a| an)?(?: new)? recipe\b[ ,.:!?]*(.*)$/i;
+const MH_RCP_NUM = { half: 0.5, quarter: 0.25, a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20, thirty: 30, forty: 40, fifty: 50, hundred: 100 };
+function mhRcpWords(t) { return String(t || '').toLowerCase().replace(/[^a-z0-9. ]+/g, ' ').split(/\s+/).map(w => w.replace(/\.+$/, '')).filter(Boolean); }
+function mhRcpSaidNumber(n, said) {   // was this number actually spoken or typed?
+  if (!(n > 0)) return false;
+  const low = String(said).toLowerCase();
+  if ((low.match(/\d+(?:\.\d+)?/g) || []).some(x => Math.abs(parseFloat(x) - n) < 0.001)) return true;
+  if (n === 1.5 && /\band a half\b/.test(low)) return true;
+  return mhRcpWords(low).some(w => MH_RCP_NUM[w] === n);
+}
+function mhRcpSaidText(t, said, share) { const have = new Set(mhRcpWords(said).map(w => w.replace(/s$/, ''))); const want = mhRcpWords(t).filter(w => w.length > 2).map(w => w.replace(/s$/, '')); if (!want.length) return false; return want.filter(w => have.has(w)).length / want.length >= share; }
+function mhRcpClean(d, said, prev) {
+  const out = { title: '', servings: null, ingredients: [], steps: [] };
+  const title = String((d && d.title) || '').trim(); if (title && mhRcpSaidText(title, said, 0.5)) out.title = title.slice(0, 80); else out.title = (prev && prev.title) || '';
+  const sv = parseFloat(d && d.servings); out.servings = mhRcpSaidNumber(sv, said) ? Math.round(sv) : ((prev && prev.servings) || null);
+  (Array.isArray(d && d.ingredients) ? d.ingredients : []).slice(0, 40).forEach(x => {
+    const name = String((x && x.name) || '').trim(); if (!name || !mhRcpSaidText(name, said, 0.5)) return;
+    const a = parseFloat(x.amount), unit = String((x && x.unit) || '').toLowerCase().trim().slice(0, 20);
+    out.ingredients.push({ name: name.slice(0, 80), amount: mhRcpSaidNumber(a, said) ? a : null, unit });
+  });
+  (Array.isArray(d && d.steps) ? d.steps : []).slice(0, 40).forEach(t => { const st = String(t || '').trim(); if (st && mhRcpSaidText(st, said, 0.6)) out.steps.push(st.slice(0, 300)); });
+  return out;
+}
+function mhRcpGrams(x) {   // weights and millilitres only: cups, spoons, tins and cloves are never turned into grams by guesswork
+  const u = String(x.unit || '').replace(/\.$/, '');
+  const f = /^(?:g|grams?|grammes?)$/.test(u) ? 1 : /^(?:kg|kilos?|kilograms?)$/.test(u) ? 1000 : /^(?:ml|millilitres?|milliliters?)$/.test(u) ? 1 : /^(?:l|litres?|liters?)$/.test(u) ? 1000 : 0;
+  return (f && x.amount > 0) ? Math.round(x.amount * f * 10) / 10 : null;
+}
+function mhRcpSaidAmount(x) { return x.amount > 0 ? String(x.amount) + (x.unit ? ' ' + x.unit : '') : ''; }
+function mhRcpRow(x) {
+  const lib = fuzzyFindInLibrary(x.name), grams = mhRcpGrams(x);
+  if (lib) {
+    const baseG = _parsePortionGrams(lib.portion) || 100, v = { kcal: lib.kcal, protein: lib.protein, carbs: lib.carbs, fat: lib.fat || 0, fibre: lib.fibre || 0, polyols: lib.polyols || 0 };
+    const row = Object.assign({ name: lib.name, amount: grams || '', _base: Object.assign({ baseG }, v), source: 'fuzzy', _fuzzyMatchedFrom: x.name }, v);
+    if (!grams) { row.needsAmount = true; row._said = mhRcpSaidAmount(x); }
+    return row;
+  }
+  const row = { name: '⚠️ ' + x.name + ' — add nutrition', amount: grams || '', kcal: 0, protein: 0, carbs: 0, fat: 0, fibre: 0 };
+  if (!grams) { row.needsAmount = true; row._said = mhRcpSaidAmount(x); }
+  return row;
+}
+function mhRcpList(names) { return names.join(', '); }
+function mhRcpReply(d) {
+  if (!d.ingredients.length && !d.steps.length) return mhLangT('Tell me what goes in it, with the weights, and how many it serves. Add steps if you like.');
+  const need = d.ingredients.filter(x => mhRcpGrams(x) == null).map(x => x.name), unknown = d.ingredients.filter(x => !fuzzyFindInLibrary(x.name)).map(x => x.name);
+  let t = mhLangF('Got it. Ingredients: {0}. Steps: {1}.', d.ingredients.length, d.steps.length);
+  if (need.length) t += ' ' + mhLangF('I still need the grams for {0}.', mhRcpList(need));
+  if (unknown.length) t += ' ' + mhLangF('Not in your Library yet: {0}. Search for these in the builder.', mhRcpList(unknown));
+  if (!d.title) t += ' ' + mhLangT('What shall I call it?'); else if (!d.servings) t += ' ' + mhLangT('How many does it serve?');
+  return t + ' ' + mhLangT('Add or change anything, or say done.');
+}
+function mhRcpDraw(youSaid, reply, busy) {
+  const o = document.getElementById('mhMaxOut'), R = window._mhMaxRcp; if (!o || !R) return;
+  const e = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), d = R.draft;
+  const rows = d.ingredients.map(x => { const g = mhRcpGrams(x), lib = fuzzyFindInLibrary(x.name), said = mhRcpSaidAmount(x);
+    return '<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--border);font-size:13px;color:var(--text);"><span style="min-width:0;">' + e(lib ? lib.name : x.name) + (lib ? '' : ' <span style="color:var(--yellow);font-size:11px;">⚠️ ' + e(mhLangT('not in your Library')) + '</span>') + '</span><span style="flex-shrink:0;font-weight:700;' + (g == null ? 'color:var(--yellow);' : '') + '">' + (g != null ? g + 'g' : (said ? e(said) + ' · ' : '') + e(mhLangT('grams needed'))) + '</span></div>'; }).join('');
+  o.innerHTML = (youSaid ? '<div style="color:var(--text3);font-size:12px;margin-bottom:6px;">' + e(youSaid) + '</div>' : '')
+    + (busy ? '<div class="mh-max-reply" style="font-size:13px;color:var(--text3);margin-bottom:8px;">' + e(mhLangT('Thinking…')) + '</div>' : (reply ? '<div class="mh-max-reply" style="font-size:14px;line-height:1.5;color:var(--text);margin-bottom:8px;">' + e(reply) + '</div>' : ''))
+    + '<div id="mhRcpCard" style="border:1px solid var(--border);border-radius:12px;padding:10px 12px;"><div style="font-weight:700;font-size:14px;color:var(--text);margin-bottom:6px;">' + e(d.title || mhLangT('New recipe')) + (d.servings ? ' · ' + e(mhLangF('serves {0}', d.servings)) : '') + '</div>' + rows
+    + d.steps.map((t, i) => '<div style="padding:6px 0;border-top:1px solid var(--border);font-size:12.5px;color:var(--text);">' + (i + 1) + '. ' + e(t) + '</div>').join('')
+    + '<div style="display:flex;gap:8px;margin-top:10px;"><button type="button" class="copy-btn" id="mhRcpOpen" onclick="mhRcpFinish()" style="flex:1;font-size:12px;padding:9px;">' + e(mhLangT('Open in recipe builder')) + '</button><button type="button" class="copy-btn" id="mhRcpDrop" onclick="mhRcpCancel()" style="flex:1;font-size:12px;padding:9px;">' + e(mhLangT('Discard')) + '</button></div></div>';
+}
+function mhRcpCancel() {
+  const was = window._mhMaxRcp; window._mhMaxRcp = null; const o = document.getElementById('mhMaxOut'); if (o) o.innerHTML = '<div class="mh-max-reply" style="font-size:14px;color:var(--text);">' + mhLangT('Recipe discarded. Nothing was saved.') + '</div>';
+  if (was && was.draft.ingredients.length) showToast(mhLangT('Recipe discarded. Nothing was saved.'), mhLangT('Undo'), () => { window._mhMaxRcp = was; mhMaxOpen(); mhRcpDraw('', ''); }, 7000);
+}
+function mhRcpFinish() {
+  const R = window._mhMaxRcp; if (!R) return; const d = R.draft; if (!d.ingredients.length) { showToast(mhLangT('Add at least one ingredient')); return; }
+  window._mhMaxRcp = null; const o = document.getElementById('mhMaxOut'); if (o) o.innerHTML = '';
+  mhMaxClose(); openRecipeBuilder();
+  document.getElementById('recipeName').value = d.title || '';
+  if (d.servings) document.getElementById('recipeServings').value = d.servings;
+  _recipeIngredients = d.ingredients.map(mhRcpRow);
+  _recipeSteps = d.steps.map(text => ({ id: 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2), text }));
+  mhStepsBaseline(); renderRecipeIngredients(); renderRecipeSteps(); updateRecipeTotals();
+  try { _saveRecipeDraft(); } catch (_) {}
+  showToast(mhLangT('Check it over, then tap Save recipe. Nothing is saved yet.'), null, null, 6000);
+}
+async function mhRcpAsk(text) {
+  const R = window._mhMaxRcp; if (!R || !text) return;
+  if (R.busy) { showToast(mhLangT('One moment, still sorting the last part.')); return; }
+  R.busy = true; const said = R.said + ' \n ' + text; mhRcpDraw(text, '', true);
+  let next = null, err = '';
+  const prompt = 'You are sorting a recipe that a person is dictating. Current recipe as JSON:\n' + JSON.stringify(R.draft) + '\n\nThe person now says: ' + JSON.stringify(text) + '\n\nReturn ONLY the whole updated recipe as JSON: {"title":"","servings":null,"ingredients":[{"name":"","amount":null,"unit":""}],"steps":[""]}. Apply their additions, corrections and removals. Use only what they said: never add an ingredient, amount, serving count or step they did not say, never convert units, never give nutrition values. Unsaid values stay null or empty. Keep their own words for names and steps.';
+  try {
+    const r = await callHealthAI(prompt, { maxTokens: 1200, system: 'You turn dictated recipes into JSON. You never invent anything. Reply with JSON only.' });
+    if (!r.ok) err = mhLangF('I could not answer just now: {0}', r.error || '');
+    else { const m = String(r.text || '').match(/\{[\s\S]*\}/); next = m ? JSON.parse(m[0]) : null; if (!next) err = mhLangT('I did not catch that. Say it again, a part at a time.'); }
+  } catch (_) { err = mhLangT('I did not catch that. Say it again, a part at a time.'); }
+  R.busy = false;
+  if (window._mhMaxRcp !== R) return;   // discarded or finished while waiting
+  if (next) { R.said = said; R.draft = mhRcpClean(next, said, R.draft); }
+  R.at = Date.now(); const reply = err || mhRcpReply(R.draft);
+  mhRcpDraw(text, reply); mhMaxSpeakAnswer(reply);
+}
+function mhRcpTurn(text) {   // true when the words belong to a recipe
+  let R = window._mhMaxRcp; if (R && Date.now() - R.at > 30 * 60000) R = window._mhMaxRcp = null;
+  const t = String(text).trim(), low = t.toLowerCase().replace(/[?!.,]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const start = MH_RCP_START.exec(t);
+  if (!R) {
+    if (!start) return false;
+    if (!mhMaxIsPremium()) {
+      const o = document.getElementById('mhMaxOut'); if (!o) return false;
+      o.innerHTML = '<div class="mh-max-reply" style="font-size:14px;line-height:1.5;color:var(--text);margin-bottom:8px;">' + mhLangT('Telling Max a whole recipe is part of Premium Max. You can build one yourself in the recipe builder, by voice or from your Library.') + '</div><button type="button" class="copy-btn" id="mhRcpFree" onclick="mhMaxClose();openRecipeBuilder()" style="width:auto;font-size:12px;padding:8px 12px;">' + mhLangT('Open the recipe builder') + '</button>';
+      return true;
+    }
+    R = window._mhMaxRcp = { draft: { title: '', servings: null, ingredients: [], steps: [] }, said: '', at: Date.now(), busy: false };
+    const rest = (start[1] || '').trim();
+    if (rest) mhRcpAsk(t); else { const reply = mhRcpReply(R.draft); mhRcpDraw(t, reply); mhMaxSpeakAnswer(reply); }
+    return true;
+  }
+  if (/^(?:cancel|stop|discard|forget it|scrap (?:it|that)|never mind)(?: (?:the )?recipe)?$/.test(low)) { mhRcpCancel(); return true; }
+  if (/^(?:(?:ok(?:ay)? )?(?:i'?m )?done|finished|that'?s it|that'?s all|open it|save it|save (?:the )?recipe)$/.test(low)) { mhRcpFinish(); return true; }
+  if (/^(?:open|go to|take me to|show me) /.test(low)) return false;   // other screens still open; the recipe waits
+  if (start && !start[1]) { mhRcpDraw(t, mhRcpReply(R.draft)); return true; }
+  mhRcpAsk(t); return true;
+}
 function mhMaxSubmit() {
   const i = document.getElementById('mhMaxInput'); const text = (i && i.value || '').trim(); if (!text) return;
   window._mhMaxLastVoice = !!window._mhMaxVoiceQ; window._mhMaxVoiceQ = false;   // was this question spoken? then Max answers aloud and listens again
   const alts = window._mhMaxAlts; window._mhMaxAlts = null;
+  if (mhRcpTurn(text)) { if (i) i.value = ''; return; }
   if (mhMaxResultRoute(text) || mhMaxSavedRoute(text)) { if (i) i.value = ''; return; }
   if (window._mhMaxLastVoice && alts && alts.length > 1 && alts[0] === text) { const pk = mhMaxPickAlt(alts); if (pk) { mhMaxRender(pk.text, pk.r); return; } }
   mhMaxRender(text, mhMaxRoute(text));
@@ -62799,6 +62924,7 @@ function mhMaxVoiceProblem(code) {
 function mhMaxHandsFree(text, alts) {
   window._mhMaxLastVoice = true;
   let r = null; if (alts && alts.length > 1) { const pk = mhMaxPickAlt(alts); if (pk) { r = pk.r; text = pk.text; } }
+  if (window._mhMaxRcp || MH_RCP_START.test(text)) { mhMaxOpen(); if (mhRcpTurn(text)) return; }
   if (!r) r = mhMaxRoute(text);
   const first = (r.bubbles || [])[0];
   if (r.pick) { mhMaxLogPick(r.pick); return; }
