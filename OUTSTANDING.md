@@ -2,6 +2,8 @@
 The short, live list. Everything older is kept word for word in OUTSTANDING_ARCHIVE.md: look there for detail. Tick or remove items here as they are cleared.
 
 ## Needs Pete
+- [ ] Voice run for three clips (27 lines): tell Max your recipe (new), Ask Max, voice to insight.
+- [ ] Phone check: say a real recipe to Max (Premium preview on). Not yet tried against the live AI.
 - [ ] Facebook posts: swap to the counted links (/app?v=fb-...), and check the cupboard video is up.
 - [ ] Stats key for the link counter: find it, or replace it in Cloudflare.
 - [ ] Play Console: check the closed test still shows 12 testers; if the 14 days are complete, production access can be requested.
@@ -9,6 +11,8 @@ The short, live list. Everything older is kept word for word in OUTSTANDING_ARCH
 - [ ] Voice run (tests/voice/VOICE_TEST_SCRIPT.md), when he wants to.
 
 ## Max can do
+- [ ] Finish the three voiced clips once the lines arrive (recipe Short: title, playlist, pinned comment).
+- [ ] Re-record the eight clips whose lines are already voiced.
 - [ ] Swap the links in the four pinned YouTube comments (needs the laptop browser connected).
 - [ ] User guide entry and search-list check for History Select days.
 - [ ] Missed day estimate: mark in reports, clinician share, Trends and AI context; setting for averages; guide entry; demo sample.
