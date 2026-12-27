@@ -2,7 +2,6 @@
 The short, live list. Everything older is kept word for word in OUTSTANDING_ARCHIVE.md: look there for detail. Tick or remove items here as they are cleared.
 
 ## Needs Pete
-- [ ] Upload the nine videos in maxedhealth_videos.zip, then check them in Studio before publishing.
 - [ ] Phone check: say a real recipe to Max (Premium preview on). Not yet tried against the live AI.
 - [ ] Facebook posts: swap to the counted links (/app?v=fb-...), and check the cupboard video is up.
 - [ ] Stats key for the link counter: find it, or replace it in Cloudflare.
@@ -11,10 +10,9 @@ The short, live list. Everything older is kept word for word in OUTSTANDING_ARCH
 - [ ] Voice run (tests/voice/VOICE_TEST_SCRIPT.md), when he wants to.
 
 ## Max can do
-- [ ] Occasions clip (replaces Social mode): drafted, waiting for Pete's voice lines. Tour mentions still to update in the long tour.
-- [ ] Recipe Short after upload: playlist and pinned comment with counted link.
-- [ ] Six re-recorded clips (chemo symptoms, treatment days, compare metrics, max cupboard, my AIs, order paste): Pete to review and upload.
-- [ ] Max talks and Talk it through: finish once Pete sends the voice lines (same run as the occasions clip).
+- [ ] Occasions clip is published (27 Dec, replaces Social mode). Tour mentions still to update in the long tour.
+- [ ] Recipe Short (published 27 Dec, in Recipes and cooking): pinned comment with counted link.
+- [ ] Max talks and Talk it through: finish once Pete sends the voice lines.
 - [ ] Swap the links in the four pinned YouTube comments (needs the laptop browser connected).
 - [ ] User guide entry and search-list check for History Select days.
 - [ ] Missed day estimate: mark in reports, clinician share, Trends and AI context; setting for averages; guide entry; demo sample.
