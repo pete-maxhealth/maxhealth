@@ -48,6 +48,9 @@ MALE_NARRATOR['ask_max'] = 'Iapetus'; SWAP.add('ask_max')
 MALE_NARRATOR['social_mode'] = 'Iapetus'; SWAP.add('social_mode')
 
 
+# 27 Dec 2026: tell Max your recipe (new, so a male narrator; a woman tells Max).
+MALE_NARRATOR['max_recipe'] = 'Charon'; SWAP.add('max_recipe')
+
 def swapped(clip):
     return clip in SWAP
 
