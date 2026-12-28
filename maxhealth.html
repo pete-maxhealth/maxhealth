@@ -7180,7 +7180,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1905'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1906'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -46955,6 +46955,15 @@ function renderBodyCompCard() {
   { const q = document.getElementById('bcQ'); if (q) q.textContent = 'What your weight is made of, and whether that is shifting for better or worse. ' + mhLangT('Same scale for every line, drawn as change from where the range started.') + ' Smart-scale (bioimpedance) estimates swing by half a kilo or more with hydration and timing, so trust the weeks, not a single reading.'; }
 }
 
+// v3.10.1906: a line on Trends saying how many days in view the app worked out (Missed day), so an average is not read as all logged.
+function mhEstTrendsNote(rows) {
+  const anchor = document.getElementById('trendsNoData'); if (!anchor) return;
+  let el = document.getElementById('estTrendsNote');
+  if (!el) { el = document.createElement('div'); el.id = 'estTrendsNote'; el.style.cssText = 'font-size:12px;color:var(--text2);margin:0 0 10px;'; anchor.parentNode.insertBefore(el, anchor); }
+  const n = trendsWindow === 'today' ? 0 : (rows || []).filter(d => d && d.estimated).length;
+  el.hidden = !n; el.style.display = n ? '' : 'none';
+  el.textContent = !n ? '' : mhEstInAvgs() ? `Estimated days included: ${n} (worked out by the app, not logged).` : `Estimated days left out of food figures: ${n}.`;
+}
 function renderTrends() {
   try { mhScopeRender(); } catch (_) {}
   try { mhTrendsGroupApply(); } catch (e) { console.warn('[trends-groups]', e); }
@@ -46966,6 +46975,7 @@ function renderTrends() {
   renderActivityCreditBalance();
   const data = getTrendsData();
   const noData = document.getElementById('trendsNoData');
+  try { mhEstTrendsNote(data); } catch (_) {}
   const wellnessCard = document.getElementById('wellnessCard');
 
   // Daily view mode — show single day summary
@@ -60435,6 +60445,8 @@ function generateCarerLink() {
     totals: { kcal: Math.round(d.totals?.kcal||0), protein: Math.round(d.totals?.protein||0), fat: Math.round(d.totals?.fat||0), carbs: Math.round(d.totals?.carbs!=null?getEffectiveCarbsForDay(d):0) },
     mode: d.mode || 'standard',
     weight: sp.items.weight ? (d.weight || 0) : 0,
+    // v3.10.1906: say which days the app worked out; with Estimated days off their food is not sent
+    ...(d.estimated ? (mhEstInAvgs() ? { est: 1 } : { est: 1, totals: { kcal: 0, protein: 0, fat: 0, carbs: 0 } }) : {}),
     ...((() => { if (!sp.items.exercise) return {}; const m = mhExerciseDay(d).minutes; return m > 0 ? { ex: m } : {}; })()),
     ...((() => { if (!sp.items.sleep) return {}; const m = mhSleepDay(d); return m ? { sl: Math.round(m.min) } : {}; })()),
     ...((() => { if (!sp.items.meals || last30.indexOf(d) >= 10) return {}; const rows = (Array.isArray(d.log) ? d.log : []).filter(e => e && !/^Restored from server backup/i.test(e.description || '')).slice(0, 10).map(e => [String(e.time || '').slice(0, 5), String(e.description || e.name || '').slice(0, 30), Math.round(parseFloat(e.protein) || 0), Math.round(parseFloat(e.carbs) || 0), Math.round(parseFloat(e.fat) || 0)]); return rows.length ? { m: rows } : {}; })())
