@@ -8,7 +8,7 @@ The short, live list. Everything older is kept word for word in OUTSTANDING_ARCH
 - [ ] Stats key for the link counter: find it, or replace it in Cloudflare.
 - [ ] Play Console: production access application sent 28 Dec 15:18 (seen 'We have your application'). Google emails bogginsuk@ with the result, usually within 7 days. If refused: get real tester comments, then re-apply.
 - [ ] Phone checks: named Cook Mode timers, nutrient cover card (light and dark), Library Auto-Categorize, History Select days.
-- [ ] Voice run (tests/voice/VOICE_TEST_SCRIPT.md), when he wants to.
+- [ ] Voice run (tests/voice/VOICE_TEST_SCRIPT.md): 28 Dec, free commands tried by mic button and recipe builder voice passed. Still: Hey Max wake words and Max recipe with Premium preview on; rest of the script when he wants to.
 
 ## Max can do
 - [ ] Occasions clip is published (27 Dec, replaces Social mode). Tour mentions still to update in the long tour.
