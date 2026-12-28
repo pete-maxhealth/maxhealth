@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1909 (28 Dec 2026)
+- Premium Max, telling him a recipe: after each part he now says only what he needs next (missing grams, the name, how many it serves, or "Got it. More, or done?"), so your turn comes sooner. The screen still shows everything.
+
 ## v3.10.1908 (28 Dec 2026)
 - Premium Max: if the chosen cloud voice has not started within 4 seconds of the answer being ready, the phone's own voice reads it instead, so you are not left waiting. Stop speaking works as before.
 

@@ -57,6 +57,12 @@ with fresh_server() as root, sync_playwright() as pw:
     chk(ev("window._mhMaxRcp") is not None and ev("document.getElementById('maintab-log')") is not None, '19 open command lost the draft')
     ev("window._mhMaxRcp=null"); say('make a recipe called Berry pot for 2: 300 grams Greek yoghurt, 100 grams moonberries and a spoon of honey', A); pg.screenshot(path='/tmp/p800_card.png')
     ev("document.documentElement.setAttribute('data-theme','light'); document.body.classList.add('light')"); pg.wait_for_timeout(200); pg.screenshot(path='/tmp/p800_card_light.png')
+    # v3.10.1909: only what Max needs next is spoken
+    sp = lambda d: ev('d=>mhRcpSpoken(d)', d)
+    ing = [{'name': 'honey', 'amount': None, 'unit': ''}]
+    chk(sp({'title': '', 'servings': None, 'ingredients': ing, 'steps': []}).startswith('I still need the grams for honey') and 'Library' not in sp({'title': '', 'servings': None, 'ingredients': ing, 'steps': []}), '20 spoken: grams only')
+    ok = [{'name': 'honey', 'amount': 10, 'unit': 'g'}]
+    chk(sp({'title': '', 'servings': 2, 'ingredients': ok, 'steps': []}) == 'What shall I call it?' and sp({'title': 'Pot', 'servings': None, 'ingredients': ok, 'steps': []}) == 'How many does it serve?' and sp({'title': 'Pot', 'servings': 2, 'ingredients': ok, 'steps': []}) == 'Got it. More, or done?', '21 spoken: next question')
     chk(not errs, 'page errors: ' + str(errs[:3]))
     b.close()
 print('findings', len(f)); [print(x) for x in f] if f else None; sys.exit(1 if f else 0)
