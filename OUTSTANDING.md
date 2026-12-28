@@ -27,4 +27,4 @@ The short, live list. Everything older is kept word for word in OUTSTANDING_ARCH
 
 ## Parked (ideas and design, no action)
 Drinks extras and video; hero film and positioning; simple digest video; Max redesign leftovers; Trends and Reports overlap; switch device merge; family pantry share and succession; translations native check; YouTube subtitles; outreach list.
-- [ ] Counted links in YouTube descriptions (asked 27 Dec): about 48 of 121 Shorts done before the laptop dropped off; finish the rest and the 6 long videos, recheck 4GH5PV54pZ4, 48VMCBCBX9I, _4UzkR7Pgh4. Tags kept where there was one. Needs the laptop awake.
+- [x] 28 Dec: all public YouTube descriptions now use the counted links (app and register); links without a tag count as "none". Pinned comments still to do.
