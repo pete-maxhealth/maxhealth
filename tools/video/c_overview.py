@@ -41,10 +41,6 @@ def setup2(h):
     h.page.evaluate("var o=document.getElementById('onboardingOverlay'); if(o) o.style.display='none'")
 @ok
 def s0(h): h.tap('#maintab-today', 0.6); h.tap('#todaytab-dash', 0.6); h.wait(2.0)
-@ok
-def s1(h):
-    h.tap('#maintab-log', 0.9); h.tap('#searchBtn', 0.8); h.page.fill('#foodSearchInput', 'egg'); h.wait(1.4)
-    h.tap('#foodSearchPanel >> text=Egg, boiled', 1.0); h.tap('text=60g (1 egg)', 0.9); h.tap('button:has-text("LOG →")', 1.8)
 def quick(h, sel, pause=0.8):
     """Like h.tap but gives up after 4 s, so one missing control never costs 30 s."""
     try:
@@ -57,6 +53,8 @@ def logfood(h, q, label):
     quick(h, '#foodSearchPanel >> text="' + label + '"', 1.0)
     quick(h, 'button:has-text("100g"):not(:has-text("per"))', 0.6)
     quick(h, 'button:has-text("LOG →")', 1.3)
+@ok
+def s1(h): logfood(h, 'almo', 'Almonds'); h.wait(1.5)   # 28 Dec 2026: no eggs or toast in demo content
 @ok
 def s2(h):
     closeall(h); h.page.evaluate("mhNutrientAudit()"); h.wait(1.0)

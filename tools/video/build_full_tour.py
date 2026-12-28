@@ -7,7 +7,7 @@ V = '/home/claude/voice/'; C = V + 'clip/'
 def f(p): return V + p
 SECTIONS = [
  ('Start', [
-  ('Everything this free app does, in under two minutes', 'clip/out_overview/c_overview.mp4'),
+  ('Everything this free app does, in under two minutes', 'final_dec28/overview.mp4'),
   ('Guided start: find your way on day one', 'final_dec28/guided_start.mp4'),
   ('One walk through the whole app', 'final_dec8/22_flagship_one_walk.mp4'),
  ]),
@@ -58,7 +58,7 @@ SECTIONS = [
  ]),
  ('Checks and coach', [
   ('Ketosis and carbs', 'final_dec8/37_ketosis_carbs.mp4'),
-  ('Coach summary', 'final8/38_coach_summary.mp4'),
+  ('Coach summary', 'final_dec28/coach_summary.mp4'),
   ('Nutrient cover: are you getting enough?', 'final3/16_nutrient_cover.mp4'),
   ('Nutrient cover, asked out loud', 'final_dec28/voice_nutrient_cover.mp4'),
   ('Where your nutrients come from', 'final_dec16/nutrients_layer.mp4'),
