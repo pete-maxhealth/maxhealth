@@ -7180,7 +7180,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1902'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1903'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -42024,7 +42024,7 @@ function _getOccasionTags(excludeActivitySummaries) {
 function _setOccasionTags(tags) {
   const deduped = [...new Set(tags)];
   state.notes = deduped.join(', '); // de-duplicated at the single choke point every write goes through
-  // v3.10.1899 (Pete): tags are a record only. Only the Standard, Occasion and Holiday buttons change the day type and so the targets.
+  // v3.10.1899 (Pete Spence): tags are a record only. Only the Standard, Occasion and Holiday buttons change the day type and so the targets.
 }
 
 // Backfills fibre AND polyols into historical day.totals where missing but
@@ -42383,7 +42383,7 @@ function getActivityNudge() {
 }
 
 function updateOccasionBanner() {
-  try { mhSocialSync(); mhSocialRenderBanner(); mhPlanRender(); } catch (_) {}
+  try { mhSocialSync(); mhSocialRenderBanner(); mhDayPlanRender(); } catch (_) {}
   const banner = document.getElementById('occasionBanner');
   // Subtle highlight on the mic button specifically on treatment-tagged days
   // — voice logging is most useful exactly when energy is lowest, so a quiet
@@ -42503,7 +42503,7 @@ function mhSocialDelete(id) {
   mhSocialRenderList(); try { updateDashboard(); } catch (_) {}
   showToast(mhLangF('Removed {0}', String(o.name).replace(/[<>&]/g, '')), mhLangT('Undo'), () => { const l = mhSocialList(); l.push(o); mhSocialSave(l); mhSocialMarkPast(o); mhSocialRenderList(); try { updateDashboard(); } catch (_) {} }, 6000);
 }
-// ── Occasion and Holiday periods (v3.10.1899, Pete): From and To dates on the Day mode card, a choice of targets and two ticks. Replaces the Social mode form.
+// ── Occasion and Holiday periods (v3.10.1899, Pete Spence): From and To dates on the Day mode card, a choice of targets and two ticks. Replaces the Social mode form.
 function mhPeriodFor(day) { const iso = day && day.date ? mhSocialDayIso(day) : mhSocialIso(); return iso ? mhSocialActive(iso) : null; }
 function mhTargetsChoice(o) { return (o && o.targets) || 'relaxed'; }
 function mhDayIgnored(day) { try { return mhTargetsChoice(mhPeriodFor(day)) === 'ignore'; } catch (_) { return false; } }   // no pass or fail at all
@@ -42516,7 +42516,7 @@ function mhCeilFor(day, all) {
 }
 function mhPlanCurrent() { return mhSocialActive() || null; }
 function mhPlanNew(type) { return { id: 's' + Date.now().toString(36), name: mhLangT(type === 'holiday' ? 'Holiday' : 'Occasion'), type, start: mhSocialIso(), end: mhSocialIso(), carbs: null, targets: 'relaxed', pause: true, noWeigh: true }; }
-function mhPlanRefresh() { try { mhSocialSync(); } catch (_) {} mhPlanRender(); mhSocialRenderList(); try { mhSocialRenderBanner(); } catch (_) {} try { updateDashboard(); } catch (_) {} }
+function mhPlanRefresh() { try { mhSocialSync(); } catch (_) {} mhDayPlanRender(); mhSocialRenderList(); try { mhSocialRenderBanner(); } catch (_) {} try { updateDashboard(); } catch (_) {} }
 // Occasion or Holiday tapped: today gets a period (or the running one changes type). Standard tapped: the running period ends, with Undo.
 function mhPlanPick(mode) {
   const act = mhSocialActive();
@@ -42529,11 +42529,11 @@ function mhPlanPick(mode) {
 function mhPlanSet(field, value) {
   const act = mhSocialActive(); if (!act) return; const list = mhSocialList(), o = list.find(x => x.id === act.id), before = JSON.parse(JSON.stringify(o)), today = mhSocialIso();
   if (field === 'start' || field === 'end') {
-    if (!value) { mhPlanRender(); return; }
+    if (!value) { mhDayPlanRender(); return; }
     o[field] = value; if (o.end < o.start) { if (field === 'start') o.end = o.start; else o.start = o.end; }
-    if (list.some(x => x.id !== o.id && !(o.end < x.start || o.start > x.end))) { showToast(mhLangT('That overlaps another occasion. Change its dates first.')); mhPlanRender(); return; }
+    if (list.some(x => x.id !== o.id && !(o.end < x.start || o.start > x.end))) { showToast(mhLangT('That overlaps another occasion. Change its dates first.')); mhDayPlanRender(); return; }
   }
-  else if (field === 'carbs') { const n = parseInt(value) || null; if (n !== null && n < 5) { showToast(mhLangT('A carb ceiling under 5 g is too low to use.')); mhPlanRender(); return; } o.carbs = n; }
+  else if (field === 'carbs') { const n = parseInt(value) || null; if (n !== null && n < 5) { showToast(mhLangT('A carb ceiling under 5 g is too low to use.')); mhDayPlanRender(); return; } o.carbs = n; }
   else if (field === 'name') o.name = String(value || '').trim().slice(0, 30) || mhLangT(o.type === 'holiday' ? 'Holiday' : 'Occasion');
   else o[field] = value;
   if (field === 'start' || field === 'end' || field === 'name') mhSocialUnmarkPast(before);
@@ -42544,7 +42544,7 @@ function mhPlanSet(field, value) {
   }
   mhPlanRefresh();
 }
-function mhPlanRender() {
+function mhDayPlanRender() {
   const el = document.getElementById('dayPlan'); if (!el) return;
   if (el.contains(document.activeElement) && document.activeElement.type === 'text') return;
   const act = mhSocialActive(), today = mhSocialIso(), e = v => String(v).replace(/[<>&"]/g, '');

@@ -47,7 +47,7 @@ with fresh_server() as root, sync_playwright() as pw:
     # overlap refused
     tap('occasion'); ev("v=>mhPlanSet('end',v)", iso(11)); chk(ev("mhSocialActive().end") == iso(0), '17 overlap accepted')
     # old entry from the Social mode form keeps behaving
-    ev("a=>{mhSocialSave([{id:'o1',name:'Wedding',type:'occasion',start:a,end:a,carbs:110}]); localStorage.removeItem('mh_social_day'); setDayMode('standard',true); mhSocialSync(); mhPlanRender(); updateDashboard()}", iso(0))
+    ev("a=>{mhSocialSave([{id:'o1',name:'Wedding',type:'occasion',start:a,end:a,carbs:110}]); localStorage.removeItem('mh_social_day'); setDayMode('standard',true); mhSocialSync(); mhDayPlanRender(); updateDashboard()}", iso(0))
     chk(mode() == 'occasion' and ev("getTargets().occasion.carbs") == 110 and not ev("mhDayPaused()") and ev("mhSocialCovers(new Date())"), '18 old entry')
     # tag-only past days
     ev("mhSocialSave([]); state.history=[{date:'01/12/26',mode:'occasion',notes:'Treatment',totals:{kcal:1,protein:0,carbs:0,fat:0},log:[]}]; saveState(); switchTabById('me'); mhSocialRenderList()")
