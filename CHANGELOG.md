@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1908 (28 Dec 2026)
+- Premium Max: if the chosen cloud voice has not started within 4 seconds of the answer being ready, the phone's own voice reads it instead, so you are not left waiting. Stop speaking works as before.
+
 ## v3.10.1907 (28 Dec 2026)
 - Fixed: asked about last week, Max could mix up the dates and include days from the week before. The app now works out today's date, this week and last week (Monday to Sunday), the daily figures, totals and averages, and gives them to Max and Ask AI, so the AI no longer does that sum itself.
 

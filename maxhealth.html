@@ -7180,7 +7180,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1907'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1908'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -62082,6 +62082,7 @@ function mhMaxStopSpeaking(listenAgain) {
   mhMaxStopShow(false);
   if (listenAgain) { try { if (mhMaxListenOn() && mhMaxIsPremium()) mhMaxListenApply(); } catch (_) {} try { mhMaxListenAfterSpeech(); } catch (_) {} }
 }
+const MH_MAX_VOICE_WAIT = 4000;
 function mhMaxSpeakAnswer(text) {
   try {
     if (window._mhLiveStopped) { window._mhLiveStopped = false; return; }
@@ -62115,10 +62116,17 @@ function mhMaxSpeakAnswer(text) {
       const get = mhMaxTtsBlob;
       const reqs = (liveOk ? [lv.p] : [pieces[0]].map(get)).concat(pieces.slice(1, 4).map(get)); reqs.forEach(p => p.catch(() => {}));
       const rest = pieces.slice(4).join(' ');   // anything longer is left to the phone voice after the pieces
+      // v3.10.1908 (Pete Spence, 28 Dec): the cloud voice could take so long that nothing seemed to happen. If none of it has started MH_MAX_VOICE_WAIT after the answer is ready, the phone's voice reads it instead.
+      let started = false;
+      setTimeout(() => {
+        if (my !== window._mhMaxCloud || started || window._mhCloudPlaying || (liveOk && lv.ended && !lv.failed)) return;
+        window._mhMaxCloud++; phoneVoice();   // the late cloud audio is now ignored
+      }, MH_MAX_VOICE_WAIT);
       const playAt = k => {
         if (my !== window._mhMaxCloud) return;
+        if (k > 0) started = true;
         if (k >= reqs.length) { if (rest) { chunks.length = 0; (rest.match(/[^.!?]+[.!?]*\s*/g) || [rest]).forEach(x => chunks.push(x.trim())); phoneVoice(); } else resume(); return; }
-        reqs[k].then(bl => { if (my !== window._mhMaxCloud) return; window._mhCloudPlaying = true; const a = new Audio(URL.createObjectURL(bl)); window._mhMaxCloudAudio = a; a.onended = () => { window._mhCloudPlaying = false; playAt(k + 1); }; a.onerror = () => { if (k === 0) phoneVoice(); else playAt(k + 1); }; const pr = a.play(); if (pr && pr.catch) pr.catch(() => { if (k === 0) phoneVoice(); else playAt(k + 1); }); })
+        reqs[k].then(bl => { if (my !== window._mhMaxCloud) return; started = true; window._mhCloudPlaying = true; const a = new Audio(URL.createObjectURL(bl)); window._mhMaxCloudAudio = a; a.onended = () => { window._mhCloudPlaying = false; playAt(k + 1); }; a.onerror = () => { if (k === 0) phoneVoice(); else playAt(k + 1); }; const pr = a.play(); if (pr && pr.catch) pr.catch(() => { if (k === 0) phoneVoice(); else playAt(k + 1); }); })
           .catch(() => { if (my !== window._mhMaxCloud) return; if (k === 0) phoneVoice(); else playAt(k + 1); });
       };
       if (liveOk) { if (lv.ended) playAt(1); else lv.next = () => { if (lv.failed) { if (my === window._mhMaxCloud) phoneVoice(); } else playAt(1); }; }
