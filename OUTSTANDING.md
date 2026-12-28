@@ -18,7 +18,9 @@ The short, live list. Everything older is kept word for word in OUTSTANDING_ARCH
 - [x] 28 Dec: pinned comment with counted link on all ten new videos; two older comments (Reports and sharing, Everything this free app does) moved to the counted links.
 - [x] 28 Dec: YouTube comments and channel page links swapped to the counted links.
 - [x] Missed day estimate: labels everywhere (v3.10.1905-1910) and demo sample day (v3.10.1914), 28 Dec.
-- [ ] Long tour v7 PUBLISHED 28 Dec (youtu.be/ON2r5uO3wyU); old full tour (3 Dec) set Private. Waiting for Pete's yes to permanently delete Private videos (13 Shorts + old tour; Coach summary 1 Dec has no newer public Short, suggest keep). Guided start Short public; title still 'guided start'.
+- [x] Long tour v7 published 28 Dec (youtu.be/ON2r5uO3wyU). Old 3 Dec tour and 12 replaced private Shorts permanently deleted 28 Dec (Pete approved).
+- [ ] Coach summary Short (1 Dec) is still Private (only one with that title): check it matches the app, then make Public if Pete wants.
+- [ ] Guided start Short is Public but still titled 'guided start': offered 'Guided start: find your way round MaxedHealth', awaiting Pete.
 
 ## Decide when you like
 - [ ] Older public Shorts showing earlier layouts: keep or set Private.
