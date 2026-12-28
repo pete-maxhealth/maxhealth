@@ -9,7 +9,7 @@ The short, live list. Everything older is kept word for word in OUTSTANDING_ARCH
 - [x] 28 Dec: 12 Facebook reels scheduled by Max, one a day 6pm, 28 Dec to 8 Jan (seen on the Scheduled tab; counted links fb-...).
 - [ ] Stats key for the link counter: find it, or replace it in Cloudflare.
 - [ ] Play Console: production access application sent 28 Dec 15:18 (seen 'We have your application'). Google emails bogginsuk@ with the result, usually within 7 days. If refused: get real tester comments, then re-apply.
-- [ ] Phone checks: named Cook Mode timers, nutrient cover card (light and dark), Library Auto-Categorize, History Select days.
+- [x] Phone checks: named Cook Mode timers, nutrient cover card, Library Auto-Categorize, History Select days: all checked (Pete, 28 Dec).
 - [ ] Voice run (tests/voice/VOICE_TEST_SCRIPT.md): 28 Dec, free commands and recipe builder voice passed. Premium: "last week" answer had wrong dates (fixed v3.10.1907, checked accurate on the phone 28 Dec); cloud voice slow to start (v3.10.1908: phone voice steps in after 4 seconds, needs phone check); follow-up missed (mic is closed until Max finishes speaking); Max recipe: he could not get a word in, spoken replies shortened in v3.10.1909, needs phone check.
 
 ## Max can do

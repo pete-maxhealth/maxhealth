@@ -34,6 +34,14 @@ with fresh_server() as root, sync_playwright() as pw:
         check(f'{tab}: Back to the guide restores the path bubble', 'Step' in txt() and not ev("!!_mhGuideTour"), txt()[:60])
         after = ev("[...document.querySelectorAll('[id$=-wrap]')].map(e=>e.style.display).join('|')")
         check(f'{tab}: no section opened or closed by the tour', before == after)
+    # v3.10.1915: every tile on the main screens (not Settings) opens with a plain "use this when" line
+    for tab, subs in (('today', ['todaytab-move']), ('log', ['logtab-library', 'logtab-shop']), ('insights', ['insightstab-stats', 'insightstab-reports'])):
+        ev("switchTab('%s', document.getElementById('maintab-%s'))" % (tab, tab))
+        for sub in [None] + subs:
+            if sub: ev("document.getElementById('%s')?.click()" % sub)
+            page.wait_for_timeout(600)
+            miss = ev("mhGuideTiles().map(t=>t.id).filter(i=>!MH_TILE_USE[i])")
+            check(f'{sub or tab}: every tile has a use line', not miss, miss)
     # collapsed tile skipped
     ev("switchTab('settings', document.getElementById('maintab-settings'))"); page.wait_for_timeout(500)
     n0 = ev("mhGuideTiles().length")
