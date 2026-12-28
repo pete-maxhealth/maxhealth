@@ -2,6 +2,7 @@
 The short, live list. Everything older is kept word for word in OUTSTANDING_ARCHIVE.md: look there for detail. Tick or remove items here as they are cleared.
 
 ## Needs Pete
+- DR backup 28 Dec: recovery kit and newer videos/voice saved to laptop Downloads. Still to do: phone data backup (`tools/offline_backup.sh --encrypt`), Cloudflare KV export, copy signing keys and passwords offline yourself, two offline copies, a restore drill. Next refresh about 28 Jan.
 - [ ] Watch notifications (missed from the 28 Dec list): on the phone, turn on the water reminder in Notifications (built v3.10.1738) and see whether it reaches the watch.
 - [ ] Phone check: say a real recipe to Max (Premium preview on). Not yet tried against the live AI.
 - [x] 28 Dec: both Facebook videos with old links moved to counted links (fb-hands-busy, fb-everyday-voice).
