@@ -19,7 +19,7 @@ The short, live list. Everything older is kept word for word in OUTSTANDING_ARCH
 - [ ] Max talks and Talk it through: finish once Pete sends the voice lines.
 - [x] 28 Dec: YouTube comments and channel page links swapped to the counted links.
 - [x] Missed day estimate: labels everywhere (v3.10.1905-1910) and demo sample day (v3.10.1914), 28 Dec.
-- [ ] Long tour rebuild (includes weather under Move and sleep), then Pete uploads.
+- [ ] Long tour rebuild (includes weather under Move and sleep): needs Pete to double-click MH_tour_clips.bat on the laptop Desktop (the video zips are linked files Claude cannot read); guided start clip needs re-filming first. Then Pete uploads.
 
 ## Decide when you like
 - [ ] Older public Shorts showing earlier layouts: keep or set Private.

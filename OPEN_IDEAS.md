@@ -14,7 +14,7 @@ Lines are as the notes had them: not all re-checked against the app, so check th
 
 ## Guided start and help
 - "Tiles on this screen": plain first line done for Today and Move (v3.10.1913); other screens still to do.
-- Guided start video and tour floor; Weather tile has no "?" step.
+- Guided start video and tour floor (the old clip shows 8 steps; the guide now has 9 and new wording, so re-film it); Weather tile has no "?" step.
 - "Where do I find..." pointer; guided practice on sample data (nothing saved).
 
 ## Ask Max and Insights
