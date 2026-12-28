@@ -5,16 +5,15 @@ Sources: OUTSTANDING_ARCHIVE.md, BACKLOG.md, IMPROVEMENT_IDEAS.md, roadmap.json.
 Lines are as the notes had them: not all re-checked against the app, so check the code before starting one.
 
 ## Small app faults
-- Water size buttons are cut off ("+ G...", "Res...") at 390px wide in a test screenshot; check on the phone.
-- "Monthly Summary" Copy-all-text button squeezed on a phone.
+- "Monthly Summary" Copy-all-text button squeezed on a phone. (28 Dec: not squeezed at 360px on v3.10.1916; needs Pete to confirm on the phone before dropping.)
 - A library food showing protein/fat of -0.1 (find where it comes from).
 - Settings search: Back lands short after jumping to some cards.
 - Editing a logged drink's amount does not re-sync water.
 - p278 test: log bar 1px over its limit, long-standing.
 
 ## Guided start and help
-- "Tiles on this screen": plain first line done for Today and Move (v3.10.1913); other screens still to do.
-- Guided start clip re-filmed 28 Dec (not yet uploaded as its own video); Weather tile has no "?" step.
+- "Tiles on this screen": plain first line done for the main screens (v3.10.1915); Settings cards still to do.
+- Weather tile has no "?" step in the guided start clip.
 - "Where do I find..." pointer; guided practice on sample data (nothing saved).
 
 ## Ask Max and Insights
