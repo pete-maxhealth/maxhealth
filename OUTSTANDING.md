@@ -16,10 +16,9 @@ The short, live list. Everything older is kept word for word in OUTSTANDING_ARCH
 - [ ] Play notifications: version 1.0.1 (code 2) sent for review on the closed test, 28 Dec about 18:50. When it is approved, update the test phone from Play and check a reminder reaches phone and watch.
 - [ ] Occasions clip is published (27 Dec, replaces Social mode). Tour mentions still to update in the long tour.
 - [x] 28 Dec: pinned comment with counted link on all ten new videos; two older comments (Reports and sharing, Everything this free app does) moved to the counted links.
-- [ ] Max talks and Talk it through: app's spoken replies not yet voiced. Pete: run `gemini_narration_make.py talk_it_through max_talks --zip` and attach the zip; then Claude re-films, checks the replies are audible, adds both to the long tour.
 - [x] 28 Dec: YouTube comments and channel page links swapped to the counted links.
 - [x] Missed day estimate: labels everywhere (v3.10.1905-1910) and demo sample day (v3.10.1914), 28 Dec.
-- [ ] Long tour v7 built 28 Dec (91 clips, 98 min, new guided start); waiting for the two clips above, then copy to the laptop and Pete uploads. To check: overview clip shows a boiled egg (Pete's no-eggs rule), re-film if he wants.
+- [ ] Long tour v7 (93 clips, 101 min, includes Talk it through and Max talks with spoken replies) is on the laptop in Videos with its chapters file: Pete uploads to YouTube. Optional: overview clip shows a boiled egg, re-film if he wants.
 
 ## Decide when you like
 - [ ] Older public Shorts showing earlier layouts: keep or set Private.

@@ -91,6 +91,8 @@ SECTIONS = [
  ('Ask Max', [
   ('Ask Max: talk to your app, with no AI and no cost', 'clip/out_ask_max/c_ask_max_music.mp4'),
   ('Build your own question with Max', 'final_dec16/max_questions.mp4'),
+  ('Talk it through with Max (Premium, coming soon)', 'final_dec28/talk_it_through.mp4'),
+  ('Max talks as it writes (Premium, coming soon)', 'final_dec28/max_talks.mp4'),
  ]),
  ('Share and data', [
   ('Choosing what a carer sees', 'final3/12_carer_view.mp4'),
