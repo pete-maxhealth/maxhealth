@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1905 (28 Dec 2026): the AI knows which days are estimates
+Days worked out by Missed day are now named as estimates in what is sent with an AI question or clinical report, so they are not treated as logged. With Settings > Estimated days off, their food figures are left out there too. Test p804. Not yet: the label in the carer link and on-screen reports.
+
 ## v3.10.1904
 - **History "Select days" can now be found.** It has an entry in the app's search and a step in the user guide.
 - Tidy-up: `toggleSupplement` was defined twice (identical copies); one removed. New test p803 fails if any top-level function name is defined twice, which is how the Meal plan card went blank (v3.10.1903).
