@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1907 (28 Dec 2026)
+- Fixed: asked about last week, Max could mix up the dates and include days from the week before. The app now works out today's date, this week and last week (Monday to Sunday), the daily figures, totals and averages, and gives them to Max and Ask AI, so the AI no longer does that sum itself.
+
 ## v3.10.1906 (28 Dec 2026): estimated days are labelled on Trends and the carer link
 Trends says how many days in view were worked out by Missed day. A carer or clinician link marks them "est.", and with Settings > Estimated days off their food is not sent. Test p805.
 

@@ -7180,7 +7180,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1906'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1907'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -56973,10 +56973,36 @@ function mhAiCarbNote() {
     ? 'Carb counting: NET. carbs_g is total carbs minus polyols, which is what the app counts against the carb target. polyols_g is the amount already taken off; empty means none recorded, so carbs_g is the label total for that day.\n'
     : 'Carb counting: TOTAL. carbs_g is the carbs as printed on labels, polyols included. polyols_g shows how much of that is polyols (empty means none recorded).\n';
 }
+// v3.10.1907 (Pete Spence, 28 Dec): Max was left to work out "last week" from the raw rows and got the dates wrong. The app now does the calendar and the sums.
+function mhAiWeekFacts(h) {
+  const byDay = {};
+  h.forEach(e => { const p = String(e && e.date || '').split('/'); if (p.length !== 3 || (e.totals?.kcal || 0) <= 0) return; const k = '20' + p[2] + '-' + p[1] + '-' + p[0]; if (!byDay[k] || e.totals.kcal > byDay[k].totals.kcal) byDay[k] = e; });
+  const names = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12), todayIso = localISODate(today);
+  const plus = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const fmt = d => names[d.getDay()] + ' ' + localISODate(d).split('-').reverse().join('/');
+  const r1 = v => Math.round(v * 10) / 10, t = getTargets(), monday = plus(today, -((today.getDay() + 6) % 7));
+  const block = (label, from, to) => {
+    const lines = []; let n = 0, c = 0, pr = 0, kc = 0;
+    for (let d = from; localISODate(d) <= localISODate(to); d = plus(d, 1)) {
+      const iso = localISODate(d), e = byDay[iso], isToday = iso === todayIso;
+      if (!e) { lines.push('  ' + fmt(d) + ': ' + (isToday ? 'nothing logged yet today' : 'not logged')); continue; }
+      const carbs = r1(getEffectiveCarbsForDay(e)), prot = r1(e.totals.protein || 0), kcal = Math.round(e.totals.kcal);
+      const left = e.estimated && !mhEstInAvgs(), part = !e.estimated && kcal < 100;
+      const limit = mhDayIgnored(e) ? 'no limit that day' : 'carb limit ' + mhCeilFor(e, t) + 'g';
+      lines.push('  ' + fmt(d) + ': ' + carbs + 'g carbs (' + limit + ', ' + (e.mode || 'standard') + ' day), ' + prot + 'g protein, ' + kcal + ' kcal' + (isToday ? ' [today, still in progress]' : '') + (e.estimated ? ' [estimate, not logged]' : ''));
+      if (!isToday && !left && !part) { n++; c += carbs; pr += prot; kc += kcal; }
+    }
+    const sum = n ? '  Completed logged days: ' + n + '. Totals: ' + r1(c) + 'g carbs, ' + r1(pr) + 'g protein, ' + Math.round(kc) + ' kcal. Daily averages: ' + r1(c / n) + 'g carbs, ' + r1(pr / n) + 'g protein, ' + Math.round(kc / n) + ' kcal.' : '  No completed logged days.';
+    return label + ' (' + fmt(from) + ' to ' + fmt(to) + '):\n' + lines.join('\n') + '\n' + sum;
+  };
+  return 'CALENDAR, worked out by the app. TODAY IS ' + fmt(today) + '. A week runs Monday to Sunday. For any question about today, this week or last week, use only these dates and figures; never work out dates or add up weeks yourself. Totals and averages leave today out.\n'
+    + block('THIS WEEK', monday, today) + '\n' + block('LAST WEEK', plus(monday, -7), plus(monday, -1)) + '\n\n';
+}
 function mhAiDataBlock(h) {
   const rows = h.filter(e => (e.totals?.kcal || 0) >= 100).slice(0, 365);
   const ctx    = buildPatientContext(h);
-  const schema = mhAiCarbNote() + `date,kcal,protein_g,carbs_g,polyols_g,fat_g,steps,sleep_min,deep_min,rem_min,hrv_ms,spo2_pct,hr_avg,weight_kg,fat_pct,muscle_kg,active_kcal,elevation_m`;
+  const schema = mhAiWeekFacts(h) + mhAiCarbNote() + `date,kcal,protein_g,carbs_g,polyols_g,fat_g,steps,sleep_min,deep_min,rem_min,hrv_ms,spo2_pct,hr_avg,weight_kg,fat_pct,muscle_kg,active_kcal,elevation_m`;
   const dataRows = rows.map(r => [
     r.date,
     r.totals?.kcal    != null ? r.totals.kcal    : '',
