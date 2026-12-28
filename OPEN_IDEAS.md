@@ -5,7 +5,6 @@ Sources: OUTSTANDING_ARCHIVE.md, BACKLOG.md, IMPROVEMENT_IDEAS.md, roadmap.json.
 Lines are as the notes had them: not all re-checked against the app, so check the code before starting one.
 
 ## Small app faults
-- Cook Mode help says "end" closes it, but only "end cooking" and similar are accepted (checked 28 Dec: still so).
 - "Monthly Summary" Copy-all-text button squeezed on a phone.
 - A library food showing protein/fat of -0.1 (find where it comes from).
 - Settings search: Back lands short after jumping to some cards.
@@ -31,7 +30,7 @@ Lines are as the notes had them: not all re-checked against the app, so check th
 - C3 water and drinks grouped together, still separately controlled.
 - C4 drill-down layers instead of long stacking.
 - C6 trim overlapping Trends and Reports tiles.
-- Fibre/undo: undo everywhere still to do for supplements, symptoms, treatments, lab panels, routines, strength.
+- Undo everywhere still to do for supplements, symptoms, treatments, lab panels, routines, strength.
 
 ## Features raised, not built
 - Recipe swaps and lighter cocktail swaps; drinks-only / food-only scope choice.
