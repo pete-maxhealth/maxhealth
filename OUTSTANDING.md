@@ -11,7 +11,7 @@ The short, live list. Everything older is kept word for word in OUTSTANDING_ARCH
 
 ## Max can do
 - [ ] Occasions clip is published (27 Dec, replaces Social mode). Tour mentions still to update in the long tour.
-- [ ] Recipe Short (published 27 Dec, in Recipes and cooking): pinned comment with counted link.
+- [x] 28 Dec: pinned comment with counted link on all ten new videos; two older comments (Reports and sharing, Everything this free app does) moved to the counted links.
 - [ ] Max talks and Talk it through: finish once Pete sends the voice lines.
 - [x] 28 Dec: YouTube comments and channel page links swapped to the counted links.
 - [ ] Missed day estimate: mark in reports, clinician share, Trends and AI context; setting for averages; guide entry; demo sample.
