@@ -14,7 +14,6 @@ The short, live list. Everything older is kept word for word in OUTSTANDING_ARCH
 - [ ] Recipe Short (published 27 Dec, in Recipes and cooking): pinned comment with counted link.
 - [ ] Max talks and Talk it through: finish once Pete sends the voice lines.
 - [x] 28 Dec: YouTube comments and channel page links swapped to the counted links.
-- [ ] User guide entry and search-list check for History Select days.
 - [ ] Missed day estimate: mark in reports, clinician share, Trends and AI context; setting for averages; guide entry; demo sample.
 - [ ] Long tour rebuild (includes weather under Move and sleep), then Pete uploads.
 
