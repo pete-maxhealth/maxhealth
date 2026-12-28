@@ -18,7 +18,7 @@ The short, live list. Everything older is kept word for word in OUTSTANDING_ARCH
 - [x] 28 Dec: pinned comment with counted link on all ten new videos; two older comments (Reports and sharing, Everything this free app does) moved to the counted links.
 - [x] 28 Dec: YouTube comments and channel page links swapped to the counted links.
 - [x] Missed day estimate: labels everywhere (v3.10.1905-1910) and demo sample day (v3.10.1914), 28 Dec.
-- [ ] Long tour v7 uploaded 28 Dec (youtu.be/ON2r5uO3wyU), title, chapters and Start here playlist filled in, PRIVATE: waiting for Pete's 'publish'; then set the old full tour (3 Dec) to Private. Guided start Short (Ky4KUZCRJz0) is Public with description and playlist; check for an older guided start to set Private, title still 'guided start'.
+- [ ] Long tour v7 PUBLISHED 28 Dec (youtu.be/ON2r5uO3wyU); old full tour (3 Dec) set Private. Waiting for Pete's yes to permanently delete Private videos (13 Shorts + old tour; Coach summary 1 Dec has no newer public Short, suggest keep). Guided start Short public; title still 'guided start'.
 
 ## Decide when you like
 - [ ] Older public Shorts showing earlier layouts: keep or set Private.
