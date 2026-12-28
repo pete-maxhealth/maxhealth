@@ -7180,7 +7180,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1909'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1910'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -52942,7 +52942,11 @@ function generateWeeklySummary() {
   // never a flat one, or holiday/occasion days get misjudged against the
   // stricter standard limit.
   const carbCeil = d => mhCeilFor(d, targets);
-  const avg = key => Math.round(allDays.reduce((a,d)=>a+(key === 'carbs' ? getEffectiveCarbsForDay(d) : (d.totals?.[key]||0)),0)/allDays.length);  // v3.10.1875: carbs follow the carb method, like the days-on-target count beside them
+  // v3.10.1910: estimated days are labelled, and with Settings > Estimated days off their food is not counted.
+  const estDays = allDays.filter(d => d.estimated).length;
+  const counted = allDays.filter(d => mhEstInAvgs() || !d.estimated);
+  const estNote = !estDays ? '' : estDays + ' estimated day' + (estDays > 1 ? 's' : '') + (mhEstInAvgs() ? ' included' : ' left out of food figures');
+  const avg = key => Math.round(counted.reduce((a,d)=>a+(key === 'carbs' ? getEffectiveCarbsForDay(d) : (d.totals?.[key]||0)),0)/(counted.length||1));  // v3.10.1875: carbs follow the carb method, like the days-on-target count beside them
   const avgKcal = avg('kcal'), avgProt = avg('protein'), avgFat = avg('fat'), avgCarbs = avg('carbs');
 
   const treatmentKeywords = ['chemotherapy','chemo','radiotherapy','radiation','immunotherapy','treatment','hospital','infusion'];
@@ -52952,7 +52956,7 @@ function generateWeeklySummary() {
   // COUNT itself was still comparing raw gross carbs against the ceiling,
   // bypassing Net Carbs mode entirely - relabeling a wrong number doesn't
   // fix the number itself.
-  const ketoDays = mhJudged(allDays).filter(d => getEffectiveCarbsForDay(d) <= carbCeil(d));
+  const ketoDays = mhJudged(counted).filter(d => getEffectiveCarbsForDay(d) <= carbCeil(d));
 
   const barColor = (val, target, isCarbs=false) => {
     if (isCarbs) return val <= target ? '#2deb8f' : '#ff5e5e';
@@ -52970,7 +52974,7 @@ function generateWeeklySummary() {
     return `
       <div style="padding:8px 0;border-bottom:1px solid var(--border);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-          <div style="font-size:12px;font-weight:600;color:${isChemo?'#a855f7':'var(--text)'};">${d.date}${tags.length > 0 ? ' <span style="font-size:10px;color:'+(isChemo?'#a855f7':'var(--yellow)')+';">📌 '+tags.join(' · ')+'</span>' : ''}</div>
+          <div style="font-size:12px;font-weight:600;color:${isChemo?'#a855f7':'var(--text)'};">${d.date}${d.estimated ? ' <span style="font-size:10px;color:var(--yellow);">est.</span>' : ''}${tags.length > 0 ? ' <span style="font-size:10px;color:'+(isChemo?'#a855f7':'var(--yellow)')+';">📌 '+tags.join(' · ')+'</span>' : ''}</div>
           <div style="font-size:11px;font-family:Space Mono,monospace;color:var(--text2);">${Math.round(d.totals?.kcal||0)}kcal</div>
         </div>
         ${(() => { const sl = mhSleepDay(d); return sl ? '<div style="font-size:10px;color:#a78bfa;margin-bottom:4px;">🌙 ' + mhSleepFmt(sl.min) + (sl.deep ? ' · deep ' + mhSleepFmt(sl.deep) : '') + (sl.eff ? ' · ' + Math.round(sl.eff) + '% efficiency' : '') + '</div>' : ''; })()}
@@ -52998,7 +53002,8 @@ function generateWeeklySummary() {
           <div style="font-size:11px;color:var(--text3);font-family:Space Mono,monospace;">${fmtFull(startOfThisWeek)} – ${fmtFull(endOfWeek)}</div>
         </div>
         <div style="text-align:right;font-size:10px;color:var(--text3);font-family:Space Mono,monospace;">
-          ${allDays.length}/7 days logged<br>
+          ${allDays.length - estDays}/7 days logged<br>
+          ${estNote ? '<span id="weekEstNote" style="color:var(--yellow);">' + estNote + '</span><br>' : ''}
           ${ketoDays.length} ${isKetogenicCondition() ? 'ketosis' : 'on-target'} days<br>
           ${chemoDays.length > 0 ? '<span style="color:#a855f7;">'+chemoDays.length+' treatment day'+(chemoDays.length>1?'s':'')+'</span>' : ''}
         </div>
@@ -53023,13 +53028,13 @@ function generateWeeklySummary() {
 
   // Store plain text version for copy
   window._weeklySummaryText = `${name}'s Weekly Summary — ${fmtFull(startOfThisWeek)} to ${fmtFull(endOfWeek)}\n\n` +
-    `Days logged: ${allDays.length}/7 | ${isKetogenicCondition() ? 'Ketosis' : 'On-target'} days: ${ketoDays.length}${chemoDays.length > 0 ? ' | Treatment days: '+chemoDays.length : ''}\n\n` +
+    `Days logged: ${allDays.length - estDays}/7${estNote ? ' | ' + estNote : ''} | ${isKetogenicCondition() ? 'Ketosis' : 'On-target'} days: ${ketoDays.length}${chemoDays.length > 0 ? ' | Treatment days: '+chemoDays.length : ''}\n\n` +
     `Averages: ${avgKcal}kcal | ${avgProt}g protein | ${avgFat}g fat | ${avgCarbs}g carbs\n\n` +
     (() => { try { const x = mhDrinksShareStats(allDays); return x.drinkDays ? `Drinks: ${x.drinkDays} of ${x.n} days with a drink${x.alcDrinks ? ', ' + x.units + ' alcohol units' : ''}\n\n` : ''; } catch (_) { return ''; } })() +
     (mhTimingWeekLine(allDays) ? mhTimingWeekLine(allDays) + '\n\n' : '') +
     allDays.map(d => {
       const tags = (d.notes||'').split(',').map(t=>t.trim()).filter(t=>t && !['standard','occasion','holiday','missed day entry','missed day'].includes(t.toLowerCase()));
-      return `${d.date}: ${Math.round(d.totals?.kcal||0)}kcal | ${Math.round(d.totals?.protein||0)}g P | ${Math.round(d.totals?.fat||0)}g F | ${Math.round(d.totals?.carbs!=null?getEffectiveCarbsForDay(d):0)}g C${(localStorage.getItem('mh_carb_method') || 'gross') === 'net' ? ' (net)' : ''}${tags.length > 0 ? ' | '+tags.join(', ') : ''}${(() => { const x = mhExerciseDay(d); return (x.sessions || x.res.sets) ? ' | Exercise: ' + x.items.map(i => i.minutes + 'min ' + i.name + ' (' + i.effort + ')').concat(x.res.sets ? [x.res.sets + ' resistance sets, ' + x.res.volumeKg + 'kg'] : []).join(', ') : ''; })()}`;
+      return `${d.date}${d.estimated ? ' (est.)' : ''}: ${Math.round(d.totals?.kcal||0)}kcal | ${Math.round(d.totals?.protein||0)}g P | ${Math.round(d.totals?.fat||0)}g F | ${Math.round(d.totals?.carbs!=null?getEffectiveCarbsForDay(d):0)}g C${(localStorage.getItem('mh_carb_method') || 'gross') === 'net' ? ' (net)' : ''}${tags.length > 0 ? ' | '+tags.join(', ') : ''}${(() => { const x = mhExerciseDay(d); return (x.sessions || x.res.sets) ? ' | Exercise: ' + x.items.map(i => i.minutes + 'min ' + i.name + ' (' + i.effort + ')').concat(x.res.sets ? [x.res.sets + ' resistance sets, ' + x.res.volumeKg + 'kg'] : []).join(', ') : ''; })()}`;
     }).join('\n') +
     mhStatShareText() + '\n\nGenerated by MaxedHealth';
   } catch(e) { showToast('Error: ' + e.message); console.error(e); }
@@ -53064,7 +53069,7 @@ function printHTMLContent(bodyHTML, title, extraStyle = '') {
 }
 
 function printWeeklySummary() {
-  const out = document.getElementById('weeklyExportOutput');
+  const out = document.getElementById('exportOutput');
   if (!out) return;
   // Clean up the HTML for print — replace CSS vars with actual colours
   let printHTML = out.innerHTML
@@ -55421,7 +55426,7 @@ function renderReportSummary() {
     return k>200 && Math.round(f/k*100)>=65;
   }).length;
   el.innerHTML =
-    card('Days tracked', n, `${_rptRange>0?`last ${_rptRange} days`:'all time'}`)+
+    card('Days tracked', n, `${_rptRange>0?`last ${_rptRange} days`:'all time'}${h.some(e => e.estimated) ? ' · ' + h.filter(e => e.estimated).length + ' est.' : ''}`)+
     card('Avg calories', av(kcals)+' kcal', `target ${t.kcal} kcal`)+
     card('Avg protein', av(prots)+'g', `target ${t?.protein || 165}g`)+
     card('Avg fat', avgFat+'g', `${avgFatPct}% of calories`, avgFatPct>=65?'var(--accent)':avgFatPct>=50?'var(--yellow)':'#a78bfa')+
@@ -57571,7 +57576,8 @@ Prose only. No bullet points. Calm and direct. Do not catastrophise.`;
       txt.textContent = `Couldn't generate summary: ${result.error}`;
       out.style.display = 'block';
     } else {
-      txt.innerHTML = formatGBMSummary(result.text);
+      const _est = h.filter(e => e.estimated).length;   // v3.10.1910
+      txt.innerHTML = (_est ? '<div id="monthEstNote" style="color:var(--yellow);font-size:12px;">' + _est + ' estimated day' + (_est > 1 ? 's' : '') + ' in this period' + (mhEstInAvgs() ? '' : ', food left out') + '.</div>' : '') + formatGBMSummary(result.text);
       try { const tb = document.getElementById('gbmTalkMax'); if (tb) { tb.textContent = mhLangT('Talk this through with Max'); tb.style.display = mhMaxIsPremium() ? '' : 'none'; } } catch (_) {}
       out.style.display = 'block';
     }

@@ -18,7 +18,7 @@ The short, live list. Everything older is kept word for word in OUTSTANDING_ARCH
 - [x] 28 Dec: pinned comment with counted link on all ten new videos; two older comments (Reports and sharing, Everything this free app does) moved to the counted links.
 - [ ] Max talks and Talk it through: finish once Pete sends the voice lines.
 - [x] 28 Dec: YouTube comments and channel page links swapped to the counted links.
-- [ ] Missed day estimate: AI context, Trends note and carer link labels done (v3.10.1905-1906, 28 Dec). Still: label in on-screen reports (weekly and monthly summary); demo sample.
+- [ ] Missed day estimate: AI context, Trends note and carer link labels done (v3.10.1905-1906, 28 Dec). Weekly and monthly summary labels done (v3.10.1910, 28 Dec; also fixed the blank weekly Print). Still: demo sample.
 - [ ] Long tour rebuild (includes weather under Move and sleep), then Pete uploads.
 
 ## Decide when you like
