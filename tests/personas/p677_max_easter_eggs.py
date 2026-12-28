@@ -19,7 +19,7 @@ with fresh_server() as root, sync_playwright() as pw:
     o0 = say('Max, open the pod bay doors'); chk('did not catch' in o0.lower() and 'Joking' not in o0, '1b: with the default (off) the phrase must not get a joke: ' + o0[:120])
     ev("localStorage.setItem('mh_max_playful','1'); localStorage.setItem('mh_max_eggs','1')")
     ev("mhMaxTileApply()")
-    chk(ev("SITE_SEARCH_SETTINGS.some(x => x.key === 'set-max' && /playful/i.test(x.label))"), '2: not in search list once found')
+    chk(ev("SITE_SEARCH_SETTINGS.some(x => x.key === 'set-maxfab' && /playful/i.test(x.label))"), '2: not in search list once found')
     chk(ev("!!document.getElementById('settingMaxPlayful') && !!document.getElementById('settingMaxEggs') && !!document.getElementById('title-set-max')"), '3: Settings tile missing')
     o = say('Max, open the pod bay doors')
     chk("Pete" in o and 'staying shut' in o and 'Joking, of course' in o, '4: pod bay reply with name: ' + o[:200])

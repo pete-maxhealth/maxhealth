@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1911 (28 Dec 2026)
+- Settings: the Playful replies and Easter eggs switches are now inside the Max button card, under its own switches. As before, they only show once you have found them.
+
 ## v3.10.1910 (28 Dec 2026)
 - The weekly summary marks estimated days "est.", says how many there are and no longer counts them as logged. With Settings > Estimated days off, their food is left out of the averages. The Reports cards and the monthly summary say how many are estimates.
 - Fixed: Print / PDF on the weekly summary printed an empty page. Test p808.

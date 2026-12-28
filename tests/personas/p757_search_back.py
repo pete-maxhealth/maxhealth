@@ -11,7 +11,7 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("(()=>{const e=document.getElementById(window._activeScrollContainerId);e.scrollTo(0,e.scrollHeight)})()"); pg.wait_for_timeout(500)
     before = ev("Math.round(document.getElementById(window._activeScrollContainerId).scrollTop)")
     chk(before > 100, f'0: test setup could not scroll (got {before})')
-    ev("siteSearchOpenSettings('set-max','manage','settings','')"); pg.wait_for_timeout(1200)
+    ev("siteSearchOpenSettings('set-premium','manage','settings','')"); pg.wait_for_timeout(1200)
     prev = ev("window._navPrev")
     chk(prev and prev.get('tab') == 'settings' and abs(prev.get('scroll', -1) - before) < 6, f'1: back place not remembered ({prev}, scrolled {before})')
     after = ev("Math.round(document.getElementById(window._activeScrollContainerId).scrollTop)")
@@ -22,7 +22,7 @@ with fresh_server() as root, sync_playwright() as pw:
     chk(abs(now - before) < 12, f'4: back did not return to the place ({now} vs {before})')
     # cross-screen jump still returns to the first screen
     ev("switchTab('today')"); pg.wait_for_timeout(600)
-    ev("siteSearchOpenSettings('set-max','manage','settings','')"); pg.wait_for_timeout(900)
+    ev("siteSearchOpenSettings('set-premium','manage','settings','')"); pg.wait_for_timeout(900)
     ev("mhNavBack()"); pg.wait_for_timeout(900)
     chk(ev("document.querySelector('#mainTabRow .tab.active').id")=='maintab-today', '5: back did not return to Today')
     chk(not errs, f'6: page errors {errs}'); b.close()
