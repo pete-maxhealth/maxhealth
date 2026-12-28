@@ -12,7 +12,6 @@ Lines are as the notes had them: not all re-checked against the app, so check th
 - p278 test: log bar 1px over its limit, long-standing.
 
 ## Guided start and help
-- "Tiles on this screen": plain first line done for the main screens (v3.10.1915); Settings cards still to do.
 - Weather tile has no "?" step in the guided start clip.
 - "Where do I find..." pointer; guided practice on sample data (nothing saved).
 

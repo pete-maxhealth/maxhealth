@@ -42,6 +42,12 @@ with fresh_server() as root, sync_playwright() as pw:
             page.wait_for_timeout(600)
             miss = ev("mhGuideTiles().map(t=>t.id).filter(i=>!MH_TILE_USE[i])")
             check(f'{sub or tab}: every tile has a use line', not miss, miss)
+    # v3.10.1917: the first tile of every Settings card has a plain line too
+    for sub in ('settingstab-manage', 'settingstab-import'):
+        ev("switchTab('settings', document.getElementById('maintab-settings'))"); ev("document.getElementById('%s')?.click()" % sub); page.wait_for_timeout(700)
+        miss = ev("(()=>{const seen=new Set();return mhGuideTiles().filter(t=>{const f=!seen.has(t.title);seen.add(t.title);return t.title&&f&&!MH_TILE_USE[t.id]}).map(t=>t.id)})()")
+        check(f'{sub}: first tile of each card has a use line', not miss, miss)
+    ev("document.getElementById('settingstab-manage')?.click()"); page.wait_for_timeout(500)
     # collapsed tile skipped
     ev("switchTab('settings', document.getElementById('maintab-settings'))"); page.wait_for_timeout(500)
     n0 = ev("mhGuideTiles().length")
