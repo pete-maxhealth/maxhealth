@@ -2,6 +2,7 @@
 The short, live list. Everything older is kept word for word in OUTSTANDING_ARCHIVE.md: look there for detail. Tick or remove items here as they are cleared.
 
 ## Needs Pete
+- [ ] Watch notifications (missed from the 28 Dec list): on the phone, turn on the water reminder in Notifications (built v3.10.1738) and see whether it reaches the watch.
 - [ ] Phone check: say a real recipe to Max (Premium preview on). Not yet tried against the live AI.
 - [x] 28 Dec: both Facebook videos with old links moved to counted links (fb-hands-busy, fb-everyday-voice).
 - [x] 28 Dec: 12 Facebook reels scheduled by Max, one a day 6pm, 28 Dec to 8 Jan (seen on the Scheduled tab; counted links fb-...).
@@ -11,6 +12,7 @@ The short, live list. Everything older is kept word for word in OUTSTANDING_ARCH
 - [ ] Voice run (tests/voice/VOICE_TEST_SCRIPT.md): 28 Dec, free commands and recipe builder voice passed. Premium: "last week" answer had wrong dates (fixed v3.10.1907, needs phone recheck); cloud voice slow to start (v3.10.1908: phone voice steps in after 4 seconds, needs phone check); follow-up missed (mic is closed until Max finishes speaking); Max recipe: he could not get a word in, spoken replies shortened in v3.10.1909, needs phone check.
 
 ## Max can do
+- [ ] Play Store version: android/twa-manifest.json has enableNotifications false. Check whether reminders (and so watch alerts) work in the installed Play app.
 - [ ] Occasions clip is published (27 Dec, replaces Social mode). Tour mentions still to update in the long tour.
 - [x] 28 Dec: pinned comment with counted link on all ten new videos; two older comments (Reports and sharing, Everything this free app does) moved to the counted links.
 - [ ] Max talks and Talk it through: finish once Pete sends the voice lines.
