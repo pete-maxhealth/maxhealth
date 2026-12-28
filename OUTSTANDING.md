@@ -13,7 +13,7 @@ The short, live list. Everything older is kept word for word in OUTSTANDING_ARCH
 - [ ] Voice run (tests/voice/VOICE_TEST_SCRIPT.md): 28 Dec, free commands and recipe builder voice passed. Premium: "last week" answer had wrong dates (fixed v3.10.1907, needs phone recheck); cloud voice slow to start (v3.10.1908: phone voice steps in after 4 seconds, needs phone check); follow-up missed (mic is closed until Max finishes speaking); Max recipe: he could not get a word in, spoken replies shortened in v3.10.1909, needs phone check.
 
 ## Max can do
-- [ ] Play notifications: turned on and built 28 Dec (Actions run 52341163388, version 1.0.1, code 2, signed with the upload key). Not yet uploaded to Play; upload to closed testing, then check a reminder reaches phone and watch.
+- [ ] Play notifications: version 1.0.1 (code 2) sent for review on the closed test, 28 Dec about 18:50. When it is approved, update the test phone from Play and check a reminder reaches phone and watch.
 - [ ] Occasions clip is published (27 Dec, replaces Social mode). Tour mentions still to update in the long tour.
 - [x] 28 Dec: pinned comment with counted link on all ten new videos; two older comments (Reports and sharing, Everything this free app does) moved to the counted links.
 - [ ] Max talks and Talk it through: finish once Pete sends the voice lines.
