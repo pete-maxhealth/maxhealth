@@ -1,5 +1,5 @@
 """Full tour (18 Dec 2026): every current clip in section order, newest file for each, section cards + clip cards, chapters.txt.
-Run: python3 tools/video/build_full_tour.py  -> /home/claude/voice/clip/tour9/MaxedHealth_full_tour_v6.mp4 and chapters_v6.txt
+Run: python3 tools/video/build_full_tour.py  -> /home/claude/voice/clip/tour10/MaxedHealth_full_tour_v7.mp4 and chapters_v7.txt
 Clips already carry their own quiet lyric-free tune (music.py); nothing is added here."""
 import subprocess, os, sys
 from PIL import Image, ImageDraw, ImageFont
@@ -8,12 +8,14 @@ def f(p): return V + p
 SECTIONS = [
  ('Start', [
   ('Everything this free app does, in under two minutes', 'clip/out_overview/c_overview.mp4'),
-  ('Guided start: find your way on day one', 'final_dec8/23_guided_start.mp4'),
+  ('Guided start: find your way on day one', 'final_dec28/guided_start.mp4'),
   ('One walk through the whole app', 'final_dec8/22_flagship_one_walk.mp4'),
  ]),
  ('Log and foods', [
   ('Log a meal from your library: a few letters, then pick', 'final_dec7/01_logging_a_meal_pep.mp4'),
   ('Log by voice: say it, check it, done', 'final_dec7/02_voice_logging.mp4'),
+  ('Everyday logging, all by voice', 'final_dec28/everyday_voice.mp4'),
+  ('From a spoken meal to what it means for your day', 'final_dec28/voice_to_insight.mp4'),
   ('Two photos, no typing', 'final_dec8/20_two_photos.mp4'),
   ('A meal photo plus a few words', 'final_dec7/32_photo_words.mp4'),
   ('Copy a meal, or copy History lines to Today', 'final_dec8/30_copy_meal.mp4'),
@@ -24,13 +26,16 @@ SECTIONS = [
   ('Log your usual portions in one tap', 'final_dec4a/usual_portions.mp4'),
   ('Duplicate check: stop adding the same food twice', 'final3/06_duplicate_check.mp4'),
   ('Verify your foods: three AIs check a meal', 'final_dec8/39_verify_foods.mp4'),
+  ('Use your own AIs for the food check', 'final_dec28/my_ais.mp4'),
   ('Snacks that fit your day', 'final_dec17/snacks.mp4'),
   ('Forgot to log a day? It works it out for you', 'final_dec17/missed_day.mp4'),
   ('Drinks on Today', 'final_dec8b/drinks_v1.mp4'),
   ('Tag your days', 'final_dec3c/tags.mp4'),
+  ('Occasions and holidays, with their own dates', 'final_dec28/occasions.mp4'),
  ]),
  ('Kitchen', [
   ('Your cupboards count themselves', 'final_dec7/24_cupboards.mp4'),
+  ('Cupboards, parts one and two', 'final_dec28/cupboard_parts_1_and_2.mp4'),
   ('Shopping list: tap foods from your library', 'final_dec7/25_shopping_list.mp4'),
   ('Use up food before it goes off', 'final_dec8/26_use_up.mp4'),
   ('Receipts fill your cupboards', 'final5/29_receipts.mp4'),
@@ -38,6 +43,8 @@ SECTIONS = [
   ('Your own plates and bowls', 'final4/27_tableware.mp4'),
   ('Ask Max how much is in your cupboards', 'final_dec17/final_max_cupboard.mp4'),
   ('Build a recipe from your own foods', 'final6/33_build_recipe.mp4'),
+  ('Build a recipe by talking to Max', 'final_dec28/max_recipe.mp4'),
+  ('Hands busy: Cook Mode reads it to you', 'final_dec28/hands_busy.mp4'),
   ('Recipe ideas: say it, ask for it, or snap a whiteboard', 'final_dec7/34_recipe_ideas.mp4'),
   ('Recipe steps follow ingredients', 'final3/05_recipe_steps.mp4'),
   ('A one-off recipe variation', 'final_dec4d/recipe_variation.mp4'),
@@ -53,10 +60,13 @@ SECTIONS = [
   ('Ketosis and carbs', 'final_dec8/37_ketosis_carbs.mp4'),
   ('Coach summary', 'final8/38_coach_summary.mp4'),
   ('Nutrient cover: are you getting enough?', 'final3/16_nutrient_cover.mp4'),
+  ('Nutrient cover, asked out loud', 'final_dec28/voice_nutrient_cover.mp4'),
   ('Where your nutrients come from', 'final_dec16/nutrients_layer.mp4'),
   ('A gentle evening check-in reminder', 'final_dec16/checkin_reminder.mp4'),
   ('Brain health: a diary kept together', 'clip/out_brain_health/c_brain_health.mp4'),
   ('Brain health: prevention', 'final3/15_brain_prevention.mp4'),
+  ('Treatment days: sessions and how you feel', 'final_dec28/treatment_days.mp4'),
+  ('Symptoms through a course of treatment', 'final_dec28/chemo_symptoms.mp4'),
  ]),
  ('Move and sleep', [
   ('Move: exercise and sessions in one place', 'final8/07_move.mp4'),
@@ -81,12 +91,9 @@ SECTIONS = [
  ('Ask Max', [
   ('Ask Max: talk to your app, with no AI and no cost', 'clip/out_ask_max/c_ask_max_music.mp4'),
   ('Build your own question with Max', 'final_dec16/max_questions.mp4'),
-  ('Talk it through with Max (Premium, coming soon)', 'final_dec17/final_talk_it_through.mp4'),
-  ('Max talks as it writes (Premium, coming soon)', 'final_dec17/final_max_talks.mp4'),
  ]),
  ('Share and data', [
   ('Choosing what a carer sees', 'final3/12_carer_view.mp4'),
-  ('Send your data by code', 'final_dec17/final_code_transfer.mp4'),
   ('Move your data by code or QR', 'final8/13_code_transfer.mp4'),
   ('QR codes or a locked code', 'final_dec3/qr_or_code.mp4'),
   ('Move your cupboards to a new phone', 'final_dec8/28_stock_move.mp4'),
@@ -113,7 +120,7 @@ SECTIONS = [
   ('A day with Raj', 'final_dec8/46_day_raj.mp4'),
  ]),
 ]
-OUT = C + 'tour9/'; os.chdir(OUT)
+OUT = C + "tour10/"; os.makedirs(OUT, exist_ok=True); os.chdir(OUT)
 missing = [p for _, cl in SECTIONS for _, p in cl if not os.path.exists(f(p))]
 if missing: raise SystemExit('missing: ' + ', '.join(missing))
 font_s = ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Bold.otf', 40)
@@ -148,7 +155,7 @@ for si, (sec, clips) in enumerate(SECTIONS):
         t += dur(f'c{i}.mp4'); chap.append((t, '   ' + title)); t += dur(f'k{i}.mp4'); segs += [f'c{i}.mp4', f'k{i}.mp4']
         print(i, N, title, round(t), flush=True)
 open('list.txt', 'w').write(''.join(f"file '{s}'\n" for s in segs))
-run(['ffmpeg', '-y', '-f', 'concat', '-safe', '0', '-i', 'list.txt', '-c', 'copy', '-movflags', '+faststart', 'MaxedHealth_full_tour_v6.mp4'])
-with open('chapters_v6.txt', 'w') as fo:
+run(['ffmpeg', '-y', '-f', 'concat', '-safe', '0', '-i', 'list.txt', '-c', 'copy', '-movflags', '+faststart', 'MaxedHealth_full_tour_v7.mp4'])
+with open('chapters_v7.txt', 'w') as fo:
     for t0, ti in chap: fo.write(f"{int(t0//3600)}:{int(t0%3600//60):02d}:{int(t0%60):02d} {ti}\n" if t0 >= 3600 else f"{int(t0//60):02d}:{int(t0%60):02d} {ti}\n")
 print('DONE', round(t))

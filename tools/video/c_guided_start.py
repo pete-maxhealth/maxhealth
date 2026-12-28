@@ -16,8 +16,8 @@ def setup(h):
 def nxt(h, pause=1.8): h.tap('#mhGuideNext', pause)
 def s0(h): h.wait(3.0)
 def s1(h): h.wait(1.5); nxt(h, 2.2)
-def s2(h): nxt(h, 2.4); nxt(h, 2.0)
-def s3(h): nxt(h, 2.2); nxt(h, 2.4)
+def s2(h): h.wait(1.0); nxt(h, 3.6); nxt(h, 2.0)      # Log, then the Log or Ask Max step (held long enough to read), then Library
+def s3(h): nxt(h, 2.2); nxt(h, 2.2); nxt(h, 2.4)        # History, Shopping, Move
 def s4(h):
     h.tap('#mhGuideTiles', 2.0)
     for _ in range(2): h.tap('#mhGuide .copy-btn:has-text("Next")', 2.2)
