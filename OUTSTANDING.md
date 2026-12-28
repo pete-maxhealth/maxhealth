@@ -19,7 +19,8 @@ The short, live list. Everything older is kept word for word in OUTSTANDING_ARCH
 - [x] 28 Dec: YouTube comments and channel page links swapped to the counted links.
 - [x] Missed day estimate: labels everywhere (v3.10.1905-1910) and demo sample day (v3.10.1914), 28 Dec.
 - [x] Long tour v7 published 28 Dec (youtu.be/ON2r5uO3wyU). Old 3 Dec tour and 12 replaced private Shorts permanently deleted 28 Dec (Pete approved).
-- [ ] Coach summary: 1 Dec Short showed an old screen, re-filmed 28 Dec on the current app (example answer headed as illustration). Awaiting Pete's yes to upload it as Public; old private one stays until then. Long tour v7 still holds the old clip: swap at the next tour rebuild.
+- [x] Coach summary re-filmed and published Public 28 Dec (youtube.com/shorts/eViqlx_4yfI); old private one deleted (Pete approved).
+- [ ] Long tour v7 still holds the old Coach summary clip: swap it at the next tour rebuild.
 - [x] Guided start Short retitled 'Guided start: find your way round MaxedHealth' 28 Dec. Phone updated and tested (Pete, 28 Dec).
 
 ## Decide when you like
