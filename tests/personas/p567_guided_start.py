@@ -49,6 +49,12 @@ with fresh_server() as root, sync_playwright() as pw:
     check('hide keeps the guide on (step 3)', ev("JSON.parse(localStorage.getItem('mh_guide')).step")==2 and not ev("JSON.parse(localStorage.getItem('mh_guide')).off"))
     page.reload(); page.wait_for_timeout(3500)
     check('hint is back on next open', ev("!!document.getElementById('mhGuide')"))
+    # tile tour: each tile opens with its plain "use this when" line, and titles carry no stray "?"
+    ev("mhGuideTourStart()"); page.wait_for_timeout(400)
+    check('tile tour shows a plain use line', ev("!!document.querySelector('#mhGuide .mh-guide-use')"))
+    check('every Today tile has a use line', ev("_mhGuideTour.items.every(x=>MH_TILE_USE[x.id])"), ev("_mhGuideTour.items.map(x=>x.id)"))
+    check('no tile title ends in "?"', ev("_mhGuideTour.items.every(x=>!/\\?$/.test(x.title))"))
+    ev("mhGuideTourEnd()"); page.wait_for_timeout(300)
     # theme: bubble readable in light and dark
     for th in ('light', 'dark'):
         ev("document.documentElement.setAttribute('data-theme','%s')" % th); page.wait_for_timeout(200)

@@ -5,6 +5,7 @@ Sources: OUTSTANDING_ARCHIVE.md, BACKLOG.md, IMPROVEMENT_IDEAS.md, roadmap.json.
 Lines are as the notes had them: not all re-checked against the app, so check the code before starting one.
 
 ## Small app faults
+- Water size buttons are cut off ("+ G...", "Res...") at 390px wide in a test screenshot; check on the phone.
 - "Monthly Summary" Copy-all-text button squeezed on a phone.
 - A library food showing protein/fat of -0.1 (find where it comes from).
 - Settings search: Back lands short after jumping to some cards.
@@ -12,7 +13,7 @@ Lines are as the notes had them: not all re-checked against the app, so check th
 - p278 test: log bar 1px over its limit, long-standing.
 
 ## Guided start and help
-- "Tiles on this screen" still reads the older detailed "?" texts: give each a plain "use this when..." first line (8 languages). Raised 28 Dec.
+- "Tiles on this screen": plain first line done for Today and Move (v3.10.1913); other screens still to do.
 - Guided start video and tour floor; Weather tile has no "?" step.
 - "Where do I find..." pointer; guided practice on sample data (nothing saved).
 

@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1913 (28 Dec 2026)
+- Guided start, "Tiles on this screen": each Today and Move tile now opens with one plain line saying when you would use it, with the fuller explanation below. Eight languages.
+
 ## v3.10.1912 (28 Dec 2026)
 - Guided start: every step now says what you would use that screen for, in plain words, and a new step after Log explains Log versus Ask Max, with things to say. Translated into the eight languages.
 
