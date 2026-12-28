@@ -3,7 +3,8 @@ The short, live list. Everything older is kept word for word in OUTSTANDING_ARCH
 
 ## Needs Pete
 - [ ] Phone check: say a real recipe to Max (Premium preview on). Not yet tried against the live AI.
-- [ ] Facebook posts: swap to the counted links (/app?v=fb-...), and check the cupboard video is up.
+- [x] 28 Dec: both Facebook videos with old links moved to counted links (fb-hands-busy, fb-everyday-voice).
+- [ ] Needs Pete: upload to the Facebook page "cupboard to dinner" and "say your lunch" (files and captions sent 28 Dec; neither shows in a caption search of the page).
 - [ ] Stats key for the link counter: find it, or replace it in Cloudflare.
 - [ ] Play Console: check the closed test still shows 12 testers; if the 14 days are complete, production access can be requested.
 - [ ] Phone checks: named Cook Mode timers, nutrient cover card (light and dark), Library Auto-Categorize, History Select days.
