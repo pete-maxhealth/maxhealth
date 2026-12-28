@@ -13,7 +13,7 @@ The short, live list. Everything older is kept word for word in OUTSTANDING_ARCH
 - [ ] Occasions clip is published (27 Dec, replaces Social mode). Tour mentions still to update in the long tour.
 - [ ] Recipe Short (published 27 Dec, in Recipes and cooking): pinned comment with counted link.
 - [ ] Max talks and Talk it through: finish once Pete sends the voice lines.
-- [ ] Swap the links in the four pinned YouTube comments (needs the laptop browser connected).
+- [x] 28 Dec: YouTube comments and channel page links swapped to the counted links.
 - [ ] User guide entry and search-list check for History Select days.
 - [ ] Missed day estimate: mark in reports, clinician share, Trends and AI context; setting for averages; guide entry; demo sample.
 - [ ] Long tour rebuild (includes weather under Move and sleep), then Pete uploads.
@@ -27,4 +27,4 @@ The short, live list. Everything older is kept word for word in OUTSTANDING_ARCH
 
 ## Parked (ideas and design, no action)
 Drinks extras and video; hero film and positioning; simple digest video; Max redesign leftovers; Trends and Reports overlap; switch device merge; family pantry share and succession; translations native check; YouTube subtitles; outreach list.
-- [x] 28 Dec: all public YouTube descriptions now use the counted links (app and register); links without a tag count as "none". Pinned comments still to do.
+- [x] 28 Dec: all public YouTube descriptions now use the counted links (app and register); links without a tag count as "none".
