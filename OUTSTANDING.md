@@ -6,7 +6,7 @@ The short, live list. Everything older is kept word for word in OUTSTANDING_ARCH
 - [x] 28 Dec: both Facebook videos with old links moved to counted links (fb-hands-busy, fb-everyday-voice).
 - [x] 28 Dec: 12 Facebook reels scheduled by Max, one a day 6pm, 28 Dec to 8 Jan (seen on the Scheduled tab; counted links fb-...).
 - [ ] Stats key for the link counter: find it, or replace it in Cloudflare.
-- [ ] Play Console: closed test passed (all three ticks seen 28 Dec). Production application needs Pete's facts on tester recruitment, use and feedback; Max drafts and submits.
+- [ ] Play Console: production access application sent 28 Dec 15:18 (seen 'We have your application'). Google emails bogginsuk@ with the result, usually within 7 days. If refused: get real tester comments, then re-apply.
 - [ ] Phone checks: named Cook Mode timers, nutrient cover card (light and dark), Library Auto-Categorize, History Select days.
 - [ ] Voice run (tests/voice/VOICE_TEST_SCRIPT.md), when he wants to.
 
