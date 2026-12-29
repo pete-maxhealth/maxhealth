@@ -2,7 +2,7 @@
 The short, live list. Everything older is kept word for word in OUTSTANDING_ARCHIVE.md: look there for detail. Tick or remove items here as they are cleared.
 
 ## Needs Pete
-- DR: offline copy done (28 Dec, Pete), Google Drive copy in MaxHealth/DR281226. Still: Cloudflare KV export, a restore drill. Next refresh about 28 Jan.
+- DR: offline copy done (28 Dec, Pete), Google Drive copy in MaxHealth/DR281226. Cloudflare KV export done 29 Dec 22:04 on the phone (kv_export/2026-12-29_2204, 4 stores, 0 failures; maxhealth-data empty, as on 17 Dec): keep offline. Still: a restore drill. Next refresh about 28 Jan.
 - [ ] Watch notifications (missed from the 28 Dec list): on the phone, turn on the water reminder in Notifications (built v3.10.1738) and see whether it reaches the watch. 29 Dec 21:27: Pete tried it, did not work; find out whether it showed on the phone.
 - [x] 29 Dec: real recipe said to Max on the phone, works (Pete).
 - [x] 28 Dec: both Facebook videos with old links moved to counted links (fb-hands-busy, fb-everyday-voice).
