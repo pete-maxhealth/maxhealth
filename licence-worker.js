@@ -16,11 +16,12 @@
 const TOKEN_DAYS = 30;          // the app re-issues a token automatically while the key stays valid
 const TRIAL_DAYS = 14;
 const MOVES_PER_MONTH = 3;      // how many times a key's device slot can be freed by its owner in 30 days (stops one key being passed round)
-const MAX_DEVICES = 2;          // devices one paid key may be bound to (founder keys: 5)
+const MAX_DEVICES = 5;          // every paid key covers a family: 5 devices (Pete, 29 Dec 2026)
 const XCH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // 31 characters: no 0, O, 1, I, L
 const XFER_TTL = 600;            // seconds a code transfer waits to be collected (then it is gone)
 const XFER_MAX = 4000000;        // characters of ciphertext (about 3 MB of data)
 const XFER_PUTS_PER_HOUR = 20, XFER_MISSES_PER_HOUR = 10;
+const keyMax = e => e.max_set ? e.max : Math.max(e.max || 0, MAX_DEVICES);   // keys issued before the family change get 5 too; a limit set by hand is kept
 const APK_TIERS = ['founder', 'premium'];   // a trial token never gets the launcher
 const BLOBS = {
 	'launcher:apk':     { max: 25000000 },
@@ -116,9 +117,9 @@ async function handlePost(request, env) {
 		if (!(await sameSecret(env.ADMIN_SECRET, input.admin))) return reply(403, { ok: false, error: 'Not allowed' });
 		const tier = ['founder', 'premium'].includes(input.tier) ? input.tier : 'premium';
 		const note = String(input.note || '').replace(/[\r\n]+/g, ' ').slice(0, 80);
-		const max = Math.max(1, Math.min(10, parseInt(input.max_devices) || (tier === 'founder' ? 5 : MAX_DEVICES)));
+		const asked = parseInt(input.max_devices), max = Math.max(1, Math.min(10, asked || MAX_DEVICES));
 		const key = newKey();
-		await env.LICENCE_KV.put('k:' + await sha256hex(key), JSON.stringify({ tier, note, max, devices: [], created: new Date().toISOString(), revoked: false }));
+		await env.LICENCE_KV.put('k:' + await sha256hex(key), JSON.stringify({ tier, note, max, max_set: !!asked, devices: [], created: new Date().toISOString(), revoked: false }));
 		return reply(200, { ok: true, key, tier, max_devices: max });
 	}
 	if (action === 'revoke') {
@@ -136,7 +137,7 @@ async function handlePost(request, env) {
 		const name = 'k:' + await sha256hex(String(input.key || '').trim().toUpperCase());
 		const e = await kvJson(env, name);
 		if (!e) return reply(404, { ok: false, error: 'Unknown key' });
-		e.max = max; await env.LICENCE_KV.put(name, JSON.stringify(e));   // devices already on the key stay; a lower limit only stops new ones
+		e.max = max; e.max_set = true; await env.LICENCE_KV.put(name, JSON.stringify(e));   // devices already on the key stay; a lower limit only stops new ones
 		return reply(200, { ok: true, max_devices: max, in_use: e.devices.length });
 	}
 	if (action === 'activate') {
@@ -149,7 +150,7 @@ async function handlePost(request, env) {
 		const label = String(input.label || '').replace(/[\r\n]+/g, ' ').slice(0, 40), nowIso = new Date().toISOString();
 		e.meta = e.meta || {};
 		if (!e.devices.includes(device)) {
-			if (e.devices.length >= e.max) return reply(409, { ok: false, code: 'devices_full', max: e.max, error: 'This key is already in use on ' + e.max + ' devices. Open Settings on a phone that has it, or use "Move my licence to this phone" below.' });
+			if (e.devices.length >= keyMax(e)) return reply(409, { ok: false, code: 'devices_full', max: keyMax(e), error: 'This key is already in use on ' + keyMax(e) + ' devices. Open Settings on a phone that has it, or use "Move my licence to this phone" below.' });
 			e.devices.push(device); e.meta[device] = { label, first: nowIso, last: nowIso };
 		} else { const m = e.meta[device] || (e.meta[device] = { first: nowIso }); if (label) m.label = label; m.last = nowIso; }
 		await env.LICENCE_KV.put('k:' + h, JSON.stringify(e));
@@ -179,10 +180,10 @@ async function handlePost(request, env) {
 			if (e.moves.length >= MOVES_PER_MONTH) return reply(403, { ok: false, code: 'moves_used', error: 'This key has already been moved ' + MOVES_PER_MONTH + ' times in the last 30 days. Please contact support.' });
 			e.devices = e.devices.filter(d => d !== gone); delete e.meta[gone]; e.moves.push(nowS);
 			await env.LICENCE_KV.put('k:' + h, JSON.stringify(e));
-			return reply(200, { ok: true, devices: e.devices.map(d => ({ id: short(d), label: (e.meta[d] && e.meta[d].label) || '', last: (e.meta[d] && e.meta[d].last) || '', here: d === device })), max: e.max, moves_left: MOVES_PER_MONTH - e.moves.length });
+			return reply(200, { ok: true, devices: e.devices.map(d => ({ id: short(d), label: (e.meta[d] && e.meta[d].label) || '', last: (e.meta[d] && e.meta[d].last) || '', here: d === device })), max: keyMax(e), moves_left: MOVES_PER_MONTH - e.moves.length });
 		}
-		if (isAdmin) return reply(200, { ok: true, tier: e.tier, note: e.note, max: e.max, revoked: !!e.revoked, created: e.created, moves_30d: e.moves.length, devices: list });
-		return reply(200, { ok: true, devices: list, max: e.max, moves_left: MOVES_PER_MONTH - e.moves.length });
+		if (isAdmin) return reply(200, { ok: true, tier: e.tier, note: e.note, max: keyMax(e), revoked: !!e.revoked, created: e.created, moves_30d: e.moves.length, devices: list });
+		return reply(200, { ok: true, devices: list, max: keyMax(e), moves_left: MOVES_PER_MONTH - e.moves.length });
 	}
 	if (action === 'trial') {
 		if (!validDevice) return reply(400, { ok: false, error: 'Missing device id' });
