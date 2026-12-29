@@ -8,16 +8,16 @@ The short, live list. Everything older is kept word for word in OUTSTANDING_ARCH
 - [x] 28 Dec: both Facebook videos with old links moved to counted links (fb-hands-busy, fb-everyday-voice).
 - [x] 28 Dec: 12 Facebook reels scheduled by Max, one a day 6pm, 28 Dec to 8 Jan (seen on the Scheduled tab; counted links fb-...).
 - [x] Stats key for the link counter: sorted (Pete, 28 Dec).
-- [ ] Play Console: production access application sent 28 Dec 15:18 (seen 'We have your application'). Google emails bogginsuk@ with the result, usually within 7 days. If refused: get real tester comments, then re-apply.
+- [ ] **Play production: refused 29 Dec 16:05** (more testing needed). Keep 12+ testers opted in for 14 more days from 29 Dec, get real tester comments, then re-apply from about 12 Jan.
 - [x] Phone checks: named Cook Mode timers, nutrient cover card, Library Auto-Categorize, History Select days: all checked (Pete, 28 Dec).
 - [ ] Voice run (tests/voice/VOICE_TEST_SCRIPT.md): 28 Dec, free commands and recipe builder voice passed. Premium: "last week" answer had wrong dates (fixed v3.10.1907, checked accurate on the phone 28 Dec); cloud voice slow to start (v3.10.1908: phone voice steps in after 4 seconds, needs phone check); follow-up missed (mic is closed until Max finishes speaking); Max recipe: he could not get a word in, spoken replies shortened in v3.10.1909, needs phone check.
 
 ## Max can do
-- [ ] Android 1.0.2 (code 3) with icon shortcuts and Share to MaxedHealth: building 29 Dec; then upload to the closed test (needs Pete's yes) and check both on the phone.
+- [ ] Android 1.0.2 (code 3, icon shortcuts and Share to MaxedHealth) sent for review to the closed test 29 Dec. When approved: update from Play and check both on the phone.
 - [ ] Rate on Google Play link: build when the app is live in production.
 - [ ] Widget and Health Connect: roadmap only, needs native Android code.
 - [x] Premium family licence: every paid key covers 5 devices; licence worker deployed 29 Dec (version 58d113e5, previous 0b62363e) and checked live. `set_max` changes one key. Nothing else to do until Premium sells.
-- [ ] Play notifications: version 1.0.1 (code 2) sent for review on the closed test, 28 Dec about 18:50. When it is approved, update the test phone from Play and check a reminder reaches phone and watch.
+- [ ] Play notifications: 1.0.1 approved (available 28 Dec 19:12). On the test phone, update from Play and check a reminder reaches phone and watch.
 - [ ] Occasions clip is published (27 Dec, replaces Social mode). Tour mentions still to update in the long tour.
 - [x] 28 Dec: pinned comment with counted link on all ten new videos; two older comments (Reports and sharing, Everything this free app does) moved to the counted links.
 - [x] 28 Dec: YouTube comments and channel page links swapped to the counted links.
