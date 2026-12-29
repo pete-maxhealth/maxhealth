@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 f = Findings()
 IDS = {  # help id -> screen that shows it, text expected inside, text that must stay visible
  'statsintro': ('stats', 'Top foods', 'Ask your own data a question and keep the answer'),
- 'reportsintro': ('reports', 'Query Builder', 'Reports is for period analysis'),
+ 'reportsintro': ('reports', 'Saved questions re-run with fresh dates', 'Reports is for period analysis'),
  'activitylevelhistory': ('manage', 'One change per line', 'Logs automatically whenever your Activity Level changes'),
  'carbmethodhelp': ('manage', 'sugar alcohols', 'the default) shows the carbs exactly'),
  'exenergyhelp': ('manage', 'Compendium', 'Calories = MET'),

@@ -12,7 +12,8 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("switchTabById('today')"); page.wait_for_timeout(800)
     if not vis('dashSection-badges'): f.add('BUG', '1: the Badges card shows in a demo persona')
     t = ev("document.getElementById('badgesRows').innerText")
-    if '📝 7' not in t or '📝 14' not in t: f.add('BUG', f'2: sample badges earned from the demo history ({t[:140]!r})')
+    # v3.10.1914: the demo's sample estimated day (12 back) never counts toward streaks, so the logging streak is 12 and the 14 day badge is 2 away.
+    if '📝 7' not in t or '12 now' not in t or '2 to go for the 14 day badge' not in t: f.add('BUG', f'2: sample badges earned from the demo history ({t[:140]!r})')
     if shown('mhBadgeOverlay'): f.add('BUG', '3: no pop-up on opening a demo')
     ev("toggleDashboardSectionHidden('badges')"); page.wait_for_timeout(300)
     if vis('dashSection-badges'): f.add('BUG', '4: hiding the card in a demo sticks')
