@@ -2,6 +2,22 @@
 
 Newest first. The overnight task replaces the top section each morning and keeps the last 7 days below it.
 
+## 29 Dec 2026 (sweep on v3.10.1919, no app change)
+- Headline: 5 new failures, 3 fixed, 0 need you. (810 tests, 6 failed: p131, p278, p406, p545, p547, p667.) No app change tonight, so no update needed.
+- Needs Pete: nothing from the sweep. ROADMAP_WORK.md "Needs Pete" items are still open (see For the laptop).
+- Fixed (stale test or missing rule, the app is right; tests and tools only, no version bump):
+  - p131 (split into free and Premium): OPEN_IDEAS.md was new and unclassified, so the split stopped. Now PRIVATE in tools/split_premium.py.
+  - p406 (help wrapping): v3.10.1915 reworded the Reports help (no more "Query Builder"); the test now looks for the new wording. It was listed as a flake last night, but it was this all along.
+  - p667 (badges in the demo): v3.10.1914 added a sample estimated day 12 days back in the demo, and estimated days never count toward streaks, so the demo logging streak is 12, not 14+. The test now expects the 7 day badge earned and the 14 day badge 2 away.
+  - Re-checked after the fix: p131, p406, p667, plus neighbours p343, p541, p666, p669, p699, all pass.
+- Flakes (passed alone, nothing changed): p545.
+- No change needed: p547 failed in the long run (1411 s), the known timing artefact.
+- Known: p278 (151 px vs 150 limit, BACKLOG).
+- Max: Max tests in the sweep: 59 of 60 passed; failed: p667 (the demo badge test above, not a Max feature; now fixed); 1 not in the log. Phrases people reported Max missed: 0 phrases, still missed 0, now working 0. p716 itself: ok.
+- Roadmap drift handled: regenerated the Coming-soon page and ROADMAP_WORK.md and pushed (no version bump).
+- Backup branch: none needed (no app change).
+- For the laptop: Needs Pete (ROADMAP_WORK.md): phone checks in light and dark (nutrient cover, week plan chips, Plan my week, Weekly workouts), YouTube titles/playlists from the upload pack, Premium pricing and Google Play steps, Coach 'extra with Premium' list and allowances, Try it first wording and Play Store YouTube link, launcher source to a private repo, second encrypted keystore copy, Cloudflare KV and secrets export, AI cost route for practice mode, Worker read-only allowance check, confirm the shared three AIs stay the default. Videos and guide gaps: see ROADMAP_WORK.md. Translations: nothing open.
+
 ## 28 Dec 2026 (sweep on v3.10.1902, fixed in v3.10.1903)
 - Headline: 20 new failures, 14 fixed (one app bug), 0 need you. (801 tests, 21 failed incl. known p278.) Run `bash ~/mh_autoupdate.sh` to get v3.10.1903.
 - Needs Pete: nothing from the sweep. ROADMAP_WORK.md "Needs Pete" items are still open (see For the laptop).
@@ -89,15 +105,3 @@ Newest first. The overnight task replaces the top section each morning and keeps
 - Roadmap drift handled: regenerated the Coming-soon page and ROADMAP_WORK.md and pushed (no version bump).
 - Backup branch pushed: backup/pre-v3.10.1891. Roll back by reverting the v3.10.1891 commit.
 - For the laptop: Needs Pete (ROADMAP_WORK.md): phone checks in light and dark (nutrient cover, week plan chips, Plan my week, Weekly workouts), YouTube titles/playlists from the upload pack, Premium pricing and Google Play steps, Coach 'extra with Premium' list and allowances, Try it first wording and Play Store YouTube link, launcher source to a private repo, second encrypted keystore copy, Cloudflare KV and secrets export, AI cost route for practice mode, read-only allowance check on the Worker, confirm the shared three AIs stay the default, check browser (CORS) behaviour before promising custom AI endpoints. Videos and guide gaps: see ROADMAP_WORK.md. Translations: nothing open.
-
-## 21 Dec 2026 (sweep on v3.10.1889, no app change)
-- Headline: 6 new failures, 0 fixed, 0 need you. (796 tests, 8 failed: p104, p278, p408, p545, p547, p729, p757, p759.)
-- Needs Pete: nothing from the sweep. No app change tonight, so no update needed. ROADMAP_WORK.md "Needs Pete" items are still open (see For the laptop).
-- Flakes (passed alone, nothing changed): p104, p408, p545, p729, p757, p759.
-- No change needed: p547 failed in the long run (1654 s), as on the last nights; treated as the known timing artefact.
-- Known: p278, already in BACKLOG.
-- Changed: nothing in the app or tests.
-- Max: Max tests in the sweep: 61 of 61 passed. Phrases people reported Max missed: 0 phrases, still missed 0, now working 0. p716 itself: ok.
-- Roadmap drift handled: regenerated the Coming-soon page and ROADMAP_WORK.md and pushed (no version bump).
-- Backup branch: none needed (no app change).
-- For the laptop: Needs Pete (ROADMAP_WORK.md): phone checks in light and dark (nutrient cover, week plan chips, Plan my week, Weekly workouts), YouTube titles/playlists from the upload pack, Premium pricing and Google Play steps, Coach 'extra with Premium' list and allowances, Try it first wording and Play Store YouTube link, launcher source to a private repo, second encrypted keystore copy, Cloudflare KV and secrets export, AI cost route for practice mode. Videos still to make and guide gaps: see ROADMAP_WORK.md (Phone setup backup, More languages, Week plan options, Practice mode). Translations: nothing open.
