@@ -55,3 +55,8 @@ Lines are as the notes had them: not all re-checked against the app, so check th
 - ICO fee check.
 - Old stale branches: delete only with Pete's OK.
 - Native-speaker check of translations; long Settings help still English in places.
+
+## If Premium takes off (Pete, 29 Dec 2026; wording as given, "p scaling" read as Premium scaling)
+- Fully self-healing bug fixing, so the app is practically maintenance-free: failures found, fixed, tested and released with no one in the loop (builds on the overnight sweep that already fixes its own new failures; open question is what still needs a human sign-off, e.g. real app bugs and anything touching health advice).
+- Premium scaling: capacity for many paying users (Worker and KV limits, AI and voice cost per user, allowances, support load) without manual changes.
+- Automatic payment management: sign-up, renewals, failed payments, refunds, cancellations, and licence keys issued and revoked by themselves. Keep the go-live trigger (50 registered on the Tally form) and the rule that nothing public links to Premium until it is live.
