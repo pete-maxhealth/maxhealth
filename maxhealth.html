@@ -7177,7 +7177,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1932'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1933'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -50238,6 +50238,14 @@ function closeMMDayPanel() {
   window._mmDrillRealValues = null;
 }
 
+// v3.10.1933: blood tests are months apart, so a short window is usually empty. Say when the last one was instead of only "No data".
+function _mmNoData(metric, endDate) {
+  if (!metric.isLabMarker && !String(metric.key).startsWith('lab_')) return 'No data';
+  const to = ddmmyySortKey(endDate);
+  const last = getLabMarkerTrend(String(metric.key).replace(/^lab_/, '')).filter(p => !(ddmmyySortKey(p.date) > to)).pop();
+  return last ? `Last ${last.value}${metric.unit} on ${last.date}` : 'No data';
+}
+
 function renderMMDayPanel(mode) {
   const panel = document.getElementById('mmDayPanel');
   const date = window._mmDrillDate;
@@ -50253,7 +50261,7 @@ function renderMMDayPanel(mode) {
     const windowDesc = _mmPeriod > 0 ? `${_mmPeriod}-day` : _mmPeriod === -1 ? 'custom-range' : 'full';
     rows = periodData.map(w => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);">
       <span style="color:var(--text2);"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${w.metric.color};margin-right:6px;"></span>${w.metric.title}</span>
-      <span style="color:${w.avg != null ? 'var(--text)' : 'var(--text3)'};font-weight:700;">${w.avg != null ? `${w.avg}${w.metric.unit} avg (${w.daysLogged} day${w.daysLogged === 1 ? '' : 's'} logged)` : 'No data'}</span>
+      <span style="color:${w.avg != null ? 'var(--text)' : 'var(--text3)'};font-weight:700;">${w.avg != null ? `${w.avg}${w.metric.unit} avg (${w.daysLogged} day${w.daysLogged === 1 ? '' : 's'} logged)` : _mmNoData(w.metric, date)}</span>
     </div>`).join('');
     const metricList = periodData.filter(w => w.avg != null).map(w => `${w.metric.title} averaged ${w.avg}${w.metric.unit}`).join(', ');
     question = `What happened over the ${windowDesc} period ending ${date}? Here's what I tracked, averaged over that period: ${metricList}. Any explanation for how these relate to each other, or anything notable?`;
@@ -50263,7 +50271,7 @@ function renderMMDayPanel(mode) {
       const val = window._mmDrillRealValues?.[pm.metric.key];
       return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);">
         <span style="color:var(--text2);"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${pm.metric.color};margin-right:6px;"></span>${pm.metric.title}</span>
-        <span style="color:${val != null ? 'var(--text)' : 'var(--text3)'};font-weight:700;">${val != null ? val + pm.metric.unit : 'No data'}</span>
+        <span style="color:${val != null ? 'var(--text)' : 'var(--text3)'};font-weight:700;">${val != null ? val + pm.metric.unit : _mmNoData(pm.metric, date)}</span>
       </div>`;
     }).join('');
     const metricList = perMetricData.filter(pm => window._mmDrillRealValues?.[pm.metric.key] != null).map(pm => `${pm.metric.title}: ${window._mmDrillRealValues[pm.metric.key]}${pm.metric.unit}`).join(', ');

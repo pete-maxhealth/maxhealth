@@ -94,6 +94,8 @@ with fresh_server() as root, sync_playwright() as pw:
     if page.locator('#labPanelModal .confirm-new').inner_text() != 'Save Panel': f.add('BUG', 'manual edit form kept the screenshot button text')
     page.click('#labPanelModal .confirm-new'); page.wait_for_timeout(400)
     if {e['date']: e for e in lab()}['02/03/26']['flags'].get('total_chol') != 'out': f.add('BUG', 'editing a panel dropped the lab flag')
+    got = page.evaluate("""[_mmNoData({key:'lab_total_chol', unit:'mmol/L'}, '29/12/26'), _mmNoData({key:'lab_total_chol', unit:'mmol/L'}, '01/01/26'), _mmNoData({key:'weight', unit:'kg'}, '29/12/26')]""")
+    if got != ['Last 4.8mmol/L on 02/03/26', 'No data', 'No data']: f.add('BUG', f'compare panel lab wording: {got}')
     if errs: f.add('BUG', f'page errors: {errs[:3]}')
     b.close()
 print('findings', len(f)); sys.exit(1 if f else 0)
