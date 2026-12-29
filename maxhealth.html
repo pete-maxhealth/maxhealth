@@ -7176,7 +7176,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1917'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1918'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -26704,20 +26704,9 @@ function logFoods(foods, originalText, aiMessage = null) {
 
   // Water from drinks (v3.10.1633). A Library drink says whether it counts toward water (Counts toward my water: yes / no); alcohol is never counted unless you say yes.
   // Anything not in the Library by name keeps the older rule: low or zero calorie drinks named water, tea, coffee, squash and so on, at the amount in the name (250ml if none).
-  const waterKeywords = /\b(water|squash|herbal tea|green tea|black tea|black coffee|sparkling water|mineral water|cordial|diluted|sugar free|zero cal|diet |tea|coffee)\b/i;
   let waterAdded = 0, _wlib = null; try { _wlib = loadLibrary(); } catch (_) {}
   foods.forEach(f => {
-    const lf = _wlib ? _wlib.find(x => String(x.name).trim().toLowerCase() === String(f.name || '').trim().toLowerCase()) : null;
-    const flag = lf && (lf.water === 'yes' || lf.water === 'no') ? lf.water : null;
-    let ml = 0;
-    if (flag === 'yes' || (flag == null && lf && mhIsDrinkItem(lf) && !(lf.abv > 0))) {
-      const a = String(f.amount || (lf && lf.portion) || '').toLowerCase().replace(',', '.'), v = parseFloat(a);
-      ml = v > 0 ? (/\bl(itre|iter)?s?\b/.test(a) && !/ml/.test(a) ? v * 1000 : v) : 0;
-    } else if (flag == null && !(lf && mhIsDrinkItem(lf)) && f.kcal <= 10 && waterKeywords.test(f.name)) {
-      const mlMatch = f.name.match(/(\d+)\s*ml/i), glassMatch = f.name.match(/(\d+)\s*glass(?:es)?/i), cupMatch = f.name.match(/(\d+)\s*cup/i);
-      ml = mlMatch ? parseInt(mlMatch[1]) : glassMatch ? parseInt(glassMatch[1]) * 250 : cupMatch ? parseInt(cupMatch[1]) * 250 : f.name.match(/glass/i) ? 250 : f.name.match(/cup/i) ? 250 : f.name.match(/bottle/i) ? 500 : 250;
-    }
-    ml = Math.round(ml);
+    const ml = mhWaterForFood(f, _wlib);
     if (ml > 0) { state.waterToday = (state.waterToday || 0) + ml; mhWaterStamp(ml); waterAdded += ml; }
   });
   if (waterAdded > 0) entry.waterMl = waterAdded;   // so deleting this entry takes it back out of today's water
@@ -34296,7 +34285,7 @@ function editLogEntry(id) {
         <input id="edit-grams-${id}" class="modal-input" type="text" inputmode="decimal" autocomplete="off" placeholder="8 or 8g"
           style="width:80px;font-size:16px;padding:6px 8px;text-align:center;"
           oninput="scaleLogEditToGrams(${id}, this.value)">
-        <span style="font-size:12px;color:var(--text3);">g${(parseFloat(entry.amount || entry._origAmount) > 0) ? ' (now ' + Math.round(parseFloat(entry.amount || entry._origAmount)) + 'g)' : ''}</span>
+        <span style="font-size:12px;color:var(--text3);">${/ml\b/i.test(entry.amount || entry._origAmount || '') ? 'ml' : 'g'}${(parseFloat(entry.amount || entry._origAmount) > 0) ? ' (now ' + Math.round(parseFloat(entry.amount || entry._origAmount)) + (/ml\b/i.test(entry.amount || entry._origAmount || '') ? 'ml)' : 'g)') : ''}</span>
       </div>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;">
@@ -34672,8 +34661,51 @@ function updateLogEditTotalLine(id) {
   if (el) el.innerHTML = `Total: <strong style="color:var(--text);">${Math.round(t.kcal)}kcal · ${Math.round(t.protein*10)/10}g P · ${Math.round(t.fat*10)/10}g F · ${Math.round(t.carbs*10)/10}g C${t.fibre ? ` · ${Math.round(t.fibre*10)/10}g fibre` : ''}${t.polyols ? ` · 🍬 ${Math.round(t.polyols*10)/10}g polyols` : ''}</strong>`;
 }
 
+// Water one food or drink is worth (v3.10.1633; its own function since v3.10.1918 so that editing an entry uses the same rule).
+function mhWaterForFood(f, lib) {
+  const waterKeywords = /\b(water|squash|herbal tea|green tea|black tea|black coffee|sparkling water|mineral water|cordial|diluted|sugar free|zero cal|diet |tea|coffee)\b/i;
+  const lf = lib ? lib.find(x => String(x.name).trim().toLowerCase() === String(f.name || '').trim().toLowerCase()) : null;
+  const flag = lf && (lf.water === 'yes' || lf.water === 'no') ? lf.water : null;
+  let ml = 0;
+  if (flag === 'yes' || (flag == null && lf && mhIsDrinkItem(lf) && !(lf.abv > 0))) {
+    const a = String(f.amount || (lf && lf.portion) || '').toLowerCase().replace(',', '.'), v = parseFloat(a);
+    ml = v > 0 ? (/\bl(itre|iter)?s?\b/.test(a) && !/ml/.test(a) ? v * 1000 : v) : 0;
+  } else if (flag == null && !(lf && mhIsDrinkItem(lf)) && f.kcal <= 10 && waterKeywords.test(f.name)) {
+    const mlMatch = f.name.match(/(\d+)\s*ml/i), glassMatch = f.name.match(/(\d+)\s*glass(?:es)?/i), cupMatch = f.name.match(/(\d+)\s*cup/i);
+    // a size in the Amount box beats the 250ml stand-in (v3.10.1918)
+    const am = String(f.amount || '').toLowerCase().replace(',', '.').match(/^\s*(\d+(?:\.\d+)?)\s*(ml|l|litres?|liters?)\b/);
+    ml = mlMatch ? parseInt(mlMatch[1]) : am ? parseFloat(am[1]) * (am[2] === 'ml' ? 1 : 1000) : glassMatch ? parseInt(glassMatch[1]) * 250 : cupMatch ? parseInt(cupMatch[1]) * 250 : f.name.match(/glass/i) ? 250 : f.name.match(/cup/i) ? 250 : f.name.match(/bottle/i) ? 500 : 250;
+  }
+  return Math.round(ml);
+}
+// An edited entry that had added water moves today's water with it: a smaller or removed drink takes water away, a bigger one adds it.
+function mhWaterAfterEdit(entry, oldFoods) {
+  if (!entry || !entry.waterMl) return;
+  let lib = null; try { lib = loadLibrary(); } catch (_) {}
+  const newFoods = (entry.items && entry.items.length) ? entry.items : [{ name: entry.description, amount: entry.amount, kcal: entry.kcal }];
+  // Each drink is compared with itself (by name, or by place when renamed), so its Amount change is what counts.
+  const used = new Set(); let was = 0, now = 0;
+  oldFoods.forEach((o, i) => {
+    const w = mhWaterForFood(o, lib); if (!w) return;
+    let j = newFoods.findIndex((n, k) => !used.has(k) && String(n.name || '').toLowerCase() === String(o.name || '').toLowerCase());
+    if (j < 0 && newFoods.length === oldFoods.length && !used.has(i)) j = i;
+    was += w; if (j < 0) return;
+    used.add(j);
+    const n = newFoods[j], a0 = parseFloat(o.amount), a1 = parseFloat(n.amount);
+    let w1 = mhWaterForFood(n, lib);
+    if (w1 === w && a0 > 0 && a1 > 0 && a0 !== a1) w1 = w * a1 / a0;   // size is in the name: the Amount box still counts
+    now += w1;
+  });
+  if (!was) return;   // the Library has changed since it was logged: leave the water alone
+  const ml = Math.round(entry.waterMl * now / was);
+  if (ml === entry.waterMl) return;
+  state.waterToday = Math.max(0, (state.waterToday || 0) - entry.waterMl + ml);
+  if (ml > 0) entry.waterMl = ml; else delete entry.waterMl;
+}
+function mhEntryFoods(e) { return JSON.parse(JSON.stringify((e.items && e.items.length) ? e.items : [{ name: e.description, amount: e.amount, kcal: e.kcal }])); }
 function saveLogEditItems(id) {
   const entry = state.todayLog.find(e => e.id === id);
+  const _foodsBefore = entry ? mhEntryFoods(entry) : [];
   if (!entry) return;
   const items = window._logEditWorkingItems && window._logEditWorkingItems[id];
   if (!items || !items.length) { showToast('Need at least one ingredient'); return; }
@@ -34738,6 +34770,7 @@ function saveLogEditItems(id) {
   delete window._logEditWorkingItems[id];
   const editForm = document.getElementById('log-edit-form-' + id);
   if (editForm) editForm.remove();
+  mhWaterAfterEdit(entry, _foodsBefore);
   saveState();
   updateDashboard();
 
@@ -34967,6 +35000,7 @@ function _doDeleteLogEntry(id) {
 
 function saveLogEdit(id) {
   const entry = state.todayLog.find(e => e.id === id);
+  const _foodsBefore = entry ? mhEntryFoods(entry) : [];
   if (!entry) return;
   const desc = document.getElementById('edit-desc-' + id)?.value.trim();
   const kcal = parseFloat(document.getElementById('edit-kcal-' + id)?.value);
@@ -35006,13 +35040,15 @@ function saveLogEdit(id) {
   // Badge (v3.10.935): the edit form's numbers are for the amount the entry shows now, so the change is measured against
   // that. The badge compounds on any earlier one, the amount follows from the current amount (not the first-logged one),
   // and a save that changes nothing (a time fix, say) leaves the badge and the amount alone.
-  const _ratio = origKcal > 0 ? entry.kcal / origKcal : 1;
+  // A drink with next to no calories can't show its change that way, so the % (or size) box says how much (v3.10.1918).
+  const _boxPct = parseFloat(document.getElementById('edit-pct-' + id)?.value);
+  const _ratio = origKcal > 10 ? entry.kcal / origKcal : _boxPct > 0 ? _boxPct / 100 : origKcal > 0 ? entry.kcal / origKcal : 1;
   if (Math.abs(_ratio - 1) > 0.004) {
     const prevPct = entry._portionPct || 100;
     const newPct = Math.round(prevPct * _ratio);
     if (newPct !== 100) entry._portionPct = newPct; else delete entry._portionPct;
     const curAmt = parseFloat(entry.amount) || origAmt;
-    if (curAmt > 0) entry.amount = Math.round(curAmt * _ratio) + 'g';
+    if (curAmt > 0) entry.amount = Math.round(curAmt * _ratio) + (/ml\b/i.test(entry.amount || entry._origAmount || '') ? 'ml' : 'g');
   }
   // Also update items array if present
   if (entry.items && entry.items.length === 1) {
@@ -35028,6 +35064,7 @@ function saveLogEdit(id) {
   // Close the edit form
   const editForm = document.querySelector('#log-entry-' + id + ' .log-edit-form');
   if (editForm) editForm.remove();
+  mhWaterAfterEdit(entry, _foodsBefore);
   saveState();
   updateDashboard();
   if (corrections.length) {
