@@ -7176,7 +7176,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1921'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1922'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -41310,7 +41310,7 @@ function formatMissedDateInput(el) {
 // dates and today through; today's date then ended up in history alongside the live log.
 function _missedDateProblem(dateStr) {
   const m = /^(\d{2})\/(\d{2})\/(\d{2})$/.exec(String(dateStr || '').trim());
-  if (!m) return 'Enter date as DD/MM/YY';
+  if (!m) return 'Choose a date';
   const d = +m[1], mo = +m[2], y = 2000 + +m[3];
   const dt = new Date(y, mo - 1, d);
   if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return `${dateStr} isn't a real date`;
@@ -41582,6 +41582,8 @@ function openMissedDayModal(presetDate = null) {
   }
   document.getElementById('missedDayDate').value = `${dd}/${mm}/${yy}`;
   document.getElementById('missedDayTo').value = '';
+  { const y = new Date(); y.setDate(y.getDate() - 1); const max = y.getFullYear() + '-' + String(y.getMonth() + 1).padStart(2, '0') + '-' + String(y.getDate()).padStart(2, '0');
+    const a = document.getElementById('missedDayDatePick'), z = document.getElementById('missedDayToPick'); a.max = z.max = max; a.value = '20' + yy + '-' + mm + '-' + dd; z.value = ''; }
   document.getElementById('missedDayMeals').value = '';
   document.getElementById('missedDayAIResult').style.display = 'none';
   document.getElementById('missedKcal').value = '';
@@ -41591,7 +41593,7 @@ function openMissedDayModal(presetDate = null) {
   const _mfb = document.getElementById('missedFibre'); if (_mfb) _mfb.value = '';
   const _mpo = document.getElementById('missedPolyols'); if (_mpo) _mpo.value = '';
   document.getElementById('missedNotes').value = '';
-  _missedAITotals = null; _missedEstChips = {}; ['out', 'treat', 'light'].forEach(c => { const e = document.getElementById('missedEstChip-' + c); if (e) { e.style.background = 'var(--surface2)'; e.style.color = 'var(--text2)'; e.setAttribute('aria-pressed', 'false'); } });
+  _missedAITotals = null; _missedEstChips = {}; mhMissedChipPaint();
   setMissedMode('est');
   const modal = document.getElementById('missedDayModal');
   modal.style.display = 'flex';
@@ -41730,7 +41732,7 @@ function closeMissedDayModal() {
 
 function setMissedMode(mode) {
   _missedMode = mode;
-  const on = (id, m) => { const e = document.getElementById(id); if (!e) return; e.style.background = mode === m ? 'var(--accent)' : 'var(--surface2)'; e.style.color = mode === m ? 'var(--bg)' : 'var(--text2)'; e.style.border = mode === m ? 'none' : '1px solid var(--border)'; };
+  const on = (id, m) => { const e = document.getElementById(id); if (!e) return; e.classList.toggle('active', mode === m); e.setAttribute('aria-pressed', mode === m ? 'true' : 'false'); };
   on('missedModeEst', 'est'); on('missedModeAI', 'ai'); on('missedModeManual', 'manual');
   document.getElementById('missedAISection').style.display = mode === 'ai' ? 'block' : 'none';
   document.getElementById('missedManualSection').style.display = mode === 'manual' ? 'block' : 'none';
@@ -41808,6 +41810,24 @@ function mhMissedEstText(b) {
   return '';
 }
 function mhDayHasFood(h) { return !!h && ((h.totals && h.totals.kcal > 0) || (h.log || []).some(e => e && e.kcal > 0)); }
+function mhMissedDatePicked(id, iso) {
+  const p = String(iso || '').split('-'), v = p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0].slice(2) : '';
+  const e = document.getElementById(id); if (!e || e.value === v) return;
+  e.value = v; mhMissedEstRun();
+}
+// v3.10.1922: after a save, go to the day(s) in History and light them up, so there is no doubt it worked.
+function mhMissedShowSaved(dates) {
+  const id = d => 'hist-day-' + d.replace(/\//g, '-');
+  try {
+    switchTab('log'); switchSubTab('log', 'hist'); renderHistory();
+    if (!dates.every(d => document.getElementById(id(d)))) { histFilter = 'all'; document.querySelectorAll('.hist-filter-btn[onclick^="setHistFilter"]').forEach(b => b.classList.toggle('active', b.getAttribute('onclick').includes("'all'"))); renderHistory(); }
+    setTimeout(() => {
+      const els = dates.map(d => document.getElementById(id(d))).filter(Boolean); if (!els.length) return;
+      els[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
+      els.forEach(e => { e.style.outline = '3px solid var(--green)'; e.style.outlineOffset = '-3px'; setTimeout(() => { e.style.outline = ''; e.style.outlineOffset = ''; }, 6000); });
+    }, 150);
+  } catch (e) { console.warn('[missed day shown]', e); }
+}
 // v3.10.1920 (Pete Spence): fill a whole gap. Each empty day is worked out on its own from real logged days; a day with any food is left alone.
 function mhMissedGap() {
   const from = (document.getElementById('missedDayDate')?.value || '').trim(), to = (document.getElementById('missedDayTo')?.value || '').trim();
@@ -41830,7 +41850,11 @@ function mhMissedGap() {
 function mhMissedGapShow(gap) {
   const box = document.getElementById('missedEstResult'), grid = document.getElementById('missedEstGrid'), btn = document.getElementById('missedSaveBtn');
   if (grid) grid.style.display = gap ? 'none' : 'grid';
-  if (btn) { const n = gap && gap.days ? gap.days.length : 0; btn.textContent = n > 1 ? mhLangT('Save {0} days').replace('{0}', n) : mhLangT('Save to History'); }
+  if (btn) {
+    const n = gap && gap.days ? gap.days.length : 0, nothing = !!gap && !n;
+    btn.textContent = nothing ? mhLangT('Nothing to save') : n > 1 ? mhLangT('Save {0} days').replace('{0}', n) : mhLangT('Save to History');
+    btn.disabled = nothing; btn.style.opacity = nothing ? '0.5' : '';
+  }
   if (!gap || !box) return;
   _missedEstNow = null;
   const line = (t, dim) => '<div style="color:var(--' + (dim ? 'text3' : 'text2') + ');margin:4px 0;">' + String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</div>';
@@ -41861,8 +41885,8 @@ function mhMissedGapSave() {
     saveNutritionToServer(date, t.kcal, t.protein, t.carbs, notes, t.fat);
   });
   const sort = () => state.history.sort((a, b) => ddmmyySortKey(a.date) < ddmmyySortKey(b.date) ? 1 : -1);
-  sort(); saveState(); closeMissedDayModal(); renderHistory();
-  mhDelUndoToast(mhLangT('Days added to History: {0}').replace('{0}', gap.days.length), () => {
+  sort(); saveState(); closeMissedDayModal(); mhMissedShowSaved(gap.days.map(x => x.date));
+  mhDelUndoToast(mhLangT('Saved to History ✓ Days added: {0}').replace('{0}', gap.days.length), () => {
     Object.keys(before).forEach(date => {
       const i = state.history.findIndex(x => x.date === date); if (i < 0) return;
       if (before[date]) state.history[i] = JSON.parse(before[date]); else state.history.splice(i, 1);
@@ -41902,7 +41926,8 @@ function mhMissedEstRun() {
     + r.basis.map(b => '<div style="color:var(--text3);font-size:12px;">• ' + esc(mhMissedEstText(b)) + '</div>').join('');
 }
 let _missedEstNow = null;
-function mhMissedEstChip(k) { _missedEstChips[k] = !_missedEstChips[k]; ['out', 'treat', 'light'].forEach(c => { const e = document.getElementById('missedEstChip-' + c); if (e) { const on = !!_missedEstChips[c]; e.style.background = on ? 'var(--accent)' : 'var(--surface2)'; e.style.color = on ? 'var(--bg)' : 'var(--text2)'; e.setAttribute('aria-pressed', on ? 'true' : 'false'); } }); mhMissedEstRun(); }
+function mhMissedEstChip(k) { _missedEstChips[k] = !_missedEstChips[k]; mhMissedChipPaint(); mhMissedEstRun(); }
+function mhMissedChipPaint() { ['out', 'treat', 'light'].forEach(c => { const e = document.getElementById('missedEstChip-' + c); if (e) { const on = !!_missedEstChips[c]; e.classList.toggle('active', on); e.setAttribute('aria-pressed', on ? 'true' : 'false'); } }); }
 
 async function calculateMissedDay() {
   const meals = document.getElementById('missedDayMeals').value.trim();
@@ -42070,6 +42095,7 @@ function saveMissedDay() {
   saveNutritionToServer(dateVal, kcal, protein, carbs, notes, Math.round((fat||0)*10)/10);
   closeMissedDayModal();
   renderHistory();
+  mhMissedShowSaved([dateVal]);
 }
 
 function setHistFilter(f, btn) {
@@ -65628,29 +65654,31 @@ function mhHold(fn) {
 
     <!-- Date -->
     <div style="margin-bottom:12px;">
-      <div style="font-size:11px;color:var(--text3);margin-bottom:4px;font-family:Space Mono,monospace;">DATE (DD/MM/YY)</div>
-      <input id="missedDayDate" class="modal-input" onchange="if(_missedMode==='est')mhMissedEstRun()" oninput="if(_missedMode==='est'&&/^\d\d\/\d\d\/\d\d$/.test(this.value))mhMissedEstRun()" placeholder="e.g. 15/05/26" style="font-size:15px;padding:10px 12px;width:100%;">
+      <div style="font-size:11px;color:var(--text3);margin-bottom:4px;font-family:Space Mono,monospace;">DATE</div>
+      <input type="hidden" id="missedDayDate">
+      <input type="date" id="missedDayDatePick" class="modal-input" aria-label="Date" onchange="mhMissedDatePicked('missedDayDate', this.value)" oninput="mhMissedDatePicked('missedDayDate', this.value)" style="width:100%;margin-bottom:0;">
     </div>
 
     <div id="missedToRow" style="margin-bottom:12px;">
       <div style="font-size:11px;color:var(--text3);margin-bottom:4px;font-family:Space Mono,monospace;">LAST DAY (optional, to fill a gap)</div>
-      <input id="missedDayTo" class="modal-input" onchange="mhMissedEstRun()" oninput="if(!this.value||/^\d\d\/\d\d\/\d\d$/.test(this.value))mhMissedEstRun()" placeholder="e.g. 20/05/26" style="font-size:14px;padding:8px 12px;width:100%;">
+      <input type="hidden" id="missedDayTo">
+      <input type="date" id="missedDayToPick" class="modal-input" aria-label="Last day" onchange="mhMissedDatePicked('missedDayTo', this.value)" oninput="mhMissedDatePicked('missedDayTo', this.value)" style="width:100%;margin-bottom:0;">
     </div>
 
     <!-- Mode toggle -->
     <div style="display:flex;gap:8px;margin-bottom:14px;">
-      <div id="missedModeEst" onclick="setMissedMode('est')" style="flex:1;text-align:center;padding:8px;border-radius:var(--radius-sm);cursor:pointer;background:var(--accent);color:var(--bg);border:none;font-size:12px;font-family:Space Mono,monospace;">🪄 Work it out</div>
-      <div id="missedModeAI" onclick="setMissedMode('ai')" style="flex:1;text-align:center;padding:8px;border-radius:var(--radius-sm);cursor:pointer;background:var(--accent-dim);color:var(--accent);border:1px solid var(--accent);font-size:12px;font-family:Space Mono,monospace;">✨ Describe meals</div>
-      <div id="missedModeManual" onclick="setMissedMode('manual')" style="flex:1;text-align:center;padding:8px;border-radius:var(--radius-sm);cursor:pointer;background:var(--surface2);color:var(--text2);border:1px solid var(--border);font-size:12px;font-family:Space Mono,monospace;">✏ Enter totals</div>
+      <button type="button" id="missedModeEst" class="hist-filter-btn" aria-pressed="false" onclick="setMissedMode('est')">🪄 Work it out</button>
+      <button type="button" id="missedModeAI" class="hist-filter-btn" aria-pressed="false" onclick="setMissedMode('ai')">✨ Describe meals</button>
+      <button type="button" id="missedModeManual" class="hist-filter-btn" aria-pressed="false" onclick="setMissedMode('manual')">✏ Enter totals</button>
     </div>
 
     <!-- Work it out (v3.10.1853) -->
     <div id="missedEstSection">
       <div style="font-size:11px;color:var(--text3);margin-bottom:6px;font-family:Space Mono,monospace;">ANYTHING UNUSUAL?<span class="help-slot" data-id="missedesthelp" data-text="MaxedHealth works out a likely day from your own logged days, that day's steps and active calories, and your weight and ketones either side. It is an estimate with a range, not a measurement, and one day is rough because weight moves with water. Change any number before you save. Days like this are marked as estimates and are never used to work out another one."></span></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
-        <button type="button" id="missedEstChip-out" aria-pressed="false" onclick="mhMissedEstChip('out')" style="padding:8px 12px;border-radius:var(--radius-sm);cursor:pointer;background:var(--surface2);color:var(--text2);border:1px solid var(--border);font-size:12px;">Ate out</button>
-        <button type="button" id="missedEstChip-treat" aria-pressed="false" onclick="mhMissedEstChip('treat')" style="padding:8px 12px;border-radius:var(--radius-sm);cursor:pointer;background:var(--surface2);color:var(--text2);border:1px solid var(--border);font-size:12px;">Treat day</button>
-        <button type="button" id="missedEstChip-light" aria-pressed="false" onclick="mhMissedEstChip('light')" style="padding:8px 12px;border-radius:var(--radius-sm);cursor:pointer;background:var(--surface2);color:var(--text2);border:1px solid var(--border);font-size:12px;">Ate lightly</button>
+        <button type="button" id="missedEstChip-out" class="hist-filter-btn" aria-pressed="false" onclick="mhMissedEstChip('out')">Ate out</button>
+        <button type="button" id="missedEstChip-treat" class="hist-filter-btn" aria-pressed="false" onclick="mhMissedEstChip('treat')">Treat day</button>
+        <button type="button" id="missedEstChip-light" class="hist-filter-btn" aria-pressed="false" onclick="mhMissedEstChip('light')">Ate lightly</button>
       </div>
       <div id="missedEstResult" style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:10px;font-size:13px;line-height:1.6;"></div>
       <div id="missedEstGrid" style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-bottom:12px;">
