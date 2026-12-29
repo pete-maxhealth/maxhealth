@@ -6,7 +6,6 @@ Lines are as the notes had them: not all re-checked against the app, so check th
 
 ## Small app faults
 - "Monthly Summary" Copy-all-text button squeezed on a phone. (28 Dec: not squeezed at 360px on v3.10.1916; needs Pete to confirm on the phone before dropping.)
-- A library food showing protein/fat of -0.1 (find where it comes from).
 - p278 test: log bar 1px over its limit, long-standing.
 
 ## Guided start and help
@@ -60,3 +59,10 @@ Lines are as the notes had them: not all re-checked against the app, so check th
 - Fully self-healing bug fixing, so the app is practically maintenance-free: failures found, fixed, tested and released with no one in the loop (builds on the overnight sweep that already fixes its own new failures; open question is what still needs a human sign-off, e.g. real app bugs and anything touching health advice).
 - Premium scaling: capacity for many paying users (Worker and KV limits, AI and voice cost per user, allowances, support load) without manual changes.
 - Automatic payment management: sign-up, renewals, failed payments, refunds, cancellations, and licence keys issued and revoked by themselves. Keep the go-live trigger (50 registered on the Tally form) and the rule that nothing public links to Premium until it is live.
+
+## Ideas Max raised 29 Dec 2026 (Pete asked for new ones; none decided)
+- Long-press shortcuts on the app icon (Log, Water, Ask Max).
+- Share into MaxedHealth: send a label photo or recipe text from another app straight to Log.
+- A "Rate on Google Play" link shown at a good moment (Google's built-in review pop-up needs native code).
+- Home screen widget and Health Connect (both need native Android code, so a bigger job).
+- Premium on Play: enrol in Google's billing choice programme (UK) before any in-app link to a web checkout, or use Play Billing.
