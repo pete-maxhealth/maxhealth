@@ -13,7 +13,7 @@ The short, live list. Everything older is kept word for word in OUTSTANDING_ARCH
 - [ ] Voice run (tests/voice/VOICE_TEST_SCRIPT.md): 28 Dec, free commands and recipe builder voice passed. Premium: "last week" answer had wrong dates (fixed v3.10.1907, checked accurate on the phone 28 Dec); cloud voice slow to start (v3.10.1908: phone voice steps in after 4 seconds, needs phone check); follow-up missed (mic is closed until Max finishes speaking); Max recipe: he could not get a word in, spoken replies shortened in v3.10.1909, needs phone check.
 
 ## Max can do
-- [ ] Premium family licence (Pete, 29 Dec: still outstanding): price and size already decided (up to 5 devices, same price; BACKLOG). Worker takes max_devices already. Still to build: family tier, admin way to raise an existing key, page and in-app wording.
+- [ ] Premium family licence (Pete, 29 Dec: still outstanding): price and size already decided (up to 5 devices, same price; BACKLOG). Worker takes max_devices already. 29 Dec: 'raise an existing key' built (set_max, not yet deployed to Cloudflare). No separate family tier needed. Left: Pete to say whether every paid key allows 5; page and in-app wording.
 - [ ] Play notifications: version 1.0.1 (code 2) sent for review on the closed test, 28 Dec about 18:50. When it is approved, update the test phone from Play and check a reminder reaches phone and watch.
 - [ ] Occasions clip is published (27 Dec, replaces Social mode). Tour mentions still to update in the long tour.
 - [x] 28 Dec: pinned comment with counted link on all ten new videos; two older comments (Reports and sharing, Everything this free app does) moved to the counted links.

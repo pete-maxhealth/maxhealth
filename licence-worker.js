@@ -5,7 +5,7 @@
 //   LICENCE_SECRET  must be exactly the value the AI Worker (worker.js) already uses to verify tokens
 //   ADMIN_SECRET    a long random value only you know; needed to issue/revoke keys and to upload files
 //
-// Same JSON protocol the app already speaks (POST { action: 'activate' | 'trial' | 'download' | 'issue' | 'revoke' | 'devices' | 'release' | 'inspect', ... }),
+// Same JSON protocol the app already speaks (POST { action: 'activate' | 'trial' | 'download' | 'issue' | 'revoke' | 'set_max' | 'devices' | 'release' | 'inspect', ... }),
 // so the app only needs its licence address changed. Added on top:
 //   GET  /launcher/version.json   public: what the installed launcher compares against (no download link inside)
 //   GET  /launcher/get            small page: paste a licence key, the APK downloads (the launcher's update banner opens this)
@@ -128,6 +128,16 @@ async function handlePost(request, env) {
 		if (!e) return reply(404, { ok: false });
 		e.revoked = true; await env.LICENCE_KV.put(name, JSON.stringify(e));
 		return reply(200, { ok: true });
+	}
+	if (action === 'set_max') {   // admin: change how many devices an existing key covers (e.g. 5 for a family) without issuing a new key
+		if (!(await sameSecret(env.ADMIN_SECRET, input.admin))) return reply(403, { ok: false, error: 'Not allowed' });
+		const max = parseInt(input.max_devices);
+		if (!(max >= 1 && max <= 10)) return reply(400, { ok: false, error: 'max_devices must be 1 to 10' });
+		const name = 'k:' + await sha256hex(String(input.key || '').trim().toUpperCase());
+		const e = await kvJson(env, name);
+		if (!e) return reply(404, { ok: false, error: 'Unknown key' });
+		e.max = max; await env.LICENCE_KV.put(name, JSON.stringify(e));   // devices already on the key stay; a lower limit only stops new ones
+		return reply(200, { ok: true, max_devices: max, in_use: e.devices.length });
 	}
 	if (action === 'activate') {
 		if (!validDevice) return reply(400, { ok: false, error: 'Missing device id' });
