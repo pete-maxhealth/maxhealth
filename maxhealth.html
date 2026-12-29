@@ -5747,6 +5747,7 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
       <div id="rpt-notif-status" style="font-size:13px;color:var(--text3);margin-bottom:12px;">Enable daily reminders and weekly summaries.</div>
       <button class="copy-btn" onclick="requestNotifPermission()" id="rptNotifBtn">🔔 ENABLE NOTIFICATIONS</button>
       <div id="rpt-notif-settings" style="display:none;flex-direction:column;gap:10px;margin-top:14px;">
+        <div id="notifOpenNote" style="font-size:12px;color:var(--text);line-height:1.5;padding:10px;border:1px solid var(--accent);border-radius:8px;background:var(--surface2);">Reminders are only checked while MaxedHealth is open. If it is closed at the reminder time, you get the reminder the next time you open it that day.</div>
         <label style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text2);cursor:pointer;">
           <input type="checkbox" id="notif-eod" onchange="saveNotifPrefs()" style="width:16px;height:16px;accent-color:var(--green);">
           End-of-day reminder (9 PM if nothing logged since 6 PM)
@@ -5769,6 +5770,8 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
           Water reminder (if you are under half your goal by this time)
         </label>
         <div style="margin-left:26px;margin-top:-4px;"><input type="time" id="notif-water-time" value="15:00" onchange="saveNotifPrefs()" class="settings-input" style="font-size:13px;padding:5px 8px;width:110px;"></div>
+        <button class="copy-btn" id="waterTestBtn" style="width:100%;" onclick="testWaterReminder()">🔍 Test water reminder now</button>
+        <div id="waterTestResult" role="status" style="display:none;font-size:13px;color:var(--text);line-height:1.5;padding:10px;border:1px solid var(--accent);border-radius:8px;background:var(--surface2);"></div>
         <label style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text2);cursor:pointer;">
           <input type="checkbox" id="notif-macros" onchange="saveNotifPrefs()" style="width:16px;height:16px;accent-color:var(--green);">
           What's left today (calories and protein still to go, at this time)
@@ -7178,7 +7181,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1935'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1936'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -58934,6 +58937,20 @@ function testSupplementReminder() {
   }
 }
 
+// v3.10.1936: sends the water reminder straight away, whatever the time or amount, and does not count as today's reminder.
+function testWaterReminder() {
+  const el = document.getElementById('waterTestResult');
+  if (!el) return Promise.resolve(false);
+  const goal = parseInt(localStorage.getItem('mh_target_water')) || 2000, have = state.waterToday || 0;
+  const done = sent => {
+    el.style.display = 'block';
+    el.textContent = mhLangT(sent ? 'Sent. Check your phone, then your watch.' : 'Could not send. Allow notifications for this page, then try again.');
+    return sent;
+  };
+  if (!('Notification' in window)) return Promise.resolve(done(false));
+  return sendLocalNotif('MaxedHealth', mhLangF('Water so far: {0} of {1} ml. A glass now?', have, goal), 'today').then(done);
+}
+
 function sendLocalNotif(title, body, tab) {
   // Returns a real promise the caller can act on, rather than fire-and-
   // forget - this is what checkSupplementReminders below now waits on
@@ -58952,7 +58969,7 @@ function sendLocalNotif(title, body, tab) {
   // browser tab during testing).
   if (navigator.serviceWorker && navigator.serviceWorker.controller) {
     return navigator.serviceWorker.ready
-      .then(reg => reg.showNotification(title, { body, icon: './icons/icon-192.png', tag: `mh-${tab}`, data: { tab } }))
+      .then(reg => reg.showNotification(title, { body, icon: './icons/icon-192.png', tag: `mh-${tab}`, renotify: true, data: { tab } }))
       .then(() => true)
       .catch(() => false);
   }
