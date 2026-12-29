@@ -38,3 +38,4 @@ The short, live list. Everything older is kept word for word in OUTSTANDING_ARCH
 ## Parked (ideas and design, no action): the full list is OPEN_IDEAS.md, one line each
 Drinks extras and video; hero film and positioning; simple digest video; Max redesign leftovers; Trends and Reports overlap; switch device merge; family pantry share and succession; translations native check; YouTube subtitles; outreach list.
 - [x] 28 Dec: all public YouTube descriptions now use the counted links (app and register); links without a tag count as "none".
+- [ ] Lab results from screenshot (v3.10.1931): try with real screenshots on the phone; short video clip still to make.

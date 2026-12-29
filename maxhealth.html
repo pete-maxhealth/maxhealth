@@ -6228,6 +6228,7 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
   </div>
   <div id="labResultsContent">
     <div style="font-size:11px;color:var(--text3);margin-bottom:10px;"><span class="help-slot" data-id="labresults" data-text="Real bloodwork results — lipids, liver function, glucose/HbA1c, inflammatory markers, kidney function and more — logged against the date of the actual draw, not daily like nutrition. Each panel only needs the markers it actually reported; nothing is assumed or defaulted. Trend charts and AI reports can reference these once logged. Every marker is also available in Trends → Compare Metrics, so it can be charted alongside weight, GKI, treatments or anything else tracked."></span></div>
+    <button type="button" class="settings-save-btn" style="width:100%;margin-bottom:12px;" onclick="labShotPick()">📷 Read from screenshot</button>
     <div id="labTrendChips" style="display:none;"></div>
     <div id="labResultsListInner">
       <div style="font-size:13px;color:var(--text3);text-align:center;padding:20px 0;">Loading…</div>
@@ -7176,7 +7177,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1930'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1931'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -20790,7 +20791,7 @@ const SITE_SEARCH_SETTINGS = [
   { label: 'Idle Timeout', key: 'set-idletimeout', subtab: 'manage', keywords: 'battery sleep pause inactivity screen timeout' },
   { label: 'Symptom Tracking', key: 'set-symptoms', subtab: 'manage', wrapId: 'symptomSettingsContent', keywords: 'energy mood headache pattern correlation how are you today' },
   { label: 'Treatment Tracking', key: 'set-treatments', subtab: 'manage', wrapId: 'treatmentSettingsContent', keywords: 'pemf physio massage session therapy' },
-  { label: '🩸 Lab Results', key: 'set-labresults', subtab: 'manage', wrapId: 'labResultsContent', keywords: 'bloodwork blood test cholesterol liver kidney lipids hba1c crp panel' },
+  { label: '🩸 Lab Results', key: 'set-labresults', subtab: 'manage', wrapId: 'labResultsContent', keywords: 'bloodwork blood test cholesterol liver kidney lipids hba1c crp panel screenshot photo nhs app import' },
   { label: 'Report Profiles', key: 'set-reportprofiles', subtab: 'manage', wrapId: 'reportProfilesContent', keywords: 'pemf clinician coach share provider recurring reminder wizard' },
   { label: 'Pinch zoom', key: 'set-pinchzoom', subtab: 'manage', keywords: 'pinch zoom allow two fingers enlarge text size accessibility stuck zoomed in screen fit' },
   { label: '⚖️ Body Comp Debug', key: 'set-bodycompdebug', subtab: 'manage', keywords: 'weight body composition fat muscle bone troubleshooting' },
@@ -35789,11 +35790,168 @@ function renderLabResultsSettings() {
 // real permanent DOM weight for something opened rarely - same lazy-build
 // reasoning as the Library edit form fix earlier this session.
 let _labPanelEditId = null;
+// ── Lab results from screenshots (v3.10.1931, Pete Spence). The AI only reads; every row is shown and nothing is saved until Save. ──
+const LAB_SHOT_PROMPT = 'These are screenshots or photos of a list of blood test results (for example the NHS App). Read every result row that shows a value. Reply with ONLY JSON: {"results":[{"name":"test name exactly as printed, even if cut off","value":"value exactly as printed, including any < or >","unit":"unit as printed or empty","date":"that row\'s own date as YYYY-MM-DD, or empty if not shown","flag":"in, out or empty, only from an In range / Out of range label or colour printed on that row"}]}. Skip rows where the value is cut off or unreadable. Never guess, calculate or add anything. Ignore names, NHS numbers, dates of birth and addresses.';
+let _labShot = null;
+function mhLabEsc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function _labUnit(u) {
+  return String(u || '').toLowerCase().replace(/\s+/g, '').replace(/[µμ]/g, 'u').replace(/⁹/g, '^9').replace(/¹²/g, '^12').replace(/²/g, '2').replace(/^[×x*]/, '').replace(/^10[*^]+/, '10^');
+}
+function labShotMarker(name, unit) {
+  const n = String(name || '').toLowerCase(), u = _labUnit(unit);
+  if (/\bratio\b|non[- ]?hdl|nucleated|platelet volume|distribution|reticulocyte|urine|antibod/.test(n)) return null;
+  let id = null;
+  if (/corpuscular|^mchc?\b|^mcv\b/.test(n)) id = /volume|^mcv/.test(n) ? 'mcv' : (u === 'pg' ? 'mch' : (u === 'g/l' ? 'mchc' : null));
+  else {
+    const T = [['ldl', /\bldl\b|low density/], ['hdl', /\bhdl\b|high density/], ['total_chol', /^(serum |total )*cholesterol/], ['triglycerides', /triglycerid/], ['alt', /alanine|^alt\b/], ['ast', /aspartate|^ast\b/], ['ggt', /gamma|^ggt\b/],
+      ['albumin', /^(serum )?albumin/], ['bilirubin', /^(serum |total )*bilirubin/], ['fasting_glucose', /fasting.*glucose|glucose.*fasting/], ['hba1c', /hba1c|glycated|\ba1c\b|a1c\//], ['crp', /c[- ]reactive|^crp\b/], ['esr', /sedimentation|^esr\b/],
+      ['wbc', /white (blood )?cell|^wbc\b|leu[ck]ocyte count/], ['hb', /^(haemoglobin|hemoglobin)(?! a)/], ['platelets', /^platelet/], ['rbc', /^red (blood )?cell.*(count|rbc)|^rbc\b/], ['ferritin', /ferritin/], ['iron_sat', /(iron|transferrin) sat/],
+      ['b12', /\bb12\b|cobalamin/], ['folate', /folate|folic/], ['creatinine', /^(serum )?creatinine/], ['egfr', /glomerular|egfr/], ['urea', /^(serum |blood )?urea/], ['potassium', /potassium/], ['ft4', /free.*(t4|thyroxine)|thyroxine.*free/], ['tsh', /^tsh\b|thyroid stimulating|thyrotropin/]];
+    const hit = T.find(x => x[1].test(n)); id = hit ? hit[0] : null;
+  }
+  const def = id && LAB_MARKERS_FLAT.find(m => m.id === id && !m.derived);
+  if (!def) return null;
+  // A different unit means a different number: it is kept under its own name and unit, never converted.
+  const same = { 'ng/ml': 'ug/l', 'ug/l': 'ug/l', 'pg/ml': 'ng/l' }, du = _labUnit(def.unit);
+  if (u && def.id !== 'egfr' && u !== du && (same[u] || u) !== du && !(def.unit === 'U/L' && u === 'iu/l')) return null;
+  return def;
+}
+function labShotRows(list) {
+  const out = [], seen = {};
+  (Array.isArray(list) ? list : []).forEach(r => {
+    const name = String(r && r.name || '').replace(/\s*\[[^\]]*\]?.*$/, '').trim().slice(0, 80);
+    const raw = String(r && r.value != null ? r.value : '').trim().replace(/,/g, '');
+    const m = /^([<>≤≥]?)\s*(-?\d+(\.\d+)?)$/.exec(raw);
+    if (!name || !m) return;
+    const unit = String(r.unit || '').trim().slice(0, 24), def = labShotMarker(r.name, unit);
+    let date = /^\d{4}-\d{2}-\d{2}$/.test(String(r.date || '')) ? r.date : '';
+    if (date > mhISO() || (date && isNaN(new Date(date + 'T12:00:00')))) date = '';
+    const key = (def ? def.id : name.toLowerCase()) + '|' + date;
+    if (seen[key]) return;   // two screenshots that overlap
+    seen[key] = 1;
+    out.push({ id: def ? def.id : null, name: def ? def.name : name, unit: def ? def.unit : unit, value: +m[2], sign: m[1], date, flag: r.flag === 'in' || r.flag === 'out' ? r.flag : '' });
+  });
+  return out;
+}
+// What is already saved for this result on this date (null when nothing is).
+function _labShotHave(row, date) {
+  if (!date) return null;
+  const d = _isoToDdmmyy(date);
+  for (const e of loadLabResults().filter(x => x.date === d)) {
+    if (row.id && e.values && e.values[row.id] != null) return e.values[row.id];
+    const c = !row.id && (e.custom || []).find(x => x.name.toLowerCase() === row.name.toLowerCase());
+    if (c) return c.value;
+  }
+  return null;
+}
+function labShotPick() {
+  if (document.getElementById('labShotInput')) document.getElementById('labShotInput').remove();
+  const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = true; i.id = 'labShotInput'; i.style.display = 'none';
+  i.onchange = () => labShotRead(Array.from(i.files || []));
+  document.body.appendChild(i); i.click();
+}
+async function labShotRead(files) {
+  if (!files.length) return;
+  _labShot = { busy: true };
+  const me = _labShot;
+  labShotRender();
+  document.getElementById('labPanelModal').classList.add('open');
+  let rows = [], err = '';
+  try {
+    const images = [];
+    for (const f of files.slice(0, 6)) images.push(await mhOrdShrink(f));
+    const r = await callHealthAI(LAB_SHOT_PROMPT, { maxTokens: 4000, images });
+    if (!r || !r.ok) err = (r && r.error) || '';
+    else { const t = String(r.text), a = t.indexOf('{'), b = t.lastIndexOf('}'); rows = labShotRows(JSON.parse(t.slice(a, b + 1)).results); }
+  } catch (e) { err = ''; }
+  if (_labShot !== me) return;   // cancelled while reading
+  _labShot = { rows, err, more: files.length > 6 };
+  rows.forEach(x => { x.on = _labShotHave(x, x.date) == null; });
+  labShotRender();
+}
+function labShotSet(i, key, v) {
+  const r = _labShot && _labShot.rows && _labShot.rows[i];
+  if (!r) return;
+  r[key] = v;
+  if (key === 'value') r.sign = '';
+}
+function labShotDate(old, iso) {
+  if (!_labShot || !_labShot.rows) return;
+  if (iso && iso > mhISO()) { showToast('That date is in the future'); iso = old; }
+  _labShot.rows.forEach(r => { if (r.date === old) { r.date = iso; r.on = _labShotHave(r, iso) == null; } });
+  labShotRender();
+}
+function labShotRender() {
+  const s = _labShot, body = document.getElementById('labPanelModalBody'), title = document.querySelector('#labPanelModal .modal-title'), save = document.querySelector('#labPanelModal .confirm-new');
+  if (!s) return;
+  title.textContent = 'CHECK RESULTS';
+  save.textContent = 'Save';
+  save.style.display = s.rows && s.rows.length ? '' : 'none';
+  if (s.busy) body.innerHTML = '<div style="text-align:center;padding:28px 0;color:var(--text2);font-size:13px;">Reading the screenshot…</div>';
+  else if (!s.rows.length) body.innerHTML = `<div style="font-size:13px;color:var(--text);padding:12px 0;line-height:1.5;">No results could be read. Try a sharper screenshot, or type them in.${s.err ? '<div style="font-size:11px;color:var(--text3);margin-top:8px;">' + mhLabEsc(s.err) + '</div>' : ''}</div><button type="button" class="settings-save-btn" onclick="labShotPick()">📷 Choose again</button> <button type="button" class="copy-btn" onclick="openLabPanelModal(null)">Type them in</button>`;
+  else {
+    const dates = [...new Set(s.rows.map(r => r.date))].sort().reverse();
+    body.innerHTML = `<div style="font-size:12px;color:var(--text2);margin-bottom:8px;">Check each one against your screenshot. Only ticked rows are saved.</div>${s.more ? '<div style="font-size:12px;color:var(--red);margin-bottom:8px;">Only the first 6 pictures were read.</div>' : ''}` + dates.map(d => `
+      <div class="modal-label" style="margin-top:10px;">${d ? 'Date' : 'Date not read: pick it'}</div>
+      <input class="modal-input lab-shot-date" type="date" aria-label="Date" max="${mhISO()}" value="${d}" onchange="labShotDate('${d}', this.value)">
+      ${s.rows.map((r, i) => { if (r.date !== d) return ''; const have = _labShotHave(r, d); return `
+        <div class="lab-shot-row" style="display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--border);">
+          <input type="checkbox" aria-label="Save this result" ${r.on ? 'checked' : ''} onchange="labShotSet(${i},'on',this.checked)" style="width:20px;height:20px;margin-top:2px;flex:none;">
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:13px;color:var(--text);">${mhLabEsc(r.name)} <span style="color:var(--text3);font-size:11px;">${mhLabEsc(r.unit)}</span></div>
+            ${r.id ? '' : '<div style="font-size:11px;color:var(--text3);">Not on the standard list: kept as an extra</div>'}
+            ${r.sign ? `<div style="font-size:11px;color:var(--text3);">Shown as ${mhLabEsc(r.sign)} ${r.value}</div>` : ''}
+            ${have != null ? `<div style="font-size:12px;color:var(--yellow);">Already saved for this date: ${mhLabEsc(have)}. Tick to replace.</div>` : ''}
+            <div style="display:flex;gap:6px;margin-top:4px;">
+              <input class="modal-input" type="number" step="0.01" aria-label="Value" value="${r.value}" onchange="labShotSet(${i},'value',this.value===''?null:+this.value)" style="margin:0;flex:1;min-width:0;padding:6px 8px;">
+              <select class="modal-input" aria-label="Lab flag" onchange="labShotSet(${i},'flag',this.value)" style="margin:0;flex:1;min-width:0;font-size:12px;padding:6px;"><option value="">Lab flag: not given</option><option value="in" ${r.flag === 'in' ? 'selected' : ''}>In range</option><option value="out" ${r.flag === 'out' ? 'selected' : ''}>Out of range</option></select>
+            </div>
+          </div>
+        </div>`; }).join('')}`).join('');
+  }
+  mhSheetFootersApply();
+}
+function labShotSave() {
+  const s = _labShot;
+  if (!s || !s.rows) return;
+  const pick = s.rows.filter(r => r.on && r.value != null && !isNaN(r.value));
+  if (!pick.length) { showToast('Tick at least one result'); return; }
+  if (pick.some(r => !r.date)) { showToast('Pick a date first'); return; }
+  const before = loadLabResults(), entries = JSON.parse(JSON.stringify(before)), dates = [...new Set(pick.map(r => r.date))];
+  dates.forEach((iso, n) => {
+    const d = _isoToDdmmyy(iso);
+    let e = entries.find(x => x.date === d);
+    if (!e) { e = { id: 'lab_' + Date.now() + '_' + n, date: d, labName: '', values: {}, custom: [], flags: {} }; entries.push(e); }
+    e.values = e.values || {}; e.flags = e.flags || {}; e.custom = e.custom || [];
+    pick.filter(r => r.date === iso).forEach(r => {
+      if (r.id) {
+        const at = entries.find(x => x.date === d && x.values && x.values[r.id] != null) || e;
+        at.values = at.values || {}; at.flags = at.flags || {};
+        at.values[r.id] = r.value;
+        if (r.flag) at.flags[r.id] = r.flag; else delete at.flags[r.id];
+      } else {
+        const at = entries.find(x => x.date === d && (x.custom || []).some(c => c.name.toLowerCase() === r.name.toLowerCase())) || e;
+        at.custom = (at.custom || []).filter(c => c.name.toLowerCase() !== r.name.toLowerCase()).concat([{ name: r.name, value: r.value, unit: r.unit, flag: r.flag }]);
+      }
+    });
+  });
+  entries.sort((a, b) => ddmmyySortKey(a.date) < ddmmyySortKey(b.date) ? 1 : -1);
+  saveLabResults(entries);
+  closeLabPanelModal();
+  renderLabResultsSettings();
+  showToast(`Saved ${pick.length} result${pick.length === 1 ? '' : 's'}`, 'Undo', () => { saveLabResults(before); renderLabResultsSettings(); }, 8000);
+}
+
 function openLabPanelModal(editId) {
+  _labShot = null;
+  document.querySelector('#labPanelModal .modal-title').textContent = 'LOG LAB PANEL';
+  { const b = document.querySelector('#labPanelModal .confirm-new'); b.textContent = 'Save Panel'; b.style.display = ''; }
   _labPanelEditId = editId || null;
   const existing = editId ? loadLabResults().find(e => e.id === editId) : null;
   const body = document.getElementById('labPanelModalBody');
   body.innerHTML = `
+    ${existing ? '' : '<button type="button" class="settings-save-btn" style="width:100%;margin-bottom:12px;" onclick="labShotPick()">📷 Read from screenshot</button>'}
+    ${(existing?.custom || []).length ? `<div class="modal-label">Extras</div><div style="font-size:12px;color:var(--text2);margin-bottom:10px;">${existing.custom.map(c => mhLabEsc(c.name + ' ' + c.value + ' ' + (c.unit || ''))).join('<br>')}</div>` : ''}
     <div class="modal-label">Date</div>
     <input class="modal-input" type="date" id="labPanelDate" value="${existing ? _ddmmyyToIso(existing.date) : _ddmmyyToIso(todayStr())}" style="color-scheme:dark;">
     <div class="modal-label" style="margin-top:8px;">Lab / provider (optional)</div>
@@ -35814,6 +35972,7 @@ function openLabPanelModal(editId) {
   document.getElementById('labPanelModal').classList.add('open');
 }
 function closeLabPanelModal() {
+  _labShot = null;
   document.getElementById('labPanelModal').classList.remove('open');
   _labPanelEditId = null;
 }
@@ -35828,6 +35987,7 @@ function _isoToDdmmyy(iso) {
   return `${p[2]}/${p[1]}/${p[0].slice(2)}`;
 }
 function confirmLabPanel() {
+  if (_labShot) return labShotSave();
   const dateIso = document.getElementById('labPanelDate').value;
   if (!dateIso) { showToast('Pick a date first'); return; }
   const date = _isoToDdmmyy(dateIso);
@@ -35840,9 +36000,11 @@ function confirmLabPanel() {
   });
   const flags = {};
   LAB_MARKERS_FLAT.forEach(m => { const fe = document.getElementById('labFlag_' + m.id); if (fe && fe.value && values[m.id] != null) flags[m.id] = fe.value; });
-  if (Object.keys(values).length === 0) { showToast('Enter at least one marker value'); return; }
-
   const entries = loadLabResults();
+  const was = _labPanelEditId ? entries.find(e => e.id === _labPanelEditId) : null;
+  if (Object.keys(values).length === 0 && !(was && (was.custom || []).length)) { showToast('Enter at least one marker value'); return; }
+  // The lab's own flag on a marker with no dropdown (read from a screenshot) stays while its value is unchanged.
+  if (was) Object.keys(was.flags || {}).forEach(k => { if (!document.getElementById('labFlag_' + k) && values[k] === was.values?.[k]) flags[k] = was.flags[k]; });
   if (_labPanelEditId) {
     const idx = entries.findIndex(e => e.id === _labPanelEditId);
     if (idx > -1) entries[idx] = { ...entries[idx], date, labName, values, flags };
@@ -44112,7 +44274,7 @@ const MH_SHEET_FOOT = {
   foodSearchOverlay: { host: 'foodSearchPanel', padTop: 10, pad: 8, help: 'Search your own library first. Online foods, a barcode or a label photo are there when it is not in your library.', guide: 'nutrition-tools', video: 'W4iPi3SrC_Y' },
   gkiModal: { flush: 1, help: 'Enter your glucose and ketone readings. Your GKI comes from the two.', guide: 'daily' },
   weightModal: { flush: 1, help: 'Type or say your weight. It joins your weight trend.', guide: 'daily' },
-  labPanelModal: { flush: 1, host: 'labPanelModalBody', help: 'Type the results from your lab report. Leave any you don’t have blank.', guide: 'daily' },
+  labPanelModal: { flush: 1, host: 'labPanelModalBody', help: 'Type your lab results, or read them from a screenshot. The picture is sent to the AI to be read, so crop out your name and NHS number. Leave any you don’t have blank.', guide: 'daily' },
   pasteMealModal: { help: 'Paste a line copied from Today’s Log or History to add it with the exact values.', guide: 'daily' },
 };
 // The screen's own scroller (reportsScroll, libraryScroll ...) when it has one, so the footer scrolls with the content instead of sitting under it.
