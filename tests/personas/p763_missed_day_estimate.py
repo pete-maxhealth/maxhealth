@@ -30,7 +30,7 @@ with fresh_server(), sync_playwright() as p:
     open_day(3); k3 = val('missedEstKcal'); chk(k3 > k0 + 40, f'5: a weight rise either side did not move calories up ({k0} -> {k3})')
     txt = ev("document.getElementById('missedEstResult').innerText"); chk('weight' in txt.lower(), f'5b: basis does not mention the weight: {txt[:200]!r}')
     # override + save
-    ev("document.getElementById('missedEstKcal').value='1777'"); ev("saveMissedDay()"); pg.wait_for_timeout(300)
+    ev("document.getElementById('missedEstKcal').value='1777'"); ev("mhMissedType('standard'); saveMissedDay()"); pg.wait_for_timeout(300)
     d = ev(f"state.history.find(x=>x.date=={iso(3)!r})")
     chk(d and d.get('estimated') is True, '6: saved day is not marked as an estimate')
     chk(d and d['totals']['kcal'] == 1777, f'6b: the typed override was not kept: {d and d["totals"]}')
@@ -52,6 +52,6 @@ with fresh_server(), sync_playwright() as p:
     # too few days
     ev("(()=>{state.history=state.history.slice(-2);saveState&&saveState();})()"); open_day(10)
     txt = ev("document.getElementById('missedEstResult').innerText"); chk('Not enough logged days' in txt, f'9: too few days gives no plain message: {txt[:100]!r}')
-    ev("saveMissedDay()"); chk(ev(f"!state.history.find(x=>x.date=={iso(10)!r})"), '9b: saved a day with nothing to base it on')
+    ev("mhMissedType('standard'); saveMissedDay()"); chk(ev(f"!state.history.find(x=>x.date=={iso(10)!r})"), '9b: saved a day with nothing to base it on')
     chk(not errs, f'10: page errors {errs}'); b.close()
 print('findings', len(f)); [print(x) for x in f] if f else None; sys.exit(1 if f else 0)

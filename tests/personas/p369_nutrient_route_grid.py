@@ -64,7 +64,7 @@ with fresh_server() as root, sync_playwright() as pw:
     # 7 Missed day, typed totals, into a day not yet in history
     reset(); ev("state.history = []; saveState()"); ev("openMissedDayModal('28/10/26')"); page.wait_for_timeout(300); ev("_missedMode = 'manual'")
     for i, k in [('missedKcal', '335'), ('missedProtein', '20'), ('missedCarbs', '30'), ('missedFat', '15'), ('missedFibre', '8.2'), ('missedPolyols', '6.3')]: setv(i, k)
-    ev("document.getElementById('missedDayDate').value = '28/10/26'; saveMissedDay()"); page.wait_for_timeout(400)
+    ev("document.getElementById('missedDayDate').value = '28/10/26'; mhMissedType('standard'); saveMissedDay()"); page.wait_for_timeout(400)
     t = ev("(state.history.find(h => h.date === '28/10/26') || { totals: {} }).totals"); t = {n: (t.get(n) or 0) for n in N}; check('missed day (typed)', t, None, {'kcal', 'protein', 'carbs', 'fat', 'fibre', 'polyols'})
     # 8 planned meal eaten today
     reset(); ev("mhPlanSave([{ id: 'pg', date: localISODate(), time: '07:00', text: 'Grid meal', foods: [{ name: 'Grid meal', amount: '100g', kcal: 335, protein: 20, carbs: 30, fat: 15, fibre: 8.2, polyols: 6.3 }], createdAt: 1 }]); mhPlanEat('pg')"); page.wait_for_timeout(400); check('planned meal eaten', today(), None, ALL)

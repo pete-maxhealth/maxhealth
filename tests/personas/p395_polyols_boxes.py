@@ -23,7 +23,7 @@ with fresh_server() as root, sync_playwright() as pw:
     if not ev("!!document.getElementById('missedPolyols')"): f.add('BUG', '2: Missed day has a Polyols box')
     else:
         ev("document.getElementById('missedDayDate').value='01/01/20'; document.getElementById('missedKcal').value='500'; document.getElementById('missedProtein').value='20'; document.getElementById('missedCarbs').value='10'; document.getElementById('missedPolyols').value='4.5'; document.getElementById('missedNotes').value='zzqx'")
-        ev("saveMissedDay()"); page.wait_for_timeout(400)
+        ev("mhMissedType('standard'); saveMissedDay()"); page.wait_for_timeout(400)
         d = ev("state.history.find(h=>h.date==='01/01/20')")
         if not d or d['totals'].get('polyols') != 4.5 or d['log'][0].get('polyols') != 4.5: f.add('BUG', '2b: missed-day polyols on the line and the total: ' + str(d and d['totals']))
         ev("openMissedDayModal()"); ev("setMissedMode('manual')"); page.wait_for_timeout(200)

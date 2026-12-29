@@ -25,7 +25,7 @@ def s2(h):
     h.tap('#missedEstChip-out', 2.0); h.tap('#missedEstChip-out', 1.2); h.tap('#missedEstChip-treat', 2.0); h.tap('#missedEstChip-treat', 1.0); h.tap('#missedEstChip-light', 2.5)
     h.tap('#missedEstChip-light', 1.0)
 def s3(h):
-    h.page.evaluate("saveMissedDay()"); h.wait(1.5)
+    h.tap('#missedType-standard', 1.0); h.page.evaluate("saveMissedDay()"); h.wait(1.5)
     h.page.evaluate("_activeSubTab.log='hist'; switchTab('log', document.getElementById('maintab-log')); renderHistory(); var e=document.getElementById('hist-day-'+_iso(1).replace(/\\//g,'-')); e&&e.scrollIntoView({block:'center',behavior:'smooth'})"); h.wait(4.0)
 def s4(h):
     h.page.evaluate("openMissedDayModal(_iso(2)); setMissedMode('ai')"); h.wait(2.5)

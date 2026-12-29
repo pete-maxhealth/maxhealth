@@ -24,7 +24,7 @@ with fresh_server() as root, sync_playwright() as pw:
             r = ev("(()=>{const m=document.getElementById('missedDayModal'); const ids=['missedKcal','missedProtein','missedCarbs','missedFat']; return {over:m.scrollWidth>m.clientWidth+1, boxes:ids.map(i=>{const r=document.getElementById(i).getBoundingClientRect(); return [Math.round(r.left),Math.round(r.right),Math.round(r.width)]}), vis:ids.every(i=>document.getElementById(i).offsetParent!==null)}})()")
             if r['over'] or not r['vis'] or any(x[1] > 390 or x[2] < 60 for x in r['boxes']): f.add('BUG', f'1: four boxes fit a 390px phone: {r}')
             p.screenshot(path='/tmp/claude-0/p360_missed_modal.png')
-        ev("saveMissedDay()"); p.wait_for_timeout(300)
+        ev("mhMissedType('standard'); saveMissedDay()"); p.wait_for_timeout(300)
     # typed fat -> new day
     miss(2, '1800', '100', '30', '12.5', 'Zed trip')
     d = day(2)

@@ -7176,7 +7176,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1922'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1923'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -34872,12 +34872,14 @@ function copyLogEntryLine(id) {
 // parser, which could estimate slightly differently second time round.
 // One shared modal for both today and any past date - the date field
 // inside it is the only thing that changes, not a separate flow per case.
+function mhPasteDatePicked(iso) { const p = String(iso || '').split('-'); document.getElementById('pasteMealDate').value = p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0].slice(2) : ''; }
 function openPasteMealModal() {
   ['pasteMealDesc','pasteMealAmount','pasteMealKcal','pasteMealProtein','pasteMealFat','pasteMealCarbs','pasteMealFibre','pasteMealPolyols','pasteMealTime'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = '';
   });
   document.getElementById('pasteMealDate').value = todayStr();
+  { const d = new Date(), pick = document.getElementById('pasteMealDatePick'), t = todayStr().split('/'); pick.value = '20' + t[2] + '-' + t[1] + '-' + t[0]; pick.max = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   document.getElementById('pasteMealModal').style.display = 'flex';
   { const rb = document.getElementById('pasteMealRetry'); if (rb) rb.style.display = 'none'; }   // v3.10.1377: the sheet fills itself; the button only appears if that did not work
   // Best-effort auto-fill - this call happens synchronously off the same
@@ -41595,6 +41597,7 @@ function openMissedDayModal(presetDate = null) {
   document.getElementById('missedNotes').value = '';
   _missedAITotals = null; _missedEstChips = {}; mhMissedChipPaint();
   setMissedMode('est');
+  mhMissedTypeFromDay();
   const modal = document.getElementById('missedDayModal');
   modal.style.display = 'flex';
   } catch(e) { showToast('Modal err: ' + e.message); alert('Modal err: ' + e.message); }
@@ -41810,10 +41813,28 @@ function mhMissedEstText(b) {
   return '';
 }
 function mhDayHasFood(h) { return !!h && ((h.totals && h.totals.kcal > 0) || (h.log || []).some(e => e && e.kcal > 0)); }
+// v3.10.1923 (Pete Spence): a missed day must say what kind of day it was. Nothing is picked for you, except a day that already has food and so a type.
+let _missedType = '';
+function mhMissedType(t) {
+  _missedType = t;
+  ['standard', 'occasion', 'holiday'].forEach(k => { const e = document.getElementById('missedType-' + k); if (e) { e.classList.toggle('active', k === t); e.setAttribute('aria-pressed', k === t ? 'true' : 'false'); } });
+  const w = document.getElementById('missedTypeWarn'); if (w && t) w.style.display = 'none';
+}
+function mhMissedTypeFromDay() {
+  const d = (document.getElementById('missedDayDate')?.value || '').trim(), h = state.history.find(x => x.date === d);
+  mhMissedType(h && mhDayHasFood(h) && !mhMissedGap() ? (h.mode || 'standard') : '');
+}
+function mhMissedTypeMissing() {
+  if (_missedType) return false;
+  const w = document.getElementById('missedTypeWarn'); if (w) { w.style.display = 'block'; w.scrollIntoView({ block: 'center' }); }
+  showToast(mhLangT('Choose a day type before saving.')); return true;
+}
+function mhDayTypeNotes(t, notes) { return t === 'holiday' && !/(^|,)\s*holiday\s*(,|$)/i.test(notes || '') ? ['holiday', notes].filter(Boolean).join(', ') : notes; }
+function mhDayTypeTargets(t) { const g = TARGETS[t] || TARGETS.standard || {}; return { kcal: g.kcal, protein: g.protein, carbs: g.carbs, fat: parseInt(localStorage.getItem('mh_target_fat')) || 247 }; }
 function mhMissedDatePicked(id, iso) {
   const p = String(iso || '').split('-'), v = p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0].slice(2) : '';
   const e = document.getElementById(id); if (!e || e.value === v) return;
-  e.value = v; mhMissedEstRun();
+  e.value = v; mhMissedEstRun(); mhMissedTypeFromDay();
 }
 // v3.10.1922: after a save, go to the day(s) in History and light them up, so there is no doubt it worked.
 function mhMissedShowSaved(dates) {
@@ -41872,6 +41893,8 @@ function mhMissedGapShow(gap) {
 function mhMissedGapSave() {
   const gap = mhMissedGap();
   if (!gap || gap.err || !gap.days.length) { showToast((gap && gap.err) || mhLangT('There are no empty days to fill here.')); return; }
+  if (mhMissedTypeMissing()) return;
+  const type = _missedType;
   const notes = document.getElementById('missedNotes').value.trim() || 'estimated day (worked out from your trends)';
   const before = {};
   gap.days.forEach(({ date, r }, i) => {
@@ -41879,9 +41902,8 @@ function mhMissedGapSave() {
     const entry = { id: Date.now() + i, time: '23:59', missedDay: true, estimated: true, description: notes, ...t };
     let h = state.history.find(x => x.date === date);
     before[date] = h ? JSON.stringify(h) : null;
-    if (h) { h.log = (h.log || []).concat(entry); h.totals = t; h.estimated = true; if (!h.notes) h.notes = notes; }   // any 0 kcal entries stay
-    else state.history.push({ date, log: [entry], totals: t, estimated: true, mode: 'standard', notes, weight: null,
-      targetsSnapshot: { kcal: TARGETS.standard?.kcal, protein: TARGETS.standard?.protein, carbs: TARGETS.standard?.carbs, fat: parseInt(localStorage.getItem('mh_target_fat')) || 247 } });
+    if (h) { h.log = (h.log || []).concat(entry); h.totals = t; h.estimated = true; h.mode = type; h.notes = mhDayTypeNotes(type, h.notes || notes); h.targetsSnapshot = mhDayTypeTargets(type); }   // any 0 kcal entries stay
+    else state.history.push({ date, log: [entry], totals: t, estimated: true, mode: type, notes: mhDayTypeNotes(type, notes), weight: null, targetsSnapshot: mhDayTypeTargets(type) });
     saveNutritionToServer(date, t.kcal, t.protein, t.carbs, notes, t.fat);
   });
   const sort = () => state.history.sort((a, b) => ddmmyySortKey(a.date) < ddmmyySortKey(b.date) ? 1 : -1);
@@ -42045,6 +42067,9 @@ function saveMissedDay() {
     { const _poRaw = parseFloat(document.getElementById('missedPolyols')?.value); polyols = (!isNaN(_poRaw) && _poRaw > 0) ? Math.round(_poRaw * 10) / 10 : 0; }   // v3.10.1288: typed polyols stored as typed; blank is 0
   }
 
+  if (mhMissedTypeMissing()) return;
+  const type = _missedType;
+
   // Check if date already exists
   const existing = state.history.find(h => h.date === dateVal);
   if (existing) {
@@ -42074,6 +42099,8 @@ function saveMissedDay() {
       }), { kcal: 0, protein: 0, fat: 0, carbs: 0, fibre: 0, polyols: 0 });
       showToast(`${dateVal} already had meals, so this was added to them ✓`);
     }
+    if (existing.mode !== type) { if (existing.mode === 'holiday') existing.notes = (existing.notes || '').split(',').map(x => x.trim()).filter(x => x && x.toLowerCase() !== 'holiday').join(', '); existing.targetsSnapshot = mhDayTypeTargets(type); }
+    existing.mode = type; existing.notes = mhDayTypeNotes(type, existing.notes);
     kcal = existing.totals.kcal; protein = existing.totals.protein; carbs = existing.totals.carbs; fat = existing.totals.fat;
   } else {
     // Add new entry
@@ -42082,10 +42109,10 @@ function saveMissedDay() {
       log: [{ id: Date.now(), time: '23:59', ...(_estSave ? { missedDay: true, estimated: true } : {}), description: notes, kcal, protein, carbs, fat: fat || 0, polyols: polyols || 0, fibre: fibre || 0 }],
       totals: { kcal, protein, carbs, fat: fat || 0, polyols: polyols || 0, fibre: fibre || 0 },
       ...(_estSave ? { estimated: true } : {}),
-      mode: 'standard',
-      notes,
+      mode: type,
+      notes: mhDayTypeNotes(type, notes),
       weight: null,
-      targetsSnapshot: { kcal: TARGETS.standard?.kcal, protein: TARGETS.standard?.protein, carbs: TARGETS.standard?.carbs, fat: parseInt(localStorage.getItem('mh_target_fat')) || 247 }
+      targetsSnapshot: mhDayTypeTargets(type)
     });
     state.history.sort((a,b) => ddmmyySortKey(a.date) < ddmmyySortKey(b.date) ? 1 : -1);
     showToast(`${dateVal} added to history ✓`);
@@ -65729,6 +65756,12 @@ function mhHold(fn) {
       </div>
     </div>
 
+    <div style="margin-bottom:14px;">
+      <div style="font-size:11px;color:var(--text3);margin-bottom:6px;font-family:Space Mono,monospace;">DAY TYPE (required)</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" id="missedType-standard" class="hist-filter-btn" aria-pressed="false" onclick="mhMissedType('standard')">🟢 Standard</button><button type="button" id="missedType-occasion" class="hist-filter-btn" aria-pressed="false" onclick="mhMissedType('occasion')">🟡 Occasion</button><button type="button" id="missedType-holiday" class="hist-filter-btn" aria-pressed="false" onclick="mhMissedType('holiday')">🔴 Holiday</button></div>
+      <div id="missedTypeWarn" role="alert" style="display:none;margin-top:8px;padding:10px 12px;border:2px solid var(--red,#c62828);border-radius:var(--radius-sm);color:var(--text);font-size:13px;font-weight:600;">⚠ Choose a day type before saving.</div>
+    </div>
+
     <!-- Notes -->
     <div style="margin-bottom:14px;">
       <div style="font-size:11px;color:var(--text3);margin-bottom:4px;font-family:Space Mono,monospace;">NOTES (optional)</div>
@@ -65767,7 +65800,8 @@ function mhHold(fn) {
     </div>
     <div style="margin-bottom:14px;">
       <div style="font-size:11px;color:var(--text3);margin-bottom:4px;font-family:Space Mono,monospace;">DATE (DD/MM/YY) — defaults to today, change to add to a past day instead</div>
-      <input id="pasteMealDate" class="modal-input" placeholder="e.g. 15/05/26" style="font-size:14px;padding:10px 12px;width:100%;box-sizing:border-box;">
+      <input type="hidden" id="pasteMealDate">
+      <input type="date" id="pasteMealDatePick" class="modal-input" aria-label="Date" onchange="mhPasteDatePicked(this.value)" style="width:100%;box-sizing:border-box;margin-bottom:0;">
     </div>
     <div style="margin-bottom:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
       <span style="font-size:11px;color:var(--text3);font-family:Space Mono,monospace;">TIME EATEN (optional)</span>

@@ -57,9 +57,9 @@ with fresh_server() as root, sync_playwright() as pw:
     # 7. Missed day form (manual)
     ev("openMissedDayModal('29/10/26')"); page.wait_for_timeout(300); ev("setMissedMode && setMissedMode('manual')") if ev("typeof setMissedMode") == 'function' else None
     if ev("_missedMode") != 'manual': ev("_missedMode = 'manual'")
-    setv('missedKcal', '1800'); setv('missedProtein', '120'); setv('missedCarbs', '90'); setv('missedFibre', '18.5'); ev("document.getElementById('missedDayDate').value = '29/10/26'; saveMissedDay()"); page.wait_for_timeout(400)
+    setv('missedKcal', '1800'); setv('missedProtein', '120'); setv('missedCarbs', '90'); setv('missedFibre', '18.5'); ev("document.getElementById('missedDayDate').value = '29/10/26'; mhMissedType('standard'); saveMissedDay()"); page.wait_for_timeout(400)
     d = ev("state.history.find(h => h.date === '29/10/26')"); chk(d and d['totals'].get('fibre') == 18.5 and d['log'][0].get('fibre') == 18.5, f'Missed day fibre not stored: {d and d["totals"]}')
-    ev("openMissedDayModal('28/10/26')"); page.wait_for_timeout(300); ev("_missedMode = 'manual'"); setv('missedKcal', '1500'); setv('missedProtein', '100'); setv('missedCarbs', '80'); ev("document.getElementById('missedDayDate').value = '28/10/26'; saveMissedDay()"); page.wait_for_timeout(400)
+    ev("openMissedDayModal('28/10/26')"); page.wait_for_timeout(300); ev("_missedMode = 'manual'"); setv('missedKcal', '1500'); setv('missedProtein', '100'); setv('missedCarbs', '80'); ev("document.getElementById('missedDayDate').value = '28/10/26'; mhMissedType('standard'); saveMissedDay()"); page.wait_for_timeout(400)
     d2 = ev("state.history.find(h => h.date === '28/10/26')"); chk(d2 and d2['totals'].get('fibre') == 0, 'Missed day with no fibre typed should count 0')
     # 8. save-to-library dialog keeps fibre
     ev("promptSaveToLibrary({ name: 'Fibre bar', kcal: 180, protein: 5, fat: 6, carbs: 22, fibre: 8.4, amount: '1 bar' })"); page.wait_for_timeout(300)

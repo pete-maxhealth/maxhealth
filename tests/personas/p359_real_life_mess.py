@@ -21,7 +21,7 @@ with fresh_server() as root, sync_playwright() as pw:
       state.todayLog=[]; saveState();})()""")
     ev("window.appConfirm=(m,yes)=>yes(); 0")   # the app's own confirm box answers yes
     day = lambda n: ev("state.history.find(h=>h.date===__dmy(%d))" % n)
-    miss = lambda n, k, pr, c, note='': ev("openMissedDayModal(__dmy(%d)); setMissedMode('manual'); document.getElementById('missedKcal').value=%r; document.getElementById('missedProtein').value=%r; document.getElementById('missedCarbs').value=%r; document.getElementById('missedNotes').value=%r; saveMissedDay()" % (n, k, pr, c, note))
+    miss = lambda n, k, pr, c, note='': ev("openMissedDayModal(__dmy(%d)); setMissedMode('manual'); document.getElementById('missedKcal').value=%r; document.getElementById('missedProtein').value=%r; document.getElementById('missedCarbs').value=%r; document.getElementById('missedNotes').value=%r; mhMissedType('standard'); saveMissedDay()" % (n, k, pr, c, note))
     # 1. a day with meals: the numbers are ADDED, tags and meals stay, totals match the list
     d = day(3); before = d['totals']['kcal']; miss(3, '500', '30', '20'); p.wait_for_timeout(300); d = day(3)
     if d['totals']['kcal'] != before + 500: f.add('BUG', f'1: a missed-day entry on a day with meals adds to the total ({before}+500): {d["totals"]}')
