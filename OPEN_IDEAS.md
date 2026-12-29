@@ -7,7 +7,6 @@ Lines are as the notes had them: not all re-checked against the app, so check th
 ## Small app faults
 - "Monthly Summary" Copy-all-text button squeezed on a phone. (28 Dec: not squeezed at 360px on v3.10.1916; needs Pete to confirm on the phone before dropping.)
 - A library food showing protein/fat of -0.1 (find where it comes from).
-- Settings search: Back lands short after jumping to some cards.
 - p278 test: log bar 1px over its limit, long-standing.
 
 ## Guided start and help

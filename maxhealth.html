@@ -7176,7 +7176,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1918'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1919'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -9152,7 +9152,17 @@ function mhNavBack() {
   if (prev.sub) _activeSubTab[prev.tab] = prev.sub;
   switchTab(prev.tab, document.getElementById('maintab-' + prev.tab));
   // v3.10.1831 (C4): back also returns to where you were scrolled on that screen (a search jump within one screen has nowhere else to go back to)
-  if (prev.scroll > 0) setTimeout(() => { try { const e = window._activeScrollContainerId ? document.getElementById(window._activeScrollContainerId) : null; if (e) e.scrollTo({ top: prev.scroll, behavior: 'smooth' }); } catch (_) {} }, 350);
+  // v3.10.1919: put straight back (a smooth scroll over a long screen stopped short), and again while the screen is still filling; a touch or wheel ends it
+  if (prev.scroll > 0) {
+    let n = 0, stop = false; const halt = () => { stop = true; };
+    ['touchstart', 'wheel', 'keydown'].forEach(t => window.addEventListener(t, halt, { once: true, passive: true }));
+    const go = () => {
+      if (stop) return;
+      try { const e = window._activeScrollContainerId ? document.getElementById(window._activeScrollContainerId) : null; if (e && Math.abs(e.scrollTop - prev.scroll) > 4) e.scrollTo({ top: prev.scroll, behavior: 'instant' }); } catch (_) {}
+      if (++n < 6) setTimeout(go, 250);
+    };
+    setTimeout(go, 100);
+  }
 }
 function globalScrollToTop() {
   const scrollEl = window._activeScrollContainerId ? document.getElementById(window._activeScrollContainerId) : null;
@@ -21005,6 +21015,9 @@ function siteSearchOpenSettings(key, subtab, tab, wrapId) {
   // this parameter existed, so this keeps all of them working exactly as
   // before. Only entries that explicitly pass a different tab (Reports
   // sections, added alongside this fix) use it.
+  // v3.10.1919: the tab and sub-tab change are one jump, so Back goes to where you searched from, not the screen in between
+  window._navDepth++;
+  try {
   switchTab(tab || 'settings');
   // Settings has its own sub-tabs (Manage/Customise/Import) - switchTab
   // alone lands on whichever was last active, which may not be the one
@@ -21013,6 +21026,8 @@ function siteSearchOpenSettings(key, subtab, tab, wrapId) {
   // the Import sub-tab's sections were never even switched into view for
   // scrollIntoView to find.
   if (subtab) switchSubTab(tab || 'settings', subtab);
+  } finally { window._navDepth--; }
+  try { updateGlobalScrollNav(); } catch (_) {}
   // A card the person has hidden (eye icon / Filter "n hidden") has nothing to scroll to, so
   // "Edit this day by hand" and search results silently stopped at the top of the tab.
   // Asking for it by name is a clear request to see it: show it again and say so.

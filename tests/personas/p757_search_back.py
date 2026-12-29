@@ -25,5 +25,13 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("siteSearchOpenSettings('set-premium','manage','settings','')"); pg.wait_for_timeout(900)
     ev("mhNavBack()"); pg.wait_for_timeout(900)
     chk(ev("document.querySelector('#mainTabRow .tab.active').id")=='maintab-today', '5: back did not return to Today')
+    # v3.10.1919: a jump into another tab's sub-tab must still go back to where you searched from, not the screen in between
+    ev("switchTab('settings');switchSubTab('settings','manage')"); pg.wait_for_timeout(700)
+    ev("(()=>{const e=document.getElementById(window._activeScrollContainerId);e.scrollTo({top:e.scrollHeight,behavior:'instant'})})()"); pg.wait_for_timeout(300)
+    top="Math.round(document.getElementById(window._activeScrollContainerId).scrollTop)"; before=ev(top)
+    ev("siteSearchOpenSettings('rpt-askai','insights','reports','')"); pg.wait_for_timeout(1000)
+    ev("mhNavBack()"); pg.wait_for_timeout(1800)
+    chk(ev("document.querySelector('#mainTabRow .tab.active').id")=='maintab-settings', '7: back did not return to Settings')
+    chk(abs(ev(top)-before)<12, f'8: back landed short ({ev(top)} vs {before})')
     chk(not errs, f'6: page errors {errs}'); b.close()
 print('findings', len(f)); [print(x) for x in f] if f else None; sys.exit(1 if f else 0)
