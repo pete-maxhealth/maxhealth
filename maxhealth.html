@@ -7176,7 +7176,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1919'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1920'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -41581,6 +41581,7 @@ function openMissedDayModal(presetDate = null) {
     yy = String(yesterday.getFullYear()).slice(2);
   }
   document.getElementById('missedDayDate').value = `${dd}/${mm}/${yy}`;
+  document.getElementById('missedDayTo').value = '';
   document.getElementById('missedDayMeals').value = '';
   document.getElementById('missedDayAIResult').style.display = 'none';
   document.getElementById('missedKcal').value = '';
@@ -41734,6 +41735,8 @@ function setMissedMode(mode) {
   document.getElementById('missedAISection').style.display = mode === 'ai' ? 'block' : 'none';
   document.getElementById('missedManualSection').style.display = mode === 'manual' ? 'block' : 'none';
   const es = document.getElementById('missedEstSection'); if (es) es.style.display = mode === 'est' ? 'block' : 'none';
+  const tr = document.getElementById('missedToRow'); if (tr) tr.style.display = mode === 'est' ? 'block' : 'none';   // a gap can only be worked out, not described or typed
+  if (mode !== 'est') mhMissedGapShow(null);
   if (mode === 'est') mhMissedEstRun();
 }
 
@@ -41804,9 +41807,74 @@ function mhMissedEstText(b) {
   if (b.k === 'chip') return mhLangT(MH_MISSED_EST_CHIPS[b.c].label);
   return '';
 }
+// v3.10.1920 (Pete Spence): fill a whole gap. Each empty day is worked out on its own from real logged days; a day with any food is left alone.
+function mhMissedGap() {
+  const from = (document.getElementById('missedDayDate')?.value || '').trim(), to = (document.getElementById('missedDayTo')?.value || '').trim();
+  if (!to || to === from) return null;
+  const err = _missedDateProblem(from) || _missedDateProblem(to); if (err) return { err };
+  const a = _mhDateOf(from), z = _mhDateOf(to);
+  if (z < a) return { err: mhLangT('The last day is before the first day.') };
+  if ((z - a) / 864e5 > 61) return { err: mhLangT('Fill up to two months at a time.') };
+  const days = [], logged = [], none = [];
+  for (const d = new Date(a); d <= z; d.setDate(d.getDate() + 1)) {
+    const key = ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + String(d.getFullYear()).slice(2);
+    const h = state.history.find(x => x.date === key);
+    if (h && ((h.log || []).length || (h.totals && h.totals.kcal > 0))) { logged.push(key); continue; }
+    const r = mhMissedEstimate(key, _missedEstChips);
+    if (r.err) none.push(key); else days.push({ date: key, r });
+  }
+  return { days, logged, none };
+}
+function mhMissedGapShow(gap) {
+  const box = document.getElementById('missedEstResult'), grid = document.getElementById('missedEstGrid'), btn = document.getElementById('missedSaveBtn');
+  if (grid) grid.style.display = gap ? 'none' : 'grid';
+  if (btn) { const n = gap && gap.days ? gap.days.length : 0; btn.textContent = n > 1 ? mhLangT('Save {0} days').replace('{0}', n) : mhLangT('Save to History'); }
+  if (!gap || !box) return;
+  _missedEstNow = null;
+  const line = (t, dim) => '<div style="color:var(--' + (dim ? 'text3' : 'text2') + ');margin:4px 0;">' + String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</div>';
+  if (gap.err) { box.innerHTML = line(gap.err); return; }
+  let html = '<div style="color:var(--text);font-weight:600;">' + mhLangT('Estimate, not measured') + '</div>';
+  if (gap.days.length) {
+    const avg = k => Math.round(gap.days.reduce((t, x) => t + x.r[k], 0) / gap.days.length);
+    html += line(mhLangT('Empty days to fill: {0}.').replace('{0}', gap.days.length));
+    html += line(mhLangT('On average {0} kcal, protein {1} g, carbs {2} g, fat {3} g a day.').replace('{0}', avg('kcal')).replace('{1}', avg('protein')).replace('{2}', avg('carbs')).replace('{3}', avg('fat')));
+  } else html += line(mhLangT('There are no empty days to fill here.'));
+  if (gap.logged.length) html += line(mhLangT('Days with food already logged, left as they are: {0}.').replace('{0}', gap.logged.length), true);
+  if (gap.none.length) html += line(mhLangT('Days with too few logged days nearby to work out: {0}.').replace('{0}', gap.none.length), true);
+  box.innerHTML = html;
+}
+function mhMissedGapSave() {
+  const gap = mhMissedGap();
+  if (!gap || gap.err || !gap.days.length) { showToast((gap && gap.err) || mhLangT('There are no empty days to fill here.')); return; }
+  const notes = document.getElementById('missedNotes').value.trim() || 'estimated day (worked out from your trends)';
+  const before = {};
+  gap.days.forEach(({ date, r }, i) => {
+    const t = { kcal: r.kcal, protein: r.protein, carbs: r.carbs, fat: r.fat, polyols: 0, fibre: r.fibre || 0 };
+    const entry = { id: Date.now() + i, time: '23:59', missedDay: true, estimated: true, description: notes, ...t };
+    let h = state.history.find(x => x.date === date);
+    before[date] = h ? JSON.stringify(h) : null;
+    if (h) { h.log = [entry]; h.totals = t; h.estimated = true; if (!h.notes) h.notes = notes; }
+    else state.history.push({ date, log: [entry], totals: t, estimated: true, mode: 'standard', notes, weight: null,
+      targetsSnapshot: { kcal: TARGETS.standard?.kcal, protein: TARGETS.standard?.protein, carbs: TARGETS.standard?.carbs, fat: parseInt(localStorage.getItem('mh_target_fat')) || 247 } });
+    saveNutritionToServer(date, t.kcal, t.protein, t.carbs, notes, t.fat);
+  });
+  const sort = () => state.history.sort((a, b) => ddmmyySortKey(a.date) < ddmmyySortKey(b.date) ? 1 : -1);
+  sort(); saveState(); closeMissedDayModal(); renderHistory();
+  mhDelUndoToast(mhLangT('Days added to History: {0}').replace('{0}', gap.days.length), () => {
+    Object.keys(before).forEach(date => {
+      const i = state.history.findIndex(x => x.date === date); if (i < 0) return;
+      if (before[date]) state.history[i] = JSON.parse(before[date]); else state.history.splice(i, 1);
+    });
+    sort(); saveState(); renderHistory();
+  });
+}
+
 function mhMissedEstRun() {
   const box = document.getElementById('missedEstResult'); if (!box) return;
   const dateVal = (document.getElementById('missedDayDate').value || '').trim();
+  if (_missedMode !== 'est') return;   // leaving a date box can fire after the mode has changed
+  const gap = mhMissedGap(); mhMissedGapShow(gap);
+  if (gap) return;
   const r = mhMissedEstimate(dateVal, _missedEstChips);
   const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
@@ -41910,6 +41978,7 @@ Respond ONLY with a JSON object (no markdown):
 }
 
 function saveMissedDay() {
+  if (_missedMode === 'est' && mhMissedGap()) { mhMissedGapSave(); return; }
   const dateVal = document.getElementById('missedDayDate').value.trim();
   const _dateProb = _missedDateProblem(dateVal);
   if (_dateProb) { showToast(_dateProb); return; }
@@ -65551,6 +65620,11 @@ function mhHold(fn) {
       <input id="missedDayDate" class="modal-input" onchange="if(_missedMode==='est')mhMissedEstRun()" oninput="if(_missedMode==='est'&&/^\d\d\/\d\d\/\d\d$/.test(this.value))mhMissedEstRun()" placeholder="e.g. 15/05/26" style="font-size:15px;padding:10px 12px;width:100%;">
     </div>
 
+    <div id="missedToRow" style="margin-bottom:12px;">
+      <div style="font-size:11px;color:var(--text3);margin-bottom:4px;font-family:Space Mono,monospace;">LAST DAY (optional, to fill a gap)</div>
+      <input id="missedDayTo" class="modal-input" onchange="mhMissedEstRun()" oninput="if(!this.value||/^\d\d\/\d\d\/\d\d$/.test(this.value))mhMissedEstRun()" placeholder="e.g. 20/05/26" style="font-size:14px;padding:8px 12px;width:100%;">
+    </div>
+
     <!-- Mode toggle -->
     <div style="display:flex;gap:8px;margin-bottom:14px;">
       <div id="missedModeEst" onclick="setMissedMode('est')" style="flex:1;text-align:center;padding:8px;border-radius:var(--radius-sm);cursor:pointer;background:var(--accent);color:var(--bg);border:none;font-size:12px;font-family:Space Mono,monospace;">🪄 Work it out</div>
@@ -65567,7 +65641,7 @@ function mhHold(fn) {
         <button type="button" id="missedEstChip-light" aria-pressed="false" onclick="mhMissedEstChip('light')" style="padding:8px 12px;border-radius:var(--radius-sm);cursor:pointer;background:var(--surface2);color:var(--text2);border:1px solid var(--border);font-size:12px;">Ate lightly</button>
       </div>
       <div id="missedEstResult" style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:10px;font-size:13px;line-height:1.6;"></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-bottom:12px;">
+      <div id="missedEstGrid" style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-bottom:12px;">
         <div><div style="font-size:10px;color:var(--text3);margin-bottom:4px;">KCAL</div><input id="missedEstKcal" class="modal-input" type="number" style="font-size:15px;padding:8px;"></div>
         <div><div style="font-size:10px;color:var(--green);margin-bottom:4px;">PROTEIN g</div><input id="missedEstProtein" class="modal-input" type="number" step="0.1" style="font-size:15px;padding:8px;"></div>
         <div><div style="font-size:10px;color:var(--yellow);margin-bottom:4px;">CARBS g</div><input id="missedEstCarbs" class="modal-input" type="number" step="0.1" style="font-size:15px;padding:8px;"></div>
@@ -65623,7 +65697,7 @@ function mhHold(fn) {
 
     <div style="display:flex;gap:8px;">
       <button class="modal-btn cancel" style="flex:1;" onclick="closeMissedDayModal()">Cancel</button>
-      <button class="modal-btn confirm-new" style="flex:2;" onclick="saveMissedDay()">Save to History</button>
+      <button id="missedSaveBtn" class="modal-btn confirm-new" style="flex:2;" onclick="saveMissedDay()">Save to History</button>
     </div>
   </div>
 </div>

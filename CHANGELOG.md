@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1920
+- Missed day can now fill a whole gap: give a first and last day, and each empty day is worked out from your own logged days, marked as an estimate. Days with food already logged are left alone, and there is an Undo. [roadmap:missed-day-estimate]
+
 ## v3.10.1919
 - After a Settings search jump, Back now returns to the screen and place you searched from. Before, a jump into another screen's section could go back to the wrong screen, or stop partway up a long page.
 
