@@ -11,6 +11,7 @@ state.onboarded=true;state.history=[];
 for(let n=12;n<=30;n++)state.history.push({date:k(n),log:[{id:n,description:'meal',kcal:1800,protein:120,carbs:20,fat:130}],totals:{kcal:1800,protein:120,carbs:20,fat:130},mode:'standard'});
 state.history.unshift({date:k(8),log:[{id:999,description:'real',kcal:900,protein:50,carbs:10,fat:60}],totals:{kcal:900,protein:50,carbs:10,fat:60},mode:'standard'});
 state.history.unshift({date:k(6),log:[],totals:{kcal:0,protein:0,carbs:0,fat:0},weight:80,mode:'standard'});
+state.history.unshift({date:k(5),log:[{id:998,description:'Black coffee',kcal:0,protein:0,carbs:0,fat:0}],totals:{kcal:0,protein:0,carbs:0,fat:0},mode:'standard'});
 saveState();document.getElementById('onboardingOverlay')?.remove();switchTab('log');switchSubTab('log','hist');return [k(11),k(2),k(8),k(6)]})()"""
 with fresh_server() as root, sync_playwright() as pw:
     br = pw.chromium.launch(); errs = []
@@ -32,6 +33,7 @@ with fresh_server() as root, sync_playwright() as pw:
         check(f'{scheme}: 9 estimated days saved', est == 9, est)
         check(f'{scheme}: logged day untouched', ev(f"state.history.find(h=>h.date==='{real}').totals.kcal") == 900)
         check(f'{scheme}: weight kept on filled day', ev(f"state.history.find(h=>h.date==='{weighed}').weight") == 80)
+        check(f'{scheme}: a day with only a 0 kcal drink is filled and keeps the drink', ev("state.history.some(h=>h.estimated&&h.log.some(e=>e.id===998)&&h.totals.kcal>0)"))
         pg.get_by_text('Undo', exact=True).last.click(); pg.wait_for_timeout(400)
         check(f'{scheme}: undo puts it all back', ev("[state.history.length, state.history.filter(h=>h.estimated).length]") == [n0, 0], ev("state.history.length"))
         ev("openMissedDayModal()"); check(f'{scheme}: reopens with no range', pg.input_value('#missedDayTo') == '' and pg.is_visible('#missedEstKcal'))

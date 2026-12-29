@@ -7176,7 +7176,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1920'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1921'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -41807,6 +41807,7 @@ function mhMissedEstText(b) {
   if (b.k === 'chip') return mhLangT(MH_MISSED_EST_CHIPS[b.c].label);
   return '';
 }
+function mhDayHasFood(h) { return !!h && ((h.totals && h.totals.kcal > 0) || (h.log || []).some(e => e && e.kcal > 0)); }
 // v3.10.1920 (Pete Spence): fill a whole gap. Each empty day is worked out on its own from real logged days; a day with any food is left alone.
 function mhMissedGap() {
   const from = (document.getElementById('missedDayDate')?.value || '').trim(), to = (document.getElementById('missedDayTo')?.value || '').trim();
@@ -41819,7 +41820,8 @@ function mhMissedGap() {
   for (const d = new Date(a); d <= z; d.setDate(d.getDate() + 1)) {
     const key = ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + String(d.getFullYear()).slice(2);
     const h = state.history.find(x => x.date === key);
-    if (h && ((h.log || []).length || (h.totals && h.totals.kcal > 0))) { logged.push(key); continue; }
+    // "logged" means what History means: food with calories. A record holding only weight, steps, water or 0 kcal drinks is an empty day.
+    if (state.history.some(x => x.date === key && mhDayHasFood(x))) { logged.push(key); continue; }
     const r = mhMissedEstimate(key, _missedEstChips);
     if (r.err) none.push(key); else days.push({ date: key, r });
   }
@@ -41853,7 +41855,7 @@ function mhMissedGapSave() {
     const entry = { id: Date.now() + i, time: '23:59', missedDay: true, estimated: true, description: notes, ...t };
     let h = state.history.find(x => x.date === date);
     before[date] = h ? JSON.stringify(h) : null;
-    if (h) { h.log = [entry]; h.totals = t; h.estimated = true; if (!h.notes) h.notes = notes; }
+    if (h) { h.log = (h.log || []).concat(entry); h.totals = t; h.estimated = true; if (!h.notes) h.notes = notes; }   // any 0 kcal entries stay
     else state.history.push({ date, log: [entry], totals: t, estimated: true, mode: 'standard', notes, weight: null,
       targetsSnapshot: { kcal: TARGETS.standard?.kcal, protein: TARGETS.standard?.protein, carbs: TARGETS.standard?.carbs, fat: parseInt(localStorage.getItem('mh_target_fat')) || 247 } });
     saveNutritionToServer(date, t.kcal, t.protein, t.carbs, notes, t.fat);
@@ -41887,7 +41889,7 @@ function mhMissedEstRun() {
   _missedEstNow = r;
   // a day that is already partly logged: only the rest of it is estimated
   const rec = state.history.find(h => h.date === dateVal), have = { kcal: 0, protein: 0, carbs: 0, fat: 0, fibre: 0 }; let partial = false;
-  if (rec && Array.isArray(rec.log)) rec.log.filter(e => e && !e.missedDay).forEach(e => { partial = true; have.kcal += e.kcal || 0; have.protein += e.protein || 0; have.carbs += e.carbs || 0; have.fat += e.fat || 0; have.fibre += e.fibre || 0; });
+  if (rec && Array.isArray(rec.log)) rec.log.filter(e => e && !e.missedDay && e.kcal > 0).forEach(e => { partial = true; have.kcal += e.kcal || 0; have.protein += e.protein || 0; have.carbs += e.carbs || 0; have.fat += e.fat || 0; have.fibre += e.fibre || 0; });
   const rest = k => partial ? Math.max(0, Math.round((r[k] - have[k]) * 10) / 10) : r[k];
   set('missedEstKcal', Math.round(rest('kcal'))); set('missedEstProtein', rest('protein')); set('missedEstCarbs', rest('carbs')); set('missedEstFat', rest('fat'));
   if (partial) {
@@ -42025,11 +42027,11 @@ function saveMissedDay() {
     // its own list, and its tags were lost). Only a day with no real meals, or one that is itself a missed-day entry, is replaced; otherwise
     // what was typed is added as one more entry and the day's totals are worked out from the list again.
     const _log = Array.isArray(existing.log) ? existing.log : (existing.log = []);
-    const _real = _log.filter(e => !(e && (e.missedDay || (e.time === '23:59' && _log.length === 1))));
+    const _real = _log.filter(e => !(e && (e.missedDay || (e.time === '23:59' && _log.length === 1) || !(e.kcal > 0))));
     const _entry = { id: Date.now(), time: '23:59', missedDay: true, ...(_estSave ? { estimated: true } : {}), description: notes, kcal, protein, carbs, fat: fat || 0, polyols: polyols || 0, fibre: fibre || 0 };
     if (!_real.length) {
       const _oldNote = (_log[0] && _log[0].description) || '';
-      existing.log = [_entry];
+      existing.log = _log.filter(e => e && !e.missedDay && e.time !== '23:59').concat(_entry);   // 0 kcal drinks and the like stay
       existing.totals = { kcal, protein, carbs, fat: fat || 0, polyols: polyols || 0, fibre: fibre || 0 };
       if (_estSave) existing.estimated = true; else delete existing.estimated;
       if (!existing.notes || existing.notes === _oldNote || existing.notes === 'missed day entry') existing.notes = notes;
@@ -57892,13 +57894,23 @@ function mhZoomCheck(sc) {
     let chip = document.getElementById('mhZoomChip');
     if (z < 1.08 || _mhZoomDismissed) { if (chip) chip.remove(); return; }
     if (!mhPinchOn()) { if (chip) chip.remove(); return; }
-    if (chip) return;
+    if (chip) { mhZoomChipPlace(); return; }
     chip = document.createElement('div'); chip.id = 'mhZoomChip';
     chip.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9000;display:flex;align-items:center;gap:8px;background:var(--surface);color:var(--text);border:1px solid var(--accent);border-radius:999px;padding:8px 12px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.5);max-width:92vw;';
     chip.innerHTML = '<span onclick="mhZoomFit()" style="cursor:pointer;">\uD83D\uDD0D ' + mhLangT('Zoomed in. Tap to fit the screen') + '</span><span class="mh-x" onclick="_mhZoomDismissed=true;mhZoomCheck(1)" style="cursor:pointer;">\u2715</span>';
     document.body.appendChild(chip);
+    mhZoomChipPlace();
   } catch (_) {}
 }
+// v3.10.1921: when zoomed in, "the bottom middle of the page" is off the screen, so the chip is put where the person is actually looking.
+function mhZoomChipPlace() {
+  const c = document.getElementById('mhZoomChip'), v = window.visualViewport; if (!c || !v || !(v.scale > 1)) return;
+  c.style.bottom = 'auto'; c.style.whiteSpace = 'nowrap'; c.style.transformOrigin = '0 0';
+  c.style.left = v.offsetLeft + 'px'; c.style.top = v.offsetTop + 'px';
+  const k = 1 / v.scale, w = c.offsetWidth * k, h = c.offsetHeight * k;
+  c.style.transform = 'translate(' + Math.max(0, (v.width - w) / 2) + 'px,' + Math.max(0, v.height - h - 16 * k) + 'px) scale(' + k + ')';
+}
+try { if (window.visualViewport) visualViewport.addEventListener('scroll', () => mhZoomChipPlace()); setTimeout(() => mhZoomCheck(), 2500); } catch (_) {}
 // "Allow pinch zoom" (Settings > Advanced, 27 Nov 2026). Default on. Off holds the page at normal size; the viewport element is replaced, not edited (Android Chrome ignores an edit).
 const MH_VIEWPORT_ON = 'width=device-width, initial-scale=1.0', MH_VIEWPORT_OFF = 'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no';
 function mhPinchOn() { try { return localStorage.getItem('mh_pinch_zoom') !== 'off'; } catch (_) { return true; } }
