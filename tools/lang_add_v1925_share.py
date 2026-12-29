@@ -1,0 +1,5 @@
+import lang_lib
+lang_lib.apply({
+ 'Shared into Log. Check it, then press send.': ['Compartido en Registro. Revísalo y pulsa enviar.','In Protokoll geteilt. Prüfen, dann senden drücken.','Partagé dans le Journal. Vérifiez, puis envoyez.','Günlüğe paylaşıldı. Kontrol edin, sonra gönderin.','Partilhado no Registo. Verifique e prima enviar.','Condiviso nel Registro. Controlla, poi premi invia.','Udostępniono do Dziennika. Sprawdź i naciśnij wyślij.','Gedeeld naar Logboek. Controleer en druk op verzenden.'],
+ 'The water card is hidden. Show it in Customise.': ['La tarjeta de agua está oculta. Muéstrala en Personalizar.','Die Wasser-Karte ist ausgeblendet. In Anpassen einblenden.','La carte Eau est masquée. Affichez-la dans Personnaliser.','Su kartı gizli. Özelleştir bölümünden gösterin.','O cartão da água está oculto. Mostre-o em Personalizar.','La scheda acqua è nascosta. Mostrala in Personalizza.','Karta wody jest ukryta. Pokaż ją w Dostosuj.','De waterkaart is verborgen. Toon hem in Aanpassen.'],
+})

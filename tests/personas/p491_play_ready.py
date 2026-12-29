@@ -28,5 +28,5 @@ t['webManifestUrl'] == base + '/maxhealth/manifest.json' and t['fullScopeUrl'] =
 t['startUrl'].split('?')[0] == m['start_url'] and t['startUrl'].endswith('?src=play') or f.add('FAIL', 'wrapper start url must be the manifest start page with ?src=play (hides Premium)')
 t['themeColor'] == m['theme_color'] and t['backgroundColor'] == m['background_color'] or f.add('FAIL', 'colours differ from the manifest')
 t['iconUrl'].endswith('/icons/icon-512.png') and t['maskableIconUrl'].endswith('/icons/icon-maskable-512.png') or f.add('FAIL', 'wrapper icon urls')
-t['enableNotifications'] is False or f.add('FAIL', 'notifications should stay off (nothing in the app sends them)')
+t['enableNotifications'] is True or f.add('FAIL', 'notifications must be on: reminders and watch alerts send them (28 Dec 2026)')
 print('findings', len(f))

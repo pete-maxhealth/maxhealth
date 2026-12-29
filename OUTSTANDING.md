@@ -13,7 +13,10 @@ The short, live list. Everything older is kept word for word in OUTSTANDING_ARCH
 - [ ] Voice run (tests/voice/VOICE_TEST_SCRIPT.md): 28 Dec, free commands and recipe builder voice passed. Premium: "last week" answer had wrong dates (fixed v3.10.1907, checked accurate on the phone 28 Dec); cloud voice slow to start (v3.10.1908: phone voice steps in after 4 seconds, needs phone check); follow-up missed (mic is closed until Max finishes speaking); Max recipe: he could not get a word in, spoken replies shortened in v3.10.1909, needs phone check.
 
 ## Max can do
-- [ ] Premium family licence (Pete, 29 Dec: still outstanding): price and size already decided (up to 5 devices, same price; BACKLOG). Worker takes max_devices already. 29 Dec: 'raise an existing key' built (set_max, not yet deployed to Cloudflare). No separate family tier needed. Pete said yes 29 Dec: every paid key now covers 5 in the code (old keys too). Left: deploy licence-worker.js to Cloudflare (with Pete, one step at a time). Premium page already says up to 5.
+- [ ] Android app rebuild so Play installs get the icon shortcuts and Share to MaxedHealth (v3.10.1925); check both on the phone.
+- [ ] Rate on Google Play link: build when the app is live in production.
+- [ ] Widget and Health Connect: roadmap only, needs native Android code.
+- [x] Premium family licence: every paid key covers 5 devices; licence worker deployed 29 Dec (version 58d113e5, previous 0b62363e) and checked live. `set_max` changes one key. Nothing else to do until Premium sells.
 - [ ] Play notifications: version 1.0.1 (code 2) sent for review on the closed test, 28 Dec about 18:50. When it is approved, update the test phone from Play and check a reminder reaches phone and watch.
 - [ ] Occasions clip is published (27 Dec, replaces Social mode). Tour mentions still to update in the long tour.
 - [x] 28 Dec: pinned comment with counted link on all ten new videos; two older comments (Reports and sharing, Everything this free app does) moved to the counted links.

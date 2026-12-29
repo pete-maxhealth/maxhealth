@@ -2,6 +2,12 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1925 (29 Dec 2026)
+- Press and hold the app icon: Log a meal, Add water, Ask Max. [roadmap:icon-shortcuts]
+- Share a photo, PDF or text from another app into MaxedHealth: it lands in Log for you to check and send. Nothing is sent or logged by itself. [roadmap:share-into-app]
+- The Android app from Google Play gets both at its next rebuild. Test p811.
+- The green and red pop-up messages are now solid, so text behind them can't show through the words.
+
 ## v3.10.1924 (29 Dec 2026)
 - Library foods no longer show a tiny negative figure such as -0.1 g protein: it reads and saves as 0. Larger negative figures are left alone so they can be spotted. Test p810.
 

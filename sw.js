@@ -44,11 +44,27 @@ self.addEventListener('install', e => {
 });
 self.addEventListener('activate', e => {
   e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== SHELL_CACHE).map(k => caches.delete(k))))
+    caches.keys().then(keys => Promise.all(keys.filter(k => k !== SHELL_CACHE && k !== SHARE_CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
+// "Share to MaxedHealth" (manifest share_target): the phone POSTs what was shared. It is kept on this phone only, for the app to pick up once, and never sent anywhere.
+const SHARE_CACHE = 'mh-share-v1';
+async function takeShare(req) {
+  const dest = new URL('maxhealth.html?share=1', self.registration.scope).href;
+  try {
+    const form = await req.formData();
+    const c = await caches.open(SHARE_CACHE);
+    for (const k of await c.keys()) await c.delete(k);
+    const files = form.getAll('files').filter(f => f && f.size && f.size < 25e6 && /^(image\/|application\/pdf)/.test(f.type)).slice(0, 3);
+    for (let i = 0; i < files.length; i++) await c.put(new URL('share-file-' + i, self.registration.scope).href, new Response(files[i], { headers: { 'Content-Type': files[i].type } }));
+    const text = [form.get('title'), form.get('text'), form.get('url')].filter(v => typeof v === 'string' && v.trim()).join('\n').slice(0, 8000);
+    await c.put(new URL('share-meta', self.registration.scope).href, new Response(JSON.stringify({ text, files: files.length, at: Date.now() })));
+  } catch (_) {}
+  return Response.redirect(dest, 303);
+}
 self.addEventListener('fetch', e => {
+  if (e.request.method === 'POST' && new URL(e.request.url).pathname.endsWith('/share-in')) { e.respondWith(takeShare(e.request)); return; }
   if (e.request.method !== 'GET') return;
   if (isAppPage(e.request)) {
     e.respondWith((async () => {

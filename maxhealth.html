@@ -1295,10 +1295,10 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
   /* A message that says something went wrong or was refused: the app's red wash, a warning mark (drawn by CSS so the text stays exactly as written), bold, and it stays up longer (v3.10.1451). */
-  .toast.toast-bad { background: var(--red-dim); border-color: var(--red); color: var(--red); font-weight: 600; border-radius: 14px; }
+  .toast.toast-bad { background: linear-gradient(var(--red-dim), var(--red-dim)), var(--surface3); border-color: var(--red); color: var(--red); font-weight: 600; border-radius: 14px; }
   .toast.toast-bad > span:first-child::before { content: '⚠ '; }
   /* Success reads as success (Pete Spence 21 Nov): green edge and tick, same shape as the warning toast. */
-  .toast.toast-good { background: var(--accent-dim); border-color: var(--accent); border-radius: 14px; }
+  .toast.toast-good { background: linear-gradient(var(--accent-dim), var(--accent-dim)), var(--surface3); border-color: var(--accent); border-radius: 14px; }
   .toast.toast-good:not(.toast-has-tick) > span:first-child::before { content: '✓ '; color: var(--accent); font-weight: 700; }
   .toast-undo {
     color: var(--green); font-weight: 700; font-family: 'Space Mono', monospace;
@@ -7176,7 +7176,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1924'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1925'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -67269,6 +67269,38 @@ function mhHold(fn) {
 .mh-scrollbtn{display:none;position:fixed;right:3px;width:26px;height:26px;min-width:0;min-height:0 !important;border-radius:50%;padding:0;align-items:center;justify-content:center;font-size:14px;line-height:1;cursor:pointer;z-index:50;touch-action:manipulation;opacity:.92;background:var(--surface);border:1px solid var(--accent);color:var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.3);}
 </style>
 <script>
+// Home-screen icon shortcuts (?go=log|water|max) and "Share to MaxedHealth" (?share=1), v3.10.1925. Nothing is logged or sent by itself: the person checks and presses the button.
+async function mhShareTake() {
+  if (!('caches' in window)) return;
+  const c = await caches.open('mh-share-v1'), at = n => new URL(n, location.href).href;
+  const meta = await c.match(at('share-meta')); if (!meta) return;
+  const m = await meta.json(), files = [];
+  for (let i = 0; i < (m.files || 0); i++) { const r = await c.match(at('share-file-' + i)); if (r) { const b = await r.blob(); files.push(new File([b], 'shared-' + i + (b.type === 'application/pdf' ? '.pdf' : '.jpg'), { type: b.type })); } }
+  for (const k of await c.keys()) await c.delete(k);   // picked up once
+  if (Date.now() - (m.at || 0) > 600000) return;   // older than 10 minutes: forgotten, not sprung on a later visit
+  switchTabById('chat');
+  const inp = document.getElementById('chatInput');
+  if (inp && m.text) { inp.value = (inp.value.trim() ? inp.value.trim() + '\n' : '') + m.text; try { autoResize(inp); } catch (_) {} }
+  for (const f of files) { if (f.type === 'application/pdf') await mhPdfToPhotos(f); else await new Promise(res => handlePhotoSelect({ files: [f], value: '' }, res)); }
+  showToast(mhLangT('Shared into Log. Check it, then press send.'), null, null, 5000);
+}
+function mhGoLink(go) {
+  if (go === 'log') { switchTabById('chat'); const i = document.getElementById('chatInput'); if (i) i.focus(); }
+  else if (go === 'water') {
+    switchTabById('dash');
+    setTimeout(() => { const b = document.querySelector('.water-btn'); if (b && b.offsetParent) b.scrollIntoView({ block: 'center' }); else showToast(mhLangT('The water card is hidden. Show it in Customise.'), null, null, 5000); }, 300);
+  } else if (go === 'max') mhMaxOpen();
+}
+window.addEventListener('load', function () {
+  let q; try { q = new URLSearchParams(location.search); } catch (_) { return; }
+  const go = q.get('go'), share = q.get('share'); if (!go && !share) return;
+  setTimeout(function () {
+    try { history.replaceState(null, '', location.pathname); } catch (_) {}
+    if (!state.onboarded) return;
+    try { if (share) mhShareTake().catch(function () {}); else mhGoLink(go); } catch (_) {}
+  }, 1200);
+});
+
 // Opened from a notification while the app was closed: ?tab=<id> says which screen it was about.
 (function(){
   window.addEventListener('load', function(){
