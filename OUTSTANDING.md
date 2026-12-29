@@ -9,6 +9,7 @@ The short, live list. Everything older is kept word for word in OUTSTANDING_ARCH
 - [x] 28 Dec: 12 Facebook reels scheduled by Max, one a day 6pm, 28 Dec to 8 Jan (seen on the Scheduled tab; counted links fb-...).
 - [x] Stats key for the link counter: sorted (Pete, 28 Dec).
 - [ ] **Play production: refused 29 Dec 16:05** (more testing needed). Keep 12+ testers opted in for 14 more days from 29 Dec, get real tester comments, then re-apply from about 12 Jan.
+- [x] 29 Dec: email asking for two more weeks and feedback sent to all testers (Pete).
 - [x] Phone checks: named Cook Mode timers, nutrient cover card, Library Auto-Categorize, History Select days: all checked (Pete, 28 Dec).
 - [ ] Voice run (tests/voice/VOICE_TEST_SCRIPT.md): 28 Dec, free commands and recipe builder voice passed. Premium: "last week" answer had wrong dates (fixed v3.10.1907, checked accurate on the phone 28 Dec); cloud voice slow to start (v3.10.1908: phone voice steps in after 4 seconds, needs phone check); follow-up missed (mic is closed until Max finishes speaking); Max recipe: he could not get a word in, spoken replies shortened in v3.10.1909, needs phone check.
 
