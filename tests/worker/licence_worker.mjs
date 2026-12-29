@@ -30,7 +30,10 @@ const ai = await AI.fetch(new Request('https://w.test/', { method: 'POST', heade
 ok(ai.headers.get('X-MH-Tier') === 'premium', 'AI worker accepts the token as premium');
 // device cap
 await post({ action: 'activate', key, device: DEV2 });
-ok((await post({ action: 'activate', key, device: DEV3 })).status === 409, 'third device refused');
+for (const d of [DEV3, 'device_dddddddddddddddd', 'device_eeeeeeeeeeeeeeee']) ok((await post({ action: 'activate', key, device: d })).status === 200, 'a family device is accepted ' + d.slice(-4));
+ok((await post({ action: 'activate', key, device: 'device_ffffffffffffffff' })).status === 409, 'sixth device refused');
+ok((await post({ action: 'set_max', admin: 'wrong', key, max_devices: 6 })).status === 403, 'set_max refused without admin secret');
+ok((await post({ action: 'set_max', admin: env.ADMIN_SECRET, key, max_devices: 6 })).status === 200 && (await post({ action: 'activate', key, device: 'device_ffffffffffffffff' })).status === 200, 'set_max raises the limit');
 ok((await post({ action: 'activate', key, device: DEV })).status === 200, 'known device can refresh');
 // bad key + throttle
 for (let i = 0; i < 8; i++) await post({ action: 'activate', key: 'NOPE-NOPE-NOPE-NOPE', device: DEV }, '9.9.9.9');
