@@ -171,3 +171,6 @@ MALE_NARRATOR['my_ais'] = 'Charon'; SWAP.add('my_ais')
 # hands_busy has a man speaking the commands (Achird), so its narrator stays one of the three women (picked from the clip name).
 for _c, _v in (('cupboard_surprise', 'Charon'), ('cupboard_variation', 'Iapetus'), ('everyday_voice', 'Charon'), ('voice_nutrient_cover', 'Iapetus')):
     MALE_NARRATOR[_c] = _v; SWAP.add(_c)
+
+# 29 Dec 2026: lab results from a screenshot (new, so a male narrator).
+MALE_NARRATOR['lab_screenshot'] = 'Iapetus'; SWAP.add('lab_screenshot')
