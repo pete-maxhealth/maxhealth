@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1932 (29 Dec 2026)
+- Reading results from a screenshot: each picture is shown first with sliders to black out the top and bottom (name, NHS number); the covered part is not sent, and nothing goes until Read is tapped. Test p820.
+
 ## v3.10.1931 (29 Dec 2026)
 - Lab results can be read from screenshots (NHS App style lists): check each row, saved by the test's own date, existing values untouched unless ticked, with Undo. Editing a panel now keeps the lab's own flags. [roadmap:lab-screenshot] Test p820.
 

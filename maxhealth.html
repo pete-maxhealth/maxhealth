@@ -7177,7 +7177,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1931'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1932'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -35847,25 +35847,58 @@ function _labShotHave(row, date) {
 function labShotPick() {
   if (document.getElementById('labShotInput')) document.getElementById('labShotInput').remove();
   const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = true; i.id = 'labShotInput'; i.style.display = 'none';
-  i.onchange = () => labShotRead(Array.from(i.files || []));
+  i.onchange = () => labShotCrop(Array.from(i.files || []));
   document.body.appendChild(i); i.click();
 }
-async function labShotRead(files) {
+// v3.10.1932: nothing is sent until the person has had the chance to black out their name and NHS number.
+function labShotCrop(files) {
   if (!files.length) return;
+  _labShotFree();
+  _labShot = { crop: files.slice(0, 6).map(f => ({ file: f, url: URL.createObjectURL(f), top: 0, bottom: 0 })), more: files.length > 6 };
+  labShotRender();
+  document.getElementById('labPanelModal').classList.add('open');
+}
+function _labShotFree() { if (_labShot && _labShot.crop) _labShot.crop.forEach(c => URL.revokeObjectURL(c.url)); }
+function labShotTrim(i, side, v) {
+  const c = _labShot && _labShot.crop && _labShot.crop[i];
+  if (!c) return;
+  c[side] = +v;
+  const el = document.getElementById('labCut_' + side + '_' + i);
+  if (el) el.style.height = c[side] + '%';
+}
+// Only the part left showing is drawn, so what was blacked out is not in the picture that goes.
+function _labShotCut(c) {
+  return new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => {
+      const y = Math.round(im.height * c.top / 100), h = Math.max(1, im.height - y - Math.round(im.height * c.bottom / 100));
+      const k = Math.min(1, 1600 / Math.max(im.width, h)), cv = document.createElement('canvas');
+      cv.width = Math.round(im.width * k); cv.height = Math.round(h * k);
+      cv.getContext('2d').drawImage(im, 0, y, im.width, h, 0, 0, cv.width, cv.height);
+      res({ base64: cv.toDataURL('image/jpeg', 0.85).split(',')[1], mimeType: 'image/jpeg' });
+    };
+    im.onerror = () => rej(new Error('image'));
+    im.src = c.url;
+  });
+}
+async function labShotRead() {
+  const crop = _labShot && _labShot.crop, more = _labShot && _labShot.more;
+  if (!crop) return;
   _labShot = { busy: true };
   const me = _labShot;
   labShotRender();
-  document.getElementById('labPanelModal').classList.add('open');
   let rows = [], err = '';
   try {
     const images = [];
-    for (const f of files.slice(0, 6)) images.push(await mhOrdShrink(f));
+    for (const c of crop) images.push(await _labShotCut(c));
+    crop.forEach(c => URL.revokeObjectURL(c.url));
+    if (_labShot !== me) return;   // cancelled before anything was sent
     const r = await callHealthAI(LAB_SHOT_PROMPT, { maxTokens: 4000, images });
     if (!r || !r.ok) err = (r && r.error) || '';
     else { const t = String(r.text), a = t.indexOf('{'), b = t.lastIndexOf('}'); rows = labShotRows(JSON.parse(t.slice(a, b + 1)).results); }
   } catch (e) { err = ''; }
   if (_labShot !== me) return;   // cancelled while reading
-  _labShot = { rows, err, more: files.length > 6 };
+  _labShot = { rows, err, more };
   rows.forEach(x => { x.on = _labShotHave(x, x.date) == null; });
   labShotRender();
 }
@@ -35884,10 +35917,19 @@ function labShotDate(old, iso) {
 function labShotRender() {
   const s = _labShot, body = document.getElementById('labPanelModalBody'), title = document.querySelector('#labPanelModal .modal-title'), save = document.querySelector('#labPanelModal .confirm-new');
   if (!s) return;
-  title.textContent = 'CHECK RESULTS';
-  save.textContent = 'Save';
-  save.style.display = s.rows && s.rows.length ? '' : 'none';
-  if (s.busy) body.innerHTML = '<div style="text-align:center;padding:28px 0;color:var(--text2);font-size:13px;">Reading the screenshot…</div>';
+  title.textContent = s.crop ? 'HIDE YOUR DETAILS' : 'CHECK RESULTS';
+  save.textContent = s.crop ? 'Read' : 'Save';
+  save.style.display = s.crop || (s.rows && s.rows.length) ? '' : 'none';
+  if (s.crop) body.innerHTML = `<div style="font-size:12px;color:var(--text2);margin-bottom:10px;">Slide until your name and NHS number are blacked out. Nothing is sent until you tap Read.</div>${s.more ? '<div style="font-size:12px;color:var(--red);margin-bottom:8px;">Only the first 6 pictures will be read.</div>' : ''}` + s.crop.map((c, i) => `
+      <div style="text-align:center;margin-bottom:6px;">
+        <div style="position:relative;display:inline-block;max-width:100%;overflow:hidden;border:1px solid var(--border);">
+          <img src="${c.url}" alt="" style="display:block;max-width:100%;max-height:340px;">
+          <div id="labCut_top_${i}" style="position:absolute;left:0;right:0;top:0;height:${c.top}%;background:#000;"></div>
+          <div id="labCut_bottom_${i}" style="position:absolute;left:0;right:0;bottom:0;height:${c.bottom}%;background:#000;"></div>
+        </div>
+      </div>
+      ${[['top', 'Cut from top'], ['bottom', 'Cut from bottom']].map(([k, label]) => `<label style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--text2);margin-bottom:6px;"><span style="flex:0 0 38%;">${label}</span><input type="range" class="lab-cut-${k}" min="0" max="60" step="1" value="${c[k]}" oninput="labShotTrim(${i},'${k}',this.value)" style="flex:1;min-width:0;"></label>`).join('')}`).join('');
+  else if (s.busy) body.innerHTML = '<div style="text-align:center;padding:28px 0;color:var(--text2);font-size:13px;">Reading the screenshot…</div>';
   else if (!s.rows.length) body.innerHTML = `<div style="font-size:13px;color:var(--text);padding:12px 0;line-height:1.5;">No results could be read. Try a sharper screenshot, or type them in.${s.err ? '<div style="font-size:11px;color:var(--text3);margin-top:8px;">' + mhLabEsc(s.err) + '</div>' : ''}</div><button type="button" class="settings-save-btn" onclick="labShotPick()">📷 Choose again</button> <button type="button" class="copy-btn" onclick="openLabPanelModal(null)">Type them in</button>`;
   else {
     const dates = [...new Set(s.rows.map(r => r.date))].sort().reverse();
@@ -35972,6 +36014,7 @@ function openLabPanelModal(editId) {
   document.getElementById('labPanelModal').classList.add('open');
 }
 function closeLabPanelModal() {
+  _labShotFree();
   _labShot = null;
   document.getElementById('labPanelModal').classList.remove('open');
   _labPanelEditId = null;
@@ -35987,7 +36030,7 @@ function _isoToDdmmyy(iso) {
   return `${p[2]}/${p[1]}/${p[0].slice(2)}`;
 }
 function confirmLabPanel() {
-  if (_labShot) return labShotSave();
+  if (_labShot) return _labShot.crop ? labShotRead() : labShotSave();
   const dateIso = document.getElementById('labPanelDate').value;
   if (!dateIso) { showToast('Pick a date first'); return; }
   const date = _isoToDdmmyy(dateIso);
@@ -44274,7 +44317,7 @@ const MH_SHEET_FOOT = {
   foodSearchOverlay: { host: 'foodSearchPanel', padTop: 10, pad: 8, help: 'Search your own library first. Online foods, a barcode or a label photo are there when it is not in your library.', guide: 'nutrition-tools', video: 'W4iPi3SrC_Y' },
   gkiModal: { flush: 1, help: 'Enter your glucose and ketone readings. Your GKI comes from the two.', guide: 'daily' },
   weightModal: { flush: 1, help: 'Type or say your weight. It joins your weight trend.', guide: 'daily' },
-  labPanelModal: { flush: 1, host: 'labPanelModalBody', help: 'Type your lab results, or read them from a screenshot. The picture is sent to the AI to be read, so crop out your name and NHS number. Leave any you don’t have blank.', guide: 'daily' },
+  labPanelModal: { flush: 1, host: 'labPanelModalBody', help: 'Type your lab results, or read them from a screenshot. The picture is sent to the AI to be read, after you have had the chance to black out your name and NHS number. Leave any you don’t have blank.', guide: 'daily' },
   pasteMealModal: { help: 'Paste a line copied from Today’s Log or History to add it with the exact values.', guide: 'daily' },
 };
 // The screen's own scroller (reportsScroll, libraryScroll ...) when it has one, so the footer scrolls with the content instead of sitting under it.
