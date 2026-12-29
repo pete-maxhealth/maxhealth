@@ -4,7 +4,7 @@ The short, live list. Everything older is kept word for word in OUTSTANDING_ARCH
 ## Needs Pete
 - DR: offline copy done (28 Dec, Pete), Google Drive copy in MaxHealth/DR281226. Still: Cloudflare KV export, a restore drill. Next refresh about 28 Jan.
 - [ ] Watch notifications (missed from the 28 Dec list): on the phone, turn on the water reminder in Notifications (built v3.10.1738) and see whether it reaches the watch.
-- [ ] Phone check: say a real recipe to Max (Premium preview on). Not yet tried against the live AI.
+- [x] 29 Dec: real recipe said to Max on the phone, works (Pete).
 - [x] 28 Dec: both Facebook videos with old links moved to counted links (fb-hands-busy, fb-everyday-voice).
 - [x] 28 Dec: 12 Facebook reels scheduled by Max, one a day 6pm, 28 Dec to 8 Jan (seen on the Scheduled tab; counted links fb-...).
 - [x] Stats key for the link counter: sorted (Pete, 28 Dec).
