@@ -66,3 +66,4 @@ Lines are as the notes had them: not all re-checked against the app, so check th
 - A "Rate on Google Play" link shown at a good moment (Google's built-in review pop-up needs native code).
 - Home screen widget and Health Connect (both need native Android code, so a bigger job).
 - Premium on Play: enrol in Google's billing choice programme (UK) before any in-app link to a web checkout, or use Play Billing.
+- [ ] Layout polish pass (Pete, 29 Dec, after seeing Zepp Aura): consistent side margins and section spacing, one heading style, one card style, one message per card, starting with Today and Trends. Borrow the discipline, not their look; keep contrast (no faded text over pictures).

@@ -31,6 +31,13 @@ with fresh_server() as root, sync_playwright() as pw:
     page.evaluate("localStorage.setItem('mh_provider','claude');localStorage.setItem('mh_apikey','sk-ant-test-123')"); page.reload(); page.wait_for_timeout(1200)
 
     # ── missed day ──
+    page.click("[onclick^=\"switchTab('log'\"]"); page.wait_for_timeout(300); page.evaluate("startMissedDayFlow()")
+    d = page.evaluate("(()=>{const e=document.getElementById('missedDateCustom'); return [e.type, e.className, !!e.max, document.querySelectorAll('#missedDayConvBubble .hist-filter-btn').length]})()")
+    if d != ['date', 'modal-input', True, 5]: f.add('BUG', f'missed-day card does not use the date picker and pills: {d}')
+    pk = datetime.now() - timedelta(days=9)
+    page.evaluate("v=>{document.getElementById('missedDateCustom').value=v}", pk.strftime('%Y-%m-%d')); page.evaluate("selectMissedDateCustom()"); page.wait_for_timeout(300)
+    if page.evaluate("_missedDayConvDate") != fmt(pk): f.add('BUG', 'a picked date was not taken by the missed-day card')
+    page.evaluate("cancelMissedDayFlow()")
     yday = fmt(datetime.now() - timedelta(days=2))
     page.click("[onclick^=\"switchTab('log'\"]"); page.wait_for_timeout(300)
     page.evaluate("startMissedDayFlow()"); page.evaluate("d=>selectMissedDate(d)", yday); page.wait_for_timeout(300)
@@ -43,7 +50,7 @@ with fresh_server() as root, sync_playwright() as pw:
     mp = root + '/data/tables/master.csv'; master = open(mp).read() if os.path.exists(mp) else ''
     if yday not in master or '2100' not in master: f.add('BUG', 'missed day never reached the server master.csv')
     for bad, why in (('31/02/26', 'impossible date'), (fmt(datetime.now() + timedelta(days=3)), 'future date'), (fmt(datetime.now()), "today's date")):
-        page.evaluate("startMissedDayFlow()"); page.evaluate("v=>{document.getElementById('missedDateCustom').value=v}", bad); page.evaluate("selectMissedDateCustom()"); page.wait_for_timeout(300)
+        page.evaluate("startMissedDayFlow()"); page.evaluate("v=>{const p=v.split('/'), e=document.getElementById('missedDateCustom'); e.removeAttribute('max'); e.value='20'+p[2]+'-'+p[1]+'-'+p[0]; }", bad); page.evaluate("selectMissedDateCustom()"); page.wait_for_timeout(300)
         if page.evaluate("typeof _missedDayConvDate!=='undefined' && _missedDayConvDate") == bad:
             f.add('BUG', f'missed-day flow accepted an {why} ({bad})')
         page.evaluate("cancelMissedDayFlow()")

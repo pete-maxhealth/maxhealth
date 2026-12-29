@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1930 (29 Dec 2026)
+- The chat's Missed Day card now uses the date picker and the app's pill buttons, instead of a typed DD/MM/YY box; the pasted-meal date label no longer says DD/MM/YY. Test p26.
+
 ## v3.10.1929 (29 Dec 2026)
 - Fixed: running-low items jumped back to their old shop after Move shop. A moved line now stays where you put it; the food's usual shop in My cupboards is not changed. Test p813. [roadmap:bulk-select-shopping]
 
