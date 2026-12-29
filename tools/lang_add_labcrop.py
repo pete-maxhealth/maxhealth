@@ -12,3 +12,8 @@ apply({
 apply({
  "Last {0} on {1}": ["Último: {0} el {1}", "Zuletzt {0} am {1}", "Dernier : {0} le {1}", "Son: {0} ({1})", "Último: {0} em {1}", "Ultimo: {0} il {1}", "Ostatnio {0} dnia {1}", "Laatst {0} op {1}"],
 })
+apply({
+ "No lab panels in this date range.": ["No hay análisis en este periodo.", "Keine Laborwerte in diesem Zeitraum.", "Aucune analyse sur cette période.", "Bu tarih aralığında tahlil yok.", "Sem análises neste período.", "Nessun esame in questo periodo.", "Brak wyników w tym okresie.", "Geen uitslagen in deze periode."],
+ "In range": ["En rango", "Im Bereich", "Dans la norme", "Aralıkta", "Dentro do intervalo", "Nella norma", "W normie", "Binnen bereik"],
+ "Out of range": ["Fuera de rango", "Außerhalb", "Hors norme", "Aralık dışı", "Fora do intervalo", "Fuori norma", "Poza normą", "Buiten bereik"],
+})

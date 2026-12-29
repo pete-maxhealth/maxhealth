@@ -14,7 +14,7 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("openMultiMetricOverlay()"); page.wait_for_timeout(1200)
     h = ev("document.querySelector('#multiMetricScroll > div').getBoundingClientRect().height")
     check('header <= 130px at 360px wide', h <= 130, h)
-    check('all five range buttons visible in one row', ev("(()=>{const b=[...document.querySelectorAll('#mmPeriodBtns .drill-period')];return b.length===5 && new Set(b.map(x=>Math.round(x.getBoundingClientRect().top))).size===1})()"))
+    check('all five range buttons visible in one row', ev("(()=>{const b=[...document.querySelectorAll('#mmPeriodBtns .trends-filter-btn')];return b.length===5 && new Set(b.map(x=>Math.round(x.getBoundingClientRect().top))).size===1})()"))
     ev("document.getElementById('multiMetricScroll').scrollTop=600"); page.wait_for_timeout(500)
     check('top arrow shows and is on top', ev("(()=>{const t=document.getElementById('globalScrollTopBtn');const r=t.getBoundingClientRect();return getComputedStyle(t).display!=='none' && document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===t})()"))
     check('down arrow shows and is on top', ev("(()=>{const t=document.getElementById('globalScrollBottomBtn');const r=t.getBoundingClientRect();return getComputedStyle(t).display!=='none' && document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===t})()"))

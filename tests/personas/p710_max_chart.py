@@ -13,7 +13,7 @@ with fresh_server() as root, sync_playwright() as pw:
         ev("mhMaxOpen()"); ev(f"document.getElementById('mhMaxInput').value={t!r}; mhMaxSubmit()"); pg.wait_for_timeout(1200)
     out = lambda: ev("document.getElementById('mhMaxOut').innerText")
     shown = lambda: ev("getComputedStyle(document.getElementById('multiMetricOverlay')).display") != 'none'
-    act = lambda: ev("[...document.querySelectorAll('#mmPeriodBtns .drill-period.active')].map(b=>b.textContent.trim())")
+    act = lambda: ev("[...document.querySelectorAll('#mmPeriodBtns .trends-filter-btn.active')].map(b=>b.textContent.trim())")
     say('create a graphic of my weight and carbs for the last 30 days'); chk('premium' in out().lower() and not shown(), '1: free should explain and open nothing: ' + out()[:120])
     ev("localStorage.setItem('mh_premium_preview','1')")
     say('create a graphic of my weight and carbs for the last 30 days')

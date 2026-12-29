@@ -6229,6 +6229,7 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
   <div id="labResultsContent">
     <div style="font-size:11px;color:var(--text3);margin-bottom:10px;"><span class="help-slot" data-id="labresults" data-text="Real bloodwork results — lipids, liver function, glucose/HbA1c, inflammatory markers, kidney function and more — logged against the date of the actual draw, not daily like nutrition. Each panel only needs the markers it actually reported; nothing is assumed or defaulted. Trend charts and AI reports can reference these once logged. Every marker is also available in Trends → Compare Metrics, so it can be charted alongside weight, GKI, treatments or anything else tracked."></span></div>
     <button type="button" class="settings-save-btn" style="width:100%;margin-bottom:12px;" onclick="labShotPick()">📷 Read from screenshot</button>
+    <div id="labRange"></div>
     <div id="labTrendChips" style="display:none;"></div>
     <div id="labResultsListInner">
       <div style="font-size:13px;color:var(--text3);text-align:center;padding:20px 0;">Loading…</div>
@@ -7177,7 +7178,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1933'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1934'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -35760,7 +35761,11 @@ function renderLabResultsSettings() {
   const el = document.getElementById('labResultsListInner');
   if (!el) return;
   renderLabTrendChips();
-  const entries = loadLabResults();
+  const all = loadLabResults();
+  const rg = document.getElementById('labRange');
+  if (rg) rg.innerHTML = all.length ? mhRgSelect('labs', 0, 'renderLabResultsSettings') : '';
+  const entries = all.filter(e => mhRgInRange(e.date, 'labs', 0));
+  if (all.length && !entries.length) { el.innerHTML = '<div style="font-size:13px;color:var(--text3);text-align:center;padding:20px 0;">No lab panels in this date range.</div>'; return; }
   if (!entries.length) {
     el.innerHTML = '<div style="font-size:13px;color:var(--text3);text-align:center;padding:20px 0;">No lab panels logged yet.<br>Tap + Log Panel to add your first one.</div>';
     return;
@@ -35946,8 +35951,8 @@ function labShotRender() {
             ${have != null ? `<div style="font-size:12px;color:var(--yellow);">Already saved for this date: ${mhLabEsc(have)}. Tick to replace.</div>` : ''}
             <div style="display:flex;gap:6px;margin-top:4px;">
               <input class="modal-input" type="number" step="0.01" aria-label="Value" value="${r.value}" onchange="labShotSet(${i},'value',this.value===''?null:+this.value)" style="margin:0;flex:1;min-width:0;padding:6px 8px;">
-              <select class="modal-input" aria-label="Lab flag" onchange="labShotSet(${i},'flag',this.value)" style="margin:0;flex:1;min-width:0;font-size:12px;padding:6px;"><option value="">Lab flag: not given</option><option value="in" ${r.flag === 'in' ? 'selected' : ''}>In range</option><option value="out" ${r.flag === 'out' ? 'selected' : ''}>Out of range</option></select>
             </div>
+            ${labFlagPills(r.flag, ` data-row="${i}"`)}
           </div>
         </div>`; }).join('')}`).join('');
   }
@@ -36005,13 +36010,24 @@ function openLabPanelModal(editId) {
           ${m.derived ? '' : `<div>
             <label style="font-size:11px;color:var(--text3);display:block;margin-bottom:2px;">${m.name} <span style="color:var(--text3);">(${m.unit})</span></label>
             <input class="modal-input" type="number" step="0.01" id="labMarker_${m.id}" style="margin-bottom:0;" value="${existing?.values?.[m.id] ?? ''}">
-            ${m.labFlag ? `<select class="modal-input" id="labFlag_${m.id}" aria-label="Lab flag for ${m.name}" style="margin:4px 0 0;font-size:12px;padding:6px;"><option value="">Lab flag: not given</option><option value="in" ${existing?.flags?.[m.id] === 'in' ? 'selected' : ''}>In range</option><option value="out" ${existing?.flags?.[m.id] === 'out' ? 'selected' : ''}>Out of range</option></select>` : ''}
+            ${m.labFlag ? `<input type="hidden" id="labFlag_${m.id}" value="${existing?.flags?.[m.id] || ''}">${labFlagPills(existing?.flags?.[m.id])}` : ''}
           </div>`}`).join('')}
       </div>`).join('')}
     <div style="font-size:11px;color:var(--text3);margin-top:12px;">Leave any marker blank if it wasn't part of this panel — nothing is assumed or defaulted.</div>
   `;
   mhSheetFootersApply();   // the body above was redrawn, so put its help line back
   document.getElementById('labPanelModal').classList.add('open');
+}
+function labFlagPills(value, attr) {
+  return '<div class="lab-flag" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;"' + (attr || '') + '><span style="font-size:11px;color:var(--text3);flex:1 1 100%;">Lab flag</span>' + [['in', 'In range'], ['out', 'Out of range']].map(o => '<button type="button" class="hist-filter-btn' + (value === o[0] ? ' active' : '') + '" data-v="' + o[0] + '" onclick="labFlagPick(this)">' + o[1] + '</button>').join('') + '</div>';
+}
+// Tap to choose; tap the chosen one again to leave it as not given.
+function labFlagPick(btn) {
+  const box = btn.parentElement, on = !btn.classList.contains('active'), v = on ? btn.dataset.v : '';
+  box.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn && on));
+  if (box.dataset.row != null) labShotSet(+box.dataset.row, 'flag', v);
+  const hidden = box.previousElementSibling;
+  if (hidden && hidden.type === 'hidden') hidden.value = v;
 }
 function closeLabPanelModal() {
   _labShotFree();
@@ -49003,10 +49019,7 @@ function openMetricDrill(metric) {
   if (!_ov) { showToast('That chart did not load properly. Pull to refresh the app and try again.'); return; }   // page was served half-written by an update
   _ov.style.display = 'block';
   // document.body.style.overflow = 'hidden'; // removed — prevents overlay scroll on Android
-  // Reset period buttons — highlight correct one
-  document.querySelectorAll('.drill-period').forEach((b,i) => {
-    b.classList.toggle('active', _drillPeriod === 0 ? i === 3 : i === 1);
-  });
+  _drillRangeSync();
   renderDrill();
 }
 
@@ -49256,7 +49269,7 @@ function closeMultiMetricOverlay() {
 
 function setMMPeriod(period, btn) {
   _mmPeriod = period;
-  document.querySelectorAll('#mmPeriodBtns .drill-period').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#mmPeriodBtns .trends-filter-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   document.getElementById('mmDayPanel').style.display = 'none'; // stale otherwise - it'd reference the old period's data
   const customRow = document.getElementById('mmCustomDateRow');
@@ -49304,7 +49317,7 @@ function toggleMMMetric(key) {
       const hasDataInWindow = getDrillData(key, _mmPeriod).some(d => d.val != null);
       if (!hasDataInWindow && getDrillData(key, 0).some(d => d.val != null)) {
         _mmPeriod = 0;
-        document.querySelectorAll('#mmPeriodBtns .drill-period').forEach((b, i) => b.classList.toggle('active', i === 3));
+        document.querySelectorAll('#mmPeriodBtns .trends-filter-btn').forEach((b, i) => b.classList.toggle('active', i === 3));
         showToast('Switched to "All" — readings for this metric are too spread out to show in the current period');
       }
     }
@@ -50352,10 +50365,21 @@ function askAboutMMSelection(question) {
   }, 400);
 }
 
+let _drillFrom = '', _drillTo = '';
+// The chart's data for the chosen range; Custom is the whole record cut to the two picked dates.
+function _drillData(metric) {
+  if (_drillPeriod !== -1) return getDrillData(metric, _drillPeriod);
+  return getDrillData(metric, 0).filter(d => { const iso = isoDate(d.date); return (!_drillFrom || iso >= _drillFrom) && (!_drillTo || iso <= _drillTo); });
+}
+function _drillRangeSync() {
+  document.querySelectorAll('#drillPeriodBtns .trends-filter-btn').forEach((b, i) => b.classList.toggle('active', i === [7, 30, 90, 0, -1].indexOf(_drillPeriod)));
+  if (_drillPeriod === -1 && !_drillFrom && !_drillTo) { const d = mhRangeDefaults(); _drillFrom = d.from; _drillTo = d.to; }
+  const row = document.getElementById('drillCustomDates');
+  if (row) { row.style.display = _drillPeriod === -1 ? 'flex' : 'none'; document.getElementById('drillFrom').value = _drillFrom; document.getElementById('drillTo').value = _drillTo; }
+}
 function setDrillPeriod(period, btn) {
   _drillPeriod = period;
-  document.querySelectorAll('.drill-period').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
+  _drillRangeSync();
   renderDrill();
 }
 
@@ -50366,12 +50390,12 @@ function renderDrill() {
   // has several branches and exit points (forward-fill logic especially),
   // so filtering its output once here is the same result with none of the
   // risk of touching that logic.
-  const data   = getDrillData(metric, _drillPeriod).filter(d => _drillIncludeToday || d.date !== todayStr());
+  const data   = _drillData(metric).filter(d => _drillIncludeToday || d.date !== todayStr());
   if (!cfg) return;
 
   // Header
   document.getElementById('drillTitle').textContent    = cfg.title;
-  document.getElementById('drillSubtitle').textContent = `${data.length} data points · ${_drillPeriod > 0 ? 'Last ' + _drillPeriod + ' days' : 'All time'}`;
+  document.getElementById('drillSubtitle').textContent = `${data.length} data points · ${_drillPeriod > 0 ? 'Last ' + _drillPeriod + ' days' : _drillPeriod === -1 ? 'Custom' : 'All time'}`;
 
   // Hero stats
   const vals = data.map(d => d.val);
@@ -50801,8 +50825,8 @@ function renderDrillContext(metric, data, vals, avg, min, max, last, cfg) {
     const daysOver = vals.filter(v => v > target * 1.15).length;
 
     // Get protein and carbs for same dates
-    const protData = getDrillData('protein', _drillPeriod);
-    const carbData = getDrillData('carbs', _drillPeriod);
+    const protData = _drillData('protein');
+    const carbData = _drillData('carbs');
     const avgProt = protData.length ? Math.round(protData.reduce((a,d)=>a+d.val,0)/protData.length) : null;
     const avgCarb = carbData.length ? Math.round(carbData.reduce((a,d)=>a+d.val,0)/carbData.length) : null;
 
@@ -63582,7 +63606,7 @@ function mhMaxChartVoice(lower, cap, out) {
   setTimeout(() => { try {
     openMultiMetricOverlay();
     _mmSelectedMetrics = keys.slice(); saveMMSelectedMetrics();
-    const btns = [...document.querySelectorAll('#mmPeriodBtns .drill-period')], idx = { 7: 0, 30: 1, 90: 2, 0: 3 }[per2];
+    const btns = [...document.querySelectorAll('#mmPeriodBtns .trends-filter-btn')], idx = { 7: 0, 30: 1, 90: 2, 0: 3 }[per2];
     if (btns[idx]) setMMPeriod(per2, btns[idx]);
     renderMMMetricPicker(); renderMMChart();
   } catch (_) {} }, 250);
@@ -66388,18 +66412,23 @@ function mhHold(fn) {
 </div>
 
 <div id="metricDrillOverlay" style="display:none;position:fixed;inset:0;z-index:400;background:var(--bg);overflow:hidden;"><div id="metricDrillScroll" style="height:100%;overflow-y:scroll;-webkit-overflow-scrolling:touch;">
-  <div style="position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;gap:12px;">
+  <div style="position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;">
     <button onclick="closeMetricDrill()" style="background:var(--surface2);border:1px solid var(--border);border-radius:50%;width:36px;height:36px;font-size:18px;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;">←</button>
     <div>
       <div id="drillTitle" style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px;">—</div>
       <div id="drillSubtitle" style="font-size:12px;color:var(--text3);font-family:'DM Sans',sans-serif;"></div>
     </div>
-    <div style="margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;" id="drillPeriodBtns">
-      <button class="drill-period active" onclick="setDrillPeriod(7,this)">7D</button>
-      <button class="drill-period" onclick="setDrillPeriod(30,this)">30D</button>
-      <button class="drill-period" onclick="setDrillPeriod(90,this)">90D</button>
-      <button class="drill-period" onclick="setDrillPeriod(0,this)">All</button>
+    <div class="trends-filter" style="flex:1 1 100%;margin:0;" id="drillPeriodBtns">
+      <button type="button" class="trends-filter-btn active" onclick="setDrillPeriod(7,this)">7 Days</button>
+      <button type="button" class="trends-filter-btn" onclick="setDrillPeriod(30,this)">30 Days</button>
+      <button type="button" class="trends-filter-btn" onclick="setDrillPeriod(90,this)">90 Days</button>
+      <button type="button" class="trends-filter-btn" onclick="setDrillPeriod(0,this)">All</button>
+      <button type="button" class="trends-filter-btn" onclick="setDrillPeriod(-1,this)">Custom</button>
     </div>
+  </div>
+  <div id="drillCustomDates" class="mh-range-dates" style="display:none;padding:10px 20px 0;margin:0;">
+    <label>From<input type="date" id="drillFrom" onchange="_drillFrom=this.value;renderDrill();"></label>
+    <label>To<input type="date" id="drillTo" onchange="_drillTo=this.value;renderDrill();"></label>
   </div>
   <div style="display:flex;align-items:center;gap:8px;padding:8px 20px 0;">
     <input type="checkbox" id="drillIncludeToday" onchange="_drillIncludeToday=this.checked;renderDrill();" style="width:16px;height:16px;accent-color:var(--accent);flex-shrink:0;">
@@ -66446,12 +66475,12 @@ function mhHold(fn) {
   <div style="position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
     <button onclick="closeMultiMetricOverlay()" style="background:var(--surface2);border:1px solid var(--border);border-radius:50%;width:36px;height:36px;font-size:18px;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;">←</button>
     <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--text);">Compare Metrics</div>
-    <div style="flex:1 1 100%;display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;" id="mmPeriodBtns">
-      <button class="drill-period" onclick="setMMPeriod(7,this)">7 Days</button>
-      <button class="drill-period active" onclick="setMMPeriod(30,this)">30 Days</button>
-      <button class="drill-period" onclick="setMMPeriod(90,this)">90 Days</button>
-      <button class="drill-period" onclick="setMMPeriod(0,this)">All</button>
-      <button class="drill-period" onclick="setMMPeriod(-1,this)">Custom</button>
+    <div class="trends-filter" style="flex:1 1 100%;margin:0;flex-wrap:nowrap;overflow-x:auto;" id="mmPeriodBtns">
+      <button type="button" class="trends-filter-btn" onclick="setMMPeriod(7,this)">7 Days</button>
+      <button type="button" class="trends-filter-btn active" onclick="setMMPeriod(30,this)">30 Days</button>
+      <button type="button" class="trends-filter-btn" onclick="setMMPeriod(90,this)">90 Days</button>
+      <button type="button" class="trends-filter-btn" onclick="setMMPeriod(0,this)">All</button>
+      <button type="button" class="trends-filter-btn" onclick="setMMPeriod(-1,this)">Custom</button>
     </div>
   </div>
   <div id="mmCustomDateRow" class="mh-range-dates" style="display:none;padding:10px 20px 0;">

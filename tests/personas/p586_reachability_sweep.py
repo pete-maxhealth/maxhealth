@@ -28,6 +28,7 @@ CHECK = """(()=>{
 OPENHELP = "[...document.querySelectorAll('span[onclick*=\"help-\"]')].forEach(q=>{try{q.click()}catch(e){}})"
 SCREENS = [
  ('Missed day: Work it out', "openMissedDayModal()"), ('Missed day: Enter totals', "openMissedDayModal(); setMissedMode('manual')"),
+ ('Lab check screen', "_labShot={rows:Array.from({length:8},(_,i)=>({id:null,name:'Made up result '+i,unit:'mmol/L',value:1,sign:'',date:'2026-03-02',flag:'in',on:true})),err:''}; labShotRender(); document.getElementById('labPanelModal').classList.add('open')"),
  ('All help open: Manage', "switchTabById('manage'); "+OPENHELP), ('All help open: Customise', "switchTabById('manage'); switchSubTab('settings','customise'); "+OPENHELP), ('All help open: Settings Data', "switchTabById('manage'); switchSubTab('settings','import'); "+OPENHELP),
  ('All help open: Today', "switchTabById('dash'); "+OPENHELP), ('All help open: Move', "switchTabById('move'); "+OPENHELP), ('All help open: Reports', "switchTabById('reports'); "+OPENHELP),
  ('All help open: Log', "switchTab('log'); switchSubTab('log','foods'); "+OPENHELP),

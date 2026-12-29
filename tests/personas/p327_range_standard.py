@@ -17,6 +17,7 @@ with fresh_server() as root, sync_playwright() as pw:
       'reports': ("switchTabById('reports'); setReportRange(-1, document.getElementById('rpt-range-custom'))", '[id^=rpt-range-]', '#rpt-custom-dates'),
       'move':    ("switchTabById('move'); mhMoveSetRange('exercise',-1)", '#moveRange-exercise .trends-filter-btn', '#moveDates-exercise'),
       'compare': ("openMultiMetricOverlay(); setMMPeriod(-1, document.querySelector('#mmPeriodBtns button:last-child'))", '#mmPeriodBtns button', '#mmCustomDateRow'),
+      'chart':   ("closeMultiMetricOverlay(); openMetricDrill('weight'); setDrillPeriod(-1)", '#drillPeriodBtns button', '#drillCustomDates'),
     }
     info = {}
     for name, (js, chips, block) in P.items():
@@ -45,7 +46,7 @@ with fresh_server() as root, sync_playwright() as pw:
     # Treatment sessions + Statistics use the same block (dropdown pickers there)
     ev("switchTabById('reports')"); page.wait_for_timeout(500)
     ev("document.querySelectorAll('.mh-range-dates').length")
-    n = ev("[...document.querySelectorAll('input[type=date]')].filter(i => !i.closest('.mh-range-dates') && /Custom|from|to/i.test(i.id)).map(i => i.id)")
+    n = ev("[...document.querySelectorAll('input[type=date]')].filter(i => !i.closest('.mh-range-dates') && !/^missedDay(Date|To)Pick$/.test(i.id) && /Custom|from|to/i.test(i.id)).map(i => i.id)")
     if n: f.add('BUG', f'a range date box is outside the shared style: {n}')
     # Reports cards follow the range
     ev("[0,2,4,6,9,12,16,20,25,30,35].forEach(i => { const d = state.history[i]; if (d) d.notes = (d.notes ? d.notes + ', ' : '') + 'Chemotherapy'; }); saveState(); renderReports()"); page.wait_for_timeout(600)

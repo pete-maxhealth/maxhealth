@@ -51,10 +51,10 @@ with fresh_server() as root, sync_playwright() as pw:
     cmp = ev("document.getElementById('mmFoodCompare')?.innerText || ''")
     if 'averaged 9000' not in cmp or '6000' not in cmp or 'not a cause' not in cmp: f.add('BUG', f'6: days with / without comparison for steps: {cmp[:300]!r}')
     # 7 date range is respected
-    ev("setMMPeriod(7, document.querySelector('#mmPeriodBtns .drill-period'))"); page.wait_for_timeout(500)
+    ev("setMMPeriod(7, document.querySelector('#mmPeriodBtns .trends-filter-btn'))"); page.wait_for_timeout(500)
     R = ev("(()=>{const m=getAllOverlayableMetrics().find(x=>x.foodKey && x.title.includes('Whey')); const s=mmFoodSeries(m); return s.points.length})()")
     if R > 7 or R < 5: f.add('BUG', f'7: 7-day range gives about a week of points: {R}')
-    ev("setMMPeriod(0, document.querySelectorAll('#mmPeriodBtns .drill-period')[3])")
+    ev("setMMPeriod(0, document.querySelectorAll('#mmPeriodBtns .trends-filter-btn')[3])")
     page.screenshot(path=SHOT % 'picker_dark')
     ev("document.documentElement.setAttribute('data-theme','light')"); page.wait_for_timeout(300); page.screenshot(path=SHOT % 'picker_light'); ev("document.documentElement.removeAttribute('data-theme')")
     # 8 reload keeps picks; remove works
