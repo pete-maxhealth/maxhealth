@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1926 (29 Dec 2026)
+- Shopping list: ☑ Select picks some or all items and moves them to another shop, with Undo. Where you already have that shop's version of a food it is offered as a swap; an exact match is picked for you. For a shop's own brand it looks in your library first, then the public library (the first eight, as that service limits how fast it can be asked), and you can search by hand for the rest. Foods in My cupboards can have their shop changed the same way. [roadmap:bulk-select-shopping]
+- My cupboards: ☑ Select marks several foods as binned or eaten by others, including everything past its use-by. It asks first and can be undone.
+- A ⏳ Use soon link on the shopping list takes you straight to what needs using up. Test p812.
+
 ## v3.10.1925 (29 Dec 2026)
 - Press and hold the app icon: Log a meal, Add water, Ask Max. [roadmap:icon-shortcuts]
 - Share a photo, PDF or text from another app into MaxedHealth: it lands in Log for you to check and send. Nothing is sent or logged by itself. [roadmap:share-into-app]

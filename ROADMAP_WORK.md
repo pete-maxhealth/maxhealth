@@ -757,6 +757,26 @@ Every item being built or shipped carries the same steps. Items not started yet 
   - [ ] Video: clip, tour floor, playlist
   - [ ] Persona test walks it end to end
   - [x] CHANGELOG entry marked [roadmap:id]
+- **Select several at once on the shopping list and in your cupboards** (shipped)
+  - [ ] Show/hide control
+  - [ ] Reorder controls
+  - [ ] Filter pill entry
+  - [ ] "?" for text longer than a couple of lines
+  - [ ] Standard date range (if it has a period)
+  - [ ] Settings tile or entry
+  - [ ] Uniform look checked side by side, light and dark
+  - [ ] Findable in the search list
+  - [ ] AI context
+  - [ ] Reports / clinician report
+  - [ ] History
+  - [ ] Backup / export
+  - [ ] Carer/clinician share (opt-in only)
+  - [ ] Language strings in all packs
+  - [ ] Demo personas carry sample data
+  - [ ] User guide
+  - [ ] Video: clip, tour floor, playlist
+  - [ ] Persona test walks it end to end
+  - [x] CHANGELOG entry marked [roadmap:id]
 
 ## Videos still to make (shipped or released features without a clip)
 - What you really burn (playlist: Insights and reports; tour floor: ?)
@@ -806,6 +826,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - Share into MaxedHealth (playlist: Log; tour floor: ?)
 - Rate MaxedHealth on Google Play (playlist: Log; tour floor: ?)
 - Home screen widget and Health Connect (playlist: Move; tour floor: ?)
+- Select several at once on the shopping list and in your cupboards (playlist: Shopping; tour floor: ?)
 
 ## User guide still to update
 - Phone setup backup: no guide keyword set
@@ -841,6 +862,7 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - Share into MaxedHealth: no guide keyword set
 - Rate MaxedHealth on Google Play: no guide keyword set
 - Home screen widget and Health Connect: no guide keyword set
+- Select several at once on the shopping list and in your cupboards: no guide keyword set
 
 ## Translations still to add (lang packs)
 Nothing open.
