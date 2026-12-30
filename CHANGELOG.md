@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1965 (30 Dec 2026)
+- **Transfer: cupboards and food library** [roadmap:switch-device]: the review can also bring over the other phone's newer cupboard settings, cupboard removals and food library removals. Off unless ticked; counts keep the newer-wins rule; locked foods are never removed; a removed cupboard food goes to Recently removed; Undo puts everything back. Test p851.
+
 ## v3.10.1964 (30 Dec 2026)
 - **Practice mode** [roadmap:practice-sandbox]: five short tasks on made-up sample data (add a drink, ask Max, Trends, Compare Metrics, Reports), from Settings > Guided start, Settings search or the end of the guide. Own data is not read or changed; Exit puts everything back. No AI is used. Test p850.
 

@@ -7394,7 +7394,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1964'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1965'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -32625,6 +32625,31 @@ function mhxSyncFor(store, mineArr, theirArr, notes, keyOf) {
   const r = { align, update: plan.update.map(id => ({ id, name: nm(theirs[id]), item: theirs[id] })), remove: plan.remove.map(id => ({ id, name: nm(mine[id]), at: tt[id] || 0 })), stamp, on: false };
   return (r.update.length || r.remove.length || r.align.length) ? r : null;
 }
+// v3.10.1965: cupboards and food library have their own rules (nothing is renamed or given a new id, and everything here waits for the tick).
+// Cupboards: items are keyed by name on both phones. Counts are handled as before (newer count wins). Offered on top: their newer shop / place / reorder / pack
+// settings, and foods they removed after my last change (a removed food goes to "Recently removed", so it can be put back).
+const MHX_STOCK_FIELDS = ['shop', 'store', 'reorder', 'pack', 'serving', 'held', 'nonFood'];
+function mhxTombAt(notes) { const tt = {}; ((notes && notes.tomb) || []).forEach(t => { if (t && t.id != null) tt[String(t.id)] = Math.max(tt[String(t.id)] || 0, t.at || 0); }); return tt; }
+function mhxSyncStock(o, theirs, taken, notes) {
+  if (!notes) return null;
+  const myMeta = mhSyncLoad(MH_SYNC_META_KEY).stock || {}, tt = mhxTombAt(notes), tm = notes.meta || {}, update = [], remove = [];
+  theirs.forEach(({ key, it }) => {
+    const mine = o.items[key], ed = (tm[key] && tm[key].ed) || 0; if (!mine || taken.has(key) || mine.base !== it.base || !(ed > ((myMeta[key] && myMeta[key].ed) || 0))) return;
+    const fields = {}; MHX_STOCK_FIELDS.forEach(f => { if (it[f] !== undefined && JSON.stringify(it[f]) !== JSON.stringify(mine[f])) fields[f] = it[f]; });
+    if (Object.keys(fields).length) update.push({ id: key, name: String(mine.name || '').slice(0, 60), fields, ed });
+  });
+  const there = new Set(theirs.map(x => x.key));
+  Object.keys(o.items).forEach(k => { if (!there.has(k) && tt[k] > Math.max(mhxStamp(o, k), (myMeta[k] && myMeta[k].ed) || 0)) remove.push({ id: k, name: String(o.items[k].name || '').slice(0, 60), at: tt[k] }); });
+  return (update.length || remove.length) ? { align: [], update, remove, stamp: {}, on: false } : null;
+}
+// Food library: only removals (different numbers already have their own ticks). A locked food is never offered, nor one they still have under the same name.
+function mhxSyncLibrary(mine, theirs, notes) {
+  if (!notes) return null;
+  const myMeta = mhSyncLoad(MH_SYNC_META_KEY).library || {}, tt = mhxTombAt(notes), nk = f => mhxLow(normalizeFoodName(f.name)), there = new Set(theirs.map(nk)), thereIds = new Set(theirs.map(f => String(f.id)));
+  const remove = mine.filter(f => f && f.name && f.id && !f.locked && !thereIds.has(String(f.id)) && !there.has(nk(f)) && tt[String(f.id)] > ((myMeta[String(f.id)] && myMeta[String(f.id)].ed) || 0))
+    .map(f => ({ id: String(f.id), name: String(f.name).slice(0, 60), at: tt[String(f.id)] }));
+  return remove.length ? { align: [], update: [], remove, stamp: {}, on: false } : null;
+}
 function mhxSyncIn(raw) {
   const o = {}; if (!raw || typeof raw !== 'object') return o;
   const num = v => (typeof v === 'number' && isFinite(v) && v >= 0 && v < 4e12) ? Math.floor(v) : 0, id = v => (typeof v === 'string' || typeof v === 'number') ? String(v).slice(0, 80) : '';
@@ -32657,6 +32682,7 @@ function mhxPlan(data) {
       const tm = mhxStamp(o, key), theirs = { key, name: it.name, it, t: tt, mineLevel: mine.level, theirLevel: it.level, base: it.base };
       if (tt > tm || (tt === tm && (it.level == null ? -1 : it.level) < (mine.level == null ? -1 : mine.level))) r.take.push(theirs); else r.keep.push(theirs);
     });
+    r.sync = mhxSyncStock(o, Object.values(sc.stock.items).slice(0, 3000).map(x => mhxClean(x)).filter(x => x && x.name && MH_STOCK_BASES.includes(x.base)).map(it => ({ key: mhShopKey(it.name), it })), new Set(r.take.map(x => x.key)), plan.sync.stock);
     plan.stock = r;
   }
   if (sc.list && Array.isArray(sc.list.items)) {
@@ -32687,6 +32713,7 @@ function mhxPlan(data) {
       if (mhxMacroSame(m, x)) { r.same++; return; }
       r.differ.push({ k, name: x.name, mine: m, theirs: x, locked: !!m.locked, take: false });
     });
+    r.sync = mhxSyncLibrary(mine, sc.library.slice(0, 20000).map(x => mhxClean(x)).filter(x => x && x.name), plan.sync.library);
     plan.library = r;
   }
   mhxPlanMore(sc, plan);
@@ -32721,7 +32748,7 @@ function mhxPlanMore(sc, plan) {
 }
 // Every store a transfer can touch, copied (squeezed) before anything is changed. If the copy cannot be stored the transfer does not start.
 function mhxKeysFor(plan) {
-  const k = [MH_SYNC_META_KEY, MH_SYNC_TOMB_KEY, MH_STOCK_KEY, MH_SHOP_KEY, 'mh_recipes', 'mh_recipes_backup', 'mh_recipes_b2', LIBRARY_KEY, 'mh_library_backup', 'mh_library_b2', 'maxhealth_v1', 'maxhealth_v1_backup',
+  const k = [MH_SYNC_META_KEY, MH_SYNC_TOMB_KEY, MH_STOCK_KEY, 'mh_stock_removed', MH_SHOP_KEY, 'mh_recipes', 'mh_recipes_backup', 'mh_recipes_b2', LIBRARY_KEY, 'mh_library_backup', 'mh_library_b2', 'maxhealth_v1', 'maxhealth_v1_backup',
     'mh_routines', 'mh_routines_backup', 'mh_routines_b2', 'mh_supplement_defs', 'mh_symptom_defs', 'mh_treatment_defs', 'mh_treatment_log', 'mh_lab_results'];
   if (plan && plan.settings) plan.settings.add.concat(plan.settings.differ).forEach(x => k.push(x.k));
   return k;
@@ -32753,11 +32780,21 @@ function mhxSyncPatch(store, sy) {
   } catch (_) {}
 }
 function mhxApplyCore(plan) {
-  const res = { listChanged: 0, listRemoved: 0, recipesChanged: 0, recipesRemoved: 0, stock: 0, stockNew: 0, list: 0, recipes: 0, library: 0, libraryChanged: 0, history: 0, strength: 0, routines: 0, supplements: 0, symptoms: 0, treatments: 0, sessions: 0, labs: 0, settings: 0, settingsChanged: 0 };
+  const res = { listChanged: 0, listRemoved: 0, recipesChanged: 0, recipesRemoved: 0, stockSettings: 0, stockRemoved: 0, libraryRemoved: 0, stock: 0, stockNew: 0, list: 0, recipes: 0, library: 0, libraryChanged: 0, history: 0, strength: 0, routines: 0, supplements: 0, symptoms: 0, treatments: 0, sessions: 0, labs: 0, settings: 0, settingsChanged: 0 };
   if (plan.stock && (plan.stock.add.length || plan.stock.take.length)) {
     const o = mhStockLoad();
     plan.stock.add.concat(plan.stock.take).forEach(x => { o.items[x.key] = Object.assign({}, x.it, { key: x.key, since: x.t, lowFlag: false }); });
     mhStockSave(o); res.stockNew = plan.stock.add.length; res.stock = plan.stock.take.length; try { mhStockSweep(); } catch (_) {}
+  }
+  if (plan.stock && plan.stock.sync && plan.stock.sync.on) {
+    const sy = plan.stock.sync, o = mhStockLoad();
+    sy.update.forEach(u => { if (o.items[u.id]) { Object.assign(o.items[u.id], u.fields); res.stockSettings++; } });
+    const gone = sy.remove.filter(x => o.items[x.id]);
+    if (gone.length) { const list = mhStockRemovedLoad().filter(x => !gone.some(g => g.id === x.it.key)); gone.forEach(g => list.unshift({ at: Date.now(), it: JSON.parse(JSON.stringify(o.items[g.id])), ledger: o.ledger.filter(l => l.k === g.id) })); localStorage.setItem('mh_stock_removed', JSON.stringify(list.slice(0, Math.max(30, gone.length + 10)))); }
+    mhStockSave(o);
+    gone.forEach(g => mhStockUntrack(g.id)); res.stockRemoved = gone.length;
+    const after = mhStockLoad().items; sy.update.forEach(u => { if (after[u.id]) sy.stamp[u.id] = { ed: u.ed, h: mhSyncItemHash(after[u.id]) }; });
+    mhxSyncPatch('stock', sy);
   }
   if (plan.list && plan.list.add.length) {
     const s = mhShopLoad();
@@ -32789,6 +32826,13 @@ function mhxApplyCore(plan) {
     plan.library.differ.filter(d => d.take && !d.locked).forEach(d => { const i = lib.findIndex(f => f && f.name && mhxLow(normalizeFoodName(f.name)) === d.k); if (i >= 0) { lib[i] = d.theirs; res.libraryChanged++; } });
     const _q = window._mhLibQuiet; window._mhLibQuiet = true;   // arriving foods are not "new foods to complete in My cupboards": the stock that came with them is already tracked
     try { saveLibrary(lib); } finally { window._mhLibQuiet = _q; }
+  }
+  if (plan.library && plan.library.sync && plan.library.sync.on) {
+    const sy = plan.library.sync, lib = loadLibrary(), gone = new Set(sy.remove.map(x => x.id)), kept = lib.filter(f => !(f && gone.has(String(f.id)) && !f.locked));
+    res.libraryRemoved = lib.length - kept.length;
+    const _q = window._mhLibQuiet; window._mhLibQuiet = true;
+    try { saveLibrary(kept); } finally { window._mhLibQuiet = _q; }
+    mhxSyncPatch('library', sy);
   }
   const newId = pre => pre + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   if (plan.history && (plan.history.add.length || plan.history.strength.length)) {
@@ -32887,15 +32931,17 @@ function mhxRender() {
     const p = _mhx.plan, ln = (ic, t) => '<div style="font-size:14px;color:var(--text);padding:6px 0;">' + ic + ' ' + t + '</div>', n = (a, w) => '<b>' + a + '</b> ' + w;
     let body = '';
     const any0 = g => g && ((g.add && g.add.length) || (g.take && g.take.length) || (g.keep && g.keep.length) || (g.differ && g.differ.length) || g.same || g.sync);
+    const syncUi = (g, key) => { const y = g && g.sync; if (!y) return ''; const bits = [y.update.length ? n(y.update.length, 'newer edit' + (y.update.length === 1 ? '' : 's')) : '', y.remove.length ? n(y.remove.length, 'removal' + (y.remove.length === 1 ? '' : 's')) : ''].filter(Boolean).join(' and '), names = y.update.concat(y.remove).slice(0, 6).map(x => esc(x.name)).filter(Boolean).join(', ');
+      return '<label style="display:flex;align-items:flex-start;gap:10px;padding:6px 0 6px 24px;font-size:13px;color:var(--text);"><input type="checkbox" ' + (y.on ? 'checked ' : '') + 'onchange="_mhx.plan.' + key + '.sync.on=this.checked" style="width:20px;height:20px;accent-color:var(--accent);margin-top:2px;"><span style="flex:1;">' + (bits ? 'Also bring over ' + bits + ' from the other phone' + (names ? ' (' + names + (y.update.length + y.remove.length > 6 ? ', …' : '') + ')' : '') + '. ' : 'Link ' + y.align.length + ' matching items so later changes follow. ') + 'Left as yours unless you tick this.</span></label>'; };
     if (any0(p.stock)) { body += ln('🥫', 'Stock: ' + n(p.stock.add.length, 'new') + ', ' + n(p.stock.take.length, 'where the other phone\'s count is newer') + (p.stock.keep.length ? ', ' + n(p.stock.keep.length, 'where yours is newer (kept)') : '') + ', ' + p.stock.same + ' already the same.');
       const diff = p.stock.take.concat(p.stock.keep).slice(0, 8); if (diff.length) body += '<div style="font-size:12px;color:var(--text3);padding:0 0 6px 24px;">' + diff.map(x => esc(x.name) + ': here ' + (x.mineLevel == null ? 'not counted' : x.mineLevel) + ', there ' + (x.theirLevel == null ? 'not counted' : x.theirLevel) + (p.stock.take.includes(x) ? ' → ' + (x.theirLevel == null ? 'not counted' : x.theirLevel) : ' → kept')).join('<br>') + (p.stock.take.length + p.stock.keep.length > 8 ? '<br>…' : '') + '</div>';
       if (p.stock.off) body += '<div style="font-size:12px;color:var(--yellow);padding:0 0 6px 24px;">Cupboards &amp; stock is switched off on this phone, so these counts are saved for when you turn it on.</div>'; }
-    const syncUi = (g, key) => { const y = g && g.sync; if (!y) return ''; const bits = [y.update.length ? n(y.update.length, 'newer edit' + (y.update.length === 1 ? '' : 's')) : '', y.remove.length ? n(y.remove.length, 'removal' + (y.remove.length === 1 ? '' : 's')) : ''].filter(Boolean).join(' and '), names = y.update.concat(y.remove).slice(0, 6).map(x => esc(x.name)).filter(Boolean).join(', ');
-      return '<label style="display:flex;align-items:flex-start;gap:10px;padding:6px 0 6px 24px;font-size:13px;color:var(--text);"><input type="checkbox" ' + (y.on ? 'checked ' : '') + 'onchange="_mhx.plan.' + key + '.sync.on=this.checked" style="width:20px;height:20px;accent-color:var(--accent);margin-top:2px;"><span style="flex:1;">' + (bits ? 'Also bring over ' + bits + ' from the other phone' + (names ? ' (' + names + (y.update.length + y.remove.length > 6 ? ', …' : '') + ')' : '') + '. ' : 'Link ' + y.align.length + ' matching items so later changes follow. ') + 'Left as yours unless you tick this.</span></label>'; };
+    if (p.stock) body += syncUi(p.stock, 'stock');
     if (any0(p.list)) body += ln('🛒', 'Shopping list: ' + n(p.list.add.length, 'to add') + ', ' + p.list.same + ' already there.') + syncUi(p.list, 'list');
     if (any0(p.recipes)) body += ln('🍲', 'Recipes: ' + n(p.recipes.add.length, 'to add') + (p.recipes.renamed ? ' (' + p.recipes.renamed + ' share a name with one of yours, so are marked "from ' + esc(p.from) + '")' : '') + ', ' + p.recipes.same + ' already here.') + syncUi(p.recipes, 'recipes');
     if (any0(p.library)) { body += ln('📚', 'Food library: ' + n(p.library.add.length, 'to add') + ', ' + p.library.same + ' already the same' + (p.library.differ.length ? ', ' + n(p.library.differ.length, 'with different numbers') : '') + '.');
       if (p.library.differ.length) body += '<div style="font-size:12px;color:var(--text3);margin:4px 0 6px 24px;">Left as you have them unless you tick one:</div>' + p.library.differ.slice(0, 40).map((d, i) => '<label style="display:flex;align-items:flex-start;gap:10px;padding:6px 0 6px 24px;font-size:13px;color:var(--text);">' + (d.locked ? '<span style="width:20px;">🔒</span>' : '<input type="checkbox" ' + (d.take ? 'checked ' : '') + 'onchange="_mhx.plan.library.differ[' + i + '].take=this.checked" style="width:20px;height:20px;accent-color:var(--accent);margin-top:2px;">') + '<span style="flex:1;"><b>' + esc(d.name) + '</b><br><span style="color:var(--text3);">here ' + Math.round(+d.mine.kcal || 0) + ' kcal ' + esc(d.mine.portion || '') + ' · there ' + Math.round(+d.theirs.kcal || 0) + ' kcal ' + esc(d.theirs.portion || '') + (d.locked ? ' · yours is locked, so not changed' : '') + '</span></span></label>').join('') + (p.library.differ.length > 40 ? '<div style="font-size:12px;color:var(--text3);padding-left:24px;">…and ' + (p.library.differ.length - 40) + ' more, left as they are.</div>' : ''); }
+    if (p.library) body += syncUi(p.library, 'library');
     const gl = { history: g => ln('📅', 'History: ' + n(g.add.length, g.add.length === 1 ? 'day to add' : 'days to add') + (g.strength.length ? ', ' + n(g.strength.length, 'exercise entries') : '') + ', ' + g.same + (g.same === 1 ? ' day' : ' days') + ' already here (yours kept).'),
       routines: g => ln('🏋️', 'Routines: ' + n(g.add.length, 'to add') + ', ' + g.same + ' already here.'), supplements: g => ln('💊', 'Supplements: ' + n(g.add.length, 'to add') + ', ' + g.same + ' already here.'),
       symptoms: g => ln('🩺', 'Symptoms: ' + n(g.add.length, 'to add') + ', ' + g.same + ' already here.'), treatments: g => ln('🧴', 'Treatments: ' + n(g.add.length, 'to add') + ', ' + n(g.log.length, 'sessions') + ', ' + g.same + ' already here.'),
@@ -32904,7 +32950,7 @@ function mhxRender() {
     if (p.settings) { const g = p.settings; body += ln('⚙️', 'Settings: ' + n(g.add.length, 'you do not have yet') + ', ' + g.same + ' already the same' + (g.differ.length ? ', ' + n(g.differ.length, 'set differently') : '') + '.');
       if (g.differ.length) body += '<label style="display:flex;align-items:flex-start;gap:10px;padding:6px 0 6px 24px;font-size:13px;color:var(--text);"><input type="checkbox" ' + (g.replace ? 'checked ' : '') + 'onchange="_mhx.plan.settings.replace=this.checked" style="width:20px;height:20px;accent-color:var(--accent);margin-top:2px;"><span style="flex:1;">Also change the ' + g.differ.length + ' that differ to the other phone\'s. Left as yours unless you tick this.</span></label>'; }
     const has = g => g && (g.add.length || (g.strength && g.strength.length) || (g.log && g.log.length) || (g.differ && g.differ.length));
-    const nothing = MHX_GROUPS.some(([k]) => has(p[k])) ? false : !(p.stock && (p.stock.add.length || p.stock.take.length)) && !(p.list && (p.list.add.length || p.list.sync)) && !(p.recipes && (p.recipes.add.length || p.recipes.sync)) && !(p.library && (p.library.add.length || p.library.differ.length));
+    const nothing = MHX_GROUPS.some(([k]) => has(p[k])) ? false : !(p.stock && (p.stock.add.length || p.stock.take.length || p.stock.sync)) && !(p.list && (p.list.add.length || p.list.sync)) && !(p.recipes && (p.recipes.add.length || p.recipes.sync)) && !(p.library && (p.library.add.length || p.library.differ.length || p.library.sync));
     h = head + '<div style="font-size:13px;color:var(--text2);margin-bottom:10px;">From <b>' + esc(p.from) + '</b>' + (p.at ? ', made ' + esc(new Date(p.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })) : '') + '. Checksum matched. Nothing is saved yet.</div><div class="settings-card" style="padding:10px 14px;">' + body + '</div>'
       + rowBtns((nothing ? '' : btn('Add to this phone', 'mhxDoApply()', acc)) + btn(nothing ? 'Back' : 'Don\'t add', 'mhxBackHome()')) + (nothing ? '<div style="font-size:13px;color:var(--text2);margin-top:10px;">Both phones already match for what was sent.</div>' : '');
   } else if (v === 'filedone') {
@@ -32916,7 +32962,7 @@ function mhxRender() {
       + '<div style="display:flex;gap:8px;flex-wrap:wrap;">' + btn('📤 Share it (messages, email, Drive…)', 'mhxFileShare()', acc) + btn('💾 Save to this phone', 'mhxFileSave()') + btn('Done', 'mhxBackHome()') + '</div>';
   } else if (v === 'done') {
     const r = _mhx.res || {}, bits = [];
-    if (r.stockNew || r.stock) bits.push('stock: ' + (r.stockNew || 0) + ' new, ' + (r.stock || 0) + ' updated'); if (r.list || r.listChanged || r.listRemoved) bits.push('shopping list: ' + (r.list || 0) + ' added' + (r.listChanged ? ', ' + r.listChanged + ' changed' : '') + (r.listRemoved ? ', ' + r.listRemoved + ' removed' : '')); if (r.recipes || r.recipesChanged || r.recipesRemoved) bits.push('recipes: ' + (r.recipes || 0) + ' added' + (r.recipesChanged ? ', ' + r.recipesChanged + ' changed' : '') + (r.recipesRemoved ? ', ' + r.recipesRemoved + ' removed' : '')); if (r.library || r.libraryChanged) bits.push('food library: ' + (r.library || 0) + ' added, ' + (r.libraryChanged || 0) + ' changed');
+    if (r.stockNew || r.stock || r.stockSettings || r.stockRemoved) bits.push('stock: ' + (r.stockNew || 0) + ' new, ' + ((r.stock || 0) + (r.stockSettings || 0)) + ' updated' + (r.stockRemoved ? ', ' + r.stockRemoved + ' removed' : '')); if (r.list || r.listChanged || r.listRemoved) bits.push('shopping list: ' + (r.list || 0) + ' added' + (r.listChanged ? ', ' + r.listChanged + ' changed' : '') + (r.listRemoved ? ', ' + r.listRemoved + ' removed' : '')); if (r.recipes || r.recipesChanged || r.recipesRemoved) bits.push('recipes: ' + (r.recipes || 0) + ' added' + (r.recipesChanged ? ', ' + r.recipesChanged + ' changed' : '') + (r.recipesRemoved ? ', ' + r.recipesRemoved + ' removed' : '')); if (r.library || r.libraryChanged || r.libraryRemoved) bits.push('food library: ' + (r.library || 0) + ' added, ' + (r.libraryChanged || 0) + ' changed' + (r.libraryRemoved ? ', ' + r.libraryRemoved + ' removed' : ''));
     if (r.history || r.strength) bits.push('history: ' + (r.history || 0) + ' days, ' + (r.strength || 0) + ' exercise entries'); [['routines', 'routines'], ['supplements', 'supplements'], ['symptoms', 'symptoms'], ['treatments', 'treatments'], ['sessions', 'treatment sessions'], ['labs', 'lab results']].forEach(([k, w]) => { if (r[k]) bits.push(w + ': ' + r[k] + ' added'); });
     if (r.settings || r.settingsChanged) bits.push('settings: ' + (r.settings || 0) + ' added, ' + (r.settingsChanged || 0) + ' changed');
     h = head + '<div class="settings-card" style="padding:12px 14px;font-size:14px;color:var(--text);line-height:1.6;">✓ Added to this phone. ' + (bits.length ? esc(bits.join(' · ')) : '') + '</div><div style="font-size:13px;color:var(--text2);margin-top:10px;">To make the other phone match this one too, do it the other way round.</div>'

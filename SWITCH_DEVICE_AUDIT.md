@@ -47,3 +47,6 @@ Correction to the table above: shopping items already had ids (`s<time><random>`
 
 ## Update 17 Dec 2026 (evening): step 3b-ii done (v3.10.1861, p771)
 Shopping list and recipes: the transfer review offers a tick (default off) to bring over the other phone's newer edits and removals; ids are linked (aligned) on matching items; Undo restores the sync notes too (`mh_sync_meta`/`mh_sync_tomb` are in `mhxKeysFor`). Not yet: cupboards (own rule), food library removals, pairing / standing sync / linked devices list, routines (step 4), log entries (step 5). The review text is English-only like the lines beside it (no translation keys added).
+
+## Update 30 Dec 2026: cupboards and library removals done (v3.10.1965, p851)
+Still to build: pairing / standing sync / linked devices list, routines (step 4), log entries (step 5). Adds still bring back an item you deleted if the other phone still has it (add-only rule, unchanged).
