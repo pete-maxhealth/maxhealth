@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1940 (30 Dec 2026)
+- The Calories, Protein and Carbs detail screens use your own targets (they showed built-in defaults of 3,000 kcal, 145g and 50g), and the days-on-target counts follow. The carb ceiling notification can now fire; it never did. Test p826.
+
 ## v3.10.1939 (30 Dec 2026)
 - Max: "open my ... recipe" opens the saved recipe on the phone, with no AI. If several match, or none does, Max lists your recipes to tap. Test p825.
 

@@ -36,6 +36,7 @@
 ## Standing rules from Pete
 - Dates are picked, never typed (Pete, 29 Dec 2026): anywhere the app asks for a date uses `<input type="date">` with class `modal-input`. Choices use the app's pill buttons (`hist-filter-btn`).
 - Ideas must not vanish (Pete, 28 Dec 2026): the moment Pete raises an idea, fault or "later" item, write one line in OPEN_IDEAS.md (or OUTSTANDING.md if live) in the same turn and push. Tidying or archiving never removes an open line; only shipping it or Pete dropping it does. When asked what is next, read both.
+- Compare Metrics is the standard for every card and detail screen (Pete, 30 Dec 2026): choose what is shown, the standard date chips with Custom, tap a point for that day, show/hide and reorder, choices remembered, "?" help, own targets, readable in every theme, and the same attention to detail.
 - Accessible colour contrast is a MUST on everything, every time (Pete, 15 Dec 2026): text and controls meet WCAG AA (4.5:1 for normal text, 3:1 for large text and for icons and borders that carry meaning) in EVERY theme, light and dark, including accent, yellow and "muted" text. Check new screens with tests p191 and p729 to p732 (contrast sweeps), never trade readability for a look, and when a design choice would fail, pick the accessible colour and say so.
 - Every new card needs show/hide and reorder controls.
 - Never guess nutrition values or portions; a missing figure stays missing until he adds it.
