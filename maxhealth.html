@@ -1395,6 +1395,8 @@
 
   /* Max button, bottom of every screen (Pete Spence, 9 Dec: "a mic at the bottom of each screen is a good idea, especially for free users"). On Log it sits above the entry bar so it never covers where food is typed. */
   #mhMaxFab { position: fixed; left: 12px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface2); color: var(--accent); font-size: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 90; opacity: 0.92; padding: 0; }
+  #mhMaxFab { transition: transform .2s ease; }
+  #mhMaxFab.mh-tuck { transform: translateX(-32px); justify-content: flex-end; padding-right: 2px; font-size: 16px; } /* v3.10.1959: slides to the edge when a button or box is under it */
   body:has(#maintab-log.active) #mhMaxFab { bottom: calc(172px + env(safe-area-inset-bottom, 0px)); }
   /* Toast */
   .toast {
@@ -7379,7 +7381,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1958'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1959'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -64157,6 +64159,25 @@ function mhMaxFabTap() {
   rec.onend = () => { if (!got && !err) mhMaxVoiceProblem('no-result'); _mhMaxRec = null; mhMaxFabRing(false); setTimeout(() => { try { if (mhMaxListenOn()) mhMaxListenApply(); } catch (_) {} }, 800); };
   try { rec.start(); } catch (_) { _mhMaxRec = null; mhMaxFabRing(false); }
 }
+// The floating mic steps aside for whatever is under it (Pete, 30 Dec: it sat on the ✕ of the History search box). It looks at its normal place; a small button or box there sends it to the edge, where it still works.
+// Big tappable rows and cards are left alone, as a corner of those is still easy to tap.
+function mhMaxFabDodge() {
+  const el = document.getElementById('mhMaxFab'); if (!el || el.style.display === 'none' || !el.offsetWidth) return;
+  const x = el.offsetLeft, y = el.offsetTop, w = el.offsetWidth, h = el.offsetHeight;   // offsets ignore the slide, so it cannot flicker
+  const hit = [[.95, .5], [.75, .15], [.75, .85], [.6, .5]].some(([fx, fy]) => {
+    const u = document.elementsFromPoint(x + w * fx, y + h * fy).find(e => e !== el);
+    for (let a = u; a && a !== document.body; a = a.parentElement) { if (+getComputedStyle(a).zIndex > 90) return false; }   // a pop-up covers the mic anyway: stay put
+    const c = u && u.closest('button,input,select,textarea,a,label,[onclick],[role="button"]');
+    return !!c && c.getBoundingClientRect().height <= 60;
+  });
+  el.classList.toggle('mh-tuck', hit);
+}
+let _mhFabDodgeQ = false;
+function mhMaxFabDodgeSoon() { if (_mhFabDodgeQ) return; _mhFabDodgeQ = true; requestAnimationFrame(() => { _mhFabDodgeQ = false; try { mhMaxFabDodge(); } catch (_) {} }); }
+document.addEventListener('scroll', mhMaxFabDodgeSoon, { capture: true, passive: true });
+document.addEventListener('click', () => setTimeout(mhMaxFabDodgeSoon, 250), true);
+window.addEventListener('resize', mhMaxFabDodgeSoon);
+setInterval(mhMaxFabDodgeSoon, 1000);
 function mhMaxFabRing(on) { const el = document.getElementById('mhMaxFab'); if (el) el.style.boxShadow = on ? '0 0 0 3px rgba(45,235,143,0.45)' : ''; }
 // v3.10.1863 (Pete Spence, 17 Dec: the mic "only hears about 1 command in 5" and misses were not on the list): the phone gives several guesses for what was said, and the top one is often wrong ("add" heard as "had").
 // The guesses are tried in order and the first that is a command Max knows is used; a question for Ask AI is used only if no guess is a command. If none is understood, the top guess is routed as before, so it is shown and put on the not-heard list once.
