@@ -8,7 +8,7 @@ with fresh_server() as root, sync_playwright() as pw:
     odd = []
     for m in re.finditer(r'<button\b([^>]*)>((?:← |✕ )?(?:Back to categories|Back|Cancel|Close(?: \(review the rest later\))?|Done))</button>', html):
         if 'modal-btn cancel' not in m.group(1): odd.append(re.sub(r'\s+', ' ', m.group(1)))
-    ALLOWED = ('cancelStrengthAdd', 'cancelLibraryEdit', 'routineListContainer', 'showRoutineList', 'cancelRoutineApply', 'cancelLogEdit', 'renderResearchDigestHistory', 'cookModeTimerCancel', 'mhRulerClose', 'mhRulerBack')
+    ALLOWED = ('cancelStrengthAdd', 'cancelLibraryEdit', 'routineListContainer', 'showRoutineList', 'cancelRoutineApply', 'cancelLogEdit', 'renderResearchDigestHistory', 'cookModeTimerCancel', 'mhRulerClose', 'mhRulerBack', 'mhShopSwapCancel')
     for o in odd:
         if not any(a in o for a in ALLOWED): f.add('BUG', f'1: pop-up button not in the one style: {o[:90]}')
     if 'Done' in re.findall(r'id="mhTagsClose"[^>]*>([^<]*)<', html): f.add('BUG', '2: the tags pop-up saves as you go, so it says Save not Done')
