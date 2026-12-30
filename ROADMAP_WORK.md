@@ -767,7 +767,6 @@ Every item being built or shipped carries the same steps. Items not started yet 
 - Phone setup backup: no guide keyword set
 - More languages: no guide keyword set
 - Week plan: no repeat dinners, skip a meal, light lunches, cooking for more: no guide keyword set
-- Practice mode: try the clever features on sample data: user guide has no "practice mode"
 - Fill missing nutrition figures automatically: no guide keyword set
 - One automatic fill: categories, fibre and cupboard details look after themselves: no guide keyword set
 - Choose a PDF as well as a photo: no guide keyword set

@@ -1499,6 +1499,7 @@
   /* ── CONTEXTUAL TIPS ── */
   .mh-guide { position:fixed; z-index:650; width:min(300px, calc(100vw - 24px)); box-sizing:border-box; background:var(--surface2); border:1px solid var(--accent); border-radius:var(--radius); padding:12px 14px 10px; box-shadow:var(--shadow); color:var(--text); font-size:13px; line-height:1.45; }
   .mh-guide::before { content:''; position:absolute; left:var(--ax,50%); width:12px; height:12px; background:var(--surface2); border:1px solid var(--accent); transform:translateX(-50%) rotate(45deg); }
+  #mhPractice::before { display:none; }
   .mh-guide.below::before { top:-7px; border-right:0; border-bottom:0; }
   .mh-guide.above::before { bottom:-7px; border-left:0; border-top:0; }
   .mh-guide-tile .mh-guide-body { max-height:38vh;max-height:38dvh; overflow-y:auto; }
@@ -6059,6 +6060,7 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
         Show the guided start hints
       </label>
       <button class="copy-btn" id="settingGuideReplay" onclick="mhGuideReplay()" style="margin-top:12px;">▶ REPLAY THE GUIDE</button>
+      <button class="copy-btn" id="settingPractice" onclick="mhPracticeStart()" style="margin-top:12px;">▶ PRACTICE ON SAMPLE DATA</button><span class="help-slot" data-id="practicehelp" data-text="Practice mode: five short tasks on made-up sample data. Your own data is never touched and nothing is saved. Leave at any time with the cross."></span>
       <div class="settings-hint" id="settingGuideStatus" style="margin-top:6px;"></div>
     </div>
     </div>
@@ -7392,7 +7394,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1963'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1964'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -21030,7 +21032,7 @@ const SITE_SEARCH_SETTINGS = [
   { label: 'Device Precedence (which wearable wins)', key: 'set-deviceprec', subtab: 'manage', keywords: 'withings ringconn garmin amazfit zepp' },
   { label: 'Steps (everyday baseline and typed steps)', key: 'set-stepsplan', subtab: 'manage', keywords: 'incidental baseline daily step target goal 7500 activity steps plan intention typed watch replaces pedometer health connect daily steps' },
   { label: 'Tableware & Portion Sizes (plates, bowls, spoons)', key: 'set-tableware', subtab: 'manage', keywords: 'crockery cutlery plate bowl mug glass spoon teaspoon tablespoon portion size holiday home work set tare weight photo estimate' },
-  { label: 'Guided start', key: 'set-guide', subtab: 'manage', keywords: 'guided start guide tutorial hints tips help walkthrough tour onboarding arrows new user replay switch off on' },
+  { label: 'Guided start', key: 'set-guide', subtab: 'manage', keywords: 'practice mode sample data try learn guided start guide tutorial hints tips help walkthrough tour onboarding arrows new user replay switch off on' },
   { label: 'This week at a glance (summary on Insights)', key: 'set-digest', subtab: 'manage', keywords: 'summary digest simple at a glance insights what changed this week see the details switch on off show hide' },
   { label: 'Timing suggestions', key: 'set-timingtips', subtab: 'manage', keywords: 'timing suggestions coach when you eat protein fasting goal care team losing weight muscle glioblastoma gbm cluster headache evidence proven early stage speculative' },
   { label: 'Fasting', key: 'set-fasting', subtab: 'manage', keywords: 'fast fasting overnight eating window intermittent hours goal meal timing' },
@@ -44313,6 +44315,7 @@ function mhGuideShow() {
     + (i > 0 ? '<button class="copy-btn" onclick="mhGuideStep(-1)">' + T('← Back') + '</button>' : '')
     + '<button class="copy-btn" id="mhGuideNext" onclick="mhGuideStep(1)">' + (last ? T('Done ✓') : T('Next →')) + '</button></div>'
     + (mhGuideTiles().length ? '<div class="mh-guide-row" style="margin-top:8px;"><button class="copy-btn" id="mhGuideTiles" onclick="mhGuideTourStart()">' + T('Tiles on this screen →') + '</button></div>' : '')
+    + (last ? '<div class="mh-guide-row" style="margin-top:8px;"><button class="copy-btn" id="mhGuidePractice" onclick="mhGuideFinish(); mhPracticeStart()">' + T('Try it on sample data →') + '</button></div>' : '')
     + '<span class="mh-guide-off" onclick="mhGuideTurnOff()">' + T('Turn guide off') + '</span>';
   document.body.appendChild(b); mhGuidePlace(); clearInterval(_mhGuideTimer); _mhGuideTimer = setInterval(mhGuidePlace, 500);
 }
@@ -44335,6 +44338,66 @@ function mhGuideFinish() { const o = mhGuideLoad(); o.done = true; o.step = 0; m
 function mhGuideDismiss() { _mhGuideHidden = true; _mhGuideTour = null; mhGuideClear(); }
 function mhGuideTurnOff() { const o = mhGuideLoad(); o.off = true; mhGuideSave(o); _mhGuideTour = null; mhGuideClear(); mhGuideSettingsLoad(); showToast(mhLangT('Guide off. Switch it back on in Settings > Guided start'), mhLangT('Undo'), () => mhGuideSetOn(true), 7000); }
 function mhGuideSetOn(on) { const o = mhGuideLoad(); o.off = !on; if (on) { o.done = false; _mhGuideHidden = false; } mhGuideSave(o); mhGuideSettingsLoad(); if (on) mhGuideShow(); else mhGuideClear(); }
+// ─── PRACTICE MODE (v3.10.1964, Pete Spence 30 Dec) ────────────────────────────────────────────────────────────
+// The demo sample data plus five short tasks, each ending on something worth seeing. It runs on the demo loader, so the
+// person's own data is never read or changed; no AI is called. Exit puts everything back.
+const MH_PRACTICE_KEY = 'mh_practice';
+const MH_PRACTICE = [
+  { title: 'Add a drink', text: 'Tap + beside a drink. Your totals for today move at once.', go: () => { switchTab('today'); switchSubTab('today', 'dash'); mhDrinksRender(); setTimeout(() => document.getElementById('dashSection-drinks')?.scrollIntoView({ block: 'start' }), 150); }, done: () => (state.todayLog || []).length > (window._mhPracticeLog || 0) },
+  { title: 'Ask Max', text: 'Max answers from your own numbers. Tap Show me, and he tells you the protein so far.', go: () => { mhMaxOpen(); setTimeout(() => mhMaxSay('how much protein'), 300); } },
+  { title: 'See what is changing', text: 'Trends draws your weeks. Tap any chart to look closer.', go: () => { switchTab('insights'); switchSubTab('insights', 'trends'); } },
+  { title: 'Compare two things', text: 'Put two measures on one chart, such as carbs and sleep, and see whether they move together.', go: () => { switchTab('insights'); switchSubTab('insights', 'trends'); setTimeout(openMultiMetricOverlay, 200); } },
+  { title: 'The bigger picture', text: 'Reports sums up weeks and months, ready to read or share.', go: () => { switchTab('insights'); switchSubTab('insights', 'reports'); } }
+];
+function mhPracticeStep() { try { const v = sessionStorage.getItem(MH_PRACTICE_KEY); return v == null ? -1 : Math.max(0, Math.min(MH_PRACTICE.length - 1, parseInt(v) || 0)); } catch (_) { return -1; } }
+function mhPracticeStart() {
+  try { mhGuideClear(); } catch (_) {}
+  if (!_demoMode) startDemoMode('doris');
+  try { sessionStorage.setItem(MH_PRACTICE_KEY, '0'); } catch (_) {}
+  setTimeout(() => { mhPracticeSeed(); window._mhPracticeLog = (state.todayLog || []).length; switchTab('today'); switchSubTab('today', 'dash'); window._mhPracticeSmall = false; mhPracticeShow(); }, 500);
+}
+// so Max has something to add up first thing: the sample person's last breakfast, copied into the sample today (never your own data)
+function mhPracticeSeed() {
+  if (!_demoMode || (state.todayLog || []).length) return;
+  const day = (state.history || []).find(h => h.date < todayStr() && (h.log || []).length); if (!day) return;
+  state.todayLog = day.log.filter(e => !/\begg|toast/i.test(e.description || '')).slice(0, 2).map((e, i) => ({ ...e, id: Date.now() + i }));
+}
+function mhPracticeGo(d) {
+  const n = mhPracticeStep() + d; if (n >= MH_PRACTICE.length) return mhPracticeEnd(); if (n < 0) return;
+  try { sessionStorage.setItem(MH_PRACTICE_KEY, String(n)); } catch (_) {}
+  mhPracticeClose(); window._mhPracticeLog = (state.todayLog || []).length; window._mhPracticeSmall = false; mhPracticeShow();
+}
+// whatever a task opened is put away before the next one
+function mhPracticeClose() { try { mhMaxClose(); } catch (_) {} try { const o = document.getElementById('multiMetricOverlay'); if (o && getComputedStyle(o).display !== 'none') closeMultiMetricOverlay(); } catch (_) {} }
+function mhPracticeShowMe() { const st = MH_PRACTICE[mhPracticeStep()]; if (!st) return; mhPracticeClose(); window._mhPracticeSmall = true; st.go(); mhPracticeShow(); }
+function mhPracticeEnd() {
+  try { sessionStorage.removeItem(MH_PRACTICE_KEY); } catch (_) {}
+  clearInterval(window._mhPracticeTimer); document.getElementById('mhPractice')?.remove(); mhPracticeBanner(false); mhPracticeClose();
+  if (_demoMode) exitDemoMode();
+}
+function mhPracticeBanner(on) {
+  const b = document.getElementById('demoBanner'); if (!b) return;
+  let s = document.getElementById('mhPracticeNote');
+  if (on && !s) { s = document.createElement('div'); s.id = 'mhPracticeNote'; s.textContent = mhLangT('Practice: sample data, nothing is saved.'); b.insertBefore(s, b.firstChild); }
+  if (!on && s) s.remove();
+}
+function mhPracticeShow() {
+  const i = mhPracticeStep(), st = MH_PRACTICE[i]; document.getElementById('mhPractice')?.remove();
+  clearInterval(window._mhPracticeTimer); if (!st || !_demoMode) return;
+  mhPracticeBanner(true);
+  const T = mhLangT, last = i === MH_PRACTICE.length - 1, small = window._mhPracticeSmall, b = document.createElement('div');
+  b.id = 'mhPractice'; b.className = 'mh-guide'; b.style.cssText = 'left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom, 0px));margin:0 auto;z-index:10040;';
+  b.innerHTML = '<span class="mh-guide-x" role="button" tabindex="0" onclick="mhPracticeEnd()" title="' + T('Exit practice') + '" aria-label="' + T('Exit practice') + '">✕</span>'
+    + '<div class="mh-guide-title">' + T(st.title) + ' <span id="mhPracticeDone" style="color:var(--accent);"></span></div>' + (small ? '' : '<div style="font-size:13px;">' + T(st.text) + '</div>')
+    + '<div class="mh-guide-row"><span class="mh-guide-step">' + T('Step {0} of {1}').replace('{0}', i + 1).replace('{1}', MH_PRACTICE.length) + '</span>'
+    + (i > 0 ? '<button class="copy-btn" onclick="mhPracticeGo(-1)">' + T('← Back') + '</button>' : '')
+    + '<button class="copy-btn" id="mhPracticeShow" onclick="mhPracticeShowMe()">' + T('Show me') + '</button>'
+    + '<button class="copy-btn" id="mhPracticeNext" onclick="mhPracticeGo(1)">' + T(last ? 'Done ✓' : 'Next →') + '</button></div>';
+  document.body.appendChild(b);
+  if (st.done) window._mhPracticeTimer = setInterval(() => { const d = document.getElementById('mhPracticeDone'); if (!d) return clearInterval(window._mhPracticeTimer); try { d.textContent = st.done() ? '✓' : ''; } catch (_) {} }, 700);
+}
+// a reload resumes the demo, so it resumes the practice too
+setTimeout(() => { try { if (mhPracticeStep() >= 0) { if (_demoMode) { window._mhPracticeLog = (state.todayLog || []).length; mhPracticeShow(); } else if (!sessionStorage.getItem('mh_demo_resume')) sessionStorage.removeItem(MH_PRACTICE_KEY); } } catch (_) {} }, 3000);
 function mhGuideReplay() { _mhGuideHidden = false; mhGuideSave({ off: false, done: false, step: 0 }); mhGuideSettingsLoad(); mhGuideShow(); }
 function mhGuideSettingsLoad() {
   const c = document.getElementById('settingGuideOn'); if (!c) return; const o = mhGuideLoad(); c.checked = !o.off;
@@ -60232,6 +60295,7 @@ window.addEventListener('load', function () {
 });
 
 function exitDemoMode() {
+  try { sessionStorage.removeItem('mh_practice'); document.getElementById('mhPractice')?.remove(); document.getElementById('mhPracticeNote')?.remove(); } catch (_) {}
   try { document.documentElement.classList.remove('mh-demo'); } catch (_) {}
   window._demoLibSession = null; window._demoRecipeSession = null; window._demoRoutineSession = null; window._demoMyAIs = null;
   _demoMode=false;
