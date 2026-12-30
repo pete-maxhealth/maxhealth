@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1942 (30 Dec 2026)
+- The empty Log screen now greets you, shows today's carbs, protein and calories against your targets, and has a button for each way of logging (photo, barcode, your foods, speak, recipes, type). The eye button hides it, and it gives way to the chat once you start. Test p828.
+
 ## v3.10.1941
 - Charts on the Light theme are readable: the key, scales and gridlines now follow the theme (the key was almost invisible and the gridlines near black), and pale lines and numbers (yellow, light green) use a darker shade. Dark themes' gridlines follow the theme too.
 - Detail charts (Calories, Weight, Sleep and the rest) open with the whole range on screen, so the left-hand scale is visible. + zooms in from there, - goes back.
