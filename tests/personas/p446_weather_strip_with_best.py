@@ -40,7 +40,7 @@ with fresh_server() as root, sync_playwright() as pw:
     ORDER = """()=>{const box=document.querySelector('#mhWxCard .mhwx-box'); const top=e=>e?e.getBoundingClientRect().top:null;
       const strip=document.getElementById('mhWxHours'); const help=document.getElementById('help-wxfactors');
       const best=[...box.querySelectorAll('div')].find(d=>/Best time left|No comfortable window|Nothing suitable/.test(d.textContent)&&d.children.length===0);
-      const head=box.firstElementChild; return {head:head.getBoundingClientRect().bottom, strip:top(strip), best:top(best), help:top(help), helpShown:help?getComputedStyle(help).display!=='none':false, stripBottom:strip?strip.getBoundingClientRect().bottom:null}}"""
+      const head=box.querySelector('.mhwx-now'); return {head:head.getBoundingClientRect().bottom, strip:top(strip), best:top(best), help:top(help), helpShown:help?getComputedStyle(help).display!=='none':false, stripBottom:strip?strip.getBoundingClientRect().bottom:null}}"""
     R = page.evaluate(ORDER)
     if R['strip'] is None or R['best'] is None: f.add('BUG', f'1: the strip and the Best time line both show by default: {R}')
     else:

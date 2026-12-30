@@ -727,6 +727,9 @@
   [data-visual-theme="smart"] .supp-morning { --c:#e8590c; } [data-visual-theme="smart"] .supp-midday { --c:#a86a12; } [data-visual-theme="smart"] .supp-evening { --c:#8b5cf6; } [data-visual-theme="smart"] .supp-bedtime { --c:#2f6fed; }
   [data-visual-theme="smart"] .supp-item { background:linear-gradient(120deg, color-mix(in srgb, var(--c) 16%, var(--surface)), var(--surface) 75%) !important; border-radius:16px !important; border-left:4px solid var(--c) !important; }
   [data-visual-theme="smart"] .supp-head { display:inline-block; padding:4px 10px; border-radius:999px; background:color-mix(in srgb, var(--c) 16%, var(--surface)); color:var(--text); font-weight:700; }
+  [data-visual-theme="smart"] .mhwx-dry { --c:#0f9d8a; } [data-visual-theme="smart"] .mhwx-water { --c:#2f6fed; } [data-visual-theme="smart"] .mhwx-indoor { --c:#8b5cf6; }
+  [data-visual-theme="smart"] .mhwx-act { padding:8px 10px; border-radius:14px; border-left:4px solid var(--c); background:linear-gradient(120deg, color-mix(in srgb, var(--c) 14%, var(--surface)), var(--surface) 80%); }
+  [data-visual-theme="smart"] .mhwx-title > .mh-ci { display:inline-flex; vertical-align:middle; margin-right:8px; }
   .mh-tile-sub { display:none; }
   [data-visual-theme="smart"] .mh-tile-sub { display:block; font-size:10px; font-weight:400; color:var(--text2); line-height:1.3; }
   /* Smart Soft and Smart Square: the same drawings, drawn two other ways, everywhere the Smart set appears */
@@ -7365,7 +7368,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1954'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1955'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -64273,7 +64276,7 @@ function mhSmartButtonsSoon() { if (_mhSbTimer) return; _mhSbTimer = setTimeout(
 window.addEventListener('load', () => { try { new MutationObserver(() => { if (/^smart/.test(localStorage.getItem('mh_icon_pack') || '')) mhSmartButtonsSoon(); }).observe(document.body, { childList: true, subtree: true, characterData: true }); mhSmartButtonsSoon(); } catch (_) {} });
 
 // v3.10.1950: with the Smart style, each card gets its own colour and a round icon, and each screen a short friendly heading.
-const MH_WARM_SEL = '.weight-card, .water-card, .activity-card, .prog-card, .settings-card, .metric-card, .card-unit, [id^="dashSection-"], #macroRatioCard, #dayPlan, .hist-day, [id^="recipe-row-"], [id^="stcard-"]';
+const MH_WARM_SEL = '.mhwx-box, .weight-card, .water-card, .activity-card, .prog-card, .settings-card, .metric-card, .card-unit, [id^="dashSection-"], #macroRatioCard, #dayPlan, .hist-day, [id^="recipe-row-"], [id^="stcard-"]';
 const MH_WARM_KIND = [
   [/\bai\b|provider|assistant|analysis|insight|summar/, '#8b5cf6', '<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>'], [/alert|remind|notif/, '#e8590c', '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>'],
   [/data|backup|import|export|sync|send/, '#0b7285', '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>'], [/target|goal|focus/, '#d6336c', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>'],
@@ -64357,6 +64360,23 @@ function mhWarmSheets() {
     const pr = panel.getBoundingClientRect(); panel.querySelectorAll(':scope > div, :scope > div > div').forEach(h => { const r = h.getBoundingClientRect(); if (h.offsetHeight > 30 && r.width >= pr.width - 4 && r.top - pr.top < 80 && solid(h)) h.classList.add('mh-sheet'); }); // a solid header must not hide the tint
   });
 }
+// Every pop-up reached from another screen has the same ← at the top left (Pete's rule, 12 Nov; Ask Max was missing it). id: [what ← does, the title it sits beside].
+const MH_SHEET_BACK = {
+  mhMaxModal: [() => mhMaxBack(), '.mh-max-head > div'], historyCalendarModal: [() => closeHistoryCalendar(), '.mh-max-panel > div > div'], siteSearchModal: [() => closeSiteSearch(), '.mh-max-panel > div > div'],
+  recipeBuilderModal: [() => cancelRecipeBuilder(), '.mh-max-head > div'], weightModal: [() => closeWeightModal(), '.modal-title'], labPanelModal: [() => closeLabPanelModal(), '.modal-title'],
+  manageCategoriesModal: [o => o.remove(), '#manageCategoriesScroll > div'], addFoodModal: [() => closeAddFoodModal(), '.save-modal-title'],
+  mhTreatOverlay: [o => o.remove(), '.app-modal-title'], mhAuditModal: [o => o.remove(), ':scope > div > div'], mhLangModal: [o => o.remove(), ':scope > div > div'], mhFocusModal: [o => o.remove(), ':scope > div > div'] };
+function mhMaxBack() { if (window._mhMaxWiz) return mhMaxWizBack(); mhMaxCloseUser(); }
+function mhSheetBacks() {
+  Object.keys(MH_SHEET_BACK).forEach(id => {
+    const o = document.getElementById(id); if (!o || getComputedStyle(o).display === 'none') return;
+    const [fn, sel] = MH_SHEET_BACK[id], h = o.querySelector(sel); if (!h || o.querySelector('.mh-sheet-back')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mh-sheet-back'; b.textContent = '←'; b.setAttribute('aria-label', 'Back'); b.title = 'Back';
+    b.onclick = e => { e.stopPropagation(); fn(o); };
+    h.classList.add('mh-backed'); h.insertBefore(b, h.firstChild);
+  });
+}
+new MutationObserver(() => { if (!window._mhBackSoon) window._mhBackSoon = requestAnimationFrame(() => { window._mhBackSoon = 0; try { mhSheetBacks(); } catch (_) {} }); }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
 function mhWarmScreens() {
   if (document.documentElement.getAttribute('data-visual-theme') !== 'smart') return;
   try { mhWarmTiles(); } catch (_) {}
@@ -64374,7 +64394,7 @@ function mhWarmScreens() {
     if (card.parentElement && card.parentElement.closest('.mh-warm')) return;   // one colour per card, not a box inside a box
     const cs = getComputedStyle(card); if (!card.classList.contains('mh-warm') && parseFloat(cs.borderTopWidth) < 0.5) return;
     n++;
-    const titles = [...card.querySelectorAll('.water-title, .section-title, .activity-card-title > span:first-child, .mh-dc-bar > span:first-child')];
+    const titles = [...card.querySelectorAll('.water-title, .mhwx-title, .section-title, .activity-card-title > span:first-child, .mh-dc-bar > span:first-child')];
     const words = titles.map(x => x.textContent.trim()).find(x => x) || '';
     const k = MH_WARM_KIND.find(x => x[0].test(card.id.toLowerCase())) || MH_WARM_KIND.find(x => x[0].test(words.toLowerCase()));
     if (!card.classList.contains('mh-warm')) { card.classList.add('mh-warm'); card.style.setProperty('--c', k ? k[1] : MH_WARM_CYCLE[n % MH_WARM_CYCLE.length]); }
@@ -68085,7 +68105,7 @@ function mhHold(fn) {
   function actsBlock(w){
     const a=myActs();
     if(!a.length) return '<div style="margin-top:8px;font-size:12px;">🏃 <span onclick="mhWxActsOpen()" style="color:var(--accent);text-decoration:underline;cursor:pointer;">Tell me what exercise you do (walking, swimming, gym…) and I will advise for each</span></div>';
-    return '<div id="mhWxActs" style="margin-top:8px;"><div style="font-size:12px;color:var(--text2);">🏃 For your exercise today</div>'+a.map(x=>'<div style="font-size:12px;margin-top:4px;">'+actLine(w,x)+'</div>').join('')+'<div style="font-size:10px;color:var(--text3);margin-top:4px;">Advice only: go when it suits you. <span onclick="mhWxActsOpen()" style="text-decoration:underline;cursor:pointer;">Change my exercise</span></div></div>';
+    return '<div id="mhWxActs" style="margin-top:8px;"><div style="font-size:12px;color:var(--text2);">🏃 For your exercise today</div>'+a.map(x=>'<div class="mhwx-act mhwx-'+x.k+'" style="font-size:12px;margin-top:4px;">'+actLine(w,x)+'</div>').join('')+'<div style="font-size:10px;color:var(--text3);margin-top:4px;">Advice only: go when it suits you. <span onclick="mhWxActsOpen()" style="text-decoration:underline;cursor:pointer;">Change my exercise</span></div></div>';
   }
   let _ed=null;
   window.mhWxActsOpen=function(){ _ed=myActs().map(x=>Object.assign({},x)); edRender(); };
@@ -68272,7 +68292,7 @@ function mhHold(fn) {
     // the "?" stays beside the title; its explanation opens full width under the header row (v3.10.1344: it used to open inside the narrow title cell, squeezed beside the controls)
     const _wxHt=helpToggle('wxfactors',HELP), _wxI=_wxHt.indexOf('<span id="help-wxfactors"'), _wxHelp=_wxI<0?[_wxHt,'']:[_wxHt.slice(0,_wxI),_wxHt.slice(_wxI)];
     { const _more=`<div style="color:var(--text);">${tips}${effHtml}${wl}${weekHtml}</div><div style="height:1px;background:var(--border);margin:8px 0;"></div>`; _wxHelp[1]=_wxHelp[1].replace(/^(<span id="help-wxfactors"[^>]*>)/, (m)=>m+_more); }
-    el.innerHTML=`<div class="mhwx-box"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:4px;"><div style="font-size:12px;min-width:0;">${head}${_wxHelp[0]}</div>${ctl()}</div><div id="weatherBody">${ovr}${stripHtml}${bwHtml}${actsHtml}${_wxHelp[1]}
+    el.innerHTML=`<div class="mhwx-box"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:4px;"><div class="mhwx-title" style="font-size:13px;font-weight:700;min-width:0;">Weather and your exercise${_wxHelp[0]}</div>${ctl()}</div><div class="mhwx-now" style="font-size:12px;margin-top:4px;">${head}</div><div id="weatherBody">${ovr}${stripHtml}${bwHtml}${actsHtml}${_wxHelp[1]}
       <div style="display:flex;gap:12px;margin-top:6px;font-size:11px;color:var(--text3);"><span onclick="mhWxOpenOverride()" style="text-decoration:underline;cursor:pointer;">Not right? Adjust</span><span onclick="mhWxRefresh(true)" style="text-decoration:underline;cursor:pointer;">Refresh</span><span onclick="mhWxOpenSetup()" style="text-decoration:underline;cursor:pointer;">Change place</span><span onclick="mhWxRemove()" style="text-decoration:underline;cursor:pointer;">Remove</span></div></div></div>`;
     try{ const hs=document.getElementById('mhWxHours'), n=hs&&hs.querySelector('[data-now]'); if(n) hs.scrollLeft=Math.max(0,n.offsetLeft-60); }catch(e){}
     try{ mhCardBodyApply(); }catch(e){}
@@ -68284,6 +68304,7 @@ function mhHold(fn) {
 <style>
 .mhwx-box{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--card,transparent);}
 /* Round ← at the top left of a pop-up sheet (v3.10.1407): same look as the shopping screens' and the floating back arrow; does what the sheet's Cancel does. */
+.mh-backed{display:flex;align-items:center;gap:10px;}
 .mh-sheet-back{flex:0 0 auto;width:36px;height:36px;border-radius:50%;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;padding:0;}
 /* One ✕ everywhere (v3.10.1367): .mh-x removes / clears / dismisses a thing inline; .mh-x-close closes a whole screen or overlay (the same round look as the ← back button). */
 .mh-x{display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:28px !important;font-size:16px;line-height:1;color:var(--text3);cursor:pointer;touch-action:manipulation;flex:0 0 auto;font-family:inherit;font-weight:400;background:none;border:none;padding:0;}
