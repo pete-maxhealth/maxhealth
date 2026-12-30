@@ -13,7 +13,7 @@ with fresh_server() as root, sync_playwright() as pw:
     page.evaluate("document.querySelectorAll('[id*=nboard]').forEach(e=>{ if(e.style) e.style.display='none'; })")
     ev = page.evaluate
     ev("switchTab('insights'); switchSubTab('insights','trends')"); page.wait_for_timeout(800)
-    txt = ev("document.getElementById('coachCard').innerText")
+    txt = ev("document.getElementById('coachCard').textContent")
     for want in ('Coach (Premium, coming soon)', 'do not have access to a human one', 'EXAMPLE NOTE (NOT YOUR DATA)', 'Register interest'):
         if want not in txt: f.add('BUG', f'card text missing {want!r}: {txt[:200]!r}')
     hrefs = ev("[...document.querySelectorAll('#coachCard a')].map(a=>a.href)")
@@ -46,7 +46,7 @@ with fresh_server() as root, sync_playwright() as pw:
     for lc, want in (('de', 'Coach (Premium, bald verfügbar)'), ('fr', 'Coach (Premium, bientôt disponible)'), ('tr', 'Koç (Premium, yakında)')):
         ev(f"localStorage.setItem('mh_lang','{lc}')"); page.reload(); page.wait_for_timeout(2500)
         ev("switchTab('insights'); switchSubTab('insights','trends')"); page.wait_for_timeout(800)
-        t = ev("document.getElementById('coachCard').innerText")
+        t = ev("document.getElementById('coachCard').textContent")
         if want not in t: f.add('BUG', f'{lc}: title not translated: {t[:120]!r}')
         if 'EXAMPLE NOTE' in t or 'What the Coach will read' in t or 'Register interest' in t: f.add('BUG', f'{lc}: English left on the card: {t[:200]!r}')
     ev("localStorage.removeItem('mh_lang')"); page.reload(); page.wait_for_timeout(2000)

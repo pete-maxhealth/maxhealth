@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1938 (30 Dec 2026)
+- Trends: section headings have the same style as on Today. In the demo, the Premium ring-vs-watch card scrolls with the page instead of staying pinned at the top. Test p824.
+
 ## v3.10.1937 (30 Dec 2026)
 - Today screen: Day mode, Ketosis and Calories & macros sit in the same kind of card as Weight and Water, and every section heading has one style. In the demo, the Premium "coming soon" card scrolls with the page instead of staying pinned at the top. Test p823.
 
