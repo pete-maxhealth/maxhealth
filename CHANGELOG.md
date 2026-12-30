@@ -2,6 +2,11 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1960 (30 Dec 2026)
+- Ask Max now understands its own examples: "how much protein" (and carbs, fat, calories), fibre, sugar and salt, "How much have I had today?" and "add milk to the shop". Where a food has no fibre, sugar or salt figure, Max says so and does not fill it in. Test p848.
+- Smart style, warmer: Ask Max (no dashed underlines, round drawings in Guide me), Trends activity, sleep and weight rows, Reports summary tiles, and the Data screen's Move files out / Bring files in cards.
+- The "cupboards switched off" card is one line; the full explanation stays behind its "?".
+
 ## v3.10.1959 (30 Dec 2026)
 - The floating microphone now slides to the edge of the screen when a button or box is under it (it covered the ✕ in the History search), and comes back when the space is clear. It still works when tucked. Test p847.
 

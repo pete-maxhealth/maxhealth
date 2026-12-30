@@ -1,0 +1,7 @@
+import sys, os; sys.path.insert(0, os.path.dirname(__file__))
+from lang_lib import apply
+# order: es,de,fr,tr,pt,it,pl,nl
+apply({
+ "Meal ideas can use anything in your library while it is off.": ["Mientras está desactivado, las ideas de comidas pueden usar todo lo de tu biblioteca.","Solange es aus ist, dürfen Essensideen alles aus deiner Bibliothek verwenden.","Tant que c'est désactivé, les idées de repas peuvent utiliser tout ce qui est dans votre bibliothèque.","Kapalıyken yemek fikirleri kütüphanenizdeki her şeyi kullanabilir.","Enquanto está desligado, as ideias de refeições podem usar tudo da sua biblioteca.","Finché è disattivato, le idee per i pasti possono usare tutto ciò che è nella tua libreria.","Gdy jest wyłączone, pomysły na posiłki mogą korzystać ze wszystkiego w bibliotece.","Zolang dit uit staat, kunnen maaltijdideeën alles uit je bibliotheek gebruiken."],
+ "Counted items kept for if you turn it back on: {0}.": ["Artículos contados que se guardan por si lo vuelves a activar: {0}.","Gezählte Artikel, die fürs Wiedereinschalten aufbewahrt werden: {0}.","Articles comptés conservés si vous le réactivez : {0}.","Tekrar açarsanız diye saklanan sayılmış ürün: {0}.","Itens contados guardados para se voltar a ligar: {0}.","Articoli contati conservati se lo riattivi: {0}.","Policzone produkty zachowane na wypadek ponownego włączenia: {0}.","Getelde artikelen die bewaard blijven als je het weer aanzet: {0}."],
+})
