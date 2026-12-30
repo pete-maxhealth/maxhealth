@@ -7188,7 +7188,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1938'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1939'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -62680,6 +62680,7 @@ function mhMaxRender(text, r) {
   if (r.rows) o.innerHTML += r.rows.map(n => '<div class="mh-max-row" data-n="' + n.replace(/"/g, '&quot;') + '" onclick="mhMaxLogPick(this.getAttribute(\'data-n\'))" style="padding:10px 0;border-top:1px solid var(--border);font-size:14px;color:var(--text);cursor:pointer;display:flex;justify-content:space-between;"><span>' + esc(n) + '</span><span style="color:var(--accent);">→</span></div>').join('');
   if (r.newFood) o.innerHTML += '<div style="margin-top:8px;"><button id="mhMaxNewFoodBtn" class="copy-btn" data-n="' + esc(r.newFood).replace(/"/g, '&quot;') + '" onclick="mhMaxNewFood(this.dataset.n)" style="width:auto;font-size:12px;padding:8px 12px;">➕ ' + mhLangF('Add {0} as a new food', esc(r.newFood)) + '</button><div style="font-size:11px;color:var(--text3);margin-top:6px;">' + mhLangT('Then pick Search online, Try AI, Scan barcode or Read a label. Nothing is typed by hand.') + '</div></div>';
   if (r.shopRows) o.innerHTML += r.shopRows.map((n, k) => '<div class="mh-max-row" onclick="mhMaxShopPick(' + k + ')" style="padding:10px 0;border-top:1px solid var(--border);font-size:14px;color:var(--text);cursor:pointer;">' + esc(n) + '</div>').join('');
+  if (r.recipeRows) r.recipeRows.forEach(x => { const d = document.createElement('div'); d.className = 'mh-max-row mh-max-recipe'; d.style.cssText = 'padding:10px 0;border-top:1px solid var(--border);font-size:14px;color:var(--text);cursor:pointer;display:flex;justify-content:space-between;'; const a = document.createElement('span'); a.textContent = x.name; const b = document.createElement('span'); b.textContent = '→'; b.style.color = 'var(--accent)'; d.append(a, b); d.onclick = () => mhMaxShowRecipe(x.id); o.appendChild(d); });
   if (r.pick) { mhMaxClose(); mhMaxLogPick(r.pick); return; }
   if (r.askAi && mhMaxIsPremium()) { mhMaxConverse(r.askAi); return; }
   if (r.askAi) { mhMaxClose(); mhMaxAskAi(r.askAi); return; }
@@ -63109,6 +63110,31 @@ function mhMaxEgg(lower, out, cap) {
 }
 // Free Max, spoken-phrase gaps found on Pete Spence's phone 10 Dec: "how many carbs do I have left for today", "set date range to 90 days", "open history for yesterday", "turn mic off".
 // All from his own saved numbers; nothing guessed, nothing logged.
+// v3.10.1939 (Pete Spence, 30 Dec: "open my keto breakfast recipe" went to the AI, which said it could not see his recipes): a saved recipe is opened by name, on the phone, with no AI.
+function mhMaxRecipeOpen(lower, cap, out) {
+  const m = /^(?:open|show|view|find|go to|goto|take me to|pull up|bring up)(?: me)?(?: up)? (?:(?:the |my )?recipe (?:for |called )(.+)|(?:the |my )?(.+?) recipe)$/.exec(lower);
+  if (!m) return false;
+  const want = (m[1] || m[2] || '').trim();
+  if (!want || /^(?:a|an|some|any|new|another) |^(?:a|an|the|my|new|another|some|any)$|\b(?:builder|creator|maker)\b/.test(want)) return false;   // asking for an idea, or the recipe builder, is not opening a saved one
+  const words = t => String(t).toLowerCase().replace(/['’]/g, '').split(/[^a-z0-9\u00c0-\u024f]+/).filter(Boolean);
+  const W = words(want), all = loadRecipes();
+  let hits = all.filter(r => words(r.name).join(' ') === W.join(' '));
+  if (!hits.length) hits = all.filter(r => { const N = words(r.name); return W.every(w => N.some(n => n === w || n.startsWith(w))); });
+  if (!hits.length) hits = all.filter(r => { const n = words(r.name).join(''), w = W.join(''); return n.includes(w) || (w.length >= 8 && _levenshtein(n, w) <= 1); });   // "key to breakfast": words the phone split or misheard by one letter
+  out.handled = true;
+  if (hits.length === 1) { out.closeSheet = true; mhMaxShowRecipe(hits[0].id); return true; }
+  const list = hits.length ? hits : all;
+  cap.push({ text: hits.length ? mhLangT('More than one recipe matches. Tap the one you mean.') : mhLangF(list.length ? 'I have no saved recipe called "{0}". These are your recipes.' : 'I have no saved recipe called "{0}". You have no saved recipes yet.', want), type: 'system' });
+  out.recipeRows = list.slice(0, 8).map(r => ({ id: r.id, name: r.name }));
+  return true;
+}
+function mhMaxShowRecipe(id) {
+  mhMaxClose();
+  const q = document.getElementById('librarySearch'); if (q) q.value = '';
+  mhMaxGo(MH_MAX_SCREENS.find(x => x.name === 'Library')); renderRecipeList();
+  const w = document.getElementById('lib-recipes-wrap'); if (w && w.style.display === 'none') toggleSection('lib-recipes', 'lib-recipes-wrap', 'lib-recipes-icon');
+  setTimeout(() => { const row = document.getElementById('recipe-row-' + id); if (!row) return; row.scrollIntoView({ block: 'center' }); row.style.outline = '2px solid var(--accent)'; setTimeout(() => { row.style.outline = ''; }, 4000); }, 250);
+}
 function mhMaxFreeExtras(lower, cap, out) {
   let m;
   // v3.10.1864 (Pete Spence, 17 Dec: "turn microphone on", heard as "turn macrophone on"): the same switch, on. Needs the word "on"; "turn microphone" alone stays "off" as before.
@@ -63337,6 +63363,7 @@ function mhMaxRoute(text) {
       return out;
     }
     if (mhMaxFreeExtras(lower, cap, out)) return out;
+    if (mhMaxRecipeOpen(lower, cap, out)) return out;
     const rp = /^(?:(?:open|go to|goto|show me|show|take me to|switch to) )?(?:me )?(?:the |my )?reports?(?: screen| page)? (?:for|from|over|of|covering)(?: the| my)? (.+)$/.exec(lower);
     if (rp) { out.handled = true; out.closeSheet = mhMaxReportRange(rp[1].trim(), cap); return out; }
     const nav = /^(open|go to|goto|show me|show|take me to|switch to)( me)?( the| my)? (.+?)( screen| page| tab)?$/.exec(lower);
