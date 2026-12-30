@@ -727,6 +727,16 @@
   [data-visual-theme="smart"] .supp-morning { --c:#e8590c; } [data-visual-theme="smart"] .supp-midday { --c:#a86a12; } [data-visual-theme="smart"] .supp-evening { --c:#8b5cf6; } [data-visual-theme="smart"] .supp-bedtime { --c:#2f6fed; }
   [data-visual-theme="smart"] .supp-item { background:linear-gradient(120deg, color-mix(in srgb, var(--c) 16%, var(--surface)), var(--surface) 75%) !important; border-radius:16px !important; border-left:4px solid var(--c) !important; }
   [data-visual-theme="smart"] .supp-head { display:inline-block; padding:4px 10px; border-radius:999px; background:color-mix(in srgb, var(--c) 16%, var(--surface)); color:var(--text); font-weight:700; }
+  /* v3.10.1958 (Pete, 30 Dec): the same friendly lettering as the Log start screen, and soft white buttons. The border follows the text colour, so it stays readable and a Delete stays red. */
+  [data-visual-theme="smart"] [style*="Space Mono"] { font-family:'DM Sans',sans-serif !important; letter-spacing:0 !important; font-variant-numeric:tabular-nums; }
+  [data-visual-theme="smart"] .copy-btn:not(.mh-tile), [data-visual-theme="smart"] .btn-neutral { background-color:var(--surface); border-width:1px !important; border-color:color-mix(in srgb, currentColor 62%, var(--surface)) !important; box-shadow:0 2px 8px rgba(0,0,0,0.08); font-weight:600; letter-spacing:0; }
+  [data-visual-theme="smart"] .run-btn { box-shadow:0 3px 10px rgba(0,0,0,0.10); letter-spacing:0; }
+  [data-visual-theme="smart"] .section-title > .mh-ci { flex:none !important; min-width:26px; max-width:26px; }
+  /* v3.10.1958: screen headers sit in a soft card like "Today so far" on Log, and line up with what is under them */
+  [data-visual-theme="smart"] .mh-headcard { background:var(--surface); border:1px solid var(--border) !important; border-radius:20px; padding:14px !important; margin-bottom:10px !important; box-shadow:0 4px 14px rgba(0,0,0,0.08); }
+  [data-visual-theme="smart"] #supplementsContent > div { padding-left:0 !important; padding-right:0 !important; }
+  [data-visual-theme="smart"] #supplementsContent > div.mh-headcard { padding:14px !important; }
+  [data-visual-theme="smart"] #libraryControls { margin-top:0 !important; padding-top:8px !important; }
   [data-visual-theme="smart"] .mhwx-dry { --c:#0f9d8a; } [data-visual-theme="smart"] .mhwx-water { --c:#2f6fed; } [data-visual-theme="smart"] .mhwx-indoor { --c:#8b5cf6; }
   [data-visual-theme="smart"] .mhwx-act { padding:8px 10px; border-radius:14px; border-left:4px solid var(--c); background:linear-gradient(120deg, color-mix(in srgb, var(--c) 14%, var(--surface)), var(--surface) 80%); }
   [data-visual-theme="smart"] .mhwx-title > .mh-ci { display:inline-flex; vertical-align:middle; margin-right:8px; }
@@ -3730,7 +3740,7 @@ try { if (sessionStorage.getItem('mh_demo_resume')) { var _v = document.createEl
 
 <div class="subview" id="view-hist">
   <div class="hist-scroll" id="histScroll" onscroll="trackScrollNav(this)">
-    <div style="padding:16px 20px 8px;border-bottom:1px solid var(--border);margin-bottom:4px;">
+    <div class="mh-headcard" style="padding:16px 20px 8px;border-bottom:1px solid var(--border);margin-bottom:4px;">
       <div style="margin-bottom:8px;">
         <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--text);margin-bottom:8px;">Nutrition History</div>
         <div style="display:flex;gap:8px;">
@@ -7369,7 +7379,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1957'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1958'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -37287,7 +37297,7 @@ function renderSupplements() {
   });
 
   let html = `
-    <div style="padding:16px 20px 8px;">
+    <div class="mh-headcard" style="padding:16px 20px 8px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
         <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;">Supplements</div>
         <div style="display:flex;align-items:center;gap:8px;">
@@ -61883,6 +61893,7 @@ function loadTheme() {
   const visualTheme = localStorage.getItem('mh_visual_theme') || 'none';
   if (visualTheme && visualTheme !== 'none') {
     document.documentElement.setAttribute('data-visual-theme', visualTheme);
+    if (visualTheme === 'smart') { try { mhSmartType(); } catch (_) {} }
   }
   document.querySelectorAll('.visual-theme-card').forEach(c => c.classList.remove('active'));
   const vtCard = document.getElementById('vt-' + (visualTheme || 'none'));
@@ -62408,7 +62419,18 @@ setTimeout(() => {
 }, 800);
 
 // ── VISUAL THEME SYSTEM ───────────────────────────────────
+// Smart style lettering: every rule in the app that asks for the typewriter face gets a Smart-only twin with the friendly one (made once, from the stylesheet itself, so new rules are covered).
+function mhSmartType() {
+  if (window._mhSmartTyped) return; window._mhSmartTyped = true;
+  const sels = [];
+  const walk = rules => [].forEach.call(rules || [], r => { if (r.selectorText) { if (/Space Mono/.test(r.style.fontFamily || '')) r.selectorText.split(/,(?![^()]*\))/).forEach(x => { x = x.trim(); if (x && !/^(?:html|:root|\[data-)/.test(x)) sels.push('[data-visual-theme="smart"] ' + x); }); } else if (r.cssRules) walk(r.cssRules); });
+  [].forEach.call(document.styleSheets, sh => { try { walk(sh.cssRules); } catch (_) {} });
+  const st = document.createElement('style'); st.id = 'mhSmartType';
+  st.textContent = sels.map(x => x + "{font-family:'DM Sans',sans-serif !important;letter-spacing:0 !important;font-variant-numeric:tabular-nums}").join('\n');
+  document.head.appendChild(st);
+}
 function setVisualTheme(name) {
+  if (name === 'smart') { try { mhSmartType(); } catch (_) {} }
   const root = document.documentElement;
   root.removeAttribute('data-visual-theme');
   if (name && name !== 'none') root.setAttribute('data-visual-theme', name);

@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1958 (30 Dec 2026)
+- Smart style, warmer on Supplements, History, Library, Shopping, Ask Max and Settings: the same friendly lettering as the Log start screen everywhere, soft white buttons (Delete stays red), header cards on History and Supplements, Library no longer clips its greeting, and the squashed icon beside Organisation Branding is fixed. Other styles are unchanged. Test p846.
+
 ## v3.10.1957 (30 Dec 2026)
 - **Better swaps** on planned meals [roadmap:recipe-swaps]: in Plan my week, 🔄 beside a meal offers like-for-like swaps for fewer carbs, less fat, fewer calories or more protein. Only that planned meal changes, the day total updates, the saved recipe is left alone, and Undo puts it back. Test p844.
 - Ask Max now understands more of the phrases it had missed: "show / had / short the watercard", "turn water reminder on / off" (new), "carbs that I have last week", and "add four slices of ..." (with a did-you-mean for a misheard name). The joined wake word ("IMAX ...") now works with all the everyday phrasings. Test p845.
