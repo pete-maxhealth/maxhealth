@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1963 (30 Dec 2026)
+- **Cocktails and lighter swaps** [roadmap:cocktails], on the Drinks card and in search: nine cocktails with the International Bartenders Association's measures (changeable), figures from your Library only, "At least" where something is not counted, lighter swaps from real figures or a single measure, and one tap to log. Test p849.
+
 ## v3.10.1962 (30 Dec 2026)
 - **Watch and typed exercise are one, from today on** [roadmap:one-exercise-timeline]: a walk, run, ride, swim or row your watch recorded now fills the matching row in Exercise today by itself. "Use mine again", or changing the figures, keeps yours for the day. Past days are untouched and nothing is counted twice. Recorded kinds with no row are listed and not counted. Test p610.
 
