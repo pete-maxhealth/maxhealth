@@ -66,6 +66,6 @@ Lines are as the notes had them: not all re-checked against the app, so check th
 - A "Rate on Google Play" link shown at a good moment (Google's built-in review pop-up needs native code).
 - Home screen widget and Health Connect (both need native Android code, so a bigger job).
 - Premium on Play: enrol in Google's billing choice programme (UK) before any in-app link to a web checkout, or use Play Billing.
-- [ ] Layout polish pass (Pete, 29 Dec, after seeing Zepp Aura): consistent side margins and section spacing, one heading style, one card style, one message per card, starting with Today and Trends. Borrow the discipline, not their look; keep contrast (no faded text over pictures).
+- [ ] Layout polish pass (Pete, 29 Dec, after seeing Zepp Aura): consistent side margins and section spacing, one heading style, one card style, one message per card, starting with Today and Trends. Borrow the discipline, not their look; keep contrast (no faded text over pictures). 30 Dec: Today trial on branch trial/today-layout, awaiting Pete's yes; Trends next.
 - [x] (v3.10.1931) Lab results from a photo or screenshot (Pete, 29 Dec): read NHS App results lists (name, date, value, unit, in/out of range), show them for checking, then save into Lab results by date. Today they are typed by hand.
 - 29 Dec: single-result chart, demo Alex theme: the "Normal" pill looks red; check colour and contrast.
