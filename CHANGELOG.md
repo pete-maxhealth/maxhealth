@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1950 (30 Dec 2026)
+- New **Smart** style (Settings > Appearance > Visual style): the warmth of the Log start screen on every screen, with a short greeting, coloured rounded cards, round title icons and filled tabs, in light and dark. Shopping action buttons become tiles like the Log start screen, with a short line under each. Test p837. Choosing it also picks the Smart icons. Classic, Vital, Pulse and Forge are unchanged. Test p836.
+
 ## v3.10.1949 (30 Dec 2026)
 - With the Smart icon pack the coloured drawings now appear on worded buttons, filter chips and links across the app, in place of emoji. Plain symbols (close, edit, show/hide) are unchanged, and other packs keep their emoji. Test p835.
 
