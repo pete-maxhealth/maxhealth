@@ -7368,7 +7368,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1955'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1956'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -9144,7 +9144,11 @@ function findLibrarySubstitutes(name, excludeName, limit = 3) {
 function _substituteRecipeIngredient(ing, onSwapped, searchOnlineFallback, ctx) {
   if (!ing) return;
   const amount = ing.amount || 100, noAmt = !!ing.needsAmount;
-  _openSubstitutePicker(ing.name, (f) => {
+  _openSubstitutePicker(ing.name, (f) => _applyIngredientSwap(ing, f, onSwapped, ctx), searchOnlineFallback);
+}
+// The swap itself, shared by the picker and "Better swaps": same grams, steps follow, remembered, Undo.
+function _applyIngredientSwap(ing, f, onSwapped, ctx) {
+    const amount = ing.amount || 100, noAmt = !!ing.needsAmount;
     const oldName = ing.name;
     const before = JSON.parse(JSON.stringify(ing));
     const scaled = _libItemToScalableIngredient(f, amount); // same amount, preserved - portion size unchanged
@@ -9173,7 +9177,6 @@ function _substituteRecipeIngredient(ing, onSwapped, searchOnlineFallback, ctx) 
     else showToast(`Swapped in "${f.name}" ✓`, snap ? 'Undo' : undefined, snap ? undo : undefined, 6000);
     onSwapped();
     if (ctx && ctx.after) ctx.after();
-  }, searchOnlineFallback);
 }
 
 
@@ -40516,7 +40519,48 @@ function renderRecipeIngredients() {
         <span style="color:var(--text3);cursor:pointer;padding:4px 8px;font-size:14px;text-decoration:underline;" onclick="removeRecipeIngredient(${i})">Remove this ingredient</span>
       </div>`;
     }
-  }).join('') + `<div onclick="recipeAddFromLibrary()" style="font-size:12px;color:var(--accent);cursor:pointer;text-decoration:underline;padding:10px 0;text-align:center;">+ add ingredient</div>`;
+  }).join('') + `<div onclick="recipeAddFromLibrary()" style="font-size:12px;color:var(--accent);cursor:pointer;text-decoration:underline;padding:10px 0;text-align:center;">+ add ingredient</div>`
+    + `<div style="text-align:center;padding-bottom:8px;"><button type="button" id="recipeBetterBtn" class="copy-btn" style="width:auto;font-size:12px;padding:8px 14px;" onclick="mhBetterSwapsOpen()">🔄 Better swaps</button></div>`;
+}
+// Better swaps (roadmap: recipe-swaps). Only like-for-like foods already in your library, only their own figures, same grams; nothing is estimated.
+const MH_BETTER = [['carbs', 'Fewer carbs', -1], ['fat', 'Less fat', -1], ['kcal', 'Fewer calories', -1], ['protein', 'More protein', 1]];
+function mhBetterFind(goal) {
+  const g = MH_BETTER.find(x => x[0] === goal) || MH_BETTER[0], lib = loadLibrary(), out = [];
+  _recipeIngredients.forEach((ing, i) => {
+    if (ing.needsAmount || !(+ing.amount > 0)) return;
+    const gi = mhSwapGroup(ing.name), seen = new Set([mhShopKey(ing.name)]), cands = [];
+    if (gi >= 0) lib.forEach(c => { if (mhSwapGroup(c.name) === gi) cands.push(c); });
+    try { findLibrarySubstitutes(ing.name, ing.name, 8).forEach(c => cands.push(c)); } catch (_) {}
+    const now = getScaledIngredient(ing); let best = null;
+    cands.forEach(c => {
+      const k = mhShopKey(c.name); if (seen.has(k)) return; seen.add(k);
+      const m = mhMacroPerUnit(c, c.portion); if (!m || m.u !== 'g' || [c.protein, c.fat].some(v => v === '' || v == null || !isFinite(+v))) return;
+      const n = _libItemToScalableIngredient(c, +ing.amount), gain = (n[goal] - now[goal]) * g[2];
+      if (gain >= (goal === 'kcal' ? 10 : 1) && (!best || gain > best.gain)) best = { i, f: c, gain, d: { kcal: n.kcal - now.kcal, carbs: n.carbs - now.carbs, fat: n.fat - now.fat, protein: n.protein - now.protein } };
+    });
+    if (best) out.push(best);
+  });
+  return out.sort((a, b) => b.gain - a.gain);
+}
+function mhBetterSwapsOpen(goal) {
+  mhStepsLiveFlush();
+  goal = goal || window._mhBetterGoal || 'carbs'; window._mhBetterGoal = goal;
+  let o = document.getElementById('mhBetterModal');
+  if (!o) { o = document.createElement('div'); o.id = 'mhBetterModal'; o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.8);display:flex;align-items:flex-end;'; document.body.appendChild(o); }
+  const T = mhLangT, esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;'), list = mhBetterFind(goal), sv = parseInt(document.getElementById('recipeServings').value) || 1;
+  const sign = v => (v > 0 ? '+' : '') + (Math.round(v / sv * 10) / 10);
+  window._mhBetterList = list;
+  o.innerHTML = '<div style="background:var(--surface);color:var(--text);width:100%;max-height:85vh;max-height:85dvh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px 28px;box-sizing:border-box;">'
+    + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;"><button type="button" class="mh-sheet-back" aria-label="Back" title="Back" onclick="document.getElementById(\'mhBetterModal\').remove()">←</button><div style="font-weight:700;font-size:15px;">' + T('Better swaps') + '</div></div>'
+    + '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">' + MH_BETTER.map(x => '<button type="button" class="hist-filter-btn' + (x[0] === goal ? ' active' : '') + '" data-goal="' + x[0] + '" aria-pressed="' + (x[0] === goal) + '" onclick="mhBetterSwapsOpen(\'' + x[0] + '\')">' + T(x[1]) + '</button>').join('') + '</div>'
+    + (list.length ? list.map((r, k) => '<div class="mhwx-act mh-better-row" style="border-top:1px solid var(--border);padding:10px 0;display:flex;gap:10px;align-items:center;"><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;" data-nolang="1">' + esc(_recipeIngredients[r.i].name) + ' → ' + esc(r.f.name) + '</div><div style="font-size:12px;color:var(--text2);" data-nolang="1">' + esc(T('Per serving')) + ': ' + sign(r.d.kcal) + 'kcal · ' + sign(r.d.protein) + 'g P · ' + sign(r.d.fat) + 'g F · ' + sign(r.d.carbs) + 'g C</div></div><button type="button" class="copy-btn" style="width:auto;flex:0 0 auto;font-size:12px;padding:8px 12px;" onclick="mhBetterApply(' + k + ')">' + T('Swap') + '</button></div>').join('')
+      : '<div style="font-size:13px;color:var(--text2);line-height:1.5;padding:8px 0;">' + T('No better swap found among the like-for-like foods in your library.') + '</div>')
+    + '<div style="font-size:11px;color:var(--text3);margin-top:10px;line-height:1.5;">' + T('Only your own library figures are used, for the same number of grams.') + '</div></div>';
+}
+function mhBetterApply(k) {
+  const r = (window._mhBetterList || [])[k]; if (!r) return;
+  const o = document.getElementById('mhBetterModal'); if (o) o.remove();
+  _applyIngredientSwap(_recipeIngredients[r.i], r.f, () => { renderRecipeIngredients(); updateRecipeTotals(); }, { ings: _recipeIngredients, steps: _recipeSteps, base: true, after: () => { renderRecipeSteps(); mhStepFlashSoon(); try { _saveRecipeDraft(); } catch (_) {} } });
 }
 
 // ─── RECIPE STEPS — reorderable cooking instructions ─────────────────────────

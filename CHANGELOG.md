@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1956 (30 Dec 2026)
+- New recipe: **Better swaps** [roadmap:recipe-swaps]. Choose fewer carbs, less fat, fewer calories or more protein and see like-for-like foods from your library, with the change per serving before you swap. Only your own figures are used. Undo after.
+
 ## v3.10.1955 (30 Dec 2026)
 - Ask Max and the other pop-ups that only had a ✕ or Cancel (calendar, search, new recipe, weight, categories, add food or drink, snacks, nutrient check, language, focus) now have the same ← at the top left. In Ask Max's "Guide me", ← goes back one step.
 - The weather tile is now titled **Weather and your exercise**, so it says what it does for you, and has the Smart look, with each of your activities in its own colour.
