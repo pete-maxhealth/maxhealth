@@ -7392,7 +7392,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1961'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1962'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -17789,23 +17789,56 @@ function mhActDeviceNoteHtml(act, i) {
 function mhActDevSig() { try { return getActivities().map(a => { const m = mhActDeviceMatch(a); return m ? m.keys.join(',') + (a._deviceDay === localISODate(new Date()) ? '|' + (a._deviceKeys || []).join(',') : '') : ''; }).join(';'); } catch (_) { return ''; } }
 function mhActDeviceRefresh() {
   const el = document.getElementById('activityRows'); if (!el) return;
-  const sig = mhActDevSig(); if (sig === window._mhActDevSig) return;
   const ae = document.activeElement; if (ae && el.contains(ae) && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)) return;
+  const joined = mhActAutoJoin();
+  if (!joined && mhActDevSig() === window._mhActDevSig) return;
   renderActivityCard();
+  if (joined) updateDashboard();
+}
+// v3.10.1962 (Pete, 30 Dec): watch and typed exercise are one from today on. A recorded session takes over the first row of the
+// same kind, automatically; "Use mine again" (or editing the figures afterwards) keeps the typed ones for the rest of the day.
+// Only today's rows exist, so past days are never touched, and a row is one source, so nothing is counted twice.
+function mhActApplyDevice(a, m) {
+  const today = localISODate(new Date());
+  if (!(a._deviceDay === today && a._beforeDevice)) a._beforeDevice = { duration: a.duration || '', distance: a.distance || '', enabled: !!a.enabled };
+  a.duration = String(m.minutes);
+  if (a.needsDistance && m.meters > 0) a.distance = String(Math.round((a.distanceUnit === 'miles' ? m.meters / 1609.344 : m.meters / 1000) * 100) / 100);
+  a.enabled = true; a._manualEffort = false; a._deviceKeys = m.keys; a._deviceDay = today; a._mineDay = null;
+}
+function mhActAutoJoin() {
+  try {
+    const acts = getActivities(), today = localISODate(new Date()), seen = {}; let changed = false;
+    acts.forEach(a => {
+      if (!a.type || seen[a.type]) return; seen[a.type] = 1;
+      const m = mhActDeviceMatch(a); if (!m || a._mineDay === today) return;
+      if (a._deviceDay === today && JSON.stringify(a._deviceKeys || []) === JSON.stringify(m.keys)) return;
+      mhActApplyDevice(a, m); changed = true;
+      if (a.needsDistance) recordActivityHistoryPoint(a, todayStr());
+    });
+    if (changed) { saveActivities(acts); saveActivityToNotes(acts); }
+    return changed;
+  } catch (_) { return false; }
+}
+// Recorded today with no row of that kind: shown, never counted by itself.
+function mhActOtherRecordedHtml(acts) {
+  try {
+    if (typeof _woAll === 'undefined' || !Array.isArray(_woAll)) return '';
+    const today = localISODate(new Date()), have = new Set(acts.map(a => a.type));
+    const rows = mhWoOverlay(_woAll).filter(r => r && r.origin !== 'manual' && r.duration_min > 0 && (r.date || localISODate(new Date(r.start))) === today && !have.has(mhActDevType(r.type || r.title)));
+    if (!rows.length) return '';
+    return '<div id="mhActOther" style="font-size:11px;color:var(--text3);line-height:1.5;padding:6px 2px 0;">⌚ ' + mhLangF('Also recorded today, not counted in your calories: {0}.', rows.map(r => mhWoName(r).replace(/</g, '&lt;') + ' ' + Math.round(r.duration_min) + ' min').join(', ')) + '</div>';
+  } catch (_) { return ''; }
 }
 function mhActUseDevice(i) {
   const acts = getActivities(), a = acts[i], m = mhActDeviceMatch(a); if (!a || !m) return;
-  if (!(a._deviceDay === localISODate(new Date()) && a._beforeDevice)) a._beforeDevice = { duration: a.duration || '', distance: a.distance || '', enabled: !!a.enabled };
-  a.duration = String(m.minutes);
-  if (a.needsDistance && m.meters > 0) a.distance = String(Math.round((a.distanceUnit === 'miles' ? m.meters / 1609.344 : m.meters / 1000) * 100) / 100);
-  a.enabled = true; a._manualEffort = false; a._deviceKeys = m.keys; a._deviceDay = localISODate(new Date());
+  mhActApplyDevice(a, m);
   saveActivities(acts); saveActivityToNotes(acts); if (a.needsDistance) recordActivityHistoryPoint(a, todayStr());
   renderActivityCard(); updateDashboard();
 }
 function mhActUseMine(i) {
   const acts = getActivities(), a = acts[i]; if (!a || !a._beforeDevice) return;
   const b = a._beforeDevice; a.duration = b.duration; a.distance = b.distance; a.enabled = b.enabled; a._manualEffort = false;
-  a._beforeDevice = null; a._deviceKeys = null; a._deviceDay = null;
+  a._beforeDevice = null; a._deviceKeys = null; a._deviceDay = null; a._mineDay = localISODate(new Date());
   saveActivities(acts); saveActivityToNotes(acts); renderActivityCard(); updateDashboard();
 }
 function renderActivityCard() {
@@ -17874,7 +17907,7 @@ function renderActivityCard() {
   });
   // Resistance lives in its own section below (v3.10.1068); this list is everything else (walking, running, cycling...).
   // v3.10.1239: Walking is just the first row of Exercise today (no separate walk box in the Steps card).
-  el.innerHTML = acts.map((a, i) => a.type === 'resistance' ? '' : _rowHtml[i]).join('');
+  el.innerHTML = acts.map((a, i) => a.type === 'resistance' ? '' : _rowHtml[i]).join('') + mhActOtherRecordedHtml(acts);
   try { window._mhActDevSig = mhActDevSig(); } catch (_) {}
   const _resSimple = document.getElementById('resistanceSimple');
   if (_resSimple) _resSimple.innerHTML = acts.map((a, i) => a.type === 'resistance' ? _rowHtml[i] : '').join('');
@@ -17941,6 +17974,7 @@ function renderActivityCard() {
 function toggleActivity(idx, enabled) {
   const acts = getActivities();
   acts[idx].enabled = enabled;
+  if (acts[idx]._deviceDay === localISODate(new Date())) acts[idx]._mineDay = acts[idx]._deviceDay;
   if (acts[idx].type === 'resistance') acts[idx]._syncedFromStrength = false;
   saveActivities(acts);
   saveActivityToNotes(acts);
@@ -17950,6 +17984,7 @@ function toggleActivity(idx, enabled) {
 
 function updateActivity(idx, field, val, isLive) {
   const acts = getActivities();
+  if ((field === 'distance' || field === 'duration') && acts[idx]._deviceDay === localISODate(new Date()) && String(acts[idx][field] || '') !== String(val || '')) acts[idx]._mineDay = acts[idx]._deviceDay;
   acts[idx][field] = val;
   if (field === 'effort') {
     acts[idx]._manualEffort = true;

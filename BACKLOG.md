@@ -9,7 +9,8 @@ Raised by Pete Spence while simplifying. Tick off as released (see CHANGELOG.md)
 
 ## Exercise timeline (parked)
 - [x] v3.10.1574 "Use the watch figures" on Exercise Today (today only, one source per row).
-- [ ] Full single timeline for a day (typed + recorded, no overlaps) and a shown-not-silent merge for past days: parked until Pete asks.
+- [x] v3.10.1962 (Pete, 30 Dec): recorded sessions fill the matching row by themselves from today on, with Use mine again. Past days unchanged.
+- [ ] A timed timeline view and a merge for past days: not asked for.
 
 ## Data tab (Settings → Data)
 - [x] v3.10.949 One Export / Import card: Select all / Unselect all, one zip or separate files, share sheet.
