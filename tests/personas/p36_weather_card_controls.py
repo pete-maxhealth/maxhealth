@@ -30,6 +30,7 @@ with fresh_server() as root, sync_playwright() as pw:
     exp.insert(exp.index('macros') + 1, 'mealplan')  # meal plan (v3.10.1040) slots in just after Calories & macros
     exp.insert(exp.index('water') + 1, 'drinks')  # drinks (v3.10.1632) slots in just after water
     exp.insert(exp.index('drinks') + 1, 'badges')  # badges (v3.10.1670) slot in just after drinks
+    exp[exp.index('macroratio') + 1:exp.index('macroratio') + 1] = ['dsleep', 'dsteps']  # Sleep and Steps cards (v3.10.1944) slot in after Macro ratio
     if 'stats' in order: f.add('BUG', 'My statistics is not a Dashboard card any more')
     if 'fibre' not in order: f.add('BUG', 'Fibre card missing from a migrated order')   # added v3.10.1092
     if 'shopping' in order or 'movesum' in order: f.add('BUG', 'Shopping/Move are tabs now, not Dashboard cards')

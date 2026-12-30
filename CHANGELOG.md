@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1944 (30 Dec 2026)
+- New Sleep and Steps cards on Today, with the latest reading, your last seven, the target and average, and the four card designs. Tap a bar for that day or the figure for the full chart. Show, hide, move and fold them like any other card. Demo personas have sample steps. Test p830.
+
 ## v3.10.1943 (30 Dec 2026)
 - Card designs: the 🎨 button on the Weight and Calories & macros cards switches between Classic, Rings and charts, Bars and gauge, and Big numbers, per card or for both. The figures are the same as Classic and the choice is backed up. Test p829.
 
