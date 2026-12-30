@@ -1,0 +1,7 @@
+import sys, os; sys.path.insert(0, os.path.dirname(__file__))
+from lang_lib import apply
+# order: es,de,fr,tr,pt,it,pl,nl
+apply({
+ "Look here in the morning to see how long and how well you slept.": ["Míralo por la mañana para ver cuánto y qué tan bien has dormido.","Schau morgens hier nach, wie lange und wie gut du geschlafen hast.","Regardez ici le matin combien de temps et comment vous avez dormi.","Sabah buraya bakın: ne kadar ve ne kadar iyi uyuduğunuzu görün.","Veja aqui de manhã quanto tempo e quão bem dormiu.","Guarda qui al mattino quanto e quanto bene hai dormito.","Zajrzyj tu rano, aby zobaczyć, jak długo i jak dobrze spałeś.","Kijk hier 's ochtends hoe lang en hoe goed je hebt geslapen."],
+ "Glance here to see how far you have walked today, and how that compares with your goal.": ["Echa un vistazo para ver cuánto has caminado hoy y cómo va respecto a tu objetivo.","Ein Blick zeigt, wie weit du heute gegangen bist und wie das zu deinem Ziel passt.","Un coup d'œil pour voir combien vous avez marché aujourd'hui, par rapport à votre objectif.","Bugün ne kadar yürüdüğünüzü ve hedefinize göre durumu görmek için bakın.","Veja quanto andou hoje e como se compara com o seu objetivo.","Dai un'occhiata a quanto hai camminato oggi rispetto al tuo obiettivo.","Zerknij, ile dziś przeszedłeś i jak to się ma do celu.","Kijk even hoeveel je vandaag hebt gelopen en hoe dat past bij je doel."],
+})

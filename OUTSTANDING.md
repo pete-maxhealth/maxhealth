@@ -42,4 +42,4 @@ Drinks extras and video; hero film and positioning; simple digest video; Max red
 - [x] Lab screenshot clip published 30 Dec: https://youtube.com/shorts/--edIJC151M (Health and sharing playlist). Facebook page: not yet.
 
 - [x] Roadmap labels corrected (30 Dec): the public Coming soon page was already right; only internal labels were stale.
-- [ ] p567 (guided start: "every Today tile has a use line") fails, and already did before v3.10.1959. Find out whether it is the app or the test.
+- [x] p567 fixed in v3.10.1961: the Sleep and Steps tiles had no use line.
