@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1953 (30 Dec 2026)
+- Smart style: Ask Max has a warm greeting, a rounded ask box with coloured microphone and send buttons, and coloured example tiles. The extra instructions are behind the "?". Test p840.
+
 ## v3.10.1952 (30 Dec 2026)
 - Smart style in pop-ups and detail screens: rounded tinted sheets, clearer titles, tinted figure boxes, and the same action tiles in New recipe, Add a drink and Add to library as on Shopping. Barcode buttons show a barcode drawing. Test p839.
 
