@@ -74,3 +74,4 @@ Lines are as the notes had them: not all re-checked against the app, so check th
 - [ ] 30 Dec (Pete): every card to match Compare Metrics for flexibility and detail (standard written into CLAUDE.md). Start with Weight, Food, Sleep, Steps alongside the card designs.
 - [x] 30 Dec: chart keys, gridlines, pale lines and clipped scales fixed (v3.10.1941).
 - [ ] 30 Dec: Compare Metrics chart opens scrolled, so its "Date" label is cut to "ate" and its side title is off screen. Also detail screen "Days >10k" steps count uses a fixed 10,000, not your own target.
+- [ ] 30 Dec: card designs shipped for Weight and Calories & macros (v3.10.1943). Still: Sleep and Steps (no card on Today yet: add them or design their Trends cards), overall styles, Settings search entry for card design, Reports layout polish.
