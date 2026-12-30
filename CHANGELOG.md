@@ -2,6 +2,12 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1941
+- Charts on the Light theme are readable: the key, scales and gridlines now follow the theme (the key was almost invisible and the gridlines near black), and pale lines and numbers (yellow, light green) use a darker shade. Dark themes' gridlines follow the theme too.
+- Detail charts (Calories, Weight, Sleep and the rest) open with the whole range on screen, so the left-hand scale is visible. + zooms in from there, - goes back.
+- The latest-value label is no longer cut off, and the average line no longer prints a second number on top of it.
+- Removed the stray Select all / Copy buttons from inside the average pill on detail screens.
+
 ## v3.10.1940 (30 Dec 2026)
 - The Calories, Protein and Carbs detail screens use your own targets (they showed built-in defaults of 3,000 kcal, 145g and 50g), and the days-on-target counts follow. The carb ceiling notification can now fire; it never did. Test p826.
 

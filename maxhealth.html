@@ -7188,7 +7188,7 @@ function loadState() {
   return defaultState();
 }
 
-const APP_VERSION = 'v3.10.1940'; // single source of truth — bump here each release
+const APP_VERSION = 'v3.10.1941'; // single source of truth — bump here each release
 
 // Where the app fetches its OWN published files from, and where its public pages and bug reports live (v3.10.1246).
 // One place, so moving off GitHub is a one-block change: set `raw` to the folder that serves starter_packs/, lang/ and README.md
@@ -25149,7 +25149,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 const MH_OUT_SEL = ['.output-box', '.command-box', '#rpt-ask-output', '#rpt-ask-text', '#gbm-summary-output', '#gbm-summary-text', '#missedDayAIResult', '#tdeeResult',
   '#oncologyOutput', '#treatmentSessionsResult', '#fasting-report-content', '#wheneat-report-content', '#rpt-query-result', '#mhPackResult', '#weeklyExportOutput', '#exportOutput',
   '#appHealthCheckOutput', '#pipelineLogOutput', '#jsErrorLogOutput', '#diagnosticsCopyOutput', '#settingsChangeLogOutput', '#carerLinkOutput', '#suggestedTargetsContent',
-  '#researchDigestHistory', '#bulkImportStatus', '#drillResultText', '.mh-output'].join(',');
+  '#researchDigestHistory', '#bulkImportStatus', '.mh-output'].join(',');
 function mhOutText(el) { return (el.innerText || el.textContent || '').replace(/\n{3,}/g, '\n\n').trim(); }
 function mhOutSelectAll(el) { try { const r = document.createRange(); r.selectNodeContents(el); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); } catch (_) {} }
 async function mhOutCopy(el) {
@@ -44950,7 +44950,7 @@ const mhTodayHighlightPlugin = {
     const halfStep = (xScale.getPixelForTick(lastIdx) - xScale.getPixelForTick(Math.max(0, lastIdx - 1))) / 2 || 10;
     const ctx = chart.ctx;
     ctx.save();
-    ctx.fillStyle = 'rgba(255,255,255,0.045)';
+    ctx.fillStyle = document.documentElement.getAttribute('data-theme') === 'light' ? 'rgba(26,29,36,0.05)' : 'rgba(255,255,255,0.045)';
     ctx.fillRect(x - halfStep, top, halfStep * 2, bottom - top);
     ctx.restore();
   }
@@ -44968,7 +44968,7 @@ const mhDataLabelPlugin = {
     if (chart.options.mhDataLabels === false) return;
     const ctx = chart.ctx;
     chart.data.datasets.forEach((ds, dsIndex) => {
-      if (ds.label && ds.label.startsWith('_')) return; // internal/reference-only datasets stay unlabeled
+      if ((ds.label && ds.label.startsWith('_')) || ds.borderDash) return; // reference and average lines stay unlabeled
       const meta = chart.getDatasetMeta(dsIndex);
       if (meta.hidden) return;
       let lastRealIdx = -1;
@@ -44990,6 +44990,37 @@ const mhDataLabelPlugin = {
     });
   }
 };
+// v3.10.1941: every chart takes its key, axis and gridline colours from the theme in use (they were fixed dark-theme
+// colours: an invisible key and near-black gridlines on Light). Pale lines are also darkened on Light.
+const mhChartThemePlugin = {
+  id: 'mhChartTheme',
+  beforeUpdate(chart) {
+    try {
+      const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
+      const light = document.documentElement.getAttribute('data-theme') === 'light';
+      const text = v('--text2'), muted = v('--text3'), line = v('--border');
+      if (!/^#[0-9a-f]{6}$/i.test(muted)) return;
+      const sc = chart.config.options.scales || {};
+      Object.keys(sc).forEach(k => {
+        const a = chart.options.scales[k]; if (!a) return;
+        a.ticks.color = muted; a.grid.color = line; a.border.color = line;
+        if (sc[k].title) a.title.color = muted;
+      });
+      const lg = chart.options.plugins && chart.options.plugins.legend; if (lg && lg.labels) lg.labels.color = text;
+      const own = chart.canvas && chart.canvas.id !== 'mmChart';   // Compare Metrics already chooses readable colours to match its legend
+      chart.data.datasets.forEach(d => {
+        if (typeof d.borderColor !== 'string') return;
+        const m = light && own && d.borderDash && !String(d.label || '_').startsWith('_') && /^rgba\((\d+), ?(\d+), ?(\d+),/.exec(d.borderColor);
+        if (m && !(m[1] === '255' && m[2] === '255')) { d.borderColor = mhAccessibleAccent('#' + m.slice(1, 4).map(n => (+n).toString(16).padStart(2, '0')).join(''), true); return; }
+        if (/^rgba\((255, ?255, ?255|240, ?242, ?247)/.test(d.borderColor)) d.borderColor = muted;
+        else if (light && own && /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(d.borderColor) && !(d.borderColor.length === 9 && String(d.label || '_').startsWith('_'))) {
+          const ink = mhAccessibleAccent(d.borderColor.slice(0, 7), true);
+          d.borderColor = ink; if (d.pointBackgroundColor) d.pointBackgroundColor = ink; d.pointBorderColor = ink;
+        }
+      });
+    } catch (_) {}
+  }
+};
 // 01/10/26 — guarded: this is a top-level call with nothing above it to
 // catch a throw, so ANY reason Chart.register isn't a real function (a CDN
 // that fails outside the exact way the <script onerror> above anticipates,
@@ -44998,7 +45029,7 @@ const mhDataLabelPlugin = {
 // the session — confirmed this is exactly how Device Precedence's reorder
 // stopped persisting with zero visible error. try/catch here means a
 // genuinely broken Chart.js only costs charts, never the rest of the app.
-try { Chart.register(mhTodayHighlightPlugin, mhDataLabelPlugin, mhChartColourPlugin); } catch (e) { console.warn('Chart.register failed — charts may not render, rest of the app continues:', e); }
+try { Chart.register(mhTodayHighlightPlugin, mhDataLabelPlugin, mhChartColourPlugin, mhChartThemePlugin); } catch (e) { console.warn('Chart.register failed — charts may not render, rest of the app continues:', e); }
 
 // Threshold-aware colour, reused for both segment coloring (line style)
 // and per-point coloring (bar/point style) - one metric, one rule, applied
@@ -45281,7 +45312,7 @@ function mhChartZoomIdx(key) {
     const v = parseInt(localStorage.getItem('mh_chart_zoom_' + key), 10);
     if (v >= 0 && v < MH_CHART_ZOOM_STEPS.length) return v;
   } catch (e) {}
-  return MH_CHART_ZOOM_DEFAULT;
+  return key === 'drill' ? 0 : MH_CHART_ZOOM_DEFAULT;
 }
 
 function mhChartPxPerPoint(key) {
@@ -45325,7 +45356,16 @@ function mhChartZoomSet(key, idx) {
   }
 }
 
-function mhChartZoom(key, delta) { mhChartZoomSet(key, mhChartZoomIdx(key) + delta); }
+function mhChartZoom(key, delta) {
+  let i = mhChartZoomIdx(key) + delta;
+  const wrap = document.getElementById(MH_CHART_ZOOM_WRAPS[key]);
+  if (key === 'drill' && wrap && _drillChart) {
+    const n = _drillChart.data.labels.length, fits = k => MH_CHART_ZOOM_STEPS[k] * n <= wrap.clientWidth - 32;
+    if (delta > 0) while (i < MH_CHART_ZOOM_STEPS.length - 1 && fits(i)) i++;
+    else if (i > 0 && fits(i)) i = 0;
+  }
+  mhChartZoomSet(key, i);
+}
 function mhChartZoomFit(key) { mhChartZoomSet(key, 0); }
 
 // Two-finger pinch on the chart area: spread = zoom in, pinch = zoom out.
@@ -50395,7 +50435,9 @@ function setDrillPeriod(period, btn) {
 
 function renderDrill() {
   const metric = _drillMetric;
-  const cfg    = getDrillConfig(metric);
+  let cfg = getDrillConfig(metric);
+  // v3.10.1941: on the Light theme the numbers and the pill use a darker shade of the metric's colour (pale yellow or green on white could not be read)
+  if (cfg && document.documentElement.getAttribute('data-theme') === 'light') cfg = Object.assign({}, cfg, { color: mhAccessibleAccent(cfg.color, true) });
   // Filtered here rather than inside getDrillData() itself - that function
   // has several branches and exit points (forward-fill logic especially),
   // so filtering its output once here is the same result with none of the
@@ -50458,10 +50500,9 @@ function renderDrill() {
   // dashboard macros. Carbs is a ceiling on this GBM keto protocol (the
   // dashboard's own carb progress bar tracks staying UNDER it, not
   // reaching it), so that one direction is flipped versus the other three.
+  const _own = getTargets().standard;
   const _macroTargets = {
-    calories: parseInt(localStorage.getItem('mh_target_kcal'))    || 3670,
-    protein:  parseInt(localStorage.getItem('mh_target_protein')) || 170,
-    carbs:    parseInt(localStorage.getItem('mh_target_carbs'))   || 50,
+    calories: _own.kcal, protein: _own.protein, carbs: _own.carbs,
     fat:      parseInt(localStorage.getItem('mh_target_fat'))     || 247,
   };
   const stats = metric === 'sleep'
@@ -50570,6 +50611,7 @@ function renderDrill() {
     data: { labels, datasets },
     options: {
       ...CHART_DEFAULTS,
+      layout: { padding: { top: 12, right: 24 } },   // room for the latest value's label
       interaction: { mode: 'index', intersect: false },
       plugins: {
         ...CHART_DEFAULTS.plugins,

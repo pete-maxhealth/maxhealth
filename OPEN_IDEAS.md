@@ -72,4 +72,5 @@ Lines are as the notes had them: not all re-checked against the app, so check th
 - [ ] 30 Dec (Pete): Zepp-quality graphics, not only layout: offer a second, more professional look (rings, area charts, stage bars, one drawn icon set) as a choice in Settings, keeping the current one. Concept picture sent 30 Dec, awaiting his view.
 - [ ] 30 Dec (Pete): selectable design per card (e.g. rings and charts / bars and gauge / big numbers), plus more than a couple of overall graphic themes. Proposal sent: three independent choices (colour theme, overall style, design per card), starting with Weight, Food, Sleep and Steps. Look to be settled before the hero film.
 - [ ] 30 Dec (Pete): every card to match Compare Metrics for flexibility and detail (standard written into CLAUDE.md). Start with Weight, Food, Sleep, Steps alongside the card designs.
-- [ ] 30 Dec: single-metric detail charts (Calories, Weight, Sleep, Steps) in light theme: legend text almost invisible, heavy black gridlines, left axis clipped on Calories and Sleep. Contrast fault: fix.
+- [x] 30 Dec: chart keys, gridlines, pale lines and clipped scales fixed (v3.10.1941).
+- [ ] 30 Dec: Compare Metrics chart opens scrolled, so its "Date" label is cut to "ate" and its side title is off screen. Also detail screen "Days >10k" steps count uses a fixed 10,000, not your own target.
