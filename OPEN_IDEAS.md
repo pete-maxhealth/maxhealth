@@ -44,7 +44,7 @@ Lines are as the notes had them: not all re-checked against the app, so check th
 - Retire the old CSV import screen.
 
 ## Videos and publicity
-- Hero film "An ordinary week" (storyboard written). Promise sentence chosen by Pete 30 Dec: "See how your food, sleep and movement fit together, in one place." Still needs a persona.
+- Hero film "An ordinary week" (storyboard written). Promise sentence chosen by Pete 30 Dec: "See how your food, sleep and movement fit together, in one place." Karen is the main person (confirmed 7 Dec); Drinks has since been built, so the Saturday scene can be filmed.
 - Flagship "One walk, one day"; Drinks video; Digest video (script on feature/digest-video).
 - Re-record: hands-free with two timers where still old; clips on the old tune; 46 lines voiced but clips not re-recorded.
 - Outreach list (check each group's rules first); YouTube subtitles in other languages.

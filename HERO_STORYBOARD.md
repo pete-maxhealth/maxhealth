@@ -1,5 +1,5 @@
 # Hero film: "An ordinary week" (storyboard v1, 7 Dec 2026, for Pete to correct)
-Promise (draft): **See what your food, drink and exercise really do, so a takeaway, a skipped gym trip or a glass of wine is measured and explained, whatever your goal.**
+Promise (chosen by Pete, 30 Dec 2026): **See how your food, sleep and movement fit together, in one place.**
 Rules: only features the app really has; estimates labelled; low typing; male narrator; quiet no-lyrics music; no medical claims ("not medical advice" in the description, not repeated on screen).
 
 ## Who
