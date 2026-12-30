@@ -41,4 +41,4 @@ Drinks extras and video; hero film and positioning; simple digest video; Max red
 - [x] 28 Dec: all public YouTube descriptions now use the counted links (app and register); links without a tag count as "none".
 - [x] Lab screenshot clip published 30 Dec: https://youtube.com/shorts/--edIJC151M (Health and sharing playlist). Facebook page: not yet.
 
-- Roadmap statuses are out of date (items built but still marked idea or exploring): check each against the app and correct roadmap.json, which also drives the public Coming soon page.
+- [x] Roadmap labels corrected (30 Dec): the public Coming soon page was already right; only internal labels were stale.
