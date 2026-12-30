@@ -2,6 +2,9 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1946 (30 Dec 2026)
+- Reports: section headings have the same style as Today and Trends, and the coloured carb-pattern labels are readable on light themes. Test p832.
+
 ## v3.10.1945 (30 Dec 2026)
 - Card design is also in Settings, Appearance (sets all four cards) and in Settings search. The Sleep card's 🎨 panel has your own sleep target, used by the card and its chart. Below-target bars have a solid outline so they show on dark themes. Cards checked in the Classic, Vital, Pulse and Forge styles. Test p831.
 
