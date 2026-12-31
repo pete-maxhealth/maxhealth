@@ -16,9 +16,14 @@ def s0(h):
     h.tap('#maintab-settings', 1.0); h.smooth('#settingPractice', 'center'); h.wait(1.5); h.tap('#settingPractice', 2.5)
 def s1(h):
     me(h); h.tap('#drinksRows button[onclick^="mhDrinkPlus"] >> nth=0', 2.0)
-def s2(h): nxt(h); me(h); h.wait(2.0)
+def s2(h):
+    nxt(h); h.wait_narr()   # the question and the app's reply are heard, not just seen (Pete's rule for voice features)
+    d = h.speak('alan', "Max, how much protein?"); h.wait(d + 0.2); me(h)
+    print('MAX SAID:', h.page.inner_text('#mhMaxOut').replace(chr(10), ' | '), flush=True)
+    d = h.speak('device', "Protein: you have had 37.3 grams today. Your target is 100 grams."); h.wait(d + 0.3)
 def s3(h): nxt(h); me(h); h.page.mouse.wheel(0, 420); h.wait(2.0)
 def s4(h): nxt(h); me(h); h.wait(2.0)
 def s5(h): nxt(h); me(h); h.wait(2.5); nxt(h); h.wait(1.0)
 def setup(h): h.page.evaluate("state.onboarded=true; saveState()")
-run_clip('practice_mode', LINES, [s0, s1, s2, s3, s4, s5], 'http://localhost:5757/', setup=setup, trim_lead=True)
+SEED = "(()=>{let s=12345;Math.random=()=>{s=(s*16807)%2147483647;return (s-1)/2147483646}})()"   # same sample figures every run, so the spoken reply matches the screen
+run_clip('practice_mode', LINES, [s0, s1, s2, s3, s4, s5], 'http://localhost:5757/', setup=setup, trim_lead=True, init_scripts=(SEED,))
