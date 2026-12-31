@@ -2,6 +2,7 @@
 The short, live list. Everything older is kept word for word in OUTSTANDING_ARCHIVE.md: look there for detail. Tick or remove items here as they are cleared.
 
 ## Needs Pete
+- [ ] Weekly locked backup: tools/weekly_backup.sh built 31 Dec (p853). NEEDS PETE: run --setup on the phone, then choose how the folder MaxedHealthBackups reaches Drive. Keystore and Cloudflare secrets still need their own offline copy.
 - [ ] DECIDE BEFORE SELLING: Google Play shows a personal account holder's full address once the account monetises (Play Console Help 13628312). Look at: organisation account with a business address, or selling Premium outside Play (check payments policy first). Also check what a website seller must show. Options worked 31 Dec: (A) Play app free with no purchase links, sell Premium on the web via a merchant of record, licence key unlocks; (B) limited company + organisation Play account. Do NOT answer yes to monetising in Play Console or set up a merchant payments profile until decided.
 - [ ] Smart style on every screen (v3.10.1954, 30 Dec): update the phone, choose Settings > Appearance > Smart, send a screenshot of anything still plain.
 - DR: offline copy done (28 Dec, Pete), Google Drive copy in MaxHealth/DR281226. Cloudflare KV export done 29 Dec 22:04 on the phone (kv_export/2026-12-29_2204, 4 stores, 0 failures; maxhealth-data empty, as on 17 Dec): keep offline. Still: a restore drill. Next refresh about 28 Jan.
