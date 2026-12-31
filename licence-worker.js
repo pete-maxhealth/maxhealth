@@ -105,6 +105,81 @@ async function throttleAdd(env, name, arr, windowSec) {
 	await env.LICENCE_KV.put(name, JSON.stringify(arr), { expirationTtl: Math.max(60, windowSec) });
 }
 
+// ── Household sharing (not yet used by any released screen) ──────────────────
+// Phones in one household each leave their latest copy of the shared pantry here, sealed on the phone with a household key this server never sees.
+// h:<hid> = who is in it; hp:<hid>:<mid> = that member's sealed copy; i:<code> = a ten-minute invite carrying the household key sealed with the half of the code that is never sent.
+const HH_MAX = 5, HH_INVITE_TTL = 600, HH_KEEP = 60 * 60 * 24 * 180;
+const b64ok = (v, max) => typeof v === 'string' && v.length >= 16 && v.length <= max && /^[A-Za-z0-9+/=_-]+$/.test(v);
+async function household(action, input, env, ip, device) {
+	const KV = env.LICENCE_KV, name = String(input.name || '').replace(/[\r\n<>]+/g, ' ').trim().slice(0, 30) || 'A phone';
+	const auth = String(input.auth || ''), authOk = /^[A-Za-z0-9_-]{32,64}$/.test(auth);
+	const rnd = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
+	if (!authOk) return reply(400, { ok: false, error: 'Bad request' });
+	if (action === 'hh_create') {   // starting a household needs a licence; joining one does not
+		if (!(await verifyToken(env, input.token, device))) return reply(403, { ok: false, error: 'Licence not valid' });
+		const tn = 'hc:' + ip, recent = await throttleCount(env, tn, 86400);
+		if (recent.length >= 5) return reply(429, { ok: false, error: 'Too many households from this connection today.' });
+		const hid = rnd(12), mid = rnd(6);
+		await KV.put('h:' + hid, JSON.stringify({ owner: mid, members: [{ id: mid, name, auth: await sha256hex(auth), at: Date.now() }] }), { expirationTtl: HH_KEEP });
+		await throttleAdd(env, tn, recent, 86400);
+		return reply(200, { ok: true, hid, mid });
+	}
+	if (action === 'hh_join') {
+		const code = String(input.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+		const tn = 'hj:' + ip, bad = await throttleCount(env, tn, 3600);
+		if (bad.length >= XFER_MISSES_PER_HOUR) return reply(429, { ok: false, error: 'Too many wrong codes. Try again in an hour.' });
+		const inv = /^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{8}$/.test(code) ? await kvJson(env, 'i:' + code) : null;
+		if (!inv) { await throttleAdd(env, tn, bad, 3600); return reply(404, { ok: false, error: 'No invite with that code. It may have timed out.' }); }
+		const h = await kvJson(env, 'h:' + inv.hid);
+		if (!h) return reply(404, { ok: false, error: 'That household has ended.' });
+		if (h.members.length >= HH_MAX) return reply(409, { ok: false, error: 'This household already has ' + HH_MAX + ' phones.' });
+		await KV.delete('i:' + code);   // once only
+		const mid = rnd(6);
+		h.members.push({ id: mid, name, auth: await sha256hex(auth), at: Date.now() });
+		await KV.put('h:' + inv.hid, JSON.stringify(h), { expirationTtl: HH_KEEP });
+		return reply(200, { ok: true, hid: inv.hid, mid, sealed: inv.sealed });
+	}
+	const hid = String(input.hid || ''), mid = String(input.mid || '');
+	const h = /^[0-9a-f]{24}$/.test(hid) ? await kvJson(env, 'h:' + hid) : null;
+	const me = h && h.members.find(m => m.id === mid);
+	if (!me || me.auth !== await sha256hex(auth)) return reply(403, { ok: false, code: 'not_member', error: 'This phone is no longer in that household.' });
+	if (action === 'hh_invite') {
+		if (h.members.length >= HH_MAX) return reply(409, { ok: false, error: 'This household already has ' + HH_MAX + ' phones.' });
+		if (!b64ok(input.sealed, 2000)) return reply(400, { ok: false, error: 'Bad request' });
+		let code = '';
+		for (let t = 0; t < 8 && !code; t++) { const c = newXferCode(); if (!(await KV.get('i:' + c))) code = c; }
+		if (!code) return reply(503, { ok: false, error: 'Try again' });
+		await KV.put('i:' + code, JSON.stringify({ hid, sealed: input.sealed }), { expirationTtl: HH_INVITE_TTL });
+		return reply(200, { ok: true, code, ttl: HH_INVITE_TTL });
+	}
+	if (action === 'hh_sync') {
+		if (input.blob !== undefined) {
+			if (!b64ok(input.blob, XFER_MAX)) return reply(input.blob && input.blob.length > XFER_MAX ? 413 : 400, { ok: false, error: 'Too big or empty' });
+			await KV.put('hp:' + hid + ':' + mid, JSON.stringify({ rev: rnd(6), at: Date.now(), blob: input.blob }), { expirationTtl: HH_KEEP });
+			await KV.put('h:' + hid, JSON.stringify(h), { expirationTtl: HH_KEEP });   // an active household does not expire
+		}
+		const seen = (input.seen && typeof input.seen === 'object') ? input.seen : {}, members = [];
+		for (const m of h.members) {
+			const out = { id: m.id, name: m.name, owner: m.id === h.owner, me: m.id === mid };
+			const p = await kvJson(env, 'hp:' + hid + ':' + m.id);
+			if (p) { out.rev = p.rev; out.at = p.at; if (m.id !== mid && seen[m.id] !== p.rev) out.blob = p.blob; }
+			members.push(out);
+		}
+		return reply(200, { ok: true, members });
+	}
+	if (action === 'hh_leave') {   // yourself, or (owner only) another phone
+		const target = String(input.target || mid);
+		if (target !== mid && h.owner !== mid) return reply(403, { ok: false, error: 'Only the phone that started the household can remove another.' });
+		if (!h.members.some(m => m.id === target)) return reply(404, { ok: false, error: 'That phone is not in the household.' });
+		h.members = h.members.filter(m => m.id !== target);
+		await KV.delete('hp:' + hid + ':' + target);
+		if (!h.members.length) await KV.delete('h:' + hid);
+		else { if (h.owner === target) h.owner = h.members[0].id; await KV.put('h:' + hid, JSON.stringify(h), { expirationTtl: HH_KEEP }); }
+		return reply(200, { ok: true });
+	}
+	return reply(400, { ok: false, error: 'Unknown action' });
+}
+
 async function handlePost(request, env) {
 	let input; try { input = await request.json(); } catch (e) { return reply(400, { ok: false, error: 'Unknown action' }); }
 	if (!input || typeof input !== 'object') return reply(400, { ok: false, error: 'Unknown action' });
@@ -234,6 +309,7 @@ async function handlePost(request, env) {
 		await env.LICENCE_KV.delete('x:' + code);   // once only
 		return reply(200, { ok: true, blob });
 	}
+	if (action.startsWith('hh_')) return household(action, input, env, ip, validDevice ? device : undefined);
 	return reply(400, { ok: false, error: 'Unknown action' });
 }
 

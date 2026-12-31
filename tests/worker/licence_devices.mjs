@@ -16,7 +16,7 @@ globalThis.fetch = async () => new Response(JSON.stringify({ content: [{ type: '
 const ai = (tok, dev) => AI.fetch(new Request('https://w.test/', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json', 'X-MH-Licence': tok }, dev ? { 'X-MH-Device': dev } : {}), body: '{"messages":[]}' }), { RATE_LIMIT_KV: aiKV, LICENCE_SECRET: env.LICENCE_SECRET, ANTHROPIC_API_KEY: 'k' }).then(r => r.headers.get('X-MH-Tier'));
 const issue = async (o = {}) => (await (await post(Object.assign({ action: 'issue', admin: env.ADMIN_SECRET, tier: 'premium' }, o))).json());
 
-const k1 = (await issue()).key;
+const k1 = (await issue({ max_devices: 2 })).key;   // keys cover 5 by default since 29 Dec; two keeps the full-key checks short
 let r = await (await post({ action: 'activate', key: k1, device: D(1), label: "Pete's phone" })).json();
 const tok1 = r.token; const pl = JSON.parse(Buffer.from(tok1.split('.')[0], 'base64url').toString());
 ok(r.ok && pl.dev && pl.dev.length === 12, 'token carries a device claim');
