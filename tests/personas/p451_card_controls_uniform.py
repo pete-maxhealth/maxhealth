@@ -33,7 +33,7 @@ with fresh_server() as root, sync_playwright() as pw:
     ev("switchTab('today'); switchSubTab('today','dash')"); page.wait_for_timeout(400)
     ev("document.querySelector('#dash-weight-wrap, .dash-wrap')?.scrollIntoView()")
     rows = ev("""() => { const out = []; document.querySelectorAll('.mh-mv').forEach(e => { const p = e.parentElement; if (!p || p.__seen) return; p.__seen = 1; const k = [...p.querySelectorAll('.mh-mv')].filter(x => x.offsetParent).map(x => Array.from(x.textContent.trim())[0]); if (k.length >= 3) out.push(k.join('')); }); return out; }""")
-    bad = [r for r in rows if r not in ('▲▼👁', '▲▼👁')]
+    bad = [r for r in rows if r not in ('▲▼👁', '🎨▲▼👁')]
     if bad: f.add('BUG', f'5: control order is not ▲▼👁 in {len(bad)} cards: {bad[:4]}')
     # scroll arrows: scroll a long page, both appear, small round, fully inside the screen, same spot on two screens
     spots = []

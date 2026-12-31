@@ -1,4 +1,5 @@
 """Persona 848 (30/12/2026): every example Ask Max offers must be understood; Smart warmth on Trends rows, Guide me and the off cupboard."""
+import sys; sys.path.insert(0, __file__.rsplit("/", 1)[0])
 from harness import *
 from playwright.sync_api import sync_playwright
 import sys

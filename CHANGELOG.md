@@ -2,6 +2,10 @@
 
 **Version numbering note:** two separate work sessions bumped versions independently and both landed on **v3.10.779** — one for the Nutrition History button-layout fix, one for the AI-recipe-card read-aloud button. Both sets of changes are genuinely in the file (confirmed directly, nothing was lost), it's purely that one version number was used twice in git history. Left as-is rather than rewriting already-pushed commits. v3.10.784's fix (the meat/fish combo-label bug) is also included despite being an earlier commit than 780 — the two sessions' version numbers don't stay in strict chronological order relative to each other, only within each session.
 
+## v3.10.1968 (31 Dec 2026)
+- **Reports**: the small position number (such as 3/12) on the Activity credit heading was drawn in the heavy heading font since v3.10.1946; it is back to the number font (rule narrowed to the heading text itself).
+- **Housekeeping from the nightly sweep**: code comments now credit "Pete Spence" in full (no visible change in the app). Tests p451 (card controls may start with the 🎨 design button) and p848 (missing import line) brought up to date.
+
 ## v3.10.1967 (31 Dec 2026)
 - **Household sharing, hidden preview** (not available yet): groundwork for sharing cupboards, shopping list, recipes and food library between up to five phones, sealed on the phone, never health data. The screen is off and the server part is not deployed. Test p852.
 
