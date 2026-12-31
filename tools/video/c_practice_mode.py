@@ -23,7 +23,9 @@ def s2(h):
     d = h.speak('device', "Protein: you have had 37.3 grams today. Your target is 100 grams."); h.wait(d + 0.3)
 def s3(h): nxt(h); me(h); h.page.mouse.wheel(0, 420); h.wait(2.0)
 def s4(h): nxt(h); me(h); h.wait(2.0)
-def s5(h): nxt(h); me(h); h.wait(2.5); nxt(h); h.wait(1.0)
+def s5(h):
+    nxt(h); me(h); h.wait(2.5); nxt(h); h.wait_narr()
+    d = h.speak('alba', "If this helped, please like and subscribe."); h.wait(d + 0.4)
 def setup(h): h.page.evaluate("state.onboarded=true; saveState()")
 SEED = "(()=>{let s=12345;Math.random=()=>{s=(s*16807)%2147483647;return (s-1)/2147483646}})()"   # same sample figures every run, so the spoken reply matches the screen
 run_clip('practice_mode', LINES, [s0, s1, s2, s3, s4, s5], 'http://localhost:5757/', setup=setup, trim_lead=True, init_scripts=(SEED,))

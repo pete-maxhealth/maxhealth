@@ -26,4 +26,7 @@ def s5(h):
     h.tap('#mhCocktailModal button:has-text("Log as made")', 1.5)
     ok = h.page.locator('.app-modal-btn.confirm:visible')
     if h.page.locator('#mhCocktailModal').count() and ok.count(): ok.last.click(); h.wait(1.5)
-run_clip('cocktails', LINES, [s0, s1, s2, s3, s4, s5], 'http://localhost:5757/?demo=alex', trim_lead=True)
+def s5_end(h):
+    s5(h); h.wait_narr()
+    d = h.speak('alba', "If this helped, please like and subscribe."); h.wait(d + 0.4)
+run_clip('cocktails', LINES, [s0, s1, s2, s3, s4, s5_end], 'http://localhost:5757/?demo=alex', trim_lead=True)
