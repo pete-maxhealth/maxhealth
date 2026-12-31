@@ -15,7 +15,7 @@ The short, live list. Everything older is kept word for word in OUTSTANDING_ARCH
 - [ ] Voice run (tests/voice/VOICE_TEST_SCRIPT.md): 28 Dec, free commands and recipe builder voice passed. Premium: "last week" answer had wrong dates (fixed v3.10.1907, checked accurate on the phone 28 Dec); cloud voice slow to start (v3.10.1908: phone voice steps in after 4 seconds, needs phone check); follow-up missed (mic is closed until Max finishes speaking); Max recipe: he could not get a word in, spoken replies shortened in v3.10.1909, needs phone check.
 
 ## Max can do
-- [ ] Videos for cocktails and practice mode: scripts ready 30 Dec 23:10, pictures checked with silent stand-ins. Waiting on Pete's voice run, then add quiet music, finish and upload.
+- [x] Videos for cocktails and practice mode: published by Pete 31 Dec 01:18 (first versions set Private). From now on uploads include "please like and subscribe" in the video, description and pinned comment.
 - [x] Approved 30 Dec 21:15 (Pete): (1) join watch and typed exercise from today onwards, with Undo, past days unchanged; (2) cocktails DONE v3.10.1963 (exercise join DONE v3.10.1962); (3) practice mode DONE v3.10.1964; (4) sync groundwork: found already built (v3.10.1607 to 1861), its tests re-run 30 Dec and pass. Cupboards and library removals DONE v3.10.1965 (approved 30 Dec 22:50). Next: pairing and linked devices (not approved; needs decisions).
 - [ ] Android 1.0.2 (code 3, icon shortcuts and Share to MaxedHealth) sent for review to the closed test 29 Dec. When approved: update from Play and check both on the phone.
 - [ ] Rate on Google Play link: build when the app is live in production.
