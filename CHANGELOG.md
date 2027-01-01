@@ -8,6 +8,9 @@
 ## Tools (31 Dec 2026)
 - Weekly locked backup on the phone: `tools/weekly_backup.sh` (password typed once, last four copies kept, checks each one opens). Test p853.
 
+## v3.10.1969 (1 Jan 2027)
+- **Practice mode**: the sample today was empty from 1 January, so Max had nothing to add up. The sample breakfast was picked by comparing dates as text ("21/11/26" sorts after "01/01/27"); it now picks any earlier sample day. Found by the nightly sweep (p850).
+
 ## v3.10.1968 (31 Dec 2026)
 - **Reports**: the small position number (such as 3/12) on the Activity credit heading was drawn in the heavy heading font since v3.10.1946; it is back to the number font (rule narrowed to the heading text itself).
 - **Housekeeping from the nightly sweep**: code comments now credit "Pete Spence" in full (no visible change in the app). Tests p451 (card controls may start with the 🎨 design button) and p848 (missing import line) brought up to date.
